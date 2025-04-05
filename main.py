@@ -11,3 +11,4 @@ def update():
         player.x += 4 * time.dt
 
 app.run()
+print("Test GitHub funzionante!")
