@@ -1,4 +1,5 @@
 from ursina import *
+from ursina import Audio
 
 app = Ursina()
 
@@ -9,6 +10,10 @@ def configure_window():
     window.borderless = False
     window.fps_counter.enabled = True
     window.exit_button.visible = False
+
+# === SOUND ===
+shoot_sound = Audio('Assets/Sounds/mitra_sound.mp3', loop=True, autoplay=False)
+last_shoot_sound_time = 0
 
 configure_window()
 
@@ -221,34 +226,40 @@ class Bullet(Entity):
 
 # === SHOOTING FUNCTION ===
 def shoot():
-    Bullet(
-        position=player.position + Vec3(0.7, -0.34, 0),
-        direction=Vec3(1, 0, 0),
-        scale=scale_sprite(0.2, 1.5)
-    )
+    if time.time() - shoot_timer > 0.1:
+        Bullet(
+            position=player.position + Vec3(0.7, -0.34, 0),
+            direction=Vec3(1, 0, 0),
+            scale=scale_sprite(0.2, 1.5)
+        )
+        shoot_sound.play()
 
 # === ANIMATION VARS ===
 frame_index = 0
 frame_timer = 0
+shoot_timer = 0
 
 def update():
-    global frame_index, frame_timer
+    global frame_index, frame_timer, shoot_timer
     speed = 4 * time.dt
-    moving = any(held_keys[key] for key in ['up arrow', 'down arrow', 'left arrow', 'right arrow'])
 
     # Movement handling
-    player.y += speed if held_keys['up arrow'] else -speed if held_keys['down arrow'] else 0
-    player.x += speed if held_keys['right arrow'] else -speed if held_keys['left arrow'] else 0
+    player.y += (held_keys['up arrow'] - held_keys['down arrow']) * speed
+    player.x += (held_keys['right arrow'] - held_keys['left arrow']) * speed
 
     # Shooting handling
     if held_keys['a']:
+        if time.time() - shoot_timer > 0.15:
+            shoot()
+            shoot_timer = time.time()
+        if not shoot_sound.playing:
+            shoot_sound.play()
         player.texture = gun_texture
         player.scale = 1.6
-        if time.time() % 0.1 < time.dt:
-            shoot()
+    else:
+        shoot_sound.stop()
 
     # Smooth animation handling
-    frame_speed = 0.07
-    animate_player(flying_textures, idle_texture, moving, frame_speed)
+    animate_player(flying_textures, idle_texture, any(held_keys[key] for key in ['up arrow', 'down arrow', 'left arrow', 'right arrow']), frame_speed=0.07)
 
 app.run()
