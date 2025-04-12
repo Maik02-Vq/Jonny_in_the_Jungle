@@ -19,7 +19,7 @@ SOUND_PATH = os.path.join(BASE_PATH, "Testing_Sounds")
 # Tracce musicali
 music_tracks = [
     os.path.join(SOUND_PATH, track) for track in [
-        "Indie_1.mp3", "Tribal_1.wav", "Tribal_2.wav", "Tribal_3.wav"
+        "Indie_1.mp3"
     ]
 ]
 
