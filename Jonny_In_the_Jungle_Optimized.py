@@ -223,7 +223,8 @@ karu_shoot_release_image = load_image(os.path.join(CHARACTER_PATH, "Karu_shoot_r
 karu_aimup_image = load_image(os.path.join(CHARACTER_PATH, "Karu_aim_up.png"), (110, 153))
 karu_aimup_release_image = load_image(os.path.join(CHARACTER_PATH, "Karu_aim_up_release.png"), (107, 153))
 freccia_karu_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_Karu.png"), (90, 22))
-freccia_karu_diagonale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_diagonale_Karu.png"), (35, 20))
+freccia_karu_diagonale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_diagonale_Karu.png"), (70, 40))
+freccia_karu_verticale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_verticale_Karu.png"), (28, 135))
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -302,7 +303,7 @@ class BossKaru:
     def __init__(self):
         self.x = WINDOW_WIDTH - 220
         self.y = 200
-        self.state = "idle"  # idle, attack_horizontal, attack_vertical
+        self.state = "idle"
         self.idle_images = [karu_idle1_image, karu_idle2_image]
         self.shoot_images = [karu_shoot_image, karu_shoot_release_image]
         self.aimup_images = [karu_aimup_image, karu_aimup_release_image]
@@ -310,79 +311,96 @@ class BossKaru:
         self.frame_counter = 0
         self.frame_delay = 20
         self.attack_timer = pygame.time.get_ticks() + random.randint(3000, 5000)
-        self.attack_type = None
-        self.can_be_hit = True
-        self.arrows = []
         self.attack_phase = 0
         self.attack_start_time = 0
+        self.life = 100
+        self.can_be_hit = True
+        self.arrows = []
 
     def update(self):
         now = pygame.time.get_ticks()
         if self.state == "idle":
             self.can_be_hit = True
-            # Idle animation
             self.frame_counter += 1
             if self.frame_counter >= self.frame_delay:
                 self.frame_counter = 0
                 self.current_frame = 1 - self.current_frame
-            # Check if it's time to attack
             if now >= self.attack_timer:
                 self.state = random.choice(["attack_horizontal", "attack_vertical"])
                 self.attack_phase = 0
                 self.attack_start_time = now
                 self.can_be_hit = False
         else:
-            # Attacking: invincible
             self.can_be_hit = False
-            # Attack logic: 0 = charge, 1 = release, 2 = end
             if self.state == "attack_horizontal":
-                if self.attack_phase == 0:
-                    # Charging
-                    if now - self.attack_start_time > 500:
-                        self.attack_phase = 1
-                        self.attack_start_time = now
+                if self.attack_phase == 0 and now - self.attack_start_time > 500:
+                    self.attack_phase = 1
+                    self.attack_start_time = now
                 elif self.attack_phase == 1:
-                    # Release arrow
                     self.arrows.append({"x": self.x, "y": self.y + 60, "dx": -12, "dy": 0, "image": freccia_karu_image})
                     self.attack_phase = 2
                     self.attack_start_time = now
-                elif self.attack_phase == 2:
-                    # End attack
-                    if now - self.attack_start_time > 400:
-                        self.state = "idle"
-                        self.attack_timer = now + random.randint(3000, 5000)
+                elif self.attack_phase == 2 and now - self.attack_start_time > 400:
+                    self.state = "idle"
+                    self.attack_timer = now + random.randint(3000, 5000)
             elif self.state == "attack_vertical":
-                if self.attack_phase == 0:
-                    # Charging
-                    if now - self.attack_start_time > 500:
-                        self.attack_phase = 1
-                        self.attack_start_time = now
+                if self.attack_phase == 0 and now - self.attack_start_time > 500:
+                    self.attack_phase = 1
+                    self.attack_start_time = now
                 elif self.attack_phase == 1:
-                    # Release arrow diagonally (up-left)
                     self.arrows.append({
                         "x": self.x + 40,
-                        "y": self.y - 10,
-                        "dx": -8,   # Diagonal left
-                        "dy": -8,   # Diagonal up
+                        "y": self.y + 30,
+                        "dx": -10,
+                        "dy": -5,
                         "image": freccia_karu_diagonale_image
                     })
                     self.attack_phase = 2
                     self.attack_start_time = now
-                elif self.attack_phase == 2:
-                    # End attack
-                    if now - self.attack_start_time > 400:
-                        self.state = "idle"
-                        self.attack_timer = now + random.randint(3000, 5000)
+                elif self.attack_phase == 2 and now - self.attack_start_time > 400:
+                    self.state = "idle"
+                    self.attack_timer = now + random.randint(3000, 5000)
         # Update arrows
         for arrow in self.arrows[:]:
             arrow["x"] += arrow.get("dx", 0)
             arrow["y"] += arrow.get("dy", 0)
-            # Remove if out of screen
-            if arrow["x"] < -200 or arrow["y"] < -200 or arrow["x"] > 1200 or arrow["y"] > 800:
+
+            # Se la freccia diagonale esce dallo schermo, spara una freccia verticale
+            if (
+                arrow.get("image") == freccia_karu_diagonale_image and
+                (arrow["x"] < 0 or arrow["y"] < 0 or arrow["x"] > WINDOW_WIDTH or arrow["y"] > WINDOW_HEIGHT)
+           ):
+                # X random solo nella zona sinistra, mai dove c'è Karu
+                x_vert = random.randint(0, WINDOW_WIDTH - 220 - 40)
+                self.arrows.append({
+                    "x": x_vert,
+                    "y": 0,
+                    "dx": 0,
+                    "dy": 12,
+                    "image": freccia_karu_verticale_image
+                })
                 self.arrows.remove(arrow)
+                continue
+
+                # Rimuovi le frecce che escono dallo schermo (limiti reali della finestra)
+                if arrow["x"] < 0 or arrow["y"] < 0 or arrow["x"] > WINDOW_WIDTH or arrow["y"] > WINDOW_HEIGHT:
+                    self.arrows.remove(arrow)
+
+        jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
+        for arrow in self.arrows[:]:
+            arrow_rect = pygame.Rect(arrow["x"], arrow["y"], 40, 20)
+            if jonny_rect.colliderect(arrow_rect):
+                global life
+                # Se colpito da una freccia verticale, togli più vita
+                if arrow.get("image") == freccia_karu_verticale_image:
+                    life -= 20
+                else:
+                    life -= 10
+                self.arrows.remove(arrow)
+                if life <= 0:
+                    game_over()
 
     def draw(self, screen):
-        # Draw Karu
         if self.state == "idle":
             img = self.idle_images[self.current_frame]
         elif self.state == "attack_horizontal":
@@ -392,10 +410,21 @@ class BossKaru:
         else:
             img = self.idle_images[0]
         screen.blit(img, (self.x, self.y))
-        # Draw arrows
         for arrow in self.arrows:
-            screen.blit(arrow.get("image", freccia_karu_image), (arrow["x"], arrow["y"]))
-    
+            screen.blit(arrow["image"], (arrow["x"], arrow["y"]))
+        bar_width = 250
+        bar_height = 20
+        bar_x = WINDOW_WIDTH - bar_width - 20
+        bar_y = 20
+        pygame.draw.rect(screen, (255, 0, 0), (bar_x, bar_y, bar_width, bar_height))
+        current_health_width = int(bar_width * self.life / 100)
+        pygame.draw.rect(screen, (0, 255, 0), (bar_x, bar_y, current_health_width, bar_height))
+        font = pygame.font.Font(None, 36)
+        text_surface = font.render("Karu", True, (255, 255, 255))
+        text_x = bar_x + (bar_width - text_surface.get_width()) // 2
+        text_y = bar_y + (bar_height - text_surface.get_height()) // 2
+        screen.blit(text_surface, (text_x, text_y))
+
 boss_karu = BossKaru()
 
 # Nemici acquatici
