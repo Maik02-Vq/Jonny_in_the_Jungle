@@ -286,6 +286,10 @@ amico_indiano_data = {
     ],
     "current_message_index": 0, "interacted": False
 }
+woods = [
+    {"x": 400, "y": 300},  # Seconda piattaforma
+    {"x": 600, "y": 250}   # Terza piattaforma
+]
 duello_indiano1 = {
     "x": 500, "y": 400, "life": 100, "alive": True, "width": 80, "height": 100,
     "attacking": False, "direction": 1, "speed": 2, "frame_index": 0,
@@ -321,9 +325,8 @@ class BossKaru:
         now = pygame.time.get_ticks()
         if self.state == "idle":
             self.can_be_hit = True
-            self.frame_counter += 1
-            if self.frame_counter >= self.frame_delay:
-                self.frame_counter = 0
+            self.frame_counter = (self.frame_counter + 1) % self.frame_delay
+            if self.frame_counter == 0:
                 self.current_frame = 1 - self.current_frame
             if now >= self.attack_timer:
                 self.state = random.choice(["attack_horizontal", "attack_vertical"])
@@ -342,7 +345,7 @@ class BossKaru:
                     self.attack_start_time = now
                 elif self.attack_phase == 2 and now - self.attack_start_time > 400:
                     self.state = "idle"
-                    self.attack_timer = now + random.randint(3000, 5000)
+                    self.attack_timer = now + random.randint(1200, 2000)
             elif self.state == "attack_vertical":
                 if self.attack_phase == 0 and now - self.attack_start_time > 500:
                     self.attack_phase = 1
@@ -351,27 +354,24 @@ class BossKaru:
                     self.arrows.append({
                         "x": self.x + 40,
                         "y": self.y + 30,
-                        "dx": -10,
-                        "dy": -5,
+                        "dx": -12,
+                        "dy": -6,
                         "image": freccia_karu_diagonale_image
                     })
                     self.attack_phase = 2
                     self.attack_start_time = now
                 elif self.attack_phase == 2 and now - self.attack_start_time > 400:
                     self.state = "idle"
-                    self.attack_timer = now + random.randint(3000, 5000)
+                    self.attack_timer = now + random.randint(1200, 2000)
         # Update arrows
         for arrow in self.arrows[:]:
             arrow["x"] += arrow.get("dx", 0)
             arrow["y"] += arrow.get("dy", 0)
-
-            # Se la freccia diagonale esce dallo schermo, spara una freccia verticale
-            if (
-                arrow.get("image") == freccia_karu_diagonale_image and
-                (arrow["x"] < 0 or arrow["y"] < 0 or arrow["x"] > WINDOW_WIDTH or arrow["y"] > WINDOW_HEIGHT)
-           ):
-                # X random solo nella zona sinistra, mai dove c'è Karu
-                x_vert = random.randint(0, WINDOW_WIDTH - 220 - 40)
+            # Diagonal arrow spawns vertical arrow if out of bounds
+            if arrow.get("image") == freccia_karu_diagonale_image and (
+                arrow["x"] < 0 or arrow["y"] < 0 or arrow["x"] > WINDOW_WIDTH or arrow["y"] > WINDOW_HEIGHT
+            ):
+                x_vert = random.randint(0, WINDOW_WIDTH - 260)
                 self.arrows.append({
                     "x": x_vert,
                     "y": 0,
@@ -381,24 +381,26 @@ class BossKaru:
                 })
                 self.arrows.remove(arrow)
                 continue
-
-                # Rimuovi le frecce che escono dallo schermo (limiti reali della finestra)
-                if arrow["x"] < 0 or arrow["y"] < 0 or arrow["x"] > WINDOW_WIDTH or arrow["y"] > WINDOW_HEIGHT:
-                    self.arrows.remove(arrow)
-
+            # Remove arrows out of bounds
+            if arrow["x"] < -50 or arrow["y"] < -50 or arrow["x"] > WINDOW_WIDTH + 50 or arrow["y"] > WINDOW_HEIGHT + 50:
+                self.arrows.remove(arrow)
         jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
         for arrow in self.arrows[:]:
             arrow_rect = pygame.Rect(arrow["x"], arrow["y"], 40, 20)
             if jonny_rect.colliderect(arrow_rect):
                 global life
-                # Se colpito da una freccia verticale, togli più vita
-                if arrow.get("image") == freccia_karu_verticale_image:
-                    life -= 20
-                else:
-                    life -= 10
+                life -= 20 if arrow.get("image") == freccia_karu_verticale_image else 10
                 self.arrows.remove(arrow)
                 if life <= 0:
                     game_over()
+        karu_rect = pygame.Rect(self.x, self.y, 110, 153)
+        for bullet in bullets[:]:
+            bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
+            if karu_rect.colliderect(bullet_rect) and self.can_be_hit:
+                self.life -= 5
+                bullets.remove(bullet)
+                if self.life <= 0:
+                    self.life = 0
 
     def draw(self, screen):
         if self.state == "idle":
@@ -415,7 +417,7 @@ class BossKaru:
         bar_width = 250
         bar_height = 20
         bar_x = WINDOW_WIDTH - bar_width - 20
-        bar_y = 20
+        bar_y = 10
         pygame.draw.rect(screen, (255, 0, 0), (bar_x, bar_y, bar_width, bar_height))
         current_health_width = int(bar_width * self.life / 100)
         pygame.draw.rect(screen, (0, 255, 0), (bar_x, bar_y, current_health_width, bar_height))
@@ -624,6 +626,7 @@ while running:
         pygame.K_F10: (19, None, None),  # Cielo1
         pygame.K_F11: (20, None, None),  # Cielo2
         pygame.K_F12: (21, None, None),  # Cielo3
+        pygame.K_q: (22, None, None),  # Cielo4
     }
 
     for key, (background, x, y) in key_to_background.items():
@@ -1495,26 +1498,43 @@ while running:
 
     if current_background == 1:
         on_wood = False  # Indica se Jonny è su un pezzo di legno
-        for wood in woods:
+        for idx, wood in enumerate(woods):
+            # Per la seconda piattaforma, riduci la larghezza effettiva (termina prima)
+            if idx == 1:
+                wood_width = 60  # Termina prima (piattaforma più corta)
+            else:
+                wood_width = 100
+
+            # Controlla se Jonny è sopra il legno (collisione piattaforma)
             if (
-                jonny_y + 95 >= wood["y"]  # Parte inferiore di Jonny è all'altezza del legno
-                and jonny_y + 95 <= wood["y"] + 20  # Tolleranza verticale
+                jonny_y + 100 >= wood["y"]  # Parte inferiore di Jonny tocca il legno
+                and jonny_y + 100 <= wood["y"] + 20  # Tolleranza verticale
                 and jonny_x + 40 >= wood["x"]  # Controllo lato sinistro
-                and jonny_x <= wood["x"] + 60  # Controllo lato destro
+                and jonny_x <= wood["x"] + wood_width  # Controllo lato destro (piattaforma larga wood_width)
             ):
-                jonny_y = wood["y"] - 90  # Posiziona Jonny sopra il legno (altezza regolata)
+                # Se Jonny sta cadendo (cioè jump_count < 0), allora interrompi il salto
+                if is_jumping and jump_count < 0:
+                    is_jumping = False
+                    jump_count = 15
+                jonny_y = wood["y"] - 90  # Posiziona Jonny sopra il legno (più basso rispetto a prima)
                 on_wood = True
-                is_jumping = False  # Interrompi il salto se Jonny atterra
+                break
         if not on_wood:
-            if jonny_y + 100 > 500:  # Controllo altezza del terreno in Giungla 1
+            # Se Jonny non è su nessun legno e non sta saltando, cade velocemente (senza planare)
+            if not is_jumping and jonny_y + 100 < 500:
+                jonny_y += 18  # Velocità di caduta più rapida
+            if jonny_y + 100 > 500:
                 jonny_y = 500 - 100  # Posiziona Jonny sopra il terreno
-    elif current_background == 0:
-        if jonny_y + 100 > 500:  # Controllo altezza del terreno nel primo background
-            jonny_y = 500 - 100  # Posiziona Jonny sopra il terreno nel primo background
-    woods = [
-    {"x": 400, "y": 300},  # Seconda piattaforma
-    {"x": 600, "y": 250}  # Terza piattaforma
-]
+
+        # Gestione raccolta tesori sulle piattaforme di legno
+        for treasure in treasures:
+            if treasure.get("background", current_background) == current_background and not treasure["collected"]:
+                if abs(jonny_x - treasure["x"]) < 50 and abs(jonny_y - treasure["y"]) < 50:
+                    treasure["collected"] = True
+                    score += 50
+                else:
+                    screen.blit(treasure_image, (treasure["x"], treasure["y"]))
+
     if keys[pygame.K_s]:
         for bush in bushes:
             if abs(jonny_x - bush["x"]) <500 and abs(jonny_y - bush["y"]) < 500:
@@ -2140,6 +2160,8 @@ while running:
             pirana.update({"jumping": True, "jump_timer": current_time + random.randint(1000, 2000), "t": 0})
 
         if pirana["jumping"]:
+            if "t" not in pirana:
+                pirana["t"] = 0
             pirana["t"] += 0.1
             pirana["x"] -= 5
             pirana["y"] = 50 + (2 * (pirana["t"] ** 2))
