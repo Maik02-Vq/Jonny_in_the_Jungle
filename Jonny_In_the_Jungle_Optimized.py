@@ -145,6 +145,8 @@ background_images = [
     load_image(os.path.join(BACKGROUND_PATH, "Cielo.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 18
     load_image(os.path.join(BACKGROUND_PATH, "Cielo1.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 19
     load_image(os.path.join(BACKGROUND_PATH, "Cielo2.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 20
+    load_image(os.path.join(BACKGROUND_PATH, "Cielo3.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 21
+    load_image(os.path.join(BACKGROUND_PATH, "Cielo4.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 22     
 
 ]
 cover_image = load_image(os.path.join(BACKGROUND_PATH, "Copertina.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -209,7 +211,19 @@ condor1_image = load_image(os.path.join(CHARACTER_PATH, "Condor1.png"), (140, 14
 condor2_image = load_image(os.path.join(CHARACTER_PATH, "Condor2.png"), (140, 142))
 nuvola_image = load_image(os.path.join(BACKGROUND_PATH, "Nuvola.png"), (200, 150))
 nuvola_tuono_image = load_image(os.path.join(BACKGROUND_PATH, "Nuvola_Tuono.png"), (160, 160))
-
+mostro_condor1_image = load_image(os.path.join(CHARACTER_PATH, "mostro_condor1.png"), (180, 182))
+mostro_condor2_image = load_image(os.path.join(CHARACTER_PATH, "mostro_condor2.png"), (180, 182))
+mostro_condor3_image = load_image(os.path.join(CHARACTER_PATH, "mostro_condor3.png"), (180, 182))
+mostro_condor4_image = load_image(os.path.join(CHARACTER_PATH, "mostro_condor4.png"), (180, 182))
+mostro_condor_attack_image = load_image(os.path.join(CHARACTER_PATH, "mostro_condor5.png"), (180, 182))
+karu_idle1_image = load_image(os.path.join(CHARACTER_PATH, "Karu_idle1.png"), (104, 153))
+karu_idle2_image = load_image(os.path.join(CHARACTER_PATH, "Karu_idle2.png"), (110, 153))
+karu_shoot_image = load_image(os.path.join(CHARACTER_PATH, "Karu_shoot.png"), (114, 153))
+karu_shoot_release_image = load_image(os.path.join(CHARACTER_PATH, "Karu_shoot_release.png"), (114, 153))
+karu_aimup_image = load_image(os.path.join(CHARACTER_PATH, "Karu_aim_up.png"), (110, 153))
+karu_aimup_release_image = load_image(os.path.join(CHARACTER_PATH, "Karu_aim_up_release.png"), (107, 153))
+freccia_karu_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_Karu.png"), (90, 22))
+freccia_karu_diagonale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_diagonale_Karu.png"), (35, 20))
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -284,6 +298,106 @@ golem_data = {
 pipistrelli = [{"x": x, "y": y, "direction": -1, "attacking": False, "attack_timer": t, "alive": True, "speed": 2}
                for x, y, t in [(650, 80, 0), (800, 100, 2500)]]
 
+class BossKaru:
+    def __init__(self):
+        self.x = WINDOW_WIDTH - 220
+        self.y = 200
+        self.state = "idle"  # idle, attack_horizontal, attack_vertical
+        self.idle_images = [karu_idle1_image, karu_idle2_image]
+        self.shoot_images = [karu_shoot_image, karu_shoot_release_image]
+        self.aimup_images = [karu_aimup_image, karu_aimup_release_image]
+        self.current_frame = 0
+        self.frame_counter = 0
+        self.frame_delay = 20
+        self.attack_timer = pygame.time.get_ticks() + random.randint(3000, 5000)
+        self.attack_type = None
+        self.can_be_hit = True
+        self.arrows = []
+        self.attack_phase = 0
+        self.attack_start_time = 0
+
+    def update(self):
+        now = pygame.time.get_ticks()
+        if self.state == "idle":
+            self.can_be_hit = True
+            # Idle animation
+            self.frame_counter += 1
+            if self.frame_counter >= self.frame_delay:
+                self.frame_counter = 0
+                self.current_frame = 1 - self.current_frame
+            # Check if it's time to attack
+            if now >= self.attack_timer:
+                self.state = random.choice(["attack_horizontal", "attack_vertical"])
+                self.attack_phase = 0
+                self.attack_start_time = now
+                self.can_be_hit = False
+        else:
+            # Attacking: invincible
+            self.can_be_hit = False
+            # Attack logic: 0 = charge, 1 = release, 2 = end
+            if self.state == "attack_horizontal":
+                if self.attack_phase == 0:
+                    # Charging
+                    if now - self.attack_start_time > 500:
+                        self.attack_phase = 1
+                        self.attack_start_time = now
+                elif self.attack_phase == 1:
+                    # Release arrow
+                    self.arrows.append({"x": self.x, "y": self.y + 60, "dx": -12, "dy": 0, "image": freccia_karu_image})
+                    self.attack_phase = 2
+                    self.attack_start_time = now
+                elif self.attack_phase == 2:
+                    # End attack
+                    if now - self.attack_start_time > 400:
+                        self.state = "idle"
+                        self.attack_timer = now + random.randint(3000, 5000)
+            elif self.state == "attack_vertical":
+                if self.attack_phase == 0:
+                    # Charging
+                    if now - self.attack_start_time > 500:
+                        self.attack_phase = 1
+                        self.attack_start_time = now
+                elif self.attack_phase == 1:
+                    # Release arrow diagonally (up-left)
+                    self.arrows.append({
+                        "x": self.x + 40,
+                        "y": self.y - 10,
+                        "dx": -8,   # Diagonal left
+                        "dy": -8,   # Diagonal up
+                        "image": freccia_karu_diagonale_image
+                    })
+                    self.attack_phase = 2
+                    self.attack_start_time = now
+                elif self.attack_phase == 2:
+                    # End attack
+                    if now - self.attack_start_time > 400:
+                        self.state = "idle"
+                        self.attack_timer = now + random.randint(3000, 5000)
+        # Update arrows
+        for arrow in self.arrows[:]:
+            arrow["x"] += arrow.get("dx", 0)
+            arrow["y"] += arrow.get("dy", 0)
+            # Remove if out of screen
+            if arrow["x"] < -200 or arrow["y"] < -200 or arrow["x"] > 1200 or arrow["y"] > 800:
+                self.arrows.remove(arrow)
+
+    def draw(self, screen):
+        # Draw Karu
+        if self.state == "idle":
+            img = self.idle_images[self.current_frame]
+        elif self.state == "attack_horizontal":
+            img = self.shoot_images[1 if self.attack_phase >= 1 else 0]
+        elif self.state == "attack_vertical":
+            img = self.aimup_images[1 if self.attack_phase >= 1 else 0]
+        else:
+            img = self.idle_images[0]
+        screen.blit(img, (self.x, self.y))
+        # Draw arrows
+        for arrow in self.arrows:
+            screen.blit(arrow.get("image", freccia_karu_image), (arrow["x"], arrow["y"]))
+    
+boss_karu = BossKaru()
+
 # Nemici acquatici
 pirana_list = [{"x": x, "y": 650, "jumping": False, "jump_timer": 0, "jump_height": h}
                for x, h in [(200, 350), (400, 380), (600, 400)]]
@@ -305,6 +419,24 @@ condor_list = [{
 
 # Nuvole
 nuvola_list = [{"x": x, "y": y, "collided": False} for x, y in [(380, 100), (100, 150), (550, 260)]]
+
+mostro_condor_frames = [
+    mostro_condor1_image,
+    mostro_condor2_image,
+    mostro_condor3_image,
+    mostro_condor4_image
+]
+
+mostro_condor_data = {
+    "x": 600,
+    "y": 200,
+    "alive": True,
+    "attacking": False,  # Stato d'attacco
+    "frame_index": 0,
+    "frame_counter": 0,
+    "frame_delay": 10,
+    "frames": mostro_condor_frames  # Lista dei frame normali
+}
 
 # Timer per frustata
 last_whip_time, whip_cooldown = 0, 500
@@ -461,6 +593,8 @@ while running:
         pygame.K_F8: (17, None, None),  # Fiume3
         pygame.K_F9: (18, None, None),  # Cielo
         pygame.K_F10: (19, None, None),  # Cielo1
+        pygame.K_F11: (20, None, None),  # Cielo2
+        pygame.K_F12: (21, None, None),  # Cielo3
     }
 
     for key, (background, x, y) in key_to_background.items():
@@ -832,7 +966,7 @@ while running:
     if current_background != 2:  # Escludi il terzo background
         if is_on_canoa:
             current_image = jonny_rema
-        elif current_background in [18, 19, 20]:
+        elif current_background in [18, 19, 20, 21, 22]:
             current_image = jonny_deltaplano_image
 
             # Movimento del deltaplano
@@ -1025,6 +1159,17 @@ while running:
                     golem_data["attack_timer"] = current_time
                     if life <= 0:
                         game_over()
+
+                    # Effetto tremore dello schermo
+                    for _ in range(10):  # Numero di frame di tremore
+                        offset_x = random.randint(-10, 10)  # Intensità del tremore orizzontale
+                        offset_y = random.randint(-10, 10)  # Intensità del tremore verticale
+                        screen.blit(background_images[current_background], (offset_x, offset_y))
+                        screen.blit(jonny_fermo, (jonny_x + offset_x, jonny_y + offset_y))
+                        screen.blit(golem_attacca, (golem_data["x"] + offset_x, golem_data["y"] + offset_y))
+                        pygame.display.update()
+                        clock.tick(60)  # Frame rate del tremore
+
         else:
             golem_data["frame_counter"] += 1
             if golem_data["frame_counter"] >= golem_data["frame_delay"]:
@@ -1051,7 +1196,7 @@ while running:
         for bullet in bullets[:]:
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
             if bullet_rect.colliderect(golem_rect):
-                golem_data["life"] -= 10
+                golem_data["life"] -= 5  # Ridotto il danno dei proiettili
                 bullets.remove(bullet)
 
         if golem_data["life"] <= 0:
@@ -1067,7 +1212,15 @@ while running:
 
             # Mostra "MISSION COMPLETED"
             font = pygame.font.Font(None, 74)
-            draw_text("MISSION COMPLETED", font, (0, 255, 0), WINDOW_WIDTH // 2 - 250, WINDOW_HEIGHT // 2 - 50)
+            def draw_text_with_border(text, font, color, border_color, x, y):
+                offsets = [(-2, -2), (2, -2), (-2, 2), (2, 2)]
+                for dx, dy in offsets:
+                    border_surface = font.render(text, True, border_color)
+                    screen.blit(border_surface, (x + dx, y + dy))
+                text_surface = font.render(text, True, color)
+                screen.blit(text_surface, (x, y))
+
+            draw_text_with_border("MISSION COMPLETED", font, (0, 255, 0), (0, 0, 0), WINDOW_WIDTH // 2 - 250, WINDOW_HEIGHT // 2 - 50)
             pygame.display.update()
             pygame.time.wait(2000)
 
@@ -1086,13 +1239,27 @@ while running:
                 "toward a village where others needed to be helped."
             ]
             y = WINDOW_HEIGHT
+            skip = False  # Flag per sapere se l'utente vuole skippare
             while y > -len(narration_lines) * 40:
+                for event in pygame.event.get():
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                        skip = True
+                        break
+                if skip:
+                    break
                 screen.blit(scena3_image, (0, 0))
                 for i, line in enumerate(narration_lines):
-                    draw_text(line, font, (0, 255, 0), WINDOW_WIDTH // 2 - 200, y + i * 40)
+                    draw_text_with_border(line, font, (0, 255, 0), (0, 0, 0), WINDOW_WIDTH // 2 - 200, y + i * 40)
                 pygame.display.update()
                 pygame.time.delay(30)
                 y -= 2
+
+            if skip:
+                # Mostra immediatamente tutto il testo se SPACE è premuto
+                screen.blit(scena3_image, (0, 0))
+                for i, line in enumerate(narration_lines):
+                    draw_text_with_border(line, font, (0, 255, 0), (0, 0, 0), WINDOW_WIDTH // 2 - 200, y + i * 40 + i * 40)
+                pygame.display.update()
 
             life = 100  # Ripristina la vita di Jonny
 
@@ -1100,12 +1267,10 @@ while running:
         smooth_transition_to_background(background_images[6], screen, clock, duration=2)
         current_background = 6
         jonny_x, jonny_y = 50, 400
+        
     if current_background == 4:
         screen.blit(amico_indiano_image, (amico_indiano_data["x"], amico_indiano_data["y"]))
-        duello_indiano1["x"] += duello_indiano1["direction"] * duello_indiano1["speed"]
-        if duello_indiano1["x"] < 100 or duello_indiano1["x"] > 700:  # Limiti del movimento
-            duello_indiano1["direction"] *= -1  # Cambia direzione
-        duello_indiano1["x"] += duello_indiano1["direction"] * duello_indiano1["speed"]
+        duello_indiano1["x"] += duello_indiano1["direction"] * (duello_indiano1["speed"] * 2)  # Aumenta la velocità
         if duello_indiano1["x"] < 100 or duello_indiano1["x"] > 700:  # Limiti del movimento
             duello_indiano1["direction"] *= -1  # Cambia direzione
         if duello_indiano1["alive"]:
@@ -1620,22 +1785,46 @@ while running:
             start_x, start_y = 50, WINDOW_HEIGHT // 2 - 100  # Posizione iniziale del testo
             line_spacing = 50  # Spaziatura tra le righe
 
-            # Mostra il testo lettera per lettera
+            # Mostra il testo lettera per lettera con possibilità di skippare
             pygame.time.wait(200)
+            skip = False  # Flag per sapere se l'utente vuole skippare
             for line_index, line in enumerate(narrative_text):
                 y = start_y + line_index * line_spacing
                 for i in range(1, len(line) + 1):
+                    for event in pygame.event.get():
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                            skip = True
+                            break
+                    if skip:
+                        break
+
                     screen.blit(scena7_image, (0, 0))  # Ridisegna lo sfondo
                     for prev_line_index in range(line_index):  # Disegna le righe precedenti
                         prev_line = narrative_text[prev_line_index]
-                        draw_text(prev_line, font, text_color, start_x, start_y + prev_line_index * line_spacing, border_color)
+                        text_surface = font.render(prev_line, True, text_color)
+                        text_rect = text_surface.get_rect(topleft=(start_x, start_y + prev_line_index * line_spacing))
+                        for offset_x, offset_y in [(-2, -2), (2, -2), (-2, 2), (2, 2)]:
+                            border_surface = font.render(prev_line, True, border_color)
+                            screen.blit(border_surface, (text_rect.x + offset_x, text_rect.y + offset_y))
+                        screen.blit(text_surface, text_rect.topleft)
 
                     # Disegna la riga corrente progressivamente
-                    draw_text(line[:i], font, text_color, start_x, y, border_color)
+                    current_text = line[:i]
+                    text_surface = font.render(current_text, True, text_color)
+                    text_rect = text_surface.get_rect(topleft=(start_x, y))
+                    for offset_x, offset_y in [(-2, -2), (2, -2), (-2, 2), (2, 2)]:
+                        border_surface = font.render(current_text, True, border_color)
+                        screen.blit(border_surface, (text_rect.x + offset_x, text_rect.y + offset_y))
+                    screen.blit(text_surface, text_rect.topleft)
+
                     pygame.display.update()
                     pygame.time.wait(50)
 
-            pygame.time.wait(3000)  # Mantieni la scena visibile per altri 3 secondi
+                if skip:
+                    break
+
+            if not skip:
+                pygame.time.wait(3000)  # Mantieni la scena visibile per altri 3 secondi
 
             jonny_x, jonny_y = 100, 400  # Riposiziona Jonny
             current_background = 10 
@@ -1927,7 +2116,7 @@ while running:
             pirana["y"] = 50 + (2 * (pirana["t"] ** 2))
 
             if pirana["y"] >= 650 or pirana["x"] <= -50:
-                pirana.update({"x": random.randint(850, 950), "y": 50, "jumping": False, "jump_timer": current_time + random.randint(1000, 2000)})
+                pirana.update({"x": random.randint(850, 950), "y": 50, "jumping": False, "jump_timer": current_time + random.randint(1000, 2000), "t": 0})
 
         screen.blit(mostro_pirana2_image, (pirana["x"], pirana["y"]))
 
@@ -2425,6 +2614,143 @@ while running:
 
             # Draw the appropriate nuvola image
             screen.blit(nuvola_tuono_image if nuvola["collided"] else nuvola_image, (nuvola["x"], nuvola["y"]))
+        
+    if current_background == 21:
+        NUVOLA_WIDTH, NUVOLA_HEIGHT = 180, 140
+        DANNO_COOLDOWN = 1000
+        jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
+
+        # Handle clouds
+        for nuvola in nuvola_list:
+            nuvola_rect = pygame.Rect(nuvola["x"], nuvola["y"], NUVOLA_WIDTH, NUVOLA_HEIGHT)
+            nuvola.setdefault("last_hit", 0)
+            if nuvola_rect.colliderect(jonny_rect):
+                now = pygame.time.get_ticks()
+                if not nuvola.get("collided", False) or now - nuvola["last_hit"] >= DANNO_COOLDOWN:
+                    nuvola["collided"] = True
+                    nuvola["last_hit"] = now
+                    life -= 3
+                    if life <= 0:
+                        game_over()
+            screen.blit(nuvola_tuono_image if nuvola.get("collided", False) else nuvola_image, (nuvola["x"], nuvola["y"]))
+
+        # Initialize monster condor attributes if not already set
+        mostro_condor_data.setdefault("speed", 3)
+        mostro_condor_data.setdefault("attack_cooldown", 1000)
+        mostro_condor_data.setdefault("health", 100)
+
+        if mostro_condor_data["alive"]:
+            dx = jonny_x - mostro_condor_data["x"]
+            dy = jonny_y - mostro_condor_data["y"]
+            distance = math.sqrt(dx**2 + dy**2)
+            attack_range = 100
+
+            if distance > attack_range:
+                # Chase mode
+                direction_x = dx / distance
+                direction_y = dy / distance
+                mostro_condor_data["x"] += direction_x * mostro_condor_data["speed"]
+                mostro_condor_data["y"] += direction_y * mostro_condor_data["speed"]
+                mostro_condor_data["attacking"] = False
+
+                # Update normal animation
+                mostro_condor_data["frame_counter"] += 1
+                if mostro_condor_data["frame_counter"] >= mostro_condor_data["frame_delay"]:
+                    mostro_condor_data["frame_counter"] = 0
+                    mostro_condor_data["frame_index"] = (mostro_condor_data["frame_index"] + 1) % len(mostro_condor_frames)
+                current_mostro_condor = mostro_condor_frames[mostro_condor_data["frame_index"]]
+            else:
+                # Attack mode
+                mostro_condor_data["attacking"] = True
+                current_mostro_condor = mostro_condor_attack_image
+                current_time = pygame.time.get_ticks()
+                if current_time - mostro_condor_data.get("last_attack", 0) > mostro_condor_data["attack_cooldown"]:
+                    life -= 10
+                    mostro_condor_data["last_attack"] = current_time
+
+            # Handle collision with Jonny's bullets
+            mostro_condor_rect = pygame.Rect(
+                mostro_condor_data["x"], mostro_condor_data["y"], 180, 182
+            )
+            for bullet in bullets[:]:
+                bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
+                if bullet_rect.colliderect(mostro_condor_rect):
+                    mostro_condor_data["health"] -= 2  # Reduced damage to 2
+                    bullets.remove(bullet)
+
+            # Check if the monster is defeated
+            if mostro_condor_data["health"] <= 0:
+                mostro_condor_data["alive"] = False
+
+            # Draw the monster
+            screen.blit(current_mostro_condor, (mostro_condor_data["x"], mostro_condor_data["y"]))
+
+            # Draw the health bar above the monster
+            health_bar_width = 100
+            health_bar_height = 10
+            health_percentage = mostro_condor_data["health"] / 100
+            current_health_width = int(health_bar_width * health_percentage)
+            health_bar_x = mostro_condor_data["x"] + 40
+            health_bar_y = mostro_condor_data["y"] - 20
+
+            pygame.draw.rect(screen, (255, 0, 0), (health_bar_x, health_bar_y, health_bar_width, health_bar_height))  # Red background
+            pygame.draw.rect(screen, (0, 255, 0), (health_bar_x, health_bar_y, current_health_width, health_bar_height))  # Green health
+
+    if current_background == 21 and jonny_x > WINDOW_WIDTH - 100:
+        scena13_image = load_image(os.path.join(BACKGROUND_PATH, "Scena13.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
+        screen.blit(scena13_image, (0, 0))
+        pygame.display.update()
+
+        # Testo narrativo a scorrimento verticale
+        narrative_text = [
+            "Through floating isles, Jonny flies,",
+            "Chasing the light into the skies.",
+            "A beacon glows, a path so bright,",
+            "Guiding his journey into the light."
+        ]
+        font = pygame.font.Font(None, 50)  # Font per il testo
+        text_color = (0, 255, 0)  # Colore del testo (verde)
+        border_color = (0, 0, 0)  # Colore del bordo (nero)
+        text_y = WINDOW_HEIGHT  # Il testo inizia fuori dallo schermo (in basso)
+        scroll_speed = 1  # Velocità di scorrimento più lenta
+        skip = False  # Flag per sapere se l'utente vuole skippare
+
+        # Loop per il testo a scorrimento
+        while text_y > -len(narrative_text) * 50:
+            for event in pygame.event.get():
+                 if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    skip = True
+                    break
+            if skip:
+                break
+
+            screen.blit(scena13_image, (0, 0))  # Disegna lo sfondo della scena
+
+            for i, line in enumerate(narrative_text):
+                text_surface = font.render(line, True, border_color)
+                screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 - 2, text_y + i * 50 - 2))
+                screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 + 2, text_y + i * 50 - 2))
+                screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 - 2, text_y + i * 50 + 2))
+                screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 + 2, text_y + i * 50 + 2))
+                text_surface = font.render(line, True, text_color)
+                screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2, text_y + i * 50))
+
+            pygame.display.update()
+            text_y -= scroll_speed  # Scorri il testo verso l'alto
+            clock.tick(FPS)
+
+        # Trasferimento Jonny al background22
+        current_background = 22
+        jonny_x, jonny_y = 100, 400  # Posizione iniziale di Jonny nel nuovo background
+
+        # Mostra il nuovo background e Jonny con il deltaplano
+        screen.blit(background_images[current_background], (0, 0))
+        screen.blit(jonny_deltaplano_image, (jonny_x, jonny_y))
+
+    if current_background == 22:
+        boss_karu.update()
+        boss_karu.draw(screen)
+
 
             
                 
