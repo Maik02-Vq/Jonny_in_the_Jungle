@@ -227,6 +227,9 @@ freccia_karu_diagonale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_
 freccia_karu_verticale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_verticale_Karu.png"), (28, 135))
 tesoro6_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro6.png"), (80, 80))
 tesoro7_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro7.png"), (80, 80))
+tesoro8_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro8.png"), (100, 100))
+tesoro9_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro9.png"), (100, 100))
+tesoro10_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro10.png"), (120, 120))
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -285,6 +288,19 @@ treasure7_x = random.randint(300, 500)
 treasure7_y = -100
 treasure7_dx = 2
 treasure7_direction = 1
+treasures8 = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 20}]
+treasure8_falling = False
+treasure8_x = random.randint(300, 500)
+treasure8_y = -100
+treasure8_dx = 2
+treasure8_direction = 1
+treasures9 = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 20}]
+treasure9_falling = False
+treasure9_x = random.randint(300, 500)
+treasure9_y = -100
+treasure9_dx = 2
+treasure9_direction = 1
+treasures10 = [{"x": 400, "y": 300, "collected": False, "background": 22}]
 
 # Nemici e NPC
 snake = {"x": 600, "y": 400, "direction": -1}
@@ -2729,29 +2745,56 @@ while running:
                 score += 150
 
     if current_background == 20:
-
         NUVOLA_WIDTH, NUVOLA_HEIGHT = 180, 140
         DANNO_COOLDOWN = 1000
         jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
 
+        # Gestione collisione e animazione nuvole
         for nuvola in nuvola_list:
             nuvola_rect = pygame.Rect(nuvola["x"], nuvola["y"], NUVOLA_WIDTH, NUVOLA_HEIGHT)
-
-            # Initialize last_hit if not present
             nuvola.setdefault("last_hit", 0)
-
-            # Handle collision and damage
             if nuvola_rect.colliderect(jonny_rect):
                 now = pygame.time.get_ticks()
-                if not nuvola["collided"] or now - nuvola["last_hit"] >= DANNO_COOLDOWN:
+                if not nuvola.get("collided", False) or now - nuvola["last_hit"] >= DANNO_COOLDOWN:
                     nuvola["collided"] = True
                     nuvola["last_hit"] = now
                     life -= 3
                     if life <= 0:
                         game_over()
+            screen.blit(nuvola_tuono_image if nuvola.get("collided", False) else nuvola_image, (nuvola["x"], nuvola["y"]))
 
-            # Draw the appropriate nuvola image
-            screen.blit(nuvola_tuono_image if nuvola["collided"] else nuvola_image, (nuvola["x"], nuvola["y"]))
+        # Se tutte le nuvole sono diventate tuono, attiva la caduta della piuma
+        if all(nuvola.get("collided", False) for nuvola in nuvola_list):
+            if not treasure8_falling and not getattr(treasures8[0], "collected", False):
+                treasure8_falling = True
+                treasure8_x = random.randint(300, 500)
+                treasure8_y = -100
+                treasure8_direction = 1 if random.random() < 0.5 else -1
+
+        # Gestione caduta piuma (tesoro8)
+        if treasure8_falling and not treasures8[0]["collected"]:
+            treasure8_y += 3
+            treasure8_x += treasure8_dx * treasure8_direction
+            if treasure8_x < 300 or treasure8_x > 500:
+                treasure8_direction *= -1
+            screen.blit(tesoro8_image, (treasure8_x, treasure8_y))
+            # Jonny può raccogliere la piuma anche mentre cade
+            if abs(jonny_x - treasure8_x) < 50 and abs(jonny_y - treasure8_y) < 50:
+                treasures8[0]["collected"] = True
+                score += 150
+                treasure8_falling = False
+            elif treasure8_y >= 400:
+                treasure8_y = 400
+                treasure8_falling = False
+                treasures8[0]["x"] = treasure8_x
+                treasures8[0]["y"] = treasure8_y
+
+        # Disegna e gestisci la raccolta solo se la piuma è ferma a terra e non è stata raccolta
+        if not treasure8_falling and not treasures8[0]["collected"] and all(nuvola.get("collided", False) for nuvola in nuvola_list):
+            screen.blit(tesoro8_image, (treasures8[0]["x"], treasures8[0]["y"]))
+            if abs(jonny_x - treasures8[0]["x"]) < 50 and abs(jonny_y - treasures8[0]["y"]) < 50:
+                treasures8[0]["collected"] = True
+                score += 150
         
     if current_background == 21:
         NUVOLA_WIDTH, NUVOLA_HEIGHT = 180, 140
@@ -2834,6 +2877,40 @@ while running:
             pygame.draw.rect(screen, (255, 0, 0), (health_bar_x, health_bar_y, health_bar_width, health_bar_height))  # Red background
             pygame.draw.rect(screen, (0, 255, 0), (health_bar_x, health_bar_y, current_health_width, health_bar_height))  # Green health
 
+        # --- TESORO 9: Caduta solo dopo la sconfitta del mostro condor ---
+        # Attiva la caduta solo la prima volta dopo la sconfitta
+        if not mostro_condor_data["alive"]:
+            if not treasure9_falling and not treasures9[0]["collected"] and treasure9_y == -100:
+                treasure9_falling = True
+                treasure9_x = random.randint(300, 500)
+                treasure9_y = -100
+                treasure9_direction = 1 if random.random() < 0.5 else -1
+
+        # Gestione caduta tesoro9 (come piuma)
+        if treasure9_falling and not treasures9[0]["collected"]:
+            treasure9_y += 3
+            treasure9_x += treasure9_dx * treasure9_direction
+            if treasure9_x < 300 or treasure9_x > 500:
+                treasure9_direction *= -1
+            screen.blit(tesoro9_image, (treasure9_x, treasure9_y))
+            # Jonny può raccogliere il tesoro anche mentre cade
+            if abs(jonny_x - treasure9_x) < 50 and abs(jonny_y - treasure9_y) < 50:
+                treasures9[0]["collected"] = True
+                score += 150
+                treasure9_falling = False
+            elif treasure9_y >= 400:
+                treasure9_y = 400
+                treasure9_falling = False
+                treasures9[0]["x"] = treasure9_x
+                treasures9[0]["y"] = treasure9_y
+
+        # Disegna e gestisci la raccolta solo se il tesoro è fermo a terra e non è stato raccolto
+        if not treasure9_falling and not treasures9[0]["collected"] and not mostro_condor_data["alive"]:
+            screen.blit(tesoro9_image, (treasures9[0]["x"], treasures9[0]["y"]))
+            if abs(jonny_x - treasures9[0]["x"]) < 50 and abs(jonny_y - treasures9[0]["y"]) < 50:
+                treasures9[0]["collected"] = True
+                score += 150
+
     if current_background == 21 and jonny_x > WINDOW_WIDTH - 100:
         scena13_image = load_image(os.path.join(BACKGROUND_PATH, "Scena13.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
         screen.blit(scena13_image, (0, 0))
@@ -2841,10 +2918,10 @@ while running:
 
         # Testo narrativo a scorrimento verticale
         narrative_text = [
-            "Through floating isles, Jonny flies,",
-            "Chasing the light into the skies.",
-            "A beacon glows, a path so bright,",
-            "Guiding his journey into the light."
+            "Through skies he soars, bold heart in view,",
+            "Past sacred feathers, bright and true.",
+            "Karu awaits where shadows fight,",
+            "Yet still he seeks the sacred light."
         ]
         font = pygame.font.Font(None, 50)  # Font per il testo
         text_color = (0, 255, 0)  # Colore del testo (verde)
@@ -2886,8 +2963,62 @@ while running:
         screen.blit(jonny_deltaplano_image, (jonny_x, jonny_y))
 
     if current_background == 22:
-        boss_karu.update()
-        boss_karu.draw(screen)
+        # Gestione stato finale del boss Karu
+        if not hasattr(boss_karu, "defeated"):
+            boss_karu.defeated = False
+            boss_karu.defeat_time = 0
+            boss_karu.fade_alpha = 255
+            boss_karu.fading = False
+            boss_karu.treasure_spawned = False
+
+        if boss_karu.life <= 0 and not boss_karu.defeated:
+            boss_karu.defeated = True
+            boss_karu.defeat_time = pygame.time.get_ticks()
+            boss_karu.fading = False
+            boss_karu.fade_alpha = 255
+
+        if boss_karu.defeated:
+            # Blocca lo stato su idle, nessun attacco
+            boss_karu.state = "idle"
+            boss_karu.can_be_hit = False
+            # Dopo 2 secondi inizia il fade out
+            elapsed = pygame.time.get_ticks() - boss_karu.defeat_time
+            if elapsed < 2000:
+                # Mostra solo animazione idle
+                boss_karu.draw(screen)
+            elif not boss_karu.fading:
+                boss_karu.fading = True
+                boss_karu.fade_alpha = 255
+                boss_karu.fade_start = pygame.time.get_ticks()
+            elif boss_karu.fading and boss_karu.fade_alpha > 0:
+                # Effetto fade out
+                fade_elapsed = pygame.time.get_ticks() - boss_karu.fade_start
+                boss_karu.fade_alpha = max(0, 255 - int((fade_elapsed / 1000) * 255))
+                img = boss_karu.idle_images[boss_karu.current_frame].copy()
+                img.set_alpha(boss_karu.fade_alpha)
+                screen.blit(img, (boss_karu.x, boss_karu.y))
+                # Non disegnare frecce
+            else:
+                # Dopo il fade, mostra il tesoro finale
+                if not boss_karu.treasure_spawned:
+                    boss_karu.treasure_spawned = True
+                    boss_karu.treasure_x = boss_karu.x + 10
+                    boss_karu.treasure_y = boss_karu.y + 40
+                    treasures10[0]["x"] = boss_karu.treasure_x
+                    treasures10[0]["y"] = boss_karu.treasure_y
+                    treasures10[0]["collected"] = False
+        else:
+            boss_karu.update()
+            boss_karu.draw(screen)
+
+        # Disegna il tesoro finale se spawnato e non raccolto
+        if getattr(boss_karu, "treasure_spawned", False) and not treasures10[0]["collected"]:
+            screen.blit(tesoro10_image, (treasures10[0]["x"], treasures10[0]["y"]))
+            jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
+            treasure_rect = pygame.Rect(treasures10[0]["x"], treasures10[0]["y"], 120, 120)
+            if jonny_rect.colliderect(treasure_rect):
+                treasures10[0]["collected"] = True
+                score += 100
 
 
             
