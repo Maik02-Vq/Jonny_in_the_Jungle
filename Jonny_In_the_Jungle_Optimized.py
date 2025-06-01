@@ -225,6 +225,8 @@ karu_aimup_release_image = load_image(os.path.join(CHARACTER_PATH, "Karu_aim_up_
 freccia_karu_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_Karu.png"), (90, 22))
 freccia_karu_diagonale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_diagonale_Karu.png"), (70, 40))
 freccia_karu_verticale_image = load_image(os.path.join(CHARACTER_PATH, "Freccia_verticale_Karu.png"), (28, 135))
+tesoro6_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro6.png"), (80, 80))
+tesoro7_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro7.png"), (80, 80))
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -271,6 +273,18 @@ treasures1 = [{"x": x, "y": 150, "collected": False, "background": 3} for x in [
 treasures2 = [{"x": 200, "y": 400, "collected": False, "background": 5}]
 treasures3 = [{"x": x, "y": 200, "collected": False, "background": 6} for x in [150, 550]]
 treasures4 = [{"x": 400, "y": 300, "collected": False, "background": 7}]
+treasures6 = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 18}]
+treasure6_falling = False  # Diventa True solo quando il falco viene eliminato
+treasure6_x = random.randint(300, 500)  # verrà impostato alla posizione del falco quando serve
+treasure6_y = -100  # parte fuori dallo schermo
+treasure6_dx = 2    # velocità orizzontale per effetto piuma
+treasure6_direction = 1  # 1=destra, -1=sinistra
+treasures7 = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 19}]
+treasure7_falling = False
+treasure7_x = random.randint(300, 500)
+treasure7_y = -100
+treasure7_dx = 2
+treasure7_direction = 1
 
 # Nemici e NPC
 snake = {"x": 600, "y": 400, "direction": -1}
@@ -596,10 +610,8 @@ mostro_volante_alive = True
 
 while running:
     for event in pygame.event.get():
-        if event.type == pygame.USEREVENT:  # Cambia traccia quando finisce
-            current_track = (current_track + 1) % len(music_tracks)
-            pygame.mixer.music.load(music_tracks[current_track])
-            pygame.mixer.music.play()
+        if event.type == pygame.USEREVENT:  # Loop traccia se finisce
+            pygame.mixer.music.play(loops=-1)
 
     keys = pygame.key.get_pressed()
 
@@ -2585,16 +2597,53 @@ while running:
         current_falco_image = falco1_image if falco_data["frame_index"] == 0 else falco2_image
         screen.blit(current_falco_image, (falco_data["x"], falco_data["y"]))
 
-        # Controlla collisione con i proiettili
+        # Controlla collisione con i proiettili SOLO per eliminare il falco (non il tesoro)
         falco_rect = pygame.Rect(falco_data["x"], falco_data["y"], 140, 142)
         for bullet in bullets[:]:
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
             if bullet_rect.colliderect(falco_rect):
                 falco_data["alive"] = False
+                treasure6_falling = True
+                treasure6_x = falco_data["x"] + 40  # Fai scendere il tesoro dalla posizione del falco
+                treasure6_y = -100
+                treasure6_direction = 1 if random.random() < 0.5 else -1
                 bullets.remove(bullet)
                 break
 
-    if current_background in [19, 20]:
+    # Fai scendere il tesoro solo dopo la morte del falco
+    if current_background == 18:
+        # Disegna il tesoro solo se il falco è stato eliminato
+        if not falco_data["alive"]:
+            if treasure6_falling and not treasures6[0]["collected"]:
+                # Movimento piuma: scende e oscilla orizzontalmente
+                treasure6_y += 3
+                treasure6_x += treasure6_dx * treasure6_direction
+                # Cambia direzione ogni tot pixel per effetto piuma
+                if treasure6_x < 300 or treasure6_x > 500:
+                    treasure6_direction *= -1
+                screen.blit(tesoro6_image, (treasure6_x, treasure6_y))
+                # Jonny può raccogliere il tesoro anche mentre cade
+                if abs(jonny_x - treasure6_x) < 50 and abs(jonny_y - treasure6_y) < 50:
+                    treasures6[0]["collected"] = True
+                    score += 150
+                    treasure6_falling = False
+                # Quando arriva a terra, si ferma
+                elif treasure6_y >= 400:
+                    treasure6_y = 400
+                    treasure6_falling = False
+                    treasures6[0]["x"] = treasure6_x
+                    treasures6[0]["y"] = treasure6_y
+            # Disegna e gestisci la raccolta solo se il tesoro è fermo a terra
+            if not treasure6_falling and not treasures6[0]["collected"]:
+                screen.blit(tesoro6_image, (treasures6[0]["x"], treasures6[0]["y"]))
+                if abs(jonny_x - treasures6[0]["x"]) < 50 and abs(jonny_y - treasures6[0]["y"]) < 50:
+                    treasures6[0]["collected"] = True
+                    score += 150
+
+    # --- CONDOR FIGHT (background 19) ---
+    if current_background == 19:
+        all_condors_defeated = all(not condor["alive"] for condor in condor_list)
+
         for condor in condor_list:
             if not condor["alive"]:
                 continue
@@ -2603,7 +2652,7 @@ while running:
             condor["frame_counter"] += 1
             if condor["frame_counter"] >= condor["frame_delay"]:
                 condor["frame_counter"] = 0
-                condor["frame_index"] = 1 - condor["frame_index"]  # Alterna tra 0 e 1
+                condor["frame_index"] = 1 - condor["frame_index"]
 
             condor_image = condor1_image if condor["frame_index"] == 0 else condor2_image
 
@@ -2612,7 +2661,7 @@ while running:
                 condor["x"] += condor["direction"] * condor["speed"]
                 condor["y"] += condor["dy"]
                 if not (50 <= condor["y"] <= WINDOW_HEIGHT - 142 - 50):
-                    condor["dy"] *= -1  # Inverte direzione verticale
+                    condor["dy"] *= -1
                 if condor["x"] < -150:
                     condor.update({
                         "x": random.randint(WINDOW_WIDTH + 50, WINDOW_WIDTH + 150),
@@ -2639,7 +2688,45 @@ while running:
                     game_over()
 
             # Collisione con i proiettili
-            bullets = [bullet for bullet in bullets if not pygame.Rect(bullet["x"], bullet["y"], 5, 5).colliderect(condor_rect) or not condor.update({"alive": False})]
+            for bullet in bullets[:]:
+                bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
+                if bullet_rect.colliderect(condor_rect):
+                    condor["alive"] = False
+                    bullets.remove(bullet)
+
+        # Mostra il tesoro solo dopo che tutti i condor sono sconfitti
+        if all(not condor["alive"] for condor in condor_list):
+            # Attiva la caduta solo la prima volta
+            if not treasure7_falling and not treasures7[0]["collected"] and treasure7_y == -100:
+                treasure7_falling = True
+                treasure7_x = random.randint(300, 500)
+                treasure7_y = -100
+                treasure7_direction = 1 if random.random() < 0.5 else -1
+
+        # Gestione caduta tesoro7 (come piuma)
+        if treasure7_falling and not treasures7[0]["collected"]:
+            treasure7_y += 3
+            treasure7_x += treasure7_dx * treasure7_direction
+            if treasure7_x < 300 or treasure7_x > 500:
+                treasure7_direction *= -1
+            screen.blit(tesoro7_image, (treasure7_x, treasure7_y))
+            # Jonny può raccogliere il tesoro anche mentre cade
+            if abs(jonny_x - treasure7_x) < 50 and abs(jonny_y - treasure7_y) < 50:
+                treasures7[0]["collected"] = True
+                score += 150
+                treasure7_falling = False
+            elif treasure7_y >= 400:
+                treasure7_y = 400
+                treasure7_falling = False
+                treasures7[0]["x"] = treasure7_x
+                treasures7[0]["y"] = treasure7_y
+
+        # Disegna e gestisci la raccolta solo se il tesoro è fermo a terra e non è stato raccolto
+        if not treasure7_falling and not treasures7[0]["collected"] and all(not condor["alive"] for condor in condor_list):
+            screen.blit(tesoro7_image, (treasures7[0]["x"], treasures7[0]["y"]))
+            if abs(jonny_x - treasures7[0]["x"]) < 50 and abs(jonny_y - treasures7[0]["y"]) < 50:
+                treasures7[0]["collected"] = True
+                score += 150
 
     if current_background == 20:
 
