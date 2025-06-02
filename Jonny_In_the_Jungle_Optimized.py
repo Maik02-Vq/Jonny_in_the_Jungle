@@ -146,7 +146,8 @@ background_images = [
     load_image(os.path.join(BACKGROUND_PATH, "Cielo1.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 19
     load_image(os.path.join(BACKGROUND_PATH, "Cielo2.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 20
     load_image(os.path.join(BACKGROUND_PATH, "Cielo3.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 21
-    load_image(os.path.join(BACKGROUND_PATH, "Cielo4.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 22     
+    load_image(os.path.join(BACKGROUND_PATH, "Cielo4.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 22
+    load_image(os.path.join(BACKGROUND_PATH, "Ponte.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 23        
 
 ]
 cover_image = load_image(os.path.join(BACKGROUND_PATH, "Copertina.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -260,6 +261,15 @@ current_background = 0
 jonny_x, jonny_y = 100, 400
 velocity, jump_count, score, life = 3, 15, 0, 100
 is_jumping, snake_alive, running = False, True, True
+showing_light_portal = False
+portal_radius = 0
+portal_max_radius = 400
+portal_center = (WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 + 50)
+jonny_portal_x = 0
+jonny_portal_y = 0
+jonny_portal_scale = 1.0
+jonny_being_teleported = False
+portal_start_time = 0
 
 # Animazione
 frame_index, frame_delay, frame_counter = 0, 10, 0
@@ -3020,7 +3030,95 @@ while running:
                 treasures10[0]["collected"] = True
                 score += 100
 
+                # Mostra la scena 14 con scritta a scorrimento dopo aver raccolto la piuma sacra
+                scena14_image = load_image(os.path.join(BACKGROUND_PATH, "Scena14.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
+                screen.blit(scena14_image, (0, 0))
+                pygame.display.update()
 
+                # Testo a scorrimento (puoi cambiarlo)
+                font = pygame.font.Font(None, 50)
+                text_color = (255, 255, 0)
+                border_color = (0, 0, 0)
+                scroll_text = [
+                    "With the Sacred Feather in hand,",
+                    "Jonny feels the power of the sun return.",
+                    "A new dawn rises over the jungle.",
+                    "But new adventures await beyond the light..."
+                ]
+                text_y = WINDOW_HEIGHT
+                scroll_speed = 1
+                skip = False
+
+                while text_y > -len(scroll_text) * 60:
+                    for event in pygame.event.get():
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                            skip = True
+                            break
+                    if skip:
+                        break
+
+                    screen.blit(scena14_image, (0, 0))
+                    for i, line in enumerate(scroll_text):
+                        text_surface = font.render(line, True, border_color)
+                        screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 - 2, text_y + i * 60 - 2))
+                        screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 + 2, text_y + i * 60 + 2))
+                        text_surface = font.render(line, True, text_color)
+                        screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2, text_y + i * 60))
+                    pygame.display.update()
+                    text_y -= scroll_speed
+                    clock.tick(60)
+
+                # Attiva il portale di luce DOPO il testo a scorrimento
+                showing_light_portal = True
+                portal_radius = 0
+                jonny_portal_x = jonny_x
+                jonny_portal_y = jonny_y
+                jonny_portal_scale = 1.0
+                jonny_being_teleported = True
+                portal_start_time = pygame.time.get_ticks()
+
+        # --- GESTIONE PORTALE DI LUCE (fuori dal ciclo del testo) ---
+        if showing_light_portal:
+            # Espandi il portale
+            portal_radius += 4
+            if portal_radius > portal_max_radius:
+                portal_radius = portal_max_radius
+
+            # Effetto risucchio: Jonny si muove verso il centro e si rimpicciolisce
+            dx = portal_center[0] - jonny_portal_x
+            dy = portal_center[1] - jonny_portal_y
+            dist = max(1, (dx**2 + dy**2) ** 0.5)
+            if dist > 5:
+                jonny_portal_x += dx / dist * 4  # Riduci la velocità di risucchio
+                jonny_portal_y += dy / dist * 4
+                jonny_portal_scale = max(0.2, jonny_portal_scale - 0.008)  # Riduci la velocità di rimpicciolimento
+            else:
+                jonny_portal_scale = max(0.1, jonny_portal_scale - 0.02)
+
+            # Disegna il background e il portale
+            screen.blit(background_images[22], (0, 0))
+            # Cerchio di luce (bianco/giallo)
+            portal_surface = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+            pygame.draw.circle(portal_surface, (255, 255, 180, 180), portal_center, portal_radius)
+            screen.blit(portal_surface, (0, 0))
+
+            # Disegna Jonny rimpicciolito che viene risucchiato
+            jonny_img_scaled = pygame.transform.scale(
+                jonny_fermo,
+                (int(80 * jonny_portal_scale), int(100 * jonny_portal_scale))
+            )
+            screen.blit(jonny_img_scaled, (int(jonny_portal_x), int(jonny_portal_y)))
+
+            pygame.display.update()
+            clock.tick(60)
+
+            # Quando Jonny è "sparito", cambia background
+            if jonny_portal_scale <= 0.12:
+                pygame.time.delay(800)
+                current_background = 23
+                jonny_x, jonny_y = 100, 320
+                showing_light_portal = False
+                jonny_being_teleported = False
             
                 
 
