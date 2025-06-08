@@ -278,6 +278,28 @@ frame_index, frame_delay, frame_counter = 0, 10, 0
 bullets, rocks = [], []
 bullet_velocity = 7
 
+# --- Testo scorrevole per i credits (da mostrare solo nel background 0) ---
+scroll_text = "echo_maik games presents: Jonny in the Jungle"
+scroll_font = pygame.font.Font(None, 32)
+scroll_color = (255, 255, 0)  # Giallo
+scroll_border_color = (0, 0, 0)  # Nero per il bordo
+scroll_speed = 2
+scroll_x = WINDOW_WIDTH  # Inizia fuori dallo schermo a destra
+
+def draw_scrolling_text():
+    global scroll_x
+    if current_background == 0:
+        text_surface = scroll_font.render(scroll_text, True, scroll_color)
+        border_surface = scroll_font.render(scroll_text, True, scroll_border_color)
+        y = WINDOW_HEIGHT - 40
+        # Bordo nero per maggiore visibilità
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            screen.blit(border_surface, (scroll_x + dx, y + dy))
+        screen.blit(text_surface, (scroll_x, y))
+        scroll_x -= scroll_speed
+        if scroll_x < -text_surface.get_width():
+            scroll_x = WINDOW_WIDTH
+
 # Oggetti di gioco
 bushes = [{"x": x, "y": 400, "cut": False} for x in [250, 400]]
 treasures = [{"x": x, "y": y, "collected": False, "background": 0} for x, y in [(300, 150), (500, 200), (700, 250)]]
@@ -558,7 +580,19 @@ def show_start_screen():
             if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:  # Premi INVIO per iniziare
                 return  # Esci dalla funzione e avvia il gioco
         screen.blit(cover_image, (0, 0))
-        draw_text("Press ENTER to start", font, (255, 255, 255), WINDOW_WIDTH // 2 - 250, WINDOW_HEIGHT - 100)
+        # Scritta arancione con bordo rosso
+        text = "Press ENTER to start"
+        text_color = (255, 140, 0)  # Arancione
+        border_color = (200, 0, 0)  # Rosso
+        x = WINDOW_WIDTH // 2 - 250
+        y = WINDOW_HEIGHT - 100
+        # Disegna bordo
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            border_surface = font.render(text, True, border_color)
+            screen.blit(border_surface, (x + dx, y + dy))
+        # Disegna testo principale
+        text_surface = font.render(text, True, text_color)
+        screen.blit(text_surface, (x, y))
         pygame.display.update()
         clock.tick(30)
 
@@ -581,7 +615,7 @@ def show_intro_scene():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                 return  # Interrompi lo scorrimento e inizia il gioco
 
         screen.blit(scena1_image, (0, 0))  # Disegna l'immagine di sfondo
@@ -1030,7 +1064,7 @@ while running:
                 displayed_text = ""  # Testo progressivo
                 for char in line:
                     for event in pygame.event.get():
-                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             skip = True
                             break
                     if skip:
@@ -1050,8 +1084,12 @@ while running:
     if current_background != 2:  # Escludi il terzo background
         if is_on_canoa:
             current_image = jonny_rema
+            # Blocca il salto quando Jonny è sulla canoa
+            is_jumping = False
         elif current_background in [18, 19, 20, 21, 22]:
             current_image = jonny_deltaplano_image
+            # Blocca il salto quando Jonny è sul deltaplano
+            is_jumping = False
 
             # Movimento del deltaplano
             if keys[pygame.K_LEFT]:
@@ -1076,14 +1114,14 @@ while running:
             # Gestione animazioni di Jonny
             if is_jumping:
                 current_image = jonny_salta
+            elif keys[pygame.K_a]:
+                current_image = jonny_spara
             elif keys[pygame.K_LEFT] or keys[pygame.K_RIGHT]:
                 frame_counter += 1
                 if frame_counter >= frame_delay:
                     frame_counter = 0
                     frame_index = (frame_index + 1) % len(jonny_cammina_frames)
                 current_image = jonny_cammina_frames[frame_index]
-            elif keys[pygame.K_a]:
-                current_image = jonny_spara
             elif keys[pygame.K_s]:
                 current_image = jonny_frusta
             else:
@@ -1175,7 +1213,7 @@ while running:
 
                 while y > -len(narration_lines) * line_spacing:
                     for event in pygame.event.get():
-                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             y = -len(narration_lines) * line_spacing
                     screen.blit(scena4_image, (0, 0))  # Ridisegna l'immagine di sfondo
                     for i, line in enumerate(narration_lines):
@@ -1326,7 +1364,7 @@ while running:
             skip = False  # Flag per sapere se l'utente vuole skippare
             while y > -len(narration_lines) * 40:
                 for event in pygame.event.get():
-                    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
                 if skip:
@@ -1456,6 +1494,9 @@ while running:
         legenda_x = WINDOW_WIDTH - legenda_width - 20
         legenda_y = 20
         screen.blit(legenda_image, (legenda_x, legenda_y))      
+
+        # Disegna il testo scorrevole dei credits
+        draw_scrolling_text()
 
     for bullet in bullets[:]:
         bullet["x"] += bullet_velocity  # Sposta il proiettile verso destra
@@ -1614,6 +1655,10 @@ while running:
     pygame.draw.rect(screen, (255, 0, 0), (10, 10, 200, 20))  # Red background for life bar
     pygame.draw.rect(screen, (0, 255, 0), (10, 10, max(0, life * 2), 20))  # Green life bar
     font = pygame.font.Font(None, 36)
+    # Draw "Jonny" inside the life bar (centered, white)
+    jonny_text = font.render("Jonny", True, (255, 255, 255))
+    jonny_text_rect = jonny_text.get_rect(center=(10 + 100, 10 + 10))
+    screen.blit(jonny_text, jonny_text_rect)
     # Draw "Score" with light green and black border for better visibility
     score_text = f"Score: {score}"
     text_color = (0, 255, 0)  # Light green
@@ -1909,7 +1954,7 @@ while running:
                 y = start_y + line_index * line_spacing
                 for i in range(1, len(line) + 1):
                     for event in pygame.event.get():
-                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             skip = True
                             break
                     if skip:
@@ -2075,7 +2120,7 @@ while running:
                         displayed_text = ""
                         for char in line:
                             for event in pygame.event.get():
-                                if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                                if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                                     skip = True
                                     break
                             if skip:
@@ -2344,7 +2389,7 @@ while running:
 
             while pygame.time.get_ticks() - text_start_time < scene_duration:
                 for event in pygame.event.get():
-                    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
 
@@ -2425,7 +2470,7 @@ while running:
                     if event.type == pygame.QUIT:
                         pygame.quit()
                         sys.exit()
-                    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
 
@@ -2451,7 +2496,8 @@ while running:
             scena_mostrata = True
 
             current_background = 17
-            jonny_x, jonny_y = 400, 330
+            jonny_x = 400
+            jonny_y = 330  # Reset Jonny's y-position so he doesn't land lower after the scene
             mostro_attacco_start_time = pygame.time.get_ticks()
             mostro_volante_attivo = True  # Attiva l'attacco del mostro  
 
@@ -2546,7 +2592,7 @@ while running:
 
             while pygame.time.get_ticks() - start_time < scroll_duration:
                 for event in pygame.event.get():
-                    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
 
@@ -2973,7 +3019,7 @@ while running:
         # Loop per il testo a scorrimento
         while text_y > -len(narrative_text) * 50:
             for event in pygame.event.get():
-                 if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                 if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                     skip = True
                     break
             if skip:
@@ -3081,7 +3127,7 @@ while running:
 
                 while text_y > -len(scroll_text) * 60:
                     for event in pygame.event.get():
-                        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             skip = True
                             break
                     if skip:
