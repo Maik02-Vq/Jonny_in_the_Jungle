@@ -106,8 +106,7 @@ def game_over():
     draw_text("GAME OVER", font, (255, 0, 0), WINDOW_WIDTH // 2 - 150, WINDOW_HEIGHT // 2 - 50)
     pygame.display.update()
     pygame.time.wait(3000)
-    pygame.quit()
-    sys.exit()
+    restart_game()
 
 def restart_game():
     """Resets the game state to its initial values."""
@@ -231,6 +230,7 @@ tesoro7_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro7.png"), (80, 80
 tesoro8_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro8.png"), (100, 100))
 tesoro9_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro9.png"), (100, 100))
 tesoro10_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro10.png"), (120, 120))
+legenda_image = load_image(os.path.join(BACKGROUND_PATH, "legenda.png"), (180, 120))
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -679,13 +679,16 @@ while running:
         screen.blit(nemico_spara, (nemico["x"], nemico["y"]))
         draw_speech_bubble("These diamonds are mine!", nemico["x"], nemico["y"], pygame.font.Font(None, 27))
 
-        # Spara ogni 2 secondi circa
-        if pygame.time.get_ticks() % 2000 < 100:
+        # Spara ogni 2 secondi circa (solo se non ha già sparato di recente)
+        if "nemico_last_shot" not in nemico or pygame.time.get_ticks() - nemico.get("nemico_last_shot", 0) > 2000:
+            # Fai partire il proiettile leggermente più in alto (altezza petto)
             nemico["bullets"].append({"x": nemico["x"], "y": nemico["y"] + 30})
+            nemico["nemico_last_shot"] = pygame.time.get_ticks()
 
         jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
         for bullet in nemico["bullets"][:]:
             bullet["x"] += nemico_bullet_velocity
+            # Disegna il proiettile solo come sprite, non come rettangolo lungo
             screen.blit(enemy_bullet_image, (bullet["x"], bullet["y"]))
 
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
@@ -696,6 +699,14 @@ while running:
                     game_over()
             elif bullet["x"] < 0:  # Rimuove il proiettile se esce dallo schermo
                 nemico["bullets"].remove(bullet)
+
+        # Blocca i proiettili di Jonny dal colpire il nemico se non siamo nel background 3
+        for bullet in bullets[:]:
+            bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
+            nemico_rect = pygame.Rect(nemico["x"], nemico["y"], 80, 100)
+            if nemico_rect.colliderect(bullet_rect):
+                bullets.remove(bullet)
+                nemico["alive"] = False
 
     showing_scene5 = False
 
@@ -974,7 +985,10 @@ while running:
             jonny_y = max(150, jonny_y - 3)  # Limita il movimento verticale superiore
             current_image = jonny_sentiero_frames[frame_index]
         elif keys[pygame.K_LEFT]:  # Movimento a sinistra
-            jonny_x = max(0, jonny_x - velocity)  # Limita il movimento orizzontale sinistro
+            # Jonny può muoversi a sinistra SOLO se non è già all'estremo sinistro
+            if jonny_x > 0:
+                jonny_x = max(0, jonny_x - velocity)  # Limita il movimento orizzontale sinistro
+            # Non cambiare mai background andando a sinistra
             current_image = jonny_cammina_frames[frame_index]
         elif keys[pygame.K_RIGHT]:  # Movimento a destra
             jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)  # Limita il movimento orizzontale destro
@@ -1042,6 +1056,8 @@ while running:
             # Movimento del deltaplano
             if keys[pygame.K_LEFT]:
                 jonny_x = max(0, jonny_x - velocity)
+                # Non permettere mai di cambiare background andando a sinistra
+                # (Jonny resta bloccato al bordo sinistro)
             if keys[pygame.K_RIGHT]:
                 jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)
             if keys[pygame.K_UP]:
@@ -1097,19 +1113,17 @@ while running:
             else:
                 current_background = (current_background + 1) % len(background_images)
 
+    # Disabilita il movimento a sinistra tra i background: Jonny non può mai tornare indietro
     if keys[pygame.K_LEFT]:
         jonny_x -= velocity
         if jonny_x < 0:
-            jonny_x = WINDOW_WIDTH - 80
-            if current_background == 18:
-                jonny_x = 100
-            else:
-                current_background = (current_background - 1) % len(background_images)
+            jonny_x = 0  # Blocca Jonny al bordo sinistro, senza cambiare background
 
     if current_background == 3:  # Quando Jonny è nel background "Casa"
         if jonny_x >= WINDOW_WIDTH - 80:  # Verifica se Jonny ha raggiunto il bordo destro dello schermo
             current_background = 4  # Cambia al background "Casa1"
             jonny_x, jonny_y = 100, 400  # Posiziona Jonny all'inizio di Casa1
+
 
     if current_background == 6:
         # Disegna Jana con l'immagine appropriata
@@ -1338,6 +1352,19 @@ while running:
         current_background = 6
         jonny_x, jonny_y = 50, 400
         
+    # Reset duello_indiano1 life when Jonny enters background 4
+    if "duello_indiano1_last_bg" not in globals():
+        duello_indiano1_last_bg = None
+    if current_background == 4 and duello_indiano1_last_bg != 4:
+        duello_indiano1["life"] = 100
+        duello_indiano1["alive"] = True
+        duello_indiano1["attacking"] = False
+        duello_indiano1["frame_index"] = 0
+        duello_indiano1["frame_counter"] = 0
+        duello_indiano1_last_bg = 4
+    elif current_background != 4:
+        duello_indiano1_last_bg = current_background
+
     if current_background == 4:
         screen.blit(amico_indiano_image, (amico_indiano_data["x"], amico_indiano_data["y"]))
         duello_indiano1["x"] += duello_indiano1["direction"] * (duello_indiano1["speed"] * 2)  # Aumenta la velocità
@@ -1369,18 +1396,14 @@ while running:
                     duello_indiano1["attacking"] = False
 
             for bullet in bullets[:]:
-             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)  # Rettangolo del proiettile
-            duello_indiano1_rect = pygame.Rect(duello_indiano1["x"], duello_indiano1["y"], duello_indiano1["width"], duello_indiano1["height"])  # Rettangolo del duellante
-            if duello_indiano1["alive"] and duello_indiano1_rect.colliderect(bullet_rect):  # Collisione
-                duello_indiano1["life"] -= 20  # Riduce la vita
-                if bullet in bullets:
-                    bullets.remove(bullet)  # Rimuove il proiettile
                 bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)  # Rettangolo del proiettile
-                duello_indiano1_rect = pygame.Rect(
-                    duello_indiano1["x"], duello_indiano1["y"], duello_indiano1["width"], duello_indiano1["height"]
-                )  # Rettangolo del duellante
-                if duello_indiano1["life"] <= 0:  # Se la vita scende a 0 o meno
-                    duello_indiano1["alive"] = False
+                duello_indiano1_rect = pygame.Rect(duello_indiano1["x"], duello_indiano1["y"], duello_indiano1["width"], duello_indiano1["height"])  # Rettangolo del duellante
+                if duello_indiano1["alive"] and duello_indiano1_rect.colliderect(bullet_rect):  # Collisione
+                    duello_indiano1["life"] -= 10  # Riduce la vita
+                    if bullet in bullets:
+                        bullets.remove(bullet)  # Rimuove il proiettile
+                    if duello_indiano1["life"] <= 0:  # Se la vita scende a 0 o meno
+                        duello_indiano1["alive"] = False
 
         if abs(jonny_x - amico_indiano_data["x"]) < 100 and abs(jonny_y - amico_indiano_data["y"]) < 100:
             font = pygame.font.Font(None, 28)  # Font per il messaggio
@@ -1428,15 +1451,11 @@ while running:
                 pygame.display.update()  # Ensure the screen updates after game over
 
     if current_background == 0:
-        font = pygame.font.Font(None, 28)
-        comandi = [
-            "A = SHOOT",
-            "S = WHIP",
-            "SPACE = JUMP"
-        ]
-        for i, comando in enumerate(comandi):
-            text_surface = font.render(comando, True, (255, 255, 255))  # Testo bianco
-            screen.blit(text_surface, (WINDOW_WIDTH - 260, 65 + i * 35))  # Allinea in verticale      
+        # Mostra la legenda in alto a destra
+        legenda_width, legenda_height = 180, 120  # Modifica se vuoi una dimensione diversa
+        legenda_x = WINDOW_WIDTH - legenda_width - 20
+        legenda_y = 20
+        screen.blit(legenda_image, (legenda_x, legenda_y))      
 
     for bullet in bullets[:]:
         bullet["x"] += bullet_velocity  # Sposta il proiettile verso destra
@@ -1595,7 +1614,18 @@ while running:
     pygame.draw.rect(screen, (255, 0, 0), (10, 10, 200, 20))  # Red background for life bar
     pygame.draw.rect(screen, (0, 255, 0), (10, 10, max(0, life * 2), 20))  # Green life bar
     font = pygame.font.Font(None, 36)
-    screen.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (10, 40))  # Display score
+    # Draw "Score" with light green and black border for better visibility
+    score_text = f"Score: {score}"
+    text_color = (0, 255, 0)  # Light green
+    border_color = (0, 0, 0)  # Black
+    text_surface = font.render(score_text, True, text_color)
+    text_rect = text_surface.get_rect(topleft=(10, 40))
+    # Draw border
+    for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+        border_surface = font.render(score_text, True, border_color)
+        screen.blit(border_surface, (text_rect.x + dx, text_rect.y + dy))
+    # Draw main text
+    screen.blit(text_surface, text_rect.topleft)
 
     # Handle events
     for event in pygame.event.get():
