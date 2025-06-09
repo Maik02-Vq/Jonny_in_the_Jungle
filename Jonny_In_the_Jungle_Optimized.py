@@ -23,13 +23,19 @@ music_tracks = [
     ]
 ]
 
+jonny_shoot_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jonny_Shoot.mp3"))
+jonny_shoot_sound.set_volume(0.1)  # Riduci ulteriormente il volume per evitare saturazione
+
+jonny_treasure_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jonny_Treasure.mp3"))
+jonny_treasure_sound.set_volume(0.2)  # Regola il volume se necessario
+
 # Verifica l'esistenza delle risorse audio
 if not os.path.exists(SOUND_PATH) or not all(os.path.exists(track) for track in music_tracks):
     sys.exit("Errore: File audio mancanti.")
 
 # Configurazione audio
 pygame.mixer.music.load(music_tracks[0])
-pygame.mixer.music.play()
+pygame.mixer.music.play(loops=-1)
 pygame.mixer.music.set_volume(0.5)
 pygame.mixer.music.set_endevent(pygame.USEREVENT)
 
@@ -100,10 +106,8 @@ def pause_game():
         clock.tick(5)
 
 def game_over():
-    """Displays a 'Game Over' screen and exits the game."""
-    font = pygame.font.Font(None, 74)
-    screen.fill((0, 0, 0))
-    draw_text("GAME OVER", font, (255, 0, 0), WINDOW_WIDTH // 2 - 150, WINDOW_HEIGHT // 2 - 50)
+    """Displays a 'Game Over' image and exits the game."""
+    screen.blit(game_over_image, (0, 0))
     pygame.display.update()
     pygame.time.wait(3000)
     restart_game()
@@ -231,6 +235,10 @@ tesoro8_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro8.png"), (100, 1
 tesoro9_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro9.png"), (100, 100))
 tesoro10_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro10.png"), (120, 120))
 legenda_image = load_image(os.path.join(BACKGROUND_PATH, "legenda.png"), (180, 120))
+legenda1_image = load_image(os.path.join(BACKGROUND_PATH, "legenda1.png"), (180, 120))
+game_over_image = load_image(os.path.join(BACKGROUND_PATH, "game_over.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
+legenda2_image = load_image(os.path.join(BACKGROUND_PATH, "legenda2.png"), (180, 120))
+
 
 # Define a helper function to load multiple images with the same size
 def load_images_with_size(base_path, filenames, size):
@@ -806,6 +814,8 @@ while running:
             if abs(jonny_x - treasure["x"]) < 50 and abs(jonny_y - treasure["y"]) < 50:
                     treasure["collected"] = True
                     score += 100
+                    jonny_treasure_sound.stop()
+                    jonny_treasure_sound.play()
 
                     # Attiva il tremore dello schermo
                     shake_screen = True
@@ -1009,29 +1019,47 @@ while running:
                     jonny_y = WINDOW_HEIGHT - 50
 
     if current_background == 2:  # Terzo background (Sentiero)
-        speed_modifier = 0.2
+        # Gestione animazione camminata
         frame_counter += 1
         if frame_counter >= frame_delay:
             frame_counter = 0
             frame_index = (frame_index + 1) % len(jonny_sentiero_frames)
 
-        if keys[pygame.K_UP]:  # Movimento verso l'alto
-            jonny_y = max(150, jonny_y - 3)  # Limita il movimento verticale superiore
-            current_image = jonny_sentiero_frames[frame_index]
-        elif keys[pygame.K_LEFT]:  # Movimento a sinistra
-            # Jonny può muoversi a sinistra SOLO se non è già all'estremo sinistro
+        # Movimento orizzontale
+        if keys[pygame.K_LEFT]:
             if jonny_x > 0:
-                jonny_x = max(0, jonny_x - velocity)  # Limita il movimento orizzontale sinistro
-            # Non cambiare mai background andando a sinistra
+                jonny_x = max(0, jonny_x - velocity)
             current_image = jonny_cammina_frames[frame_index]
-        elif keys[pygame.K_RIGHT]:  # Movimento a destra
-            jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)  # Limita il movimento orizzontale destro
+        elif keys[pygame.K_RIGHT]:
+            jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)
             current_image = jonny_cammina_frames[frame_index]
         else:
-            current_image = jonny_fermo  # Stato fermo
+            current_image = jonny_fermo
 
-        # Limita il movimento verticale inferiore
-        jonny_y = min(500, jonny_y)
+        # Movimento verticale (UP/DOWN) solo in questo background
+        # Jonny può salire solo fino a metà finestra, poi è bloccato
+        upper_limit = WINDOW_HEIGHT // 2
+        if keys[pygame.K_UP]:
+            if jonny_y > upper_limit:
+                jonny_y = max(upper_limit, jonny_y - 3)
+                current_image = jonny_sentiero_frames[frame_index]
+        if keys[pygame.K_DOWN]:
+            jonny_y = min(480 - 100, jonny_y + 3)
+            current_image = jonny_sentiero_frames[frame_index]
+
+        # Salto (sprite Jonny_Salta)
+        if is_jumping:
+            current_image = jonny_salta
+
+        # Spara
+        if keys[pygame.K_a]:
+            current_image = jonny_spara
+        # Frusta
+        if keys[pygame.K_s]:
+            current_image = jonny_frusta
+
+        # Limita il movimento verticale superiore e inferiore
+        jonny_y = max(upper_limit, min(480 - 100, jonny_y))
 
         # Controllo collisione con la casa
         house_center_x = WINDOW_WIDTH // 2
@@ -1404,6 +1432,10 @@ while running:
         duello_indiano1_last_bg = current_background
 
     if current_background == 4:
+        legenda2_width, legenda2_height = 180, 120
+        legenda2_x = WINDOW_WIDTH - legenda2_width - 20
+        legenda2_y = 20
+        screen.blit(legenda2_image, (legenda2_x, legenda2_y))
         screen.blit(amico_indiano_image, (amico_indiano_data["x"], amico_indiano_data["y"]))
         duello_indiano1["x"] += duello_indiano1["direction"] * (duello_indiano1["speed"] * 2)  # Aumenta la velocità
         if duello_indiano1["x"] < 100 or duello_indiano1["x"] > 700:  # Limiti del movimento
@@ -1475,7 +1507,15 @@ while running:
         screen.blit(bullet_image, (bullet["x"], bullet["y"]))
     if keys[pygame.K_a] and len(bullets) < 5:
         bullets.append({"x": jonny_x + 80, "y": jonny_y + 30})
-
+        jonny_shoot_sound.stop()  # Stop the sound before replaying to avoid overlap
+        jonny_shoot_sound.play()
+    
+    if current_background == 17 and jonny_y > 330:
+        jonny_y = 330
+    
+    if current_background == 2 and jonny_y + 100 > 480:
+        jonny_y = 480 - 100
+    
     if current_background == 0 and snake_alive:
         snake["x"] += snake["direction"] * 2
         if snake["x"] < 400 or snake["x"] > 700:
@@ -1537,6 +1577,12 @@ while running:
     screen.blit(current_image, (jonny_x, jonny_y))
 
     if current_background == 1:
+        # Mostra la legenda1 in alto a destra
+        legenda1_width, legenda1_height = 180, 120
+        legenda1_x = WINDOW_WIDTH - legenda1_width - 20
+        legenda1_y = 20
+        screen.blit(legenda1_image, (legenda1_x, legenda1_y))
+
         for i, bush in enumerate(bushes):
             if not bush["cut"]:
                 erbusto_img = erbusto1 if i % 2 == 0 else erbusto2
@@ -1630,6 +1676,8 @@ while running:
                 if abs(jonny_x - treasure["x"]) < 50 and abs(jonny_y - treasure["y"]) < 50:
                     treasure["collected"] = True
                     score += 50
+                    jonny_treasure_sound.stop()
+                    jonny_treasure_sound.play()
                 else:
                     screen.blit(treasure_image, (treasure["x"], treasure["y"]))
 
@@ -1648,6 +1696,8 @@ while running:
             if not treasure1["collected"] and abs(jonny_x - treasure1["x"]) < 50 and abs(jonny_y - treasure1["y"]) < 50:
                 treasure1["collected"] = True
                 score += 50
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
             elif not treasure1["collected"]:
                 screen.blit(tesoro1_image, (treasure1["x"], treasure1["y"]))
 
@@ -1690,6 +1740,8 @@ while running:
             if abs(jonny_x - treasure["x"]) < 50 and abs(jonny_y - treasure["y"]) < 50:
                 treasure["collected"] = True
                 score += 50
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
             else:
                 screen.blit(treasure_image if current_background != 3 else tesoro1_image, (treasure["x"], treasure["y"]))
 
@@ -2258,12 +2310,26 @@ while running:
         screen.blit(canoa_image, (canoa_x, canoa_y))
         screen.blit(jonny_rema, (jonny_x, jonny_y))
 
-        # Barra della vita e punteggio
+        # Barra della vita
         life_bar_width = (life / 100) * 200
         pygame.draw.rect(screen, (255, 0, 0), (10, 10, 200, 20))
         pygame.draw.rect(screen, (0, 255, 0), (10, 10, life_bar_width, 20))
-        score_text = font.render(f"Score: {score}", True, (255, 255, 255))
-        screen.blit(score_text, (10, 40))
+
+        # Scritta "Jonny" centrata sulla barra della vita
+        jonny_text = font.render("Jonny", True, (255, 255, 255))
+        jonny_text_rect = jonny_text.get_rect(center=(10 + 100, 10 + 10))
+        screen.blit(jonny_text, jonny_text_rect)
+
+        # Scritta "Score" in verde con bordo nero
+        score_text = f"Score: {score}"
+        text_color = (0, 255, 0)  # Verde chiaro
+        border_color = (0, 0, 0)  # Nero
+        text_surface = font.render(score_text, True, text_color)
+        text_rect = text_surface.get_rect(topleft=(10, 40))
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            border_surface = font.render(score_text, True, border_color)
+            screen.blit(border_surface, (text_rect.x + dx, text_rect.y + dy))
+        screen.blit(text_surface, text_rect.topleft)
 
         # Gestione pirana
         if "pirana" not in globals():
@@ -2318,8 +2384,24 @@ while running:
 
         pygame.draw.rect(screen, (255, 0, 0), (life_bar_x, life_bar_y, life_width, life_height))
         pygame.draw.rect(screen, (0, 255, 0), (life_bar_x, life_bar_y, life_bar_width, life_height))
-        score_text = font.render(f"Score: {score}", True, (255, 255, 255))  # Testo del punteggio (bianco)
-        screen.blit(score_text, (10, 40))
+
+        # Disegna la scritta "Jonny" centrata sulla barra della vita
+        jonny_text = font.render("Jonny", True, (255, 255, 255))
+        jonny_text_rect = jonny_text.get_rect(center=(10 + 100, 10 + 10))
+        screen.blit(jonny_text, jonny_text_rect)
+
+        # Disegna la scritta "Score" in verde con bordo nero
+        score_text = f"Score: {score}"
+        text_color = (0, 255, 0)  # Verde chiaro
+        border_color = (0, 0, 0)  # Nero
+        text_surface = font.render(score_text, True, text_color)
+        text_rect = text_surface.get_rect(topleft=(10, 40))
+        # Bordo nero
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            border_surface = font.render(score_text, True, border_color)
+            screen.blit(border_surface, (text_rect.x + dx, text_rect.y + dy))
+        # Testo principale
+        screen.blit(text_surface, text_rect.topleft)
 
         screen.blit(canoa_image, (canoa_x, canoa_y))
         screen.blit(jonny_rema, (jonny_x, jonny_y))
@@ -2417,7 +2499,7 @@ while running:
             pygame.display.update()
 
     if current_background == 17:
-
+        # Inizializza variabili solo una volta
         if "mostro_dialogo_finito" not in globals():
             mostro_dialogo_finito = False
             scena_mostrata = False
@@ -2429,21 +2511,26 @@ while running:
             mostro_volante_velocita = -5
             life = 100
 
+        # Posizione iniziale del mostro volante
         if not mostro_dialogo_finito:
-
-            mostro_volante_x = 400  # Posizione iniziale del mostro volante
-            mostro_volante_y = 230  # Altezza del mostro volante
+            mostro_volante_x = 400
+            mostro_volante_y = 230
             screen.blit(mostro_volante_fermo_image, (mostro_volante_x, mostro_volante_y))
 
+        # Mostra la finestra di dialogo solo quando Jonny si avvicina
         if not mostro_dialogo_finito and abs(jonny_x - mostro_volante_x) < 100:
             font = pygame.font.Font(None, 32)
             draw_speech_bubble("You dare challenge me in my domain?", mostro_volante_x, mostro_volante_y - 25, font, 450, 45)
-
-        if dialogo_start_time is None:
-            dialogo_start_time = pygame.time.get_ticks()
-
-        if dialogo_start_time and pygame.time.get_ticks() - dialogo_start_time > 4000:
-            mostro_dialogo_finito = True
+            # Avvia il timer solo quando la finestra di dialogo appare
+            if dialogo_start_time is None:
+                dialogo_start_time = pygame.time.get_ticks()
+            # Dopo 2 secondi dalla comparsa della finestra, termina il dialogo
+            if pygame.time.get_ticks() - dialogo_start_time > 2000:
+                mostro_dialogo_finito = True
+        else:
+            # Se Jonny si allontana prima che scadano i 2 secondi, resetta il timer
+            if not mostro_dialogo_finito:
+                dialogo_start_time = None
 
         if mostro_dialogo_finito and not scena_mostrata:
             scena10_image = load_image(os.path.join(BACKGROUND_PATH, "Scena10.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -2498,6 +2585,8 @@ while running:
             current_background = 17
             jonny_x = 400
             jonny_y = 330  # Reset Jonny's y-position so he doesn't land lower after the scene
+            is_jumping = False  # Reset jumping state so Jonny doesn't fall
+            jump_count = 15     # Reset jump count
             mostro_attacco_start_time = pygame.time.get_ticks()
             mostro_volante_attivo = True  # Attiva l'attacco del mostro  
 
@@ -2729,6 +2818,8 @@ while running:
                     treasures6[0]["collected"] = True
                     score += 150
                     treasure6_falling = False
+                    jonny_treasure_sound.stop()
+                    jonny_treasure_sound.play()
                 # Quando arriva a terra, si ferma
                 elif treasure6_y >= 400:
                     treasure6_y = 400
@@ -2741,6 +2832,8 @@ while running:
                 if abs(jonny_x - treasures6[0]["x"]) < 50 and abs(jonny_y - treasures6[0]["y"]) < 50:
                     treasures6[0]["collected"] = True
                     score += 150
+                    jonny_treasure_sound.stop()
+                    jonny_treasure_sound.play()
 
     # --- CONDOR FIGHT (background 19) ---
     if current_background == 19:
@@ -2817,6 +2910,8 @@ while running:
                 treasures7[0]["collected"] = True
                 score += 150
                 treasure7_falling = False
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
             elif treasure7_y >= 400:
                 treasure7_y = 400
                 treasure7_falling = False
@@ -2829,6 +2924,8 @@ while running:
             if abs(jonny_x - treasures7[0]["x"]) < 50 and abs(jonny_y - treasures7[0]["y"]) < 50:
                 treasures7[0]["collected"] = True
                 score += 150
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
 
     if current_background == 20:
         NUVOLA_WIDTH, NUVOLA_HEIGHT = 180, 140
@@ -2869,6 +2966,8 @@ while running:
                 treasures8[0]["collected"] = True
                 score += 150
                 treasure8_falling = False
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
             elif treasure8_y >= 400:
                 treasure8_y = 400
                 treasure8_falling = False
@@ -2881,6 +2980,8 @@ while running:
             if abs(jonny_x - treasures8[0]["x"]) < 50 and abs(jonny_y - treasures8[0]["y"]) < 50:
                 treasures8[0]["collected"] = True
                 score += 150
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
         
     if current_background == 21:
         NUVOLA_WIDTH, NUVOLA_HEIGHT = 180, 140
@@ -2983,6 +3084,8 @@ while running:
             if abs(jonny_x - treasure9_x) < 50 and abs(jonny_y - treasure9_y) < 50:
                 treasures9[0]["collected"] = True
                 score += 150
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
                 treasure9_falling = False
             elif treasure9_y >= 400:
                 treasure9_y = 400
@@ -2996,6 +3099,8 @@ while running:
             if abs(jonny_x - treasures9[0]["x"]) < 50 and abs(jonny_y - treasures9[0]["y"]) < 50:
                 treasures9[0]["collected"] = True
                 score += 150
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
 
     if current_background == 21 and jonny_x > WINDOW_WIDTH - 100:
         scena13_image = load_image(os.path.join(BACKGROUND_PATH, "Scena13.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -3105,6 +3210,8 @@ while running:
             if jonny_rect.colliderect(treasure_rect):
                 treasures10[0]["collected"] = True
                 score += 100
+                jonny_treasure_sound.stop()
+                jonny_treasure_sound.play()
 
                 # Mostra la scena 14 con scritta a scorrimento dopo aver raccolto la piuma sacra
                 scena14_image = load_image(os.path.join(BACKGROUND_PATH, "Scena14.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
