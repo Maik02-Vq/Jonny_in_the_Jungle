@@ -32,6 +32,15 @@ jonny_treasure_sound.set_volume(0.2)  # Regola il volume se necessario
 jump_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jump_Sound.mp3"))
 jump_sound.set_volume(0.2)  # Regola il volume se vuoi
 
+golem_attack_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Golem_Attack_Sound.mp3"))
+golem_attack_sound.set_volume(0.2)
+
+jonny_whip_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jonny_Whip.mp3"))
+jonny_whip_sound.set_volume(0.2)
+
+duskar_attack_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Duskar_Attack_Sound.mp3"))
+duskar_attack_sound.set_volume(0.6)
+
 # Verifica l'esistenza delle risorse audio
 if not os.path.exists(SOUND_PATH) or not all(os.path.exists(track) for track in music_tracks):
     sys.exit("Errore: File audio mancanti.")
@@ -250,6 +259,7 @@ legenda_image = load_image(os.path.join(BACKGROUND_PATH, "legenda.png"), (180, 1
 legenda1_image = load_image(os.path.join(BACKGROUND_PATH, "legenda1.png"), (180, 120))
 game_over_image = load_image(os.path.join(BACKGROUND_PATH, "game_over.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
 legenda2_image = load_image(os.path.join(BACKGROUND_PATH, "legenda2.png"), (180, 120))
+legenda3_image = load_image(os.path.join(BACKGROUND_PATH, "legenda3.png"), (180, 120))
 
 
 # Define a helper function to load multiple images with the same size
@@ -1172,24 +1182,34 @@ while running:
     # Movimento orizzontale e transizioni tra background
     if keys[pygame.K_RIGHT]:
         jonny_x += velocity
-        if jonny_x > WINDOW_WIDTH - 80:
-            jonny_x = 100
-            if current_background == 14 and is_on_canoa:
-                current_background = 15
-                canoa_x = 100
-                jonny_x = canoa_x + 65
-                jonny_y = canoa_y - 20
-            elif current_background == 15 and is_on_canoa:
-                current_background = 16
-                canoa_x = 100
-                jonny_x = canoa_x + 65
-                jonny_y = canoa_y - 20
-            elif current_background == 17:
-                current_background = 18
-                jonny_x = 100
-                jonny_y = 300
+        # Blocca Jonny a metà schermo nel background 9
+        if current_background == 9 and jonny_x > WINDOW_WIDTH // 2.5:
+            jonny_x = WINDOW_WIDTH // 2.5
+        elif jonny_x > WINDOW_WIDTH - 80:
+            # Blocco avanzamento su background 5 finché il golem è vivo
+            if current_background == 5 and golem_data["alive"]:
+                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
+            # Blocca avanzamento su background 8 finché non si completa il teletrasporto
+            elif current_background == 8:
+                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
             else:
-                current_background = (current_background + 1) % len(background_images)
+                jonny_x = 100
+                if current_background == 14 and is_on_canoa:
+                    current_background = 15
+                    canoa_x = 100
+                    jonny_x = canoa_x + 65
+                    jonny_y = canoa_y - 20
+                elif current_background == 15 and is_on_canoa:
+                    current_background = 16
+                    canoa_x = 100
+                    jonny_x = canoa_x + 65
+                    jonny_y = canoa_y - 20
+                elif current_background == 17:
+                    current_background = 18
+                    jonny_x = 100
+                    jonny_y = 300
+                else:
+                    current_background = (current_background + 1) % len(background_images)
 
     # Disabilita il movimento a sinistra tra i background: Jonny non può mai tornare indietro
     if keys[pygame.K_LEFT]:
@@ -1293,6 +1313,12 @@ while running:
                         jonny_x, jonny_y = 100, 500
 
     if current_background == 5:
+        # Mostra la legenda3 in alto a destra
+        legenda3_width, legenda3_height = 180, 120
+        legenda3_x = WINDOW_WIDTH - legenda3_width - 20
+        legenda3_y = 20
+        screen.blit(legenda3_image, (legenda3_x, legenda3_y))
+
         for treasure2 in treasures2:
             if not treasure2["collected"]:
                 screen.blit(tesoro2_image, (treasure2["x"], treasure2["y"]))
@@ -1319,6 +1345,8 @@ while running:
             # Attacco ogni 800ms
             if current_time - golem_data.get("attack_timer", 0) > 800:
                 if jonny_rect.colliderect(golem_rect):
+                    golem_attack_sound.stop()
+                    golem_attack_sound.play()
                     golem_mid_y = golem_data["y"] + 150
                     jonny_bottom_y = jonny_y + 100
                     # Jonny schiva SEMPRE se è in volo (cioè sta saltando, anche in discesa)
@@ -1709,6 +1737,8 @@ while running:
     current_time = pygame.time.get_ticks()
     if keys[pygame.K_s] and current_time - last_whip_time > whip_cooldown:
         last_whip_time = current_time
+        jonny_whip_sound.stop()   # Ferma il suono se già in riproduzione
+        jonny_whip_sound.play()
         if snake_alive and abs(jonny_x - snake["x"]) < 120 and abs(jonny_y - snake["y"]) < 120:
             snake_alive = False
             
@@ -1897,6 +1927,8 @@ while running:
 
         # Logica per attacco del boss
         if boss_state == "punching":
+            duskar_attack_sound.stop()
+            duskar_attack_sound.play()
             boss_image = boss_pugno
             adjusted_y = boss_fermo_y - 120 
             if boss_rect.colliderect(jonny_rect):
@@ -1915,6 +1947,8 @@ while running:
             boss_state = "attack"
             attack_target_x = jonny_x
             attack_timer = pygame.time.get_ticks()
+            duskar_attack_sound.stop()
+            duskar_attack_sound.play()
 
         if boss_state == "idle":
             if pygame.time.get_ticks() - boss_timer > 200:
