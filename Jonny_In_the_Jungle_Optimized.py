@@ -29,6 +29,9 @@ jonny_shoot_sound.set_volume(0.1)  # Riduci ulteriormente il volume per evitare 
 jonny_treasure_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jonny_Treasure.mp3"))
 jonny_treasure_sound.set_volume(0.2)  # Regola il volume se necessario
 
+jump_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jump_Sound.mp3"))
+jump_sound.set_volume(0.2)  # Regola il volume se vuoi
+
 # Verifica l'esistenza delle risorse audio
 if not os.path.exists(SOUND_PATH) or not all(os.path.exists(track) for track in music_tracks):
     sys.exit("Errore: File audio mancanti.")
@@ -106,8 +109,17 @@ def pause_game():
         clock.tick(5)
 
 def game_over():
-    """Displays a 'Game Over' image and exits the game."""
-    screen.blit(game_over_image, (0, 0))
+    """Displays a fade-out effect before showing the 'Game Over' image, then restarts the game after 3 seconds."""
+    fade_surface = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+    fade_surface.fill((0, 0, 0))
+    for alpha in range(0, 180, 10):
+        fade_surface.set_alpha(alpha)
+        screen.blit(screen.copy(), (0, 0))
+        screen.blit(fade_surface, (0, 0))
+        pygame.display.update()
+        pygame.time.delay(30)
+    scaled_game_over = pygame.transform.scale(game_over_image, (WINDOW_WIDTH, WINDOW_HEIGHT))
+    screen.blit(scaled_game_over, (0, 0))
     pygame.display.update()
     pygame.time.wait(3000)
     restart_game()
@@ -1295,6 +1307,7 @@ while running:
         golem_rect = pygame.Rect(golem_data["x"], golem_data["y"], 200, 300)
         jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
 
+        # Il Golem attacca solo se Jonny è abbastanza vicino
         if distance_to_jonny < 150:
             golem_data["attacking"] = True
         else:
@@ -1303,23 +1316,29 @@ while running:
         if golem_data["attacking"]:
             screen.blit(golem_attacca, (golem_data["x"], golem_data["y"]))
             current_time = pygame.time.get_ticks()
-            if current_time - golem_data.get("attack_timer", 0) > 800:  # Attacca ogni 800ms
+            # Attacco ogni 800ms
+            if current_time - golem_data.get("attack_timer", 0) > 800:
                 if jonny_rect.colliderect(golem_rect):
-                    life -= 20  # Colpi più potenti
-                    golem_data["attack_timer"] = current_time
-                    if life <= 0:
-                        game_over()
-
-                    # Effetto tremore dello schermo
-                    for _ in range(10):  # Numero di frame di tremore
-                        offset_x = random.randint(-10, 10)  # Intensità del tremore orizzontale
-                        offset_y = random.randint(-10, 10)  # Intensità del tremore verticale
-                        screen.blit(background_images[current_background], (offset_x, offset_y))
-                        screen.blit(jonny_fermo, (jonny_x + offset_x, jonny_y + offset_y))
-                        screen.blit(golem_attacca, (golem_data["x"] + offset_x, golem_data["y"] + offset_y))
-                        pygame.display.update()
-                        clock.tick(60)  # Frame rate del tremore
-
+                    golem_mid_y = golem_data["y"] + 150
+                    jonny_bottom_y = jonny_y + 100
+                    # Jonny schiva SEMPRE se è in volo (cioè sta saltando, anche in discesa)
+                    if is_jumping:
+                        golem_data["attack_timer"] = current_time
+                    else:
+                        # Jonny subisce il colpo
+                        life -= 20
+                        golem_data["attack_timer"] = current_time
+                        if life <= 0:
+                            game_over()
+                        # Tremore schermo solo se colpito
+                        for _ in range(10):
+                            offset_x = random.randint(-10, 10)
+                            offset_y = random.randint(-10, 10)
+                            screen.blit(background_images[current_background], (offset_x, offset_y))
+                            screen.blit(jonny_fermo, (jonny_x + offset_x, jonny_y + offset_y))
+                            screen.blit(golem_attacca, (golem_data["x"] + offset_x, golem_data["y"] + offset_y))
+                            pygame.display.update()
+                            clock.tick(60)
         else:
             golem_data["frame_counter"] += 1
             if golem_data["frame_counter"] >= golem_data["frame_delay"]:
@@ -1488,6 +1507,8 @@ while running:
     if not is_jumping:
         if keys[pygame.K_SPACE]:
             is_jumping = True
+            jump_sound.stop()   # Ferma il suono se già in riproduzione
+            jump_sound.play()
     else:
         if jump_count >= -15:
             neg = 1 if jump_count > 0 else -1
