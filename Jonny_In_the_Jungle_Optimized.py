@@ -134,8 +134,41 @@ def game_over():
     restart_game()
 
 def restart_game():
-    """Resets the game state to its initial values."""
-    global current_background, jonny_x, jonny_y, velocity, is_jumping, jump_count, score, life, bullets, snake_alive, mostro_scimmia_data
+    """Resets the game state to its initial values as if starting for the first time."""
+    global current_background, jonny_x, jonny_y, velocity, is_jumping, jump_count, score, life, bullets, rocks
+    global snake_alive, mostro_scimmia_data, nemico, nemico_bullet_velocity, bushes, treasures, treasures1, treasures2, treasures3, treasures4
+    global treasures6, treasure6_falling, treasure6_x, treasure6_y, treasure6_dx, treasure6_direction
+    global treasures7, treasure7_falling, treasure7_x, treasure7_y, treasure7_dx, treasure7_direction
+    global treasures8, treasure8_falling, treasure8_x, treasure8_y, treasure8_dx, treasure8_direction
+    global treasures9, treasure9_falling, treasure9_x, treasure9_y, treasure9_dx, treasure9_direction
+    global treasures10
+    global golem_data, duello_indiano1, pipistrelli, woods
+    global falco_data, condor_list, nuvola_list, mostro_condor_data
+    global last_whip_time, whip_cooldown
+    global falling_rocks, shake_screen, shake_intensity, shake_start_time, rocks_falling, rock_fall_start_time, last_rock_spawn_time, rock_spawn_interval
+    global transition_delay, transition_start_time, allow_transition
+    global attack_delay, last_attack_time
+    global falling_branches, branch_spawn_interval, last_branch_spawn_time
+    global jana_data
+    global canoa_x, canoa_y, is_on_canoa
+    global mostro_volante_alive
+    global previous_background
+    global scroll_x
+    global boss_karu
+    global indiano_message_index, waiting_for_input, indiano_interacted, show_dialog, tesoro5_visible, teletrasporto_attivo, teletrasporto_timer
+    global jana_message_index, jana_interacted, jana_show_dialog, jana_waiting_for_input
+    global pirana
+    global mostro_dialogo_finito, scena_mostrata, dialogo_start_time, mostro_volante_attivo, mostro_volante_vita, mostro_volante_x, mostro_volante_y, mostro_volante_velocita, mostro_attacco_start_time
+    global materializing_phase, materialization_start_time, speech_start_time
+    global boss_fermo_x, boss_fermo_y, attack_timer, boss_timer, boss_direction, boss_walk_index, boss_state, attack_target_x, attack_target_y, boss_life, punch_timer, boss_image
+    global entry_time
+    global amico_indiano_data
+    global letters, letter_positions, collected_letters, errors, arrows, light_active, light_alpha, light_height
+    global boss_walk_frames  # ADD THIS LINE
+
+    # (rest of the function unchanged)
+
+    # Reset main variables
     current_background = 0
     jonny_x, jonny_y = 100, 400
     velocity = 3
@@ -144,9 +177,176 @@ def restart_game():
     score = 0
     life = 100
     bullets.clear()
+    rocks.clear()
     snake_alive = True
-    mostro_scimmia_data.update({"x": 600, "y": 250, "alive": True, "is_jumping": False, "jump_count": 10})
-    
+    mostro_scimmia_data.update({"x": 600, "y": 150, "alive": True, "is_jumping": False, "jump_count": 10})
+    nemico.update({"x": 600, "y": 400, "alive": True, "bullets": []})
+    nemico_bullet_velocity = -5
+    bushes[:] = [{"x": x, "y": 400, "cut": False} for x in [250, 400]]
+    treasures[:] = [{"x": x, "y": y, "collected": False, "background": 0} for x, y in [(300, 150), (500, 200), (700, 250)]]
+    treasures += [{"x": 420, "y": 250, "collected": False, "background": 1}]
+    treasures1[:] = [{"x": x, "y": 150, "collected": False, "background": 3} for x in [100, 300, 500]]
+    treasures2[:] = [{"x": 200, "y": 400, "collected": False, "background": 5}]
+    treasures3[:] = [{"x": x, "y": 200, "collected": False, "background": 6} for x in [150, 550]]
+    treasures4[:] = [{"x": 400, "y": 300, "collected": False, "background": 7}]
+    treasures6[:] = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 18}]
+    treasure6_falling = False
+    treasure6_x = random.randint(300, 500)
+    treasure6_y = -100
+    treasure6_dx = 2
+    treasure6_direction = 1
+    treasures7[:] = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 19}]
+    treasure7_falling = False
+    treasure7_x = random.randint(300, 500)
+    treasure7_y = -100
+    treasure7_dx = 2
+    treasure7_direction = 1
+    treasures8[:] = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 20}]
+    treasure8_falling = False
+    treasure8_x = random.randint(300, 500)
+    treasure8_y = -100
+    treasure8_dx = 2
+    treasure8_direction = 1
+    treasures9[:] = [{"x": random.randint(300, 500), "y": 250, "collected": False, "background": 20}]
+    treasure9_falling = False
+    treasure9_x = random.randint(300, 500)
+    treasure9_y = -100
+    treasure9_dx = 2
+    treasure9_direction = 1
+    treasures10[:] = [{"x": 400, "y": 300, "collected": False, "background": 22}]
+    golem_data.update({"x": 600, "y": 200, "alive": False, "speed": 2, "direction": -1, "life": 100, "current_frame": 0, "frame_delay": 15, "frame_counter": 0, "attacking": False, "attack_timer": 0})
+    duello_indiano1.update({"x": 500, "y": 400, "life": 100, "alive": True, "width": 80, "height": 100, "attacking": False, "direction": 1, "speed": 2, "frame_index": 0, "frame_delay": 10, "frame_counter": 0})
+    pipistrelli[:] = [{"x": x, "y": y, "direction": -1, "attacking": False, "attack_timer": t, "alive": True, "speed": 2} for x, y, t in [(650, 80, 0), (800, 100, 2500)]]
+    woods[:] = [
+        {"x": 400, "y": 300},
+        {"x": 600, "y": 250}
+    ]
+    falco_data.update({"x": 700, "y": 100, "direction": -1, "speed": 3, "frame_index": 0, "frame_delay": 10, "frame_counter": 0, "alive": True, "attacking": False})
+    condor_list[:] = [{
+        "x": x, "y": y, "direction": -1, "dy": random.uniform(0.5, 2.0), "speed": random.randint(6, 10),
+        "frame_index": 0, "frame_counter": 0, "frame_delay": 8, "attacking": False,
+        "attack_timer": pygame.time.get_ticks() + random.randint(2500, 5000), "alive": True, "visible": True,
+        "visibility_timer": pygame.time.get_ticks()
+    } for x, y in [(650, 100), (850, 180), (1050, 140)]]
+    nuvola_list[:] = [{"x": x, "y": y, "collided": False} for x, y in [(380, 100), (100, 150), (550, 260)]]
+    mostro_condor_data.update({
+        "x": 600, "y": 200, "alive": True, "attacking": False, "frame_index": 0, "frame_counter": 0,
+        "frame_delay": 10, "frames": mostro_condor_frames, "speed": 3, "attack_cooldown": 1000, "health": 100
+    })
+    last_whip_time = 0
+    whip_cooldown = 500
+    falling_rocks.clear()
+    shake_screen = False
+    shake_intensity = 5
+    shake_start_time = 0
+    rocks_falling = False
+    rock_fall_start_time = 0
+    last_rock_spawn_time = 0
+    rock_spawn_interval = 700
+    transition_delay = 3000
+    transition_start_time = 0
+    allow_transition = False
+    attack_delay = 5000
+    last_attack_time = 0
+    falling_branches.clear()
+    branch_spawn_interval = 2000
+    last_branch_spawn_time = 0
+    jana_data.update({
+        "x": 400,
+        "y": 410,
+        "message": "HELP!",
+        "interacted": False,
+        "image": "normal",
+        "profilo_offset": 20
+    })
+    canoa_x, canoa_y = 500, 380
+    is_on_canoa = False
+    mostro_volante_alive = True
+    previous_background = 0
+    scroll_x = WINDOW_WIDTH
+
+    # Reset boss Karu
+    boss_karu.__init__()
+
+    # Reset amico_indiano_data for full dialog
+    amico_indiano_data.update({
+        "x": 600,
+        "y": 400,
+        "messages": [
+            "Impressive, you’ve proven your strength",
+            "but beware, the treasure guards its light.",
+            "Take it, and something ancient will stir,",
+            "a force as old as the sun itself"
+        ],
+        "current_message_index": 0,
+        "interacted": False
+    })
+
+    # Reset all variables for the light puzzle in Tempio1 (background 8)
+    letters = random.sample(["S", "U", "N", "C", "D"], 5)
+    letter_positions = [
+        (WINDOW_WIDTH // 2 - 250 + i * 120, WINDOW_HEIGHT // 2)
+        for i in range(len(letters))
+    ]
+    collected_letters = []
+    errors = 0
+    arrows = []
+    light_active = False
+    light_alpha = 0
+    light_height = 0
+
+    # Resize letter images for Tempio1 puzzle (ensure correct size after restart)
+    for letter in ["S", "U", "N", "C", "D"]:
+        letter_images[letter] = pygame.transform.scale(letter_images[letter], (80, 80))
+
+    # Reset Duskar boss timers so he doesn't attack immediately (wait 2 seconds before first attack after RESET)
+    boss_fermo_x, boss_fermo_y = 400, 150  # Initial boss position
+    if hasattr(restart_game, "_has_reset"):
+        # This is a reset, wait 2 seconds before first attack
+        attack_timer = pygame.time.get_ticks() + 2000
+    else:
+        # First game start: random delay as at first launch
+        attack_timer = pygame.time.get_ticks() + random.randint(2000, 4000)
+        restart_game._has_reset = True
+    boss_timer = pygame.time.get_ticks() + random.randint(1000, 2000)
+    boss_direction = 1
+    boss_walk_index = 0
+    boss_walk_frames = [boss_cammina1, boss_cammina2]
+    boss_state = "idle"
+    attack_target_x, attack_target_y = 0, 0
+    boss_life = 100
+    punch_timer = 0
+    boss_image = boss_fermo
+
+    # Reset dialog and scene variables
+    indiano_message_index = 0
+    waiting_for_input = False
+    indiano_interacted = False
+    show_dialog = False
+    tesoro5_visible = False
+    teletrasporto_attivo = False
+    teletrasporto_timer = 0
+
+    jana_message_index = 0
+    jana_interacted = False
+    jana_show_dialog = False
+    jana_waiting_for_input = False
+
+    pirana = {"x": random.randint(850, 950), "y": 50, "jumping": False, "jump_timer": pygame.time.get_ticks() + random.randint(1000, 3000), "t": 0}
+
+    # Reset flying monster fight variables
+    mostro_dialogo_finito = False
+    scena_mostrata = False
+    dialogo_start_time = None
+    mostro_volante_attivo = False
+    mostro_volante_vita = 100
+    mostro_volante_x = WINDOW_WIDTH + 100
+    mostro_volante_y = 230
+    mostro_volante_velocita = -5
+    mostro_attacco_start_time = 0
+
+    # Reset entry time for background 7
+    entry_time = None
 background_images = [
     load_image(os.path.join(BACKGROUND_PATH, "Giungla.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 0
     load_image(os.path.join(BACKGROUND_PATH, "Giungla1.png"), (WINDOW_WIDTH, WINDOW_HEIGHT)),  # Background 1
@@ -260,6 +460,7 @@ legenda1_image = load_image(os.path.join(BACKGROUND_PATH, "legenda1.png"), (180,
 game_over_image = load_image(os.path.join(BACKGROUND_PATH, "game_over.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
 legenda2_image = load_image(os.path.join(BACKGROUND_PATH, "legenda2.png"), (180, 120))
 legenda3_image = load_image(os.path.join(BACKGROUND_PATH, "legenda3.png"), (180, 120))
+jonny_deltaplano_move_image = load_image(os.path.join(CHARACTER_PATH, "Jonny_Deltaplano_Move.png"), (160, 120))
 
 
 # Define a helper function to load multiple images with the same size
@@ -1138,20 +1339,40 @@ while running:
             is_jumping = False
         elif current_background in [18, 19, 20, 21, 22]:
             current_image = jonny_deltaplano_image
+            
             # Blocca il salto quando Jonny è sul deltaplano
             is_jumping = False
 
             # Movimento del deltaplano
+            deltaplano_moving = False
             if keys[pygame.K_LEFT]:
                 jonny_x = max(0, jonny_x - velocity)
+                deltaplano_moving = True
                 # Non permettere mai di cambiare background andando a sinistra
-                # (Jonny resta bloccato al bordo sinistro)
             if keys[pygame.K_RIGHT]:
-                jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)
+                # Blocca Jonny al bordo destro nel background 17 per evitare transizione automatica
+                if current_background == 17:
+                    # Limita Jonny a tre quarti della finestra (ponte non arriva a tutto lo schermo)
+                    max_bridge_x = int(WINDOW_WIDTH * 0.65)
+                    if jonny_x < max_bridge_x:
+                        jonny_x = min(max_bridge_x, jonny_x + velocity)
+                    else:
+                        jonny_x = max_bridge_x
+                else:
+                    jonny_x = min(WINDOW_WIDTH - 80, jonny_x + velocity)
+                deltaplano_moving = True
             if keys[pygame.K_UP]:
                 jonny_y = max(-100, jonny_y - velocity)
+                deltaplano_moving = True
             if keys[pygame.K_DOWN]:
                 jonny_y = min(WINDOW_HEIGHT, jonny_y + velocity)
+                deltaplano_moving = True
+
+            # Cambia immagine se Jonny si muove col deltaplano
+            if deltaplano_moving:
+                current_image = jonny_deltaplano_move_image
+            else:
+                current_image = jonny_deltaplano_image
 
             # Transizioni tra i background del cielo
             if current_background == 18 and jonny_y > WINDOW_HEIGHT:
@@ -1185,12 +1406,21 @@ while running:
         # Blocca Jonny a metà schermo nel background 9
         if current_background == 9 and jonny_x > WINDOW_WIDTH // 2.5:
             jonny_x = WINDOW_WIDTH // 2.5
+        # Blocca Jonny al bordo destro nel background 17 per evitare transizione automatica
+        elif current_background == 17:
+            # Limita Jonny a tre quarti della finestra (ponte non arriva a tutto lo schermo)
+            max_bridge_x = int(WINDOW_WIDTH * 0.65)
+            if jonny_x > max_bridge_x:
+                jonny_x = max_bridge_x
         elif jonny_x > WINDOW_WIDTH - 80:
             # Blocco avanzamento su background 5 finché il golem è vivo
             if current_background == 5 and golem_data["alive"]:
                 jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
             # Blocca avanzamento su background 8 finché non si completa il teletrasporto
             elif current_background == 8:
+                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
+            # Blocca avanzamento su background 4 finché il duello_indiano1 è vivo
+            elif current_background == 4 and duello_indiano1["alive"]:
                 jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
             else:
                 jonny_x = 100
@@ -1205,9 +1435,8 @@ while running:
                     jonny_x = canoa_x + 65
                     jonny_y = canoa_y - 20
                 elif current_background == 17:
-                    current_background = 18
-                    jonny_x = 100
-                    jonny_y = 300
+                    # Non permettere la transizione automatica dal 17 al 18
+                    jonny_x = WINDOW_WIDTH - 80
                 else:
                     current_background = (current_background + 1) % len(background_images)
 
