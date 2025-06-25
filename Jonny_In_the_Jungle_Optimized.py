@@ -164,9 +164,8 @@ def restart_game():
     global entry_time
     global amico_indiano_data
     global letters, letter_positions, collected_letters, errors, arrows, light_active, light_alpha, light_height
-    global boss_walk_frames  # ADD THIS LINE
-
-    # (rest of the function unchanged)
+    global boss_walk_frames
+    global arrow_image  # <-- aggiunto per evitare errore se non esiste
 
     # Reset main variables
     current_background = 0
@@ -299,7 +298,16 @@ def restart_game():
     for letter in ["S", "U", "N", "C", "D"]:
         letter_images[letter] = pygame.transform.scale(letter_images[letter], (80, 80))
 
-    # Reset Duskar boss timers so he doesn't attack immediately (wait 2 seconds before first attack after RESET)
+    # Ricrea arrow_image per evitare errore se non esiste (come all'avvio)
+    arrow_image = pygame.transform.scale(freccia_destra, (70, 70))
+
+    # --- FIX: Ensure indiano_legato appears immediately in background 9 ---
+    # Reset materializing_phase and timers so indiano_legato is visible and dialog starts immediately
+    materializing_phase = 0
+    materialization_start_time = 0
+    speech_start_time = 0
+
+    # --- FIX: Delay Duskar's first attack in background 10 ---
     boss_fermo_x, boss_fermo_y = 400, 150  # Initial boss position
     if hasattr(restart_game, "_has_reset"):
         # This is a reset, wait 2 seconds before first attack
@@ -1239,7 +1247,18 @@ while running:
                     current_background = 9
                     light_active = False
                     collected_letters.clear()
-                    jonny_y = WINDOW_HEIGHT - 50
+                    # Reset Jonny's position and state for background 9
+                    jonny_x = 100
+                    jonny_y = 400
+                    is_jumping = False
+                    jump_count = 15
+                    # Add a short invulnerability or delay before boss can attack
+                    if "materializing_phase" in globals():
+                        materializing_phase = 0
+                    if "materialization_start_time" in globals():
+                        materialization_start_time = 0
+                    if "speech_start_time" in globals():
+                        speech_start_time = 0
 
     if current_background == 2:  # Terzo background (Sentiero)
         # Gestione animazione camminata
