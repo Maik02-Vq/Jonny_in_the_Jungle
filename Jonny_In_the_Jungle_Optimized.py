@@ -166,6 +166,7 @@ def restart_game():
     global letters, letter_positions, collected_letters, errors, arrows, light_active, light_alpha, light_height
     global boss_walk_frames
     global arrow_image  # <-- aggiunto per evitare errore se non esiste
+    indiano_legato_image.set_alpha(255)
 
     # Reset main variables
     current_background = 0
@@ -301,12 +302,6 @@ def restart_game():
     # Ricrea arrow_image per evitare errore se non esiste (come all'avvio)
     arrow_image = pygame.transform.scale(freccia_destra, (70, 70))
 
-    # --- FIX: Ensure indiano_legato appears immediately in background 9 ---
-    # Reset materializing_phase and timers so indiano_legato is visible and dialog starts immediately
-    materializing_phase = 0
-    materialization_start_time = 0
-    speech_start_time = 0
-
     # --- FIX: Delay Duskar's first attack in background 10 ---
     boss_fermo_x, boss_fermo_y = 400, 150  # Initial boss position
     if hasattr(restart_game, "_has_reset"):
@@ -387,6 +382,7 @@ scena1_image = load_image(os.path.join(BACKGROUND_PATH, "Scena1.png"), (WINDOW_W
 scena2_image = load_image(os.path.join(BACKGROUND_PATH, "Scena2.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
 jonny_fermo = load_image(os.path.join(CHARACTER_PATH, "Jonny_Fermo.png"), (80, 100))
 jonny_salta = load_image(os.path.join(CHARACTER_PATH, "Jonny_Salta.png"), (80, 100))
+jonny_salta_spara = load_image(os.path.join(CHARACTER_PATH, "Jonny_Salta_Spara.png"), (80, 100))
 jonny_spara = load_image(os.path.join(CHARACTER_PATH, "Jonny_Spara.png"), (80, 100))
 jonny_rema = load_image(os.path.join(CHARACTER_PATH, "Jonny_Rema.png"), (60, 80))
 jonny_frusta = load_image(os.path.join(CHARACTER_PATH, "Jonny_Frusta.png"), (80, 100))
@@ -1402,8 +1398,12 @@ while running:
                 jonny_y = -100
         else:
             # Gestione animazioni di Jonny
-            if is_jumping:
+            if is_jumping and keys[pygame.K_a]:
+                current_image = jonny_salta_spara
+            elif is_jumping:
                 current_image = jonny_salta
+            elif keys[pygame.K_s]:
+                current_image = jonny_frusta
             elif keys[pygame.K_a]:
                 current_image = jonny_spara
             elif keys[pygame.K_LEFT] or keys[pygame.K_RIGHT]:
@@ -1412,8 +1412,6 @@ while running:
                     frame_counter = 0
                     frame_index = (frame_index + 1) % len(jonny_cammina_frames)
                 current_image = jonny_cammina_frames[frame_index]
-            elif keys[pygame.K_s]:
-                current_image = jonny_frusta
             else:
                 current_image = jonny_fermo
 
@@ -1422,42 +1420,60 @@ while running:
     # Movimento orizzontale e transizioni tra background
     if keys[pygame.K_RIGHT]:
         jonny_x += velocity
+
         # Blocca Jonny a metà schermo nel background 9
         if current_background == 9 and jonny_x > WINDOW_WIDTH // 2.5:
             jonny_x = WINDOW_WIDTH // 2.5
+
         # Blocca Jonny al bordo destro nel background 17 per evitare transizione automatica
         elif current_background == 17:
-            # Limita Jonny a tre quarti della finestra (ponte non arriva a tutto lo schermo)
             max_bridge_x = int(WINDOW_WIDTH * 0.65)
             if jonny_x > max_bridge_x:
                 jonny_x = max_bridge_x
+
+        # Blocca Jonny al bordo destro nel background 6 (NO cambio background)
+        elif current_background == 6 and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca Jonny al bordo destro nel background 8 finché non prende la reliquia (tesoro4)
+        elif current_background == 8 and not treasures4[0]["collected"] and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca avanzamento su background 5 finché il golem è vivo
+        elif current_background == 5 and golem_data["alive"] and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca avanzamento su background 8 finché non si completa il teletrasporto
+        elif current_background == 8 and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca avanzamento su background 4 finché il duello_indiano1 è vivo
+        elif current_background == 4 and duello_indiano1["alive"] and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Permetti il passaggio dal background 4 al 5 solo se il duello_indiano1 è sconfitto
+        elif current_background == 4 and not duello_indiano1["alive"] and jonny_x > WINDOW_WIDTH - 80:
+            current_background = 5
+            jonny_x = 100
+            jonny_y = 400
+
+        # Passaggi tra background speciali (canoa, ponte, ecc.)
         elif jonny_x > WINDOW_WIDTH - 80:
-            # Blocco avanzamento su background 5 finché il golem è vivo
-            if current_background == 5 and golem_data["alive"]:
-                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
-            # Blocca avanzamento su background 8 finché non si completa il teletrasporto
-            elif current_background == 8:
-                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
-            # Blocca avanzamento su background 4 finché il duello_indiano1 è vivo
-            elif current_background == 4 and duello_indiano1["alive"]:
-                jonny_x = WINDOW_WIDTH - 80  # Blocca Jonny al bordo destro
+            if current_background == 14 and is_on_canoa:
+                current_background = 15
+                canoa_x = 100
+                jonny_x = canoa_x + 65
+                jonny_y = canoa_y - 20
+            elif current_background == 15 and is_on_canoa:
+                current_background = 16
+                canoa_x = 100
+                jonny_x = canoa_x + 65
+                jonny_y = canoa_y - 20
+            elif current_background == 17:
+                jonny_x = WINDOW_WIDTH - 80  # Non permettere la transizione automatica dal 17 al 18
             else:
+                current_background = (current_background + 1) % len(background_images)
                 jonny_x = 100
-                if current_background == 14 and is_on_canoa:
-                    current_background = 15
-                    canoa_x = 100
-                    jonny_x = canoa_x + 65
-                    jonny_y = canoa_y - 20
-                elif current_background == 15 and is_on_canoa:
-                    current_background = 16
-                    canoa_x = 100
-                    jonny_x = canoa_x + 65
-                    jonny_y = canoa_y - 20
-                elif current_background == 17:
-                    # Non permettere la transizione automatica dal 17 al 18
-                    jonny_x = WINDOW_WIDTH - 80
-                else:
-                    current_background = (current_background + 1) % len(background_images)
 
     # Disabilita il movimento a sinistra tra i background: Jonny non può mai tornare indietro
     if keys[pygame.K_LEFT]:
@@ -1632,6 +1648,12 @@ while running:
         pygame.draw.rect(screen, (255, 0, 0), (golem_bar_x, golem_bar_y, golem_bar_width, golem_bar_height))
         pygame.draw.rect(screen, (0, 255, 0), (golem_bar_x, golem_bar_y, current_health_width, golem_bar_height))
 
+        # Scritta "GOLEM" centrata sopra la barra della vita
+        font = pygame.font.Font(None, 28)
+        golem_text = font.render("GOLEM", True, (128, 128, 128))
+        golem_text_rect = golem_text.get_rect(center=(golem_bar_x + golem_bar_width // 2, golem_bar_y - 15))
+        screen.blit(golem_text, golem_text_rect)
+
         # Movimento del Golem
         golem_data["x"] += golem_data["direction"] * golem_data["speed"]
         if golem_data["x"] < 100 or golem_data["x"] > WINDOW_WIDTH - 100:
@@ -1641,7 +1663,7 @@ while running:
         for bullet in bullets[:]:
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
             if bullet_rect.colliderect(golem_rect):
-                golem_data["life"] -= 5  # Ridotto il danno dei proiettili
+                golem_data["life"] -= 2  # Ridotto il danno dei proiettili
                 bullets.remove(bullet)
 
         if golem_data["life"] <= 0:
@@ -1764,22 +1786,24 @@ while running:
                 bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)  # Rettangolo del proiettile
                 duello_indiano1_rect = pygame.Rect(duello_indiano1["x"], duello_indiano1["y"], duello_indiano1["width"], duello_indiano1["height"])  # Rettangolo del duellante
                 if duello_indiano1["alive"] and duello_indiano1_rect.colliderect(bullet_rect):  # Collisione
-                    duello_indiano1["life"] -= 10  # Riduce la vita
+                    duello_indiano1["life"] -= 3  # Riduce la vita
                     if bullet in bullets:
                         bullets.remove(bullet)  # Rimuove il proiettile
                     if duello_indiano1["life"] <= 0:  # Se la vita scende a 0 o meno
                         duello_indiano1["alive"] = False
 
-        if abs(jonny_x - amico_indiano_data["x"]) < 100 and abs(jonny_y - amico_indiano_data["y"]) < 100:
-            font = pygame.font.Font(None, 28)  # Font per il messaggio
-            current_message = amico_indiano_data["messages"][amico_indiano_data["current_message_index"]]
-            draw_speech_bubble(current_message, amico_indiano_data["x"], amico_indiano_data["y"], font, bubble_width=400)
-            for event in pygame.event.get():  # Assicurati che questo sia all'interno del ciclo principale
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
-                    if amico_indiano_data["current_message_index"] < len(amico_indiano_data["messages"]) - 1:
-                        amico_indiano_data["current_message_index"] += 1
-                    else:
-                        amico_indiano_data["interacted"] = True  # Fine del dialogo
+        # Il dialogo con Amico_indiano parte solo dopo che duello_indiano1 è stato sconfitto
+        if not duello_indiano1["alive"]:
+            if abs(jonny_x - amico_indiano_data["x"]) < 100 and abs(jonny_y - amico_indiano_data["y"]) < 100:
+                font = pygame.font.Font(None, 28)  # Font per il messaggio
+                current_message = amico_indiano_data["messages"][amico_indiano_data["current_message_index"]]
+                draw_speech_bubble(current_message, amico_indiano_data["x"], amico_indiano_data["y"], font, bubble_width=400)
+                for event in pygame.event.get():  # Assicurati che questo sia all'interno del ciclo principale
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                        if amico_indiano_data["current_message_index"] < len(amico_indiano_data["messages"]) - 1:
+                            amico_indiano_data["current_message_index"] += 1
+                        else:
+                            amico_indiano_data["interacted"] = True  # Fine del dialogo
     if not is_jumping:
         if keys[pygame.K_SPACE]:
             is_jumping = True
@@ -1892,6 +1916,12 @@ while running:
                         jonny_x = bush["x"] - 80  # Blocca Jonny a sinistra
                     elif jonny_x > bush["x"]:
                         jonny_x = bush["x"] + 100  # Blocca Jonny a destra
+        # Solo la frustata può tagliare l'erbusto
+        if keys[pygame.K_s]:
+            for bush in bushes:
+                if not bush["cut"] and abs(jonny_x - bush["x"]) < 120 and abs(jonny_y - bush["y"]) < 120:
+                    jonny_whip_sound.stop()
+                    jonny_whip_sound.play()
 
         for wood in woods:
             screen.blit(wood_image, (wood["x"], wood["y"]))  # Disegna il legno
@@ -2056,7 +2086,8 @@ while running:
             materialization_start_time = 0
             speech_start_time = 0
 
-        if materializing_phase == 0:
+        # Mostra la scritta SOLO se l'indiano legato è visibile (alpha=255)
+        if materializing_phase == 0 and (not hasattr(indiano_legato_image, 'get_alpha') or indiano_legato_image.get_alpha() in (None, 255)):
             font = pygame.font.Font(None, 28)
             draw_speech_bubble("Do not free me… It’s a trap. He wants this to happen", 350, 300, font, bubble_width=520)
 
@@ -2157,19 +2188,27 @@ while running:
     if current_background == 10:
         jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
 
-        if 'boss_fermo_x' not in globals():
+        # Inizializza le variabili del boss solo al primo ingresso o dopo un cambio di background
+        if 'boss_fermo_x' not in globals() or previous_background != 10:
             boss_fermo_x, boss_fermo_y = 400, 150  # Posizione iniziale del boss
-            attack_timer = pygame.time.get_ticks()
             boss_timer = pygame.time.get_ticks()
             boss_direction = 1  # 1 = avanti, -1 = indietro
             boss_walk_index = 0
             boss_walk_frames = [boss_cammina1, boss_cammina2]
             boss_state = "idle"  # Stato iniziale del boss
             attack_target_x, attack_target_y = 0, 0
-            life = 100  # Vita del boss
             boss_life = 100  # Vita massima del boss
             punch_timer = 0  # Timer per la durata del pugno
-            boss_image = boss_fermo  
+            boss_image = boss_fermo
+
+            # Differenzia il tempo di attacco tra primo avvio e restart
+            if hasattr(restart_game, "_has_reset"):
+                # Dopo restart: attacca dopo 2 secondi (dà tempo a Jonny di schivare)
+                attack_timer = pygame.time.get_ticks() + 2000
+            else:
+                # Primo avvio: attacca quasi subito (dopo 0.5 secondi)
+                attack_timer = pygame.time.get_ticks() + 500
+                restart_game._has_reset = True
 
         boss_rect = pygame.Rect(boss_fermo_x, boss_fermo_y, 300, 350)
 
@@ -2242,7 +2281,7 @@ while running:
         for bullet in bullets[:]:  # bullets è la lista dei proiettili di Jonny
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)  # Rettangolo del proiettile
             if bullet_rect.colliderect(boss_rect):  # Verifica la collisione con il boss
-                boss_life -= 5  # Il boss perde 5 punti vita per ogni colpo
+                boss_life -= 1  # Il boss perde 5 punti vita per ogni colpo
                 bullets.remove(bullet)  # Rimuovi il proiettile che ha colpito
 
         screen.blit(boss_image, (boss_fermo_x, boss_fermo_y))
