@@ -39,7 +39,13 @@ jonny_whip_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Jonny_Whip.mp3")
 jonny_whip_sound.set_volume(0.2)
 
 duskar_attack_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Duskar_Attack_Sound.mp3"))
-duskar_attack_sound.set_volume(0.6)
+duskar_attack_sound.set_volume(1.0)
+
+mostro_volante_attack_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "MostroVoltante_Attack_Sound.mp3"))
+mostro_volante_attack_sound.set_volume(1.0)
+
+karu_attack_sound = pygame.mixer.Sound(os.path.join(SOUND_PATH, "Karu_Attack_Sound.mp3"))
+karu_attack_sound.set_volume(1.0)
 
 # Verifica l'esistenza delle risorse audio
 if not os.path.exists(SOUND_PATH) or not all(os.path.exists(track) for track in music_tracks):
@@ -637,6 +643,8 @@ class BossKaru:
                     self.attack_phase = 1
                     self.attack_start_time = now
                 elif self.attack_phase == 1:
+                    karu_attack_sound.stop()
+                    karu_attack_sound.play()
                     self.arrows.append({"x": self.x, "y": self.y + 60, "dx": -12, "dy": 0, "image": freccia_karu_image})
                     self.attack_phase = 2
                     self.attack_start_time = now
@@ -648,6 +656,8 @@ class BossKaru:
                     self.attack_phase = 1
                     self.attack_start_time = now
                 elif self.attack_phase == 1:
+                    karu_attack_sound.stop()
+                    karu_attack_sound.play()
                     self.arrows.append({
                         "x": self.x + 40,
                         "y": self.y + 30,
@@ -2938,6 +2948,10 @@ while running:
 
         if mostro_volante_attivo:
             if pygame.time.get_ticks() - mostro_attacco_start_time > 1500:
+                # Suona il suono di attacco SOLO quando il mostro parte da destra
+                if mostro_volante_x == WINDOW_WIDTH + 100:
+                    mostro_volante_attack_sound.stop()
+                    mostro_volante_attack_sound.play()
                 mostro_volante_x += mostro_volante_velocita 
 
                 screen.blit(mostro_volante_attacca_image, (mostro_volante_x, mostro_volante_y + 40)) 
@@ -2965,7 +2979,7 @@ while running:
 
             if mostro_rect.colliderect(jonny_rect):
                 if jonny_y >= 330: 
-                    life -= 10
+                    life -= 15
                     mostro_attacco_start_time = pygame.time.get_ticks()
                     mostro_volante_x = WINDOW_WIDTH + 100
                     mostro_volante_velocita = -10
@@ -2975,7 +2989,7 @@ while running:
             for bullet in bullets[:]:
                 bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
                 if mostro_rect.colliderect(bullet_rect):
-                    mostro_volante_vita -= 5
+                    mostro_volante_vita -= 2
                     bullets.remove(bullet)
     
         if mostro_volante_vita <= 0:
