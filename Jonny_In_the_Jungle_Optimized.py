@@ -110,7 +110,6 @@ def draw_speech_bubble(text, x, y, font, bubble_width=250, bubble_height=60):
 
 def pause_game():
     """Pauses the game until the player presses 'P'."""
-    font = pygame.font.Font(None, 74)
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -118,8 +117,7 @@ def pause_game():
                 sys.exit()
             if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
                 return
-        screen.fill((0, 0, 0))
-        draw_text("PAUSE", font, (255, 255, 255), WINDOW_WIDTH // 2 - 100, WINDOW_HEIGHT // 2 - 50)
+        screen.blit(pause_image, (0, 0))
         pygame.display.update()
         clock.tick(5)
 
@@ -471,6 +469,7 @@ game_over_image = load_image(os.path.join(BACKGROUND_PATH, "game_over.png"), (WI
 legenda2_image = load_image(os.path.join(BACKGROUND_PATH, "legenda2.png"), (180, 120))
 legenda3_image = load_image(os.path.join(BACKGROUND_PATH, "legenda3.png"), (180, 120))
 jonny_deltaplano_move_image = load_image(os.path.join(CHARACTER_PATH, "Jonny_Deltaplano_Move.png"), (160, 120))
+pause_image = load_image(os.path.join(BACKGROUND_PATH, "pause.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
 
 
 # Define a helper function to load multiple images with the same size
@@ -704,7 +703,7 @@ class BossKaru:
         for bullet in bullets[:]:
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
             if karu_rect.colliderect(bullet_rect) and self.can_be_hit:
-                self.life -= 5
+                self.life -= 2
                 bullets.remove(bullet)
                 if self.life <= 0:
                     self.life = 0
@@ -2020,8 +2019,10 @@ while running:
 
     if keys[pygame.K_s]:
         for bush in bushes:
-            if abs(jonny_x - bush["x"]) <500 and abs(jonny_y - bush["y"]) < 500:
-                bush["cut"] = True
+            if bush.get("background", 1) == current_background: 
+                if abs(jonny_x - bush["x"]) < 120 and abs(jonny_y - bush["y"]) < 120:
+                    bush["cut"] = True
+
     current_time = pygame.time.get_ticks()
     if keys[pygame.K_s] and current_time - last_whip_time > whip_cooldown:
         last_whip_time = current_time
@@ -2067,6 +2068,8 @@ while running:
             running = False
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:  # Restart game on 'R'
             restart_game()
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+            pause_game()
 
     # Adjust Jonny's height based on the current background
     ground_height = 480 if current_background == 2 else 500
