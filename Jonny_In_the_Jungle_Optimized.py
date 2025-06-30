@@ -4,6 +4,10 @@ import sys
 import random
 import math
 
+def quit_game():
+    pygame.quit()
+    sys.exit()
+    
 # Inizializzazione di pygame
 pygame.init()
 pygame.mixer.init()
@@ -113,8 +117,7 @@ def pause_game():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                quit_game()
             if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
                 return
         screen.blit(pause_image, (0, 0))
@@ -134,7 +137,13 @@ def game_over():
     scaled_game_over = pygame.transform.scale(game_over_image, (WINDOW_WIDTH, WINDOW_HEIGHT))
     screen.blit(scaled_game_over, (0, 0))
     pygame.display.update()
-    pygame.time.wait(3000)
+    wait_time = 3000
+    start_time = pygame.time.get_ticks()
+    while pygame.time.get_ticks() - start_time < wait_time:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                quit_game()
+        pygame.time.delay(50)
     restart_game()
 
 def restart_game():
@@ -470,6 +479,7 @@ legenda2_image = load_image(os.path.join(BACKGROUND_PATH, "legenda2.png"), (180,
 legenda3_image = load_image(os.path.join(BACKGROUND_PATH, "legenda3.png"), (180, 120))
 jonny_deltaplano_move_image = load_image(os.path.join(CHARACTER_PATH, "Jonny_Deltaplano_Move.png"), (160, 120))
 pause_image = load_image(os.path.join(BACKGROUND_PATH, "pause.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
+legenda4_image = load_image(os.path.join(BACKGROUND_PATH, "legenda4.png"), (180, 120))
 
 
 # Define a helper function to load multiple images with the same size
@@ -699,12 +709,13 @@ class BossKaru:
                 self.arrows.remove(arrow)
                 if life <= 0:
                     game_over()
-        karu_rect = pygame.Rect(self.x, self.y, 110, 153)
+        # Abbassa leggermente il rettangolo di collisione del boss Karu
+        karu_rect = pygame.Rect(self.x, self.y + 20, 114, 133)
         for bullet in bullets[:]:
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)
             if karu_rect.colliderect(bullet_rect) and self.can_be_hit:
                 self.life -= 2
-                bullets.remove(bullet)
+                bullets.remove(bullet)  # Il proiettile sparisce con la collisione
                 if self.life <= 0:
                     self.life = 0
 
@@ -819,8 +830,7 @@ def show_start_screen():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                quit_game()
             if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:  # Premi INVIO per iniziare
                 return  # Esci dalla funzione e avvia il gioco
         screen.blit(cover_image, (0, 0))
@@ -857,8 +867,7 @@ def show_intro_scene():
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                quit_game()
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                 return  # Interrompi lo scorrimento e inizia il gioco
 
@@ -900,8 +909,7 @@ def smooth_transition_to_background(image, screen, clock, duration=2):
     for alpha in range(0, 256, alpha_step):  # Transizione graduale
         for event in pygame.event.get():  # Gestisce eventi per non bloccare il gioco
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                quit_game()
         screen.blit(image, (0, 0))  # Disegna il nuovo background
         fade_surface.set_alpha(255 - alpha)  # Diminuisce gradualmente la copertura nera
         screen.blit(fade_surface, (0, 0))  # Applica il livello di dissolvenza
@@ -1460,6 +1468,18 @@ while running:
         elif current_background == 4 and duello_indiano1["alive"] and jonny_x > WINDOW_WIDTH - 80:
             jonny_x = WINDOW_WIDTH - 80
 
+        # Blocca avanzamento su background 18 finché il falco non è stato sconfitto
+        elif current_background == 18 and falco_data["alive"] and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca avanzamento su background 19 finché almeno un condor è vivo
+        elif current_background == 19 and any(condor["alive"] for condor in condor_list) and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
+        # Blocca avanzamento su background 22 finché la piuma non è stata raccolta
+        elif current_background == 22 and not treasures10[0]["collected"] and jonny_x > WINDOW_WIDTH - 80:
+            jonny_x = WINDOW_WIDTH - 80
+
         # Permetti il passaggio dal background 4 al 5 solo se il duello_indiano1 è sconfitto
         elif current_background == 4 and not duello_indiano1["alive"] and jonny_x > WINDOW_WIDTH - 80:
             current_background = 5
@@ -1661,12 +1681,20 @@ while running:
         font = pygame.font.Font(None, 28)
         golem_text = font.render("GOLEM", True, (128, 128, 128))
         golem_text_rect = golem_text.get_rect(center=(golem_bar_x + golem_bar_width // 2, golem_bar_y - 15))
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            border_text = font.render("GOLEM", True, (0, 0, 0))
+            screen.blit(border_text, (golem_text_rect.x + dx, golem_text_rect.y + dy))
         screen.blit(golem_text, golem_text_rect)
 
-        # Movimento del Golem
+        # Movimento del Golem: avanti e indietro tra x=100 e x=WINDOW_WIDTH-300, senza inseguire Jonny
+        golem_data["speed"] = 2  # Velocità più lenta
         golem_data["x"] += golem_data["direction"] * golem_data["speed"]
-        if golem_data["x"] < 100 or golem_data["x"] > WINDOW_WIDTH - 100:
-            golem_data["direction"] *= -1
+        if golem_data["x"] <= 100:
+            golem_data["x"] = 100
+            golem_data["direction"] = 1
+        elif golem_data["x"] >= WINDOW_WIDTH - 300:
+            golem_data["x"] = WINDOW_WIDTH - 300
+            golem_data["direction"] = -1
 
         # Collisione con i proiettili
         for bullet in bullets[:]:
@@ -1764,8 +1792,11 @@ while running:
         screen.blit(legenda2_image, (legenda2_x, legenda2_y))
         screen.blit(amico_indiano_image, (amico_indiano_data["x"], amico_indiano_data["y"]))
         duello_indiano1["x"] += duello_indiano1["direction"] * (duello_indiano1["speed"] * 2)  # Aumenta la velocità
-        if duello_indiano1["x"] < 100 or duello_indiano1["x"] > 700:  # Limiti del movimento
+        # Permetti a duello_indiano1 di muoversi su tutta la larghezza della finestra
+        if duello_indiano1["x"] < 0 or duello_indiano1["x"] > WINDOW_WIDTH - duello_indiano1["width"]:
             duello_indiano1["direction"] *= -1  # Cambia direzione
+            # Correggi la posizione se va fuori dallo schermo
+            duello_indiano1["x"] = max(0, min(WINDOW_WIDTH - duello_indiano1["width"], duello_indiano1["x"]))
         if duello_indiano1["alive"]:
             if duello_indiano1["attacking"]:
                 screen.blit(duello_indiano2_image, (duello_indiano1["x"], duello_indiano1["y"]))  # Usa l'immagine di attacco
@@ -1900,8 +1931,8 @@ while running:
             snake_alive = False
             bullets.remove(bullet)  # Rimuovi il proiettile che ha colpito il serpente
         if nemico["alive"]:  # Controlla solo se il nemico è vivo
-            for bullet in nemico["bullets"]:
-                pygame.draw.rect(screen, (150, 0, 0), (bullet["x"], bullet["y"], 5, 5))
+            for bullet_enemy in nemico["bullets"]:
+                screen.blit(enemy_bullet_image, (bullet_enemy["x"], bullet_enemy["y"]))
             nemico_rect = pygame.Rect(nemico["x"], nemico["y"], 80, 100)  # Rettangolo del nemico
             bullet_rect = pygame.Rect(bullet["x"], bullet["y"], 5, 5)  # Rettangolo del proiettile
     screen.blit(current_image, (jonny_x, jonny_y))
@@ -2065,9 +2096,7 @@ while running:
     # Handle events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            running = False
-        elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:  # Restart game on 'R'
-            restart_game()
+            quit_game()
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_p:
             pause_game()
 
@@ -2910,12 +2939,10 @@ while running:
             while pygame.time.get_ticks() - text_start_time < scene_duration:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
-                        pygame.quit()
-                        sys.exit()
+                        quit_game()
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
-
                 if skip:
                     break
 
@@ -3162,6 +3189,10 @@ while running:
 
     # Fai scendere il tesoro solo dopo la morte del falco
     if current_background == 18:
+        legenda4_width, legenda4_height = 180, 120
+        legenda4_x = WINDOW_WIDTH - legenda4_width - 20
+        legenda4_y = 20
+        screen.blit(legenda4_image, (legenda4_x, legenda4_y))
         # Disegna il tesoro solo se il falco è stato eliminato
         if not falco_data["alive"]:
             if treasure6_falling and not treasures6[0]["collected"]:
@@ -3394,6 +3425,8 @@ while running:
                 if current_time - mostro_condor_data.get("last_attack", 0) > mostro_condor_data["attack_cooldown"]:
                     life -= 10
                     mostro_condor_data["last_attack"] = current_time
+                    if life <= 0:
+                        game_over()
 
             # Handle collision with Jonny's bullets
             mostro_condor_rect = pygame.Rect(
@@ -3468,13 +3501,13 @@ while running:
 
         # Testo narrativo a scorrimento verticale
         narrative_text = [
-            "Through skies he soars, bold heart in view,",
-            "Past sacred feathers, bright and true.",
-            "Karu awaits where shadows fight,",
-            "Yet still he seeks the sacred light."
+            "In jungle deep where silence grew,",
+            "Jonny meets Karu, fierce and true.",
+            "He speaks of feathers lost in flight,",
+            "And arrows drawn by sacred light."
         ]
         font = pygame.font.Font(None, 50)  # Font per il testo
-        text_color = (0, 255, 0)  # Colore del testo (verde)
+        text_color = (255, 223, 0)  # Colore del testo giallo
         border_color = (0, 0, 0)  # Colore del bordo (nero)
         text_y = WINDOW_HEIGHT  # Il testo inizia fuori dallo schermo (in basso)
         scroll_speed = 1  # Velocità di scorrimento più lenta
@@ -3579,13 +3612,13 @@ while running:
 
                 # Testo a scorrimento (puoi cambiarlo)
                 font = pygame.font.Font(None, 50)
-                text_color = (255, 255, 0)
+                text_color = (255, 223, 0)  # Giallo
                 border_color = (0, 0, 0)
                 scroll_text = [
-                    "With the Sacred Feather in hand,",
-                    "Jonny feels the power of the sun return.",
-                    "A new dawn rises over the jungle.",
-                    "But new adventures await beyond the light..."
+                    "With Karu fallen, silence grows,",
+                    "The jungle breathes as sunlight glows.",
+                    "If all the feathers Jonny claimed,",
+                    "A gift awaits in lands unnamed..."
                 ]
                 text_y = WINDOW_HEIGHT
                 scroll_speed = 1
@@ -3656,16 +3689,19 @@ while running:
 
             # Quando Jonny è "sparito", cambia background
             if jonny_portal_scale <= 0.12:
-                pygame.time.delay(800)
+                # pygame.time.delay(800)
+                wait_time = 800
+                start_time = pygame.time.get_ticks()
+                while pygame.time.get_ticks() - start_time < wait_time:
+                    for event in pygame.event.get():
+                        if event.type == pygame.QUIT:
+                            quit_game()
+                    pygame.time.delay(20)
                 current_background = 23
                 jonny_x, jonny_y = 100, 320
                 showing_light_portal = False
                 jonny_being_teleported = False
             
-                
-
-
-
     pygame.display.update()
     clock.tick(FPS)
 pygame.quit()
