@@ -155,6 +155,7 @@ def restart_game():
     global treasures8, treasure8_falling, treasure8_x, treasure8_y, treasure8_dx, treasure8_direction
     global treasures9, treasure9_falling, treasure9_x, treasure9_y, treasure9_dx, treasure9_direction
     global treasures10
+    global treasures11
     global golem_data, duello_indiano1, pipistrelli, woods
     global falco_data, condor_list, nuvola_list, mostro_condor_data
     global last_whip_time, whip_cooldown
@@ -227,6 +228,7 @@ def restart_game():
     treasure9_dx = 2
     treasure9_direction = 1
     treasures10[:] = [{"x": 400, "y": 300, "collected": False, "background": 22}]
+    treasures11 = [{"x": 400, "y": 305, "collected": False, "background": 23}]
     golem_data.update({"x": 600, "y": 200, "alive": False, "speed": 2, "direction": -1, "life": 100, "current_frame": 0, "frame_delay": 15, "frame_counter": 0, "attacking": False, "attack_timer": 0})
     duello_indiano1.update({"x": 500, "y": 400, "life": 100, "alive": True, "width": 80, "height": 100, "attacking": False, "direction": 1, "speed": 2, "frame_index": 0, "frame_delay": 10, "frame_counter": 0})
     pipistrelli[:] = [{"x": x, "y": y, "direction": -1, "attacking": False, "attack_timer": t, "alive": True, "speed": 2} for x, y, t in [(650, 80, 0), (800, 100, 2500)]]
@@ -480,6 +482,7 @@ legenda3_image = load_image(os.path.join(BACKGROUND_PATH, "legenda3.png"), (180,
 jonny_deltaplano_move_image = load_image(os.path.join(CHARACTER_PATH, "Jonny_Deltaplano_Move.png"), (160, 120))
 pause_image = load_image(os.path.join(BACKGROUND_PATH, "pause.png"), (WINDOW_WIDTH, WINDOW_HEIGHT))
 legenda4_image = load_image(os.path.join(BACKGROUND_PATH, "legenda4.png"), (180, 120))
+tesoro11_image = load_image(os.path.join(BACKGROUND_PATH, "Tesoro11.png"), (80, 120))
 
 
 # Define a helper function to load multiple images with the same size
@@ -583,6 +586,7 @@ treasure9_y = -100
 treasure9_dx = 2
 treasure9_direction = 1
 treasures10 = [{"x": 400, "y": 300, "collected": False, "background": 22}]
+treasures11 = [{"x": 400, "y": 305, "collected": False, "background": 23}]
 
 # Nemici e NPC
 snake = {"x": 600, "y": 400, "direction": -1}
@@ -951,6 +955,7 @@ while running:
         pygame.K_F11: (20, None, None),  # Cielo2
         pygame.K_F12: (21, None, None),  # Cielo3
         pygame.K_q: (22, None, None),  # Cielo4
+        pygame.K_w: (23, None, None),  # Cielo5
     }
 
     for key, (background, x, y) in key_to_background.items():
@@ -1468,16 +1473,12 @@ while running:
         elif current_background == 4 and duello_indiano1["alive"] and jonny_x > WINDOW_WIDTH - 80:
             jonny_x = WINDOW_WIDTH - 80
 
-        # Blocca avanzamento su background 18 finché il falco non è stato sconfitto
-        elif current_background == 18 and falco_data["alive"] and jonny_x > WINDOW_WIDTH - 80:
-            jonny_x = WINDOW_WIDTH - 80
+        # Permetti a Jonny di avanzare fino a 3/4 della finestra, poi blocca
+        elif current_background == 22 and not treasures10[0]["collected"] and jonny_x > int(WINDOW_WIDTH * 0.75):
+            jonny_x = int(WINDOW_WIDTH * 0.75)
 
-        # Blocca avanzamento su background 19 finché almeno un condor è vivo
-        elif current_background == 19 and any(condor["alive"] for condor in condor_list) and jonny_x > WINDOW_WIDTH - 80:
-            jonny_x = WINDOW_WIDTH - 80
-
-        # Blocca avanzamento su background 22 finché la piuma non è stata raccolta
-        elif current_background == 22 and not treasures10[0]["collected"] and jonny_x > WINDOW_WIDTH - 80:
+        # Blocca Jonny al bordo destro nel background 11
+        elif current_background == 11 and jonny_x > WINDOW_WIDTH - 80:
             jonny_x = WINDOW_WIDTH - 80
 
         # Permetti il passaggio dal background 4 al 5 solo se il duello_indiano1 è sconfitto
@@ -1485,6 +1486,22 @@ while running:
             current_background = 5
             jonny_x = 100
             jonny_y = 400
+
+        # --- Credits e ritorno al menu dopo background 23 ---
+        elif current_background == 23 and jonny_x > WINDOW_WIDTH - 80:
+            # Mostra l'immagine dei credits
+            credits_image_path = os.path.join(BACKGROUND_PATH, "Credits.png")
+            if os.path.exists(credits_image_path):
+                credits_image = load_image(credits_image_path, (WINDOW_WIDTH, WINDOW_HEIGHT))
+                screen.blit(credits_image, (0, 0))
+                pygame.display.update()
+                pygame.time.delay(4000)  # Mostra i credits per 4 secondi
+            # Torna al menu iniziale
+            restart_game()
+            show_start_screen()
+            show_intro_scene()
+            current_background = 0
+            jonny_x, jonny_y = 100, 400
 
         # Passaggi tra background speciali (canoa, ponte, ecc.)
         elif jonny_x > WINDOW_WIDTH - 80:
@@ -3516,7 +3533,9 @@ while running:
         # Loop per il testo a scorrimento
         while text_y > -len(narrative_text) * 50:
             for event in pygame.event.get():
-                 if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                if event.type == pygame.QUIT:
+                    quit_game()
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                     skip = True
                     break
             if skip:
@@ -3626,6 +3645,8 @@ while running:
 
                 while text_y > -len(scroll_text) * 60:
                     for event in pygame.event.get():
+                        if event.type == pygame.QUIT:
+                            quit_game()
                         if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             skip = True
                             break
@@ -3701,6 +3722,75 @@ while running:
                 jonny_x, jonny_y = 100, 320
                 showing_light_portal = False
                 jonny_being_teleported = False
+
+    # --- GESTIONE TESORO 11 NEL BACKGROUND 23 (SEMPRE NEL CICLO PRINCIPALE) ---
+    if current_background == 23:
+        # Gestione uscita immediata premendo la X anche in questo background
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                quit_game()
+
+        # Jonny atterra più in basso rispetto a prima (effetto atterraggio)
+        if jonny_y > 310:
+            jonny_y -= 10
+            if jonny_y < 310:
+                jonny_y = 310
+
+        for treasure11 in treasures11:
+            if not treasure11["collected"]:
+                screen.blit(tesoro11_image, (treasure11["x"], treasure11["y"]))
+                jonny_rect = pygame.Rect(jonny_x, jonny_y, 80, 100)
+                treasure11_rect = pygame.Rect(treasure11["x"], treasure11["y"], 120, 120)
+                if jonny_rect.colliderect(treasure11_rect):
+                    treasure11["collected"] = True
+
+                    jonny_treasure_sound.stop()
+                    jonny_treasure_sound.play()
+
+                    # --- FLASH DI LUCE ---
+                    for _ in range(6):
+                        flash_surface = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+                        flash_surface.fill((255, 255, 255))
+                        flash_surface.set_alpha(180)
+                        screen.blit(flash_surface, (0, 0))
+                        pygame.display.update()
+                        pygame.time.delay(80)
+                        screen.blit(background_images[23], (0, 0))
+                        pygame.display.update()
+                        pygame.time.delay(80)
+
+                    # --- AUMENTO PROGRESSIVO DELLA VITA (allunga la barra rispetto a quella attuale) ---
+                    if score >= 2000:
+                        life_bar_max_width = 300
+                    else:
+                        life_bar_max_width = 200
+
+                    target_life = min(100, life + 50)
+                    while life < target_life:
+                        life += 2
+                        life_bar_width = int((life / 100) * life_bar_max_width)
+                        pygame.draw.rect(screen, (255, 0, 0), (10, 10, life_bar_max_width, 20))
+                        pygame.draw.rect(screen, (0, 255, 0), (10, 10, life_bar_width, 20))
+                        font = pygame.font.Font(None, 36)
+                        jonny_text = font.render("Jonny", True, (255, 255, 255))
+                        jonny_text_rect = jonny_text.get_rect(center=(10 + life_bar_max_width // 2, 10 + 10))
+                        screen.blit(jonny_text, jonny_text_rect)
+                        pygame.display.update()
+                        pygame.time.delay(15)
+                    life = target_life
+
+        # Disegna la barra della vita con larghezza aumentata SOLO dopo aver raccolto il tesoro11 e se il punteggio è almeno 2000
+        if current_background == 23 and score >= 2000 and treasures11[0]["collected"]:
+            life_bar_max_width = 300
+        else:
+            life_bar_max_width = 200
+
+        pygame.draw.rect(screen, (255, 0, 0), (10, 10, life_bar_max_width, 20))
+        pygame.draw.rect(screen, (0, 255, 0), (10, 10, int(life / 100 * life_bar_max_width), 20))
+        font = pygame.font.Font(None, 36)
+        jonny_text = font.render("Jonny", True, (255, 255, 255))
+        jonny_text_rect = jonny_text.get_rect(center=(10 + life_bar_max_width // 2, 10 + 10))
+        screen.blit(jonny_text, jonny_text_rect)
             
     pygame.display.update()
     clock.tick(FPS)
