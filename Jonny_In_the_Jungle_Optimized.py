@@ -7,6 +7,56 @@ import math
 def quit_game():
     pygame.quit()
     sys.exit()
+
+def show_final_credits_on_image(screen, credits_image):
+    credits_lines = [
+        "",
+        "Game, Code & Art:",
+        "Echo_Maik Games & Generative Design",
+        ""
+    ]
+    font = pygame.font.Font(None, 54)
+    text_color = (255, 140, 0)  # Arancione
+    border_color = (0, 0, 0)
+    line_height = 70
+    total_height = len(credits_lines) * line_height
+    y_start = screen.get_height() // 2 - total_height // 2 + 80  # Centra verticalmente, più in basso
+    x_center = screen.get_width() // 2
+    fade_surface = pygame.Surface((screen.get_width(), screen.get_height()))
+    fade_surface.fill((0, 0, 0))
+    # Dissolvenza in entrata
+    for alpha in range(255, -1, -10):
+        screen.blit(credits_image, (0, 0))
+        fade_surface.set_alpha(alpha)
+        screen.blit(fade_surface, (0, 0))
+        pygame.display.update()
+        pygame.time.delay(20)
+    y = y_start
+    for line in credits_lines:
+        displayed = ""
+        for char in line:
+            displayed += char
+            screen.blit(credits_image, (0, 0))
+            temp_y = y_start
+            # Stampa tutte le linee precedenti già complete
+            for prev_line in credits_lines[:credits_lines.index(line)]:
+                text_surface = font.render(prev_line, True, text_color)
+                text_rect = text_surface.get_rect(center=(x_center, temp_y))
+                screen.blit(text_surface, text_rect)
+                temp_y += line_height
+            # Bordo per la linea corrente
+            text_surface = font.render(displayed, True, text_color)
+            text_rect = text_surface.get_rect(center=(x_center, y))
+            for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+                border = font.render(displayed, True, border_color)
+                border_rect = border.get_rect(center=(x_center + dx, y + dy))
+                screen.blit(border, border_rect)
+            screen.blit(text_surface, text_rect)
+            pygame.display.update()
+            pygame.time.delay(80)
+        y += line_height
+        pygame.time.delay(500)
+    pygame.time.delay(4000)
     
 # Inizializzazione di pygame
 pygame.init()
@@ -64,7 +114,7 @@ pygame.mixer.music.set_endevent(pygame.USEREVENT)
 # Configurazione finestra
 WINDOW_WIDTH, WINDOW_HEIGHT, FPS = 800, 600, 60
 screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-pygame.display.set_caption("Jonny nella Giungla")
+pygame.display.set_caption("Jonny in the Jungle")
 clock = pygame.time.Clock()
 
 def load_image(filename, scale_size=None):
@@ -1494,8 +1544,8 @@ while running:
             if os.path.exists(credits_image_path):
                 credits_image = load_image(credits_image_path, (WINDOW_WIDTH, WINDOW_HEIGHT))
                 screen.blit(credits_image, (0, 0))
-                pygame.display.update()
-                pygame.time.delay(4000)  # Mostra i credits per 4 secondi
+                show_final_credits_on_image(screen, credits_image)
+
             # Torna al menu iniziale
             restart_game()
             show_start_screen()
@@ -3725,6 +3775,13 @@ while running:
 
     # --- GESTIONE TESORO 11 NEL BACKGROUND 23 (SEMPRE NEL CICLO PRINCIPALE) ---
     if current_background == 23:
+
+        if "life_regenerated_in_23" not in globals():
+            life_regenerated_in_23 = False
+        if not life_regenerated_in_23:
+            life = 100
+            life_regenerated_in_23 = True
+
         # Gestione uscita immediata premendo la X anche in questo background
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
