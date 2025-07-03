@@ -231,6 +231,9 @@ def restart_game():
     global boss_walk_frames
     global arrow_image  # <-- aggiunto per evitare errore se non esiste
     indiano_legato_image.set_alpha(255)
+    global pirana_list
+    pirana_list = [{"x": x, "y": 650, "jumping": False, "jump_timer": 0, "jump_height": h}
+                   for x, h in [(200, 350), (400, 380), (600, 400)]]
 
     # Reset main variables
     current_background = 0
@@ -591,6 +594,8 @@ scroll_x = WINDOW_WIDTH  # Inizia fuori dallo schermo a destra
 
 def draw_scrolling_text():
     global scroll_x
+    if "scroll_x" not in globals():
+        scroll_x = WINDOW_WIDTH
     if current_background == 0:
         text_surface = scroll_font.render(scroll_text, True, scroll_color)
         border_surface = scroll_font.render(scroll_text, True, scroll_border_color)
