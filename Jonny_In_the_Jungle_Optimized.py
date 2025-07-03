@@ -594,7 +594,7 @@ scroll_x = WINDOW_WIDTH  # Inizia fuori dallo schermo a destra
 
 def draw_scrolling_text():
     global scroll_x
-    if "scroll_x" not in globals():
+    if "scroll_x" not in globals() or current_background != 0:
         scroll_x = WINDOW_WIDTH
     if current_background == 0:
         text_surface = scroll_font.render(scroll_text, True, scroll_color)
@@ -1638,6 +1638,8 @@ while running:
 
                 while y > -len(narration_lines) * line_spacing:
                     for event in pygame.event.get():
+                        if event.type == pygame.QUIT:
+                            quit_game()
                         if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             y = -len(narration_lines) * line_spacing
                     screen.blit(scena4_image, (0, 0))  # Ridisegna l'immagine di sfondo
@@ -1818,6 +1820,8 @@ while running:
             skip = False  # Flag per sapere se l'utente vuole skippare
             while y > -len(narration_lines) * 40:
                 for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        quit_game()
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
@@ -1917,7 +1921,7 @@ while running:
                         else:
                             amico_indiano_data["interacted"] = True  # Fine del dialogo
     if not is_jumping:
-        if keys[pygame.K_SPACE]:
+        if keys[pygame.K_SPACE] and not is_on_canoa and current_background not in [18, 19, 20, 21, 22]:
             is_jumping = True
             jump_sound.stop()   # Ferma il suono se già in riproduzione
             jump_sound.play()
@@ -1938,7 +1942,7 @@ while running:
             bullets.remove(bullet)
     for bullet in bullets:
         screen.blit(bullet_image, (bullet["x"], bullet["y"]))
-    if keys[pygame.K_a] and len(bullets) < 5:
+    if keys[pygame.K_a] and len(bullets) < 5 and not is_on_canoa:
         bullets.append({"x": jonny_x + 80, "y": jonny_y + 30})
         jonny_shoot_sound.stop()  # Stop the sound before replaying to avoid overlap
         jonny_shoot_sound.play()
@@ -2127,7 +2131,7 @@ while running:
                     bush["cut"] = True
 
     current_time = pygame.time.get_ticks()
-    if keys[pygame.K_s] and current_time - last_whip_time > whip_cooldown:
+    if keys[pygame.K_s] and current_time - last_whip_time > whip_cooldown and not is_on_canoa and current_background not in [18, 19, 20, 21, 22]:
         last_whip_time = current_time
         jonny_whip_sound.stop()   # Ferma il suono se già in riproduzione
         jonny_whip_sound.play()
@@ -2462,6 +2466,8 @@ while running:
                 y = start_y + line_index * line_spacing
                 for i in range(1, len(line) + 1):
                     for event in pygame.event.get():
+                        if event.type == pygame.QUIT:
+                            quit_game()
                         if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                             skip = True
                             break
@@ -2628,6 +2634,8 @@ while running:
                         displayed_text = ""
                         for char in line:
                             for event in pygame.event.get():
+                                if event.type == pygame.QUIT:
+                                    quit_game()
                                 if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                                     skip = True
                                     break
@@ -2927,10 +2935,11 @@ while running:
 
             while pygame.time.get_ticks() - text_start_time < scene_duration:
                 for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        quit_game()
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
-
                 if skip:
                     break
 
@@ -3139,6 +3148,8 @@ while running:
 
             while pygame.time.get_ticks() - start_time < scroll_duration:
                 for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        quit_game()
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                         skip = True
                         break
@@ -3688,7 +3699,7 @@ while running:
                 font = pygame.font.Font(None, 50)
                 text_color = (255, 223, 0)  # Giallo
                 border_color = (0, 0, 0)
-                scroll_text = [
+                final_credits_lines = [
                     "With Karu fallen, silence grows,",
                     "The jungle breathes as sunlight glows.",
                     "If all the feathers Jonny claimed,",
@@ -3709,7 +3720,7 @@ while running:
                         break
 
                     screen.blit(scena14_image, (0, 0))
-                    for i, line in enumerate(scroll_text):
+                    for i, line in enumerate(final_credits_lines):
                         text_surface = font.render(line, True, border_color)
                         screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 - 2, text_y + i * 60 - 2))
                         screen.blit(text_surface, (WINDOW_WIDTH // 2 - text_surface.get_width() // 2 + 2, text_y + i * 60 + 2))
