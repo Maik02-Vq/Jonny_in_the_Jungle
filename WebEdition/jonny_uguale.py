@@ -9,7 +9,7 @@ Uso: python jonny_uguale.py
 """
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance
 from paesaggi import assets, poligono, qui
 from scenette import SCENE, taglia
 
@@ -322,24 +322,12 @@ def scena2():
     print('testa 2', contorno(cv2.dilate(testa_unica(img, 412, 458, .54, (.95, .92, .88), verso='spalle'), np.ones((3, 3), np.uint8))))
     return img
 
+def intera(nome):
+    """Vignetta disegnata da capo, gia' con il Jonny giusto: si porta solo alla misura del gioco."""
+    return np.array(Image.open(qui/'originali'/nome).convert('RGB').resize((800, 600), Image.LANCZOS))
+
 def canoa():
-    img = originale('Vignetta_Jonny_Fuoco.png')
-    P = dove(310, 150, 4.5, 720)
-    r, g, b = canali(img)
-    fondo = (g > r-6) & (g > 60)
-    collo = P((1020, 292), (1050, 294), (1120, 304), (1190, 322), (1222, 318), (1200, 352), (1120, 338), (1010, 332))
-    tinta(img, collo, FOULARD, .45, 1)
-    tinta(img, P((890, 385), (1010, 332), (1190, 345), (1250, 372), (1130, 385), (1110, 420), (1150, 560), (1195, 700), (915, 680), (912, 520)), GILET, .1, .95)
-    tinta(img, P((925, 750), (1060, 780), (1150, 860), (1200, 985), (1285, 1020), (1265, 1215), (1100, 1215), (1115, 990), (1080, 890), (1060, 960), (1000, 1080), (985, 1205), (855, 1205), (870, 1080), (915, 930)), PANTALONI, .12, 1, fondo & (b > r-10))
-    tinta(img, P((840, 1205), (995, 1205), (1000, 1380), (960, 1410), (845, 1410)), SCARPONI, .1, 1)
-    tinta(img, P((1100, 1215), (1270, 1212), (1270, 1370), (1405, 1395), (1405, 1450), (1115, 1465)), SCARPONI, .1, 1)
-    z, m = zaino()
-    incolla(img, z, m, 344, 223, 1.42, (.94, .88, .84), CUOIO[0])
-    vecchia = P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275))
-    img[:] = cv2.inpaint(img, cv2.dilate(vecchia, np.ones((7, 7), np.uint8)), 5, cv2.INPAINT_TELEA)
-    img[200:223, 362:388] = img[200:223, 334:360]     # foglie pulite dietro la nuca, dove restava il vecchio foulard
-    testa_unica(img, 403, 229, .66, verso='spalle', gradi=-7)      # di spalle, guarda la canoa
-    return img
+    return intera('canoa.png')
 
 def scena3():
     img = originale('Scena3.png')
@@ -375,23 +363,8 @@ def scena5():
     return img
 
 def scena10():
-    img = originale('Scena10.png')
-    P = dove(125, 270, 5)
-    r, g, b = canali(img)
-    cielo = (b > r-10) & (g > 110)
-    tinta(img, P((440, 285), (480, 262), (560, 285), (580, 330), (500, 330), (455, 310)), FOULARD, .4, 1.1, cielo)
-    tinta(img, P((490, 330), (560, 330), (590, 365), (600, 490), (650, 520), (640, 560), (500, 565), (478, 560), (482, 420)), CAMICIA, .1, .92, cielo)
-    tinta(img, P((275, 670), (420, 640), (600, 625), (600, 800), (440, 800), (425, 750), (405, 810), (240, 800)), PANTALONI, .1, 1, cielo)
-    gamba(img, P((240, 785), (412, 790), (375, 870), (330, 950), (312, 1045), (212, 1045), (222, 930), (238, 850)), .3)
-    gamba(img, P((438, 785), (602, 785), (592, 900), (588, 1045), (482, 1045), (474, 930), (470, 840)), .36)
-    tinta(img, P((590, 550), (640, 545), (700, 650), (720, 720), (700, 760), (650, 770), (620, 700)), PELLE, .2, .9, cielo)
-    img[:] = cv2.inpaint(img, cv2.dilate(P((185, 215), (300, 160), (290, 80), (480, 30), (550, 85), (690, 78), (685, 115), (640, 135), (635, 170), (590, 270), (560, 285), (470, 270), (440, 290), (370, 275), (330, 235)), np.ones((7, 7), np.uint8)), 5, cv2.INPAINT_TELEA)
-    # inquadratura piu' stretta: Jonny e Karu piu' grandi
-    x0, y0, z = 84, 78, 1.25
-    img = cv2.resize(img[y0:y0+480, x0:x0+640], (800, 600), interpolation=cv2.INTER_CUBIC)
-    img[290:314, 126:152] = img[290:314, 74:100]     # cielo pulito dietro la nuca
-    testa_unica(img, round((226-x0)*z), round((334-y0)*z), .76, (.98, .94, .9), verso='spalle', gradi=8)      # di spalle, alza gli occhi su Karu
-    return img
+    img = Image.fromarray(intera('karu.png'))        # un po' piu' viva, come le altre vignette
+    return np.array(ImageEnhance.Color(ImageEnhance.Contrast(img).enhance(1.18)).enhance(1.22))
 
 def scena11():
     img = originale('Scena11.png')

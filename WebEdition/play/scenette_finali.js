@@ -126,10 +126,11 @@ function sorriso(ctx,x,y,k){ // gli angoli della bocca salgono
  ctx.strokeStyle='rgba(70,24,18,'+.85*k+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x-17,y-5*k);ctx.quadraticCurveTo(x,y+5,x+19,y-6*k);ctx.stroke()
 }
 
-// La canoa: Jonny, intero, guarda il fiume; la camera si allarga piano mentre la canoa dondola.
+// La canoa: Jonny, intero, mostra la canoa; la camera si allarga piano mentre la canoa dondola.
 SCENETTA[9]=(ctx,t,st)=>{
  const guarda=fascia01(t,3300,4700),largo=fascia01(t,7600,11500); // prima Jonny, poi la canoa rotta, poi tutto il fiume
- inquadra(ctx,tra(tra(330,490,guarda),400,largo),tra(tra(235,368,guarda),300,largo),tra(tra(1.5,1.3,guarda),1,largo));sfondoScena(ctx,9);
+ inquadra(ctx,tra(tra(400,500,guarda),400,largo),tra(tra(245,372,guarda),300,largo),tra(tra(1.5,1.3,guarda),1,largo));sfondoScena(ctx,9);
+ if(t%3300<130){ctx.fillStyle='#fdd99a';ctx.fillRect(398,212,11,10);ctx.fillRect(417,214,8,10);ctx.fillStyle='#3a1a16';ctx.fillRect(398,219,10,2);ctx.fillRect(418,221,6,2)} // batte le ciglia
  ctx.save();ctx.globalCompositeOperation='lighter';
  alone(ctx,620,150,230+10*onda(t,.9),'255,226,140',.24+.05*onda(t,1.4)); // luce tra gli alberi
  for(let i=0;i<120;i++){ // luccichii: fitti nella scia del sole, radi ai lati; mai addosso a Jonny
@@ -141,8 +142,9 @@ SCENETTA[9]=(ctx,t,st)=>{
  ctx.restore();
  pezzoScena(ctx,9,'palma',onda(t,1.1)*2.6);pezzoScena(ctx,9,'fronda',onda(t,1,1)*2.2);
  pezzoScena(ctx,9,'canoa',1.1*onda(t,1.2,.8),1.4*onda(t,.8),2.2*onda(t,1.5));
- ctx.strokeStyle='rgba(225,250,255,.55)';ctx.lineWidth=2;for(let i=0;i<3;i++){const u=(t/2600+i/3)%1;ctx.globalAlpha=.6*(1-u)*min(1,u*6);ctx.beginPath();ctx.ellipse(676,548,96+46*u,16+12*u,.3,.1,Math.PI*.62);ctx.stroke()}ctx.globalAlpha=1;
- const lampo=(t-4300)/1000;if(lampo>0&&lampo<1)for(let i=0;i<7;i++){const k=lampo*1.5-i*.08;if(k>0&&k<1)stella(ctx,560+i*32,372+i*22,Math.round(9*Math.sin(k*Math.PI)))}
+ ctx.strokeStyle='rgba(225,250,255,.55)';ctx.lineWidth=2;for(let i=0;i<3;i++){const u=(t/2600+i/3)%1;ctx.globalAlpha=.6*(1-u)*min(1,u*6);ctx.beginPath();ctx.ellipse(680,560,96+46*u,16+12*u,.3,.1,Math.PI*.62);ctx.stroke()}ctx.globalAlpha=1;
+ pezzoScena(ctx,9,'palo');
+ const lampo=(t-4300)/1000;if(lampo>0&&lampo<1)for(let i=0;i<7;i++){const k=lampo*1.5-i*.08;if(k>0&&k<1)stella(ctx,562+i*34,374+i*22,Math.round(9*Math.sin(k*Math.PI)))}
  const fx=250+70*onda(t,.6),fy=250+40*onda(t,1.3),l=abs(onda(t,13))*7+2;ctx.fillStyle='#26122c';ctx.fillRect(fx-1,fy-5,2,10);ctx.fillStyle='#ffb52e';ctx.fillRect(fx-l-1,fy-6,l,7);ctx.fillRect(fx+1,fy-6,l,7);ctx.fillStyle='#ff7a2a';ctx.fillRect(fx-l*.7-1,fy+1,l*.7,5);ctx.fillRect(fx+1,fy+1,l*.7,5);
  pezzoScena(ctx,9,'foglia1',onda(t,1.05,1)*1.7);pezzoScena(ctx,9,'foglia2',onda(t,1.1,2)*2);
  foglieCadenti(ctx,4,560);
