@@ -158,6 +158,7 @@ function disegnaGuerriero(g,attacca){
 // Vero se la scena e' cambiata durante il fotogramma: va ridisegnato prima di mostrarlo.
 function fineFotogramma(g){
  if(g.scenaDisegnata!==g.current_background){for(const k in tap)delete tap[k];return true}
+ if(g.current_background===7)disegnaFuga(g);
  festeggiaTesori(g);
  disegnaSchegge(g);
  disegnaDanni(g);

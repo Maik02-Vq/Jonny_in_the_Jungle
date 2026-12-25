@@ -162,5 +162,10 @@ const files = {
   "scenetta_2.png": "scenetta_2.webp",
   "scenetta_2_sfondo.png": "scenetta_2_sfondo.webp",
   "scenetta_3.png": "scenetta_3.webp",
-  "scenetta_3_sfondo.png": "scenetta_3_sfondo.webp"
+  "scenetta_3_sfondo.png": "scenetta_3_sfondo.webp",
+  "vento_6.png": "vento_6.webp",
+  "scenetta_4.png": "scenetta_4.webp",
+  "scenetta_4_sfondo.png": "scenetta_4_sfondo.webp",
+  "scenetta_5.png": "scenetta_5.webp",
+  "scenetta_5_sfondo.png": "scenetta_5_sfondo.webp"
 };

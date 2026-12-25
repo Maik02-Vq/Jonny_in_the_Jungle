@@ -195,6 +195,15 @@ rimpiazza('        g.skip = false; // 1405','      } // 1384','')
 cambia('g.draw_text_with_border("MISSION COMPLETED",g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-250),(Math.floor(g.WINDOW_HEIGHT/2)-50)); // 1801','titolone(g,"MISSION COMPLETED");')
 rimpiazza('        g.scena3_image = load_image(','        g.narration_lines = ["Jonny moved','')
 rimpiazza('        g.y = g.WINDOW_HEIGHT; // 1819','        g.life = 100; // 1844','        yield* scenetta(g,3,g.narration_lines);\n')
+# Scena 6: Jana, reliquie, scenetta e passaggio alla grotta. Scena 7: pipistrelli, trappola e fuga (grotta.js).
+rimpiazza('      g.jana_image_to_draw = ','      if (((!g.jana_data["interacted"])','      disegnaJana(g);\n')
+rimpiazza('          g.scena4_image = load_image(','          g.narration_lines = ["Jonny, moving','')
+rimpiazza('          g.font = pygame.font.Font(null,36); // 1632','          g.jana_data["interacted"] = true;','          yield* scenetta(g,4,g.narration_lines);\n')
+cambia('g.screen.blit(g.tesoro3_image,[g.treasure3["x"],g.treasure3["y"]]); // 1664','disegnaTesoro(g,g.treasure3,g.tesoro3_image);')
+rimpiazza('              for (g.angle of range(0,360,10)) {\n                g.rotated_jonny','              g.current_background = 7; // 1679','              yield* risucchio(g);\n')
+cambia('[g.jonny_x,g.jonny_y] = [100,500]; // 1680','[g.jonny_x,g.jonny_y] = [100,400]; // 1680')
+rimpiazza('      if ((!contains(g,"entry_time"))) {','      for (g.bullet of g.nemico["bullets"]) {\n        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151','      if (aggiornaGrotta(g)) (yield* g.game_over());\n')
+rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]);\n')
 i=source.index('      g.golem_bar_width = 200;');j=source.index('\n',source.index('// 1761',i))+1
 source=source[:i]+('      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");\n')+source[j:]
 i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"]');j=source.index('\n',source.index('// 1893',i))+1

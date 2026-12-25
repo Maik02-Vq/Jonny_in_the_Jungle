@@ -156,43 +156,9 @@ const pygame={
   circle(s,col,[x,y],r){const c=s.ctx;c.fillStyle=color(col);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
  }
 };
-function endQuake(g){
- g.shake_screen=g.rocks_falling=false;
- g.falling_rocks.length=0;
-}
-function drawTemple(g){
- const idol=g.treasures4[0],time=pygame.time.get_ticks();
- if(!idol.collected){
-  idol.x=g.WINDOW_WIDTH/2-20;
-  idol.y=g.WINDOW_HEIGHT/2-50;
-  if(abs(g.jonny_x-idol.x)>=50||abs(g.jonny_y-idol.y)>=50){
-   g.screen.blit(g.tesoro4_image,[idol.x,idol.y]);
-   return
-  }
-  idol.collected=true;
-  g.score+=100;
-  g.jonny_treasure_sound.play();
-  g.shake_screen=g.rocks_falling=true;
-  g.shake_start_time=g.rock_fall_start_time=time;
-  g.last_rock_spawn_time=time-g.rock_spawn_interval;
- }
- if(g.shake_screen){
-  const jitter=()=>random.randint(-g.shake_intensity,g.shake_intensity);
-  g.screen.blit(g.background_images[7],[jitter(),jitter()]);
- }
- if(g.rocks_falling&&time-g.last_rock_spawn_time>=g.rock_spawn_interval){
-  g.last_rock_spawn_time=time;
-  g.falling_rocks.push({x:random.randint(0,g.WINDOW_WIDTH-80),y:-40,dy:2});
- }
- for(let i=g.falling_rocks.length-1;i>=0;i--){
-  const rock=g.falling_rocks[i];
-  rock.y+=rock.dy;
-  if(rock.y>=g.WINDOW_HEIGHT)g.falling_rocks.splice(i,1);
-  else g.screen.blit(g.rocks_image,[rock.x,rock.y]);
- }
-}
 function advanceBullets(g){
  if(g.arrivo)g.keys={};
+ aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
   g.bullets.length=0;g.shotScene=g.current_background;
@@ -210,7 +176,7 @@ function advanceBullets(g){
 function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
  controllaColpi(g);
- const locked=!!g.arrivo||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -223,6 +189,7 @@ function drawPlayerAndFire(g){
  }
  const x=int(g.jonny_x),y=int(g.jonny_y);
  if(g.arrivo)disegnaArrivo(g);
+ else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
  else if(id===2)disegnaSentiero(g);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
@@ -357,7 +324,7 @@ async function full(){
 function input(key,down){
  if(!playing||paused)return;
  if(down&&key==='Enter'&&game.phase==='intro')game.skipIntro=true;
- if(down&&!keys[key]){events.push({type:1,key});tap[key]=true}
+ if(down&&!keys[key]){toccoFreccia(game,key);events.push({type:1,key});tap[key]=true}
  keys[key]=down
 }
 $('play').onclick=start;$('resume').onclick=()=>pause(false);

@@ -1,4 +1,4 @@
-"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4 e 5 le piante mosse dal vento.
+"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4, 5 e 6 le piante mosse dal vento.
 
 Per ogni scena crea play/assets/vento_N.webp, che contiene le piante ritagliate e,
 in cima, i pezzi di sfondo ricostruiti dietro di loro, e scrive play/vento.js con
@@ -88,6 +88,20 @@ SCENE = {
         liane=[(b, .9+i % 3*.35) for i, b in enumerate((
             r(278, 54, 293, 157), r(332, 50, 341, 159), r(346, 52, 369, 160), r(367, 40, 377, 133), r(452, 50, 466, 96),
             r(485, 72, 493, 124), r(508, 82, 517, 151), r(518, 60, 530, 131), r(605, 62, 613, 151), r(146, 52, 171, 109)))])),
+    6: ('rifugio.webp', dict(
+        piante=[
+            ([(594, 410), (625, 400), (646, 372), (664, 372), (664, 404), (700, 386), (718, 398), (690, 418), (672, 428), (718, 438), (704, 456), (676, 448), (684, 480), (640, 480), (644, 448), (612, 450), (596, 432)], (660, 480), 1.6),
+            ([(718, 402), (736, 382), (770, 364), (799, 358), (799, 470), (740, 468), (745, 436), (770, 410), (742, 416)], (799, 430), 1.3),
+            ([(0, 362), (36, 358), (92, 376), (90, 394), (56, 390), (24, 402), (0, 398)], (0, 388), 1.6),
+            ([(0, 408), (28, 412), (48, 440), (44, 468), (0, 462)], (0, 455), 1.5),
+            ([(518, 470), (546, 446), (562, 454), (592, 454), (604, 476), (596, 488), (528, 488)], (560, 488), 1.7),
+            ([(228, 366), (240, 350), (256, 346), (276, 360), (276, 386), (238, 386)], (256, 386), 2.4),
+            ([(486, 352), (506, 336), (526, 334), (552, 350), (546, 382), (502, 384)], (522, 384), 2.4),
+            ([(326, 140), (336, 116), (366, 112), (398, 118), (404, 150), (388, 196), (356, 194), (338, 170)], (366, 146), 1.6),
+            ([(440, 160), (456, 144), (498, 142), (518, 162), (512, 184), (480, 204), (450, 188)], (480, 164), 1.6),
+            ([(208, 280), (226, 264), (262, 260), (290, 276), (276, 296), (240, 304), (212, 296)], (250, 282), 1.8)],
+        palme=[],
+        liane=[(r(86, 100, 134, 260), .9), (r(640, 100, 684, 260), 1.1), (r(222, 52, 248, 116), 1.4), (r(538, 52, 560, 120), 1.3)])),
 }
 
 # Piante che GrabCut non separa: regola di colore, indicata dal primo punto del contorno.
@@ -153,7 +167,7 @@ if __name__ == '__main__':
         for contorno, perno, amp in gruppi['piante']:
             pezzi.append((pianta(img, contorno), dict(t='pianta', px=perno[0], py=perno[1], a=amp)))
         for riquadro, amp in gruppi['liane']:
-            pezzi.append((liana(img, riquadro, scena != 5 or 380 < riquadro[0][0] < 440), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
+            pezzi.append((liana(img, riquadro, scena not in (5, 6) or scena == 5 and 380 < riquadro[0][0] < 440), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
         for chioma, tronco, collo, base, amp in gruppi['palme']:
             c = pianta(img, chioma)
             t = pianta(img, tronco, True) & (1-c)

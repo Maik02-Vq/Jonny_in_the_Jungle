@@ -17,9 +17,9 @@ for k in ['copertina','giungla']:
 html=html.replace('<script src="assets.js"></script>','<script>const files='+json.dumps({k:data(v) for k,v in manifest.items()})+''';
 for(const id of ['copertina','giungla'])document.documentElement.style.setProperty('--'+id,'url("'+files[id+'.png']+'")');
 </script>''')
-for name in ['game.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','colpi.js','player.js']:
+for name in ['game.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','colpi.js','grotta.js','player.js']:
     html=html.replace('<script src="'+name+'"></script>','<script>\n'+(out/name).read_text(encoding='utf8')+'\n</script>')
 (root/'Jonny-Web-v4.html').write_text(html,encoding='utf8')
 with zipfile.ZipFile(root/'Jonny-Web-v4.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for name in ['index.html','screen.css','game.js','assets.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','colpi.js','player.js',*['assets/'+f for f in manifest.values() if not f.startswith('data:')]]:
+    for name in ['index.html','screen.css','game.js','assets.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','colpi.js','grotta.js','player.js',*['assets/'+f for f in manifest.values() if not f.startswith('data:')]]:
         z.write(out/name,name)

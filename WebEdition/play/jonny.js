@@ -50,8 +50,8 @@ function disegnaJonny(g,x,y){
  a.aria=aria;
  if(corre&&!aria){
   const passi=ANIM.serie.corsa[1],prima=Math.floor(a.fase*2/passi);
-  a.fase=mod(a.fase+.5,passi);
-  if(Math.floor(a.fase*2/passi)!==prima)sollevaPolvere(a,x+32-a.verso*8,y+92,2,.6)
+  a.fase=mod(a.fase+(g.scatto?.72:.5),passi);
+  if(Math.floor(a.fase*2/passi)!==prima)sollevaPolvere(a,x+32-a.verso*8,y+92,g.scatto?6:2,g.scatto?1.5:.6)
  }
  disegnaPolvere(a,ctx);
  const h=g.colpito,th=h?due-h.da:1e9;
@@ -62,7 +62,7 @@ function disegnaJonny(g,x,y){
  if(aria){
   const j=g.jump_count;base='salto';
   i=!g.is_jumping?3:j>11?0:j>4?1:j>-4?2:j>-11?3:4
- }else if(corre){base='corsa';i=Math.floor(a.fase)}
+ }else if(corre){base=g.scatto&&!spara&&!frusta?'scatto':'corsa';i=Math.floor(a.fase)}
  if(spara||frusta){
   const n=spara?passo(TEMPI_COLPO,colpo):passo(TEMPI_FRUSTA,frustata),azione=spara?'spara':'frusta';
   if(base==='fermo')fotogramma(azione,n,ctx,x,y,a.verso);

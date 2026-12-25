@@ -1,5 +1,5 @@
 'use strict';
-// Alberi mossi dal vento nelle scene 0-5, tesori animati, serpente, scimmia e rocce.
+// Alberi mossi dal vento nelle scene 0-6, tesori animati, serpente, scimmia e rocce.
 // Solo aspetto, tranne la scimmia: ora alterna attesa, salto e lancio.
 
 // ---- Vento -----------------------------------------------------------------
@@ -85,11 +85,12 @@ const paesaggi={
   }
   ctx.restore();ctx.globalAlpha=1;foglieCadenti(ctx,2,470)
  },
- 5(ctx){foglieCadenti(ctx,3,470)}
+ 5(ctx){foglieCadenti(ctx,3,470)},
+ 6(ctx){foglieCadenti(ctx,3,485);farfalle(ctx)}
 };
 function disegnaPaesaggio(g){
  const id=g.current_background;
- if(id>5)return;
+ if(!paesaggi[id])return;
  if(id===5)ondaTerra(g);
  disegnaVento(g,id);
  paesaggi[id](g.screen.ctx)
@@ -136,10 +137,10 @@ function disegnaTesoro(g,t,img){
 }
 function festeggiaTesori(g){
  const ctx=g.screen.ctx,id=g.current_background;
- for(const t of[...g.treasures,...g.treasures1,...g.treasures2]){
+ for(const t of[...g.treasures,...g.treasures1,...g.treasures2,...g.treasures3]){
   if(!t.collected||t.mostrato!==id)continue;
   t.preso??=due;
-  const m=g.treasures2.includes(t)?50:25;
+  const m=g.treasures2.includes(t)||g.treasures3.includes(t)?50:25;
   const u=(due-t.preso)/700;
   if(u>=1)continue;
   ctx.globalAlpha=1-u;

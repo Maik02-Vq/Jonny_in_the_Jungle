@@ -70,7 +70,7 @@ function cordeVela(ctx,v=1){
  CORDE.forEach(([x,y],i)=>{ctx.moveTo(390+(x-390)*v,300+(y-300)*v);ctx.lineTo(i<7?375:421,414)});ctx.stroke()
 }
 const LUCI=[[430,345],[402,384],[470,372],[430,420],[330,440],[352,478],[446,470],[330,548],[380,575],[438,545],[468,508],[520,568],[590,578],[640,590],[300,430],[418,396]];
-const DURATA={1:12500,2:12500,3:12500};
+const DURATA={1:12500,2:12500,3:12500,4:12500,5:12500};
 const SCENETTA={
  1(ctx,t){ // Jonny si lancia dall'aereo
   const k=fascia01(t,1900,4600);
@@ -179,5 +179,64 @@ const SCENETTA={
   if(t%2700<130||(t>4300&&t<4420)){ctx.fillStyle='#fdbd8c';ctx.fillRect(238,140,20,13);ctx.fillRect(275,145,17,13);ctx.fillStyle='#4a2320';ctx.fillRect(239,149,18,3);ctx.fillRect(276,154,15,3)}
   ctx.restore();
   foglieCadenti(ctx,7,560)
+ },
+ 4(ctx,t){ // Jana indica il tempio dove e' rinchiuso suo padre
+  const via=fascia01(t,2600,5200);
+  inquadra(ctx,tra(640,400,via),tra(210,300,via),tra(1.6,1,via));sfondoScena(ctx,4);
+  // nel buio della finestra si aprono due occhi, poi si accende la fessura della porta
+  const occhi=fascia01(t,6300,6800)*(t%2300<120?0:1);
+  if(occhi>0){ctx.globalAlpha=occhi;ctx.fillStyle='#ffcf4a';const g=Math.round(onda(t,.9)*4);ctx.fillRect(196+g,172,6,3);ctx.fillRect(209+g,172,6,3);ctx.globalAlpha=1}
+  const luce=fascia01(t,9000,9900)*(.75+.2*onda(t,11));
+  if(luce>0){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,203,312,95,'255,180,70',.55*luce);ctx.restore();ctx.globalAlpha=luce;ctx.fillStyle='#ffe28a';ctx.fillRect(202,264,2,96);ctx.fillRect(162,360,82,2);ctx.globalAlpha=1}
+  for(let i=0;i<5;i++){const u=(t/7000+caso(i))%1;ctx.globalAlpha=.5*Math.sin(u*Math.PI);ctx.fillStyle='#eaffd8';ctx.fillRect(250+caso(i+4)*220+20*onda(t,.8,i),420-u*260,3,3)}
+  ctx.globalAlpha=1;
+  const salto=t%3400<360?-7*Math.sin((t%3400)/360*Math.PI):0;
+  pezzoScena(ctx,4,'bestia',onda(t,1.2)*4,0,salto,1,1+.02*onda(t,5));
+  pezzoScena(ctx,4,'foglia1',onda(t,1.1)*3);pezzoScena(ctx,4,'foglia2',onda(t,1,1)*2.2);
+  const r=onda(t,1.9),su=1.8*r;
+  pezzoScena(ctx,4,'corpo',0,0,0,1,1+.0032*r);
+  pezzoScena(ctx,4,'foglia3',onda(t,1.05,2)*1.8);
+  const punta=5*Math.exp(-max(0,t-5200)/500)*Math.sin(max(0,t-5200)/110)*(t>5200?1:0);
+  pezzoScena(ctx,4,'braccio',onda(t,1.6,.6)*1.4+punta,0,-su*.6);
+  const cenno=t>3400&&t<4700?3*Math.sin((t-3400)/210):0;
+  ctx.save();ctx.translate(640,262-su*.8);ctx.rotate((onda(t,1.05)*1.3+cenno)*RAD);ctx.translate(-640,-262);
+  pezzoScena(ctx,4,'testa');
+  if(t%2900<130||t>5600&&t<5720){ // sbatte gli occhi
+   for(const [x,y,l] of[[576,195,14],[625,196,17]]){ctx.fillStyle='#f0a870';ctx.beginPath();ctx.ellipse(x,y,l,10,0,0,7);ctx.fill();ctx.strokeStyle='#3a1a16';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y+2,l-1,6,0,.15,Math.PI-.15);ctx.stroke()}
+  }
+  const parla=t>900&&t<11200?abs(onda(t,8.5))*(onda(t,1.7)>-.55?1:0):0;
+  if(parla>.25){ctx.fillStyle='#7c2f2a';ctx.beginPath();ctx.ellipse(596,234,12,3+5*parla,0,0,7);ctx.fill();ctx.fillStyle='#3d1014';ctx.beginPath();ctx.ellipse(596,234.5,9,1.5+4*parla,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(590,232-2.6*parla,12,2.5)}
+  ctx.restore();
+  pezzoScena(ctx,4,'fiori',onda(t,1.15)*2.2);pezzoScena(ctx,4,'foglia4',onda(t,1.1,1)*1.8);pezzoScena(ctx,4,'foglia5',onda(t,1,2)*1.6);
+  foglieCadenti(ctx,5,560)
+ },
+ 5(ctx,t){ // Jonny davanti alla porta con i tre simboli
+  const via=fascia01(t,300,6200);
+  inquadra(ctx,tra(425,400,via),tra(430,300,via),tra(1.7,1,via));sfondoScena(ctx,5);
+  const simboli=[[165,118,'90,190,255',6500],[428,62,'255,200,90',7200],[685,118,'90,190,255',7900]],acceso=fascia01(t,9000,10500);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const [x,y,tinta,da] of simboli){
+   const k=fascia01(t,da,da+350),lampo=t>da&&t<da+500?1-(t-da)/500:0;
+   if(k)alone(ctx,x,y,58+40*lampo,tinta,.55*k+.15*onda(t,3,x)*k+.4*lampo)
+  }
+  alone(ctx,425,301,110+60*acceso+5*onda(t,2.6),'255,205,90',.3+.1*onda(t,2.6)+.45*acceso);
+  if(acceso>0)for(let i=0;i<14;i++){ // raggi dal sole della porta
+   ctx.save();ctx.translate(425,301);ctx.rotate(i*Math.PI/7+t/2600);ctx.globalAlpha=acceso*(i%2?.1:.18);ctx.fillStyle='#ffd870';
+   ctx.beginPath();ctx.moveTo(60,-3);ctx.lineTo(480,-26);ctx.lineTo(480,26);ctx.lineTo(60,3);ctx.fill();ctx.restore()
+  }
+  [[67,415],[775,415]].forEach(([x,y],i)=>alone(ctx,x,y,95+8*onda(t,9,i),'255,150,50',.42+.1*onda(t,13,i*2)+.06*onda(t,29,i)));
+  ctx.restore();
+  [[67,428],[775,428]].forEach(([x,y],i)=>{ // fiamme dei bracieri
+   for(let n=0;n<16;n++){
+    const u=(t/640+caso(n+i*20))%1,l=(1-u)*13+2;ctx.globalAlpha=1-u*.75;ctx.fillStyle=u<.25?'#fff6c0':u<.55?'#ffc04a':'#ef6a2a';
+    ctx.fillRect(x+(caso(n+i*9)-.5)*34*(1-u*.6)+onda(t,7,n)*3-l/2,y-u*72-l/2,l,l)
+   }
+  });
+  for(let i=0;i<20;i++){const u=(t/5200+caso(i))%1;ctx.globalAlpha=.7*Math.sin(u*Math.PI);ctx.fillStyle='#ffe08a';ctx.fillRect(180+caso(i+3)*490+14*onda(t,1,i),560-u*420,2,2)}
+  ctx.globalAlpha=1;
+  const r=onda(t,1.8),su=1.1*r,alza=fascia01(t,6200,7000)*(1-fascia01(t,8300,8900));
+  pezzoScena(ctx,5,'corpo',0,0,0,1,1+.005*r);
+  pezzoScena(ctx,5,'braccio',onda(t,1.5)*2.2-15*alza,0,-su);
+  pezzoScena(ctx,5,'testa',onda(t,.9)*1.8-7*fascia01(t,6400,6700)*(1-fascia01(t,7000,7300))+7*fascia01(t,7700,8000)*(1-fascia01(t,8600,8900)),0,-su-2*acceso)
  }
 };

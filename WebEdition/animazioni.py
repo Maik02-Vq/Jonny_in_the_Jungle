@@ -581,6 +581,68 @@ SU = dict(vicino=((17, 40), (19, 28)), lontano=((47, 39), (51, 27)))   # mani al
 fogli['paracadute'] = [figura(anca=(0, -4), davanti=(5+3*k, 97-abs(k), 12-10*k), dietro=(-5+3*k, 99, 26-10*k), testa=(0, -1), **SU) for k in (-1, 0, 1, 0)]
 fogli['trascinato'] = [inclina(figura(anca=(-2, 2+k), davanti=(15+k, 91, -24), dietro=(6-k, 92, -18), testa=(1, 1), sbatte=k == 1,
                                       vicino=((17, 41), (15, 30)), lontano=((46, 41), (45, 29))), -20) for k in (0, 1)]
+# Scatto (doppio tocco sulla freccia): falcata piu' lunga e busto in avanti
+def scatto(i):
+    p = corsa(i)
+    for k in ('davanti', 'dietro'):
+        x, y, g = p[k]
+        p[k] = (x*1.35, y-(TERRA-y)*.25, g)
+    f = math.cos(i/PASSI*2*math.pi)
+    p.update(anca=(1, p['anca'][1]-1), testa=(3, 1), vicino=((14-6*f, 53), (18-16*f, 60-5*abs(f))), lontano=((45+6*f, 54), (51+9*f, 52-8*f)))
+    return inclina(figura(**p), 11)
+fogli['scatto'] = [scatto(i) for i in range(PASSI)]
+
+# ---- La principessa Jana (scena 6): di fronte e di profilo verso sinistra --------
+jana, jana_p = carica('jana.png'), carica('jana_profilo.png')
+PELLE_J = [(255, 170, 116), (232, 124, 84), (148, 58, 58)]
+J_SIN = ritaglia(jana, [(18, 27), (24, 27), (24, 37), (17, 45), (13, 51), (12, 59), (3, 59), (4, 50), (7, 42), (13, 34)])
+J_DES = ritaglia(jana, [(45, 28), (50, 29), (53, 38), (60, 46), (64, 53), (64, 59), (56, 58), (54, 51), (47, 42)])
+J_PIUME_S = ritaglia(jana, [(0, 2), (19, 2), (19, 21), (17, 27), (0, 27)])
+J_PIUME_D = ritaglia(jana, [(47, 6), (64, 6), (64, 27), (55, 27), (47, 17)])
+_sparsi = (J_SIN, J_DES, J_PIUME_S, J_PIUME_D)
+J_RESTO = senza_briciole(pezzo(jana, lambda x, y: not any(p.getpixel((x, y))[3] for p in _sparsi)), 6)
+J_TESTA, J_CORPO = pezzo(J_RESTO, lambda x, y: y < 27), pezzo(J_RESTO, lambda x, y: y >= 26)
+def principessa(su=0, testa=0, vento=0, sin=0, des=0, chiusi=False, bocca=False):
+    t = Tela()
+    t.incolla(J_CORPO, 0, 0)
+    if su:                                           # il petto sale, i piedi restano a terra
+        t.incolla(pezzo(J_CORPO, lambda x, y: y < 46), 0, -su)
+    y = testa-su
+    t.incolla(ruota(J_PIUME_S, vento, (19, 15)), 0, y)
+    t.incolla(ruota(J_PIUME_D, -vento, (47, 13)), 0, y)
+    t.incolla(J_TESTA, 0, y)
+    if chiusi:
+        for a, b in ((25, 31), (36, 43)):
+            for x in range(a, b):
+                for v in range(13, 19):
+                    t.punto(x, v+y, CONTORNO if v == 17 else PELLE_J[0])
+    if bocca:
+        for x in range(32, 35):
+            t.punto(x, 21+y, (110, 24, 40)); t.punto(x, 22+y, (190, 70, 70))
+    t.incolla(ruota(J_SIN, sin, (21, 30)), 0, -su)
+    t.incolla(ruota(J_DES, des, (47, 31)), 0, -su)
+    return t.im
+fogli['jana'] = [principessa([0, 0, 1, 1, 1, 1, 0, 0][i], [0, 0, 0, 0, 1, 1, 1, 0][i], 5*math.sin(i/8*2*math.pi), 2*math.sin(i/8*2*math.pi), -2*math.sin(i/8*2*math.pi), i == 5) for i in range(8)]
+fogli['jana_aiuto'] = [principessa(1 if i % 4 < 2 else 0, 0, 9*math.sin(i/8*4*math.pi), 128+16*math.sin(i/8*4*math.pi), -128+16*math.sin(i/8*4*math.pi), False, i % 4 < 3) for i in range(8)]
+P_PIUME = ritaglia(jana_p, [(34, 2), (54, 2), (54, 25), (44, 27), (36, 16)])
+P_RESTO = pezzo(jana_p, lambda x, y: not P_PIUME.getpixel((x, y))[3])
+P_TESTA = ritaglia(P_RESTO, [(0, 0), (38, 0), (38, 18), (26, 20), (22, 24), (8, 24), (0, 16)])
+P_CORPO = pezzo(P_RESTO, lambda x, y: not P_TESTA.getpixel((x, y))[3])
+def profilo(testa, vento, gomito, mano, bocca):
+    """Parla e indica col braccio lontano; disegnata 6 pixel piu' in basso, come nel gioco."""
+    t = Tela()
+    t.arto([(20, 36), gomito, mano], [3.4, 2.9, 2.2], [scurito for scurito in PELLE_J])
+    t.arto([((gomito[0]+mano[0]*2)/3, (gomito[1]+mano[1]*2)/3), mano], [2.8, 2.6], CUOIO)
+    t.arto([mano, (mano[0]-2.5, mano[1]-1)], [2.5, 1.6], PELLE_J)
+    t.incolla(P_CORPO, 0, 6)
+    t.incolla(ruota(P_PIUME, vento, (35, 13)), 0, 6+testa)
+    t.incolla(P_TESTA, 0, 6+testa)
+    if bocca:
+        for x in (11, 12, 13):
+            t.punto(x, 27+testa, (110, 24, 40)); t.punto(x, 28+testa, (190, 70, 70) if x > 11 else CONTORNO)
+    return t.im
+_g = [((10, 40), (2, 36)), ((10, 38), (1, 31)), ((11, 36), (3, 26)), ((11, 36), (2, 25)), ((11, 37), (2, 28)), ((10, 40), (2, 36)), ((11, 43), (3, 44)), ((11, 42), (3, 42))]
+fogli['jana_parla'] = [profilo(1 if i in (2, 3, 6) else 0, 5*math.sin(i/8*2*math.pi), *_g[i], i % 3 != 1) for i in range(8)]
 def salva(fogli, colonne, nome, variabile):
     """Scrive il foglio PNG e restituisce la riga JavaScript con l'indice."""
     tutti = [im for k in fogli.values() for im in k]
@@ -704,6 +766,37 @@ animali['scimmia_salta'] = [
     scim((0, 0), (0, -2), ((40, 2), (72, 8)), ((12, 14), (82, 14)), ((18, 34), (76, 32)), .4),
     scim((0, 0), (0, 0), ((26, 22), (66, 20)), ((8, 34), (90, 32)), ((18, 46), (78, 46)), .6),
     scim((0, 0), (0, 2), ((32, 8), (70, 4)), ((6, 26), (92, 24)), ((16, 40), (78, 38)), .8)]
+# ---- Pipistrelli della grotta (scena 7), 80x80 ----------------------------------
+pipi = carica('mostro_pipistrello_destra.png').resize((80, 80), Image.NEAREST)
+_k = lambda *punti: [(x*4/3, y*4/3) for x, y in punti]
+B_ALA_S = senza_briciole(ritaglia(pipi, _k((0, 7), (19, 7), (22, 20), (28, 24), (25, 34), (14, 40), (6, 46), (0, 46))), 14)
+B_ALA_D = senza_briciole(ritaglia(pipi, _k((45, 7), (59, 7), (59, 46), (50, 42), (42, 36), (36, 32), (35, 24), (40, 20))), 14)
+B_CORPO = senza_briciole(ritaglia(pipi, _k((21, 0), (43, 0), (41, 18), (37, 24), (38, 38), (47, 42), (46, 58), (18, 58), (18, 42), (26, 38), (26, 24), (22, 18))), 14)
+def stringi(im, k, perno):                           # ala piu' stretta, attaccata alla spalla
+    g = im.resize((max(1, round(80*k)), 80), Image.NEAREST)
+    out = Image.new('RGBA', (160, 160))
+    out.alpha_composite(g, (40+round(perno*(1-k)), 40))
+    return out.crop((40, 40, 120, 120))
+def pipistrello(ala, k=1., giro=0., dorme=False, su=0):
+    t = Tela()
+    t.incolla(ruota(stringi(B_ALA_S, k, 35), ala, (35, 32)), 0, su)
+    t.incolla(ruota(stringi(B_ALA_D, k, 47), -ala, (47, 32)), 0, su)
+    c = B_CORPO.copy()
+    if dorme:
+        for y in range(16, 26):
+            for x in range(80):
+                r, g, b, a = c.getpixel((x, y))
+                if a and r > 150 and g < 90:
+                    c.putpixel((x, y), CONTORNO)
+    t.incolla(c, 0, su)
+    im = t.im
+    if giro:
+        im = ruota(im, giro, (40+OX, 36+OY))
+    return im
+animali['pipistrello'] = [pipistrello(34*math.cos(i/8*2*math.pi), 1-.28*max(0, math.sin(i/8*2*math.pi)), 0, False, round(-4*math.sin(i/8*2*math.pi))) for i in range(8)]
+animali['pipistrello_picchia'] = [pipistrello(a, .7, 24) for a in (52, 58)]
+animali['pipistrello_dorme'] = [pipistrello(-34-s, .42, 180, True) for s in (0, 3)]
+animali['pipistrello_morto'] = [pipistrello(64, .6, 0, True), pipistrello(-40, .5, 0, True)]
 righe += salva(animali, 10, 'animali_animati.png', 'ANIMALI')
 # ==== Golem (scena 5): pezzi da muovere nel gioco (golem.js) ===================
 golem = carica('golem_cammina.png')

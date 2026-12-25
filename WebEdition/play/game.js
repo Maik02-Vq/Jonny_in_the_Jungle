@@ -570,42 +570,7 @@ function* adventure(g,skipIntro){
     g.showing_scene5 = false; // 1057
     if (g.current_background===7) drawTemple(g);
     if ((g.current_background===7)) {
-      if ((!contains(g,"entry_time"))) {
-        g.entry_time = pygame.time.get_ticks(); // 1061
-      } // 1060
-      g.attack_delay_time = 3000; // 1063
-      for (g.pipistrello of g.pipistrelli) {
-        if ((!g.pipistrello["alive"])) {
-          continue; // 1067
-        } // 1066
-        g.pipistrello_image = ((mod(pygame.time.get_ticks(),400)<200)?g.mostro_pipistrello_destra:g.mostro_pipistrello_sinistra); // 1070
-        g.pipistrello_image = pygame.transform.scale(g.pipistrello_image,[80,80]); // 1071
-        if (((!g.pipistrello["attacking"]) && (pygame.time.get_ticks()>=g.pipistrello["attack_timer"]))) {
-          g.pipistrello["attacking"] = true; // 1075
-          g.pipistrello["speed"] = 2; // 1076
-        } // 1074
-        if (g.pipistrello["attacking"]) {
-          g.pipistrello["x"] -= g.pipistrello["speed"]; // 1079
-          g.pipistrello["y"] += g.pipistrello["speed"]; // 1080
-          g.pipistrello["speed"] += 0.5; // 1081
-          g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1083
-          g.pipistrello_rect = pygame.Rect(g.pipistrello["x"],g.pipistrello["y"],60,60); // 1084
-          if (g.jonny_rect.colliderect(g.pipistrello_rect)) {
-            g.life -= 10; // 1088
-            py_update(g.pipistrello,{["x"]:random.randint(Math.floor(g.WINDOW_WIDTH/2),(g.WINDOW_WIDTH-60)),["y"]:random.randint(50,150),["attacking"]:false,["attack_timer"]:(pygame.time.get_ticks()+2000)}); // 1089
-            if ((g.life<=0)) {
-              (yield* g.game_over()); // 1096
-            } // 1095
-          } // 1087
-          if ((g.pipistrello["y"]>g.WINDOW_HEIGHT)) {
-            py_update(g.pipistrello,{["x"]:random.randint(Math.floor(g.WINDOW_WIDTH/2),(g.WINDOW_WIDTH-60)),["y"]:random.randint(50,150),["attacking"]:false,["attack_timer"]:(pygame.time.get_ticks()+2000)}); // 1100
-          } // 1099
-        } // 1078
-        if (((g.keys[pygame.K_s] || g.keys[pygame.K_k]) && g.jonny_rect.colliderect(g.pipistrello_rect))) {
-          g.pipistrello["alive"] = false; // 1109
-        } // 1108
-        g.screen.blit(g.pipistrello_image,[g.pipistrello["x"],g.pipistrello["y"]]); // 1112
-      } // 1065
+      if (aggiornaGrotta(g)) (yield* g.game_over());
       for (g.bullet of g.nemico["bullets"]) {
         g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151
         g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1152
@@ -620,49 +585,7 @@ function* adventure(g,skipIntro){
       if (g.jonny_x>g.WINDOW_WIDTH-120 && !g.showing_scene5) endQuake(g);
       if (((g.jonny_x>(g.WINDOW_WIDTH-120)) && (!g.showing_scene5))) {
         g.showing_scene5 = true; // 1160
-        g.scena5_path = os.path.join(g.BACKGROUND_PATH,"Scena5.png"); // 1162
-        if (os.path.exists(g.scena5_path)) {
-          g.scena5_image = load_image(g.scena5_path,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 1164
-          (yield* g.smooth_transition_to_background(g.scena5_image,g.screen,g.clock,2)); // 1166
-          g.screen.blit(g.scena5_image,[0,0]); // 1168
-          pygame.display.update(); // 1169
-          g.font = pygame.font.Font(null,36); // 1172
-          g.text_color = [255,223,0]; // 1173
-          g.border_color = [0,0,0]; // 1174
-          g.narration_lines = ["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]; // 1176
-          g.y_position = 100; // 1183
-          g.completed_lines = []; // 1184
-          for (g.line of g.narration_lines) {
-            g.displayed_text = ""; // 1187
-            for (g.i of range(0,len(g.line),2)) {
-              g.displayed_text += g.line.slice(g.i,(g.i+2)); // 1190
-              g.screen.blit(g.scena5_image,[0,0]); // 1192
-              g.temp_y_position = 100; // 1194
-              for (g.completed_line of g.completed_lines) {
-                g.completed_surface = g.font.render(g.completed_line,true,g.border_color); // 1196
-                g.screen.blit(g.completed_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.completed_surface.get_width()/2))-2),(g.temp_y_position-2)]); // 1197
-                g.screen.blit(g.completed_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.completed_surface.get_width()/2))+2),(g.temp_y_position-2)]); // 1198
-                g.screen.blit(g.completed_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.completed_surface.get_width()/2))-2),(g.temp_y_position+2)]); // 1199
-                g.screen.blit(g.completed_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.completed_surface.get_width()/2))+2),(g.temp_y_position+2)]); // 1200
-                g.completed_surface = g.font.render(g.completed_line,true,g.text_color); // 1201
-                g.screen.blit(g.completed_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.completed_surface.get_width()/2)),g.temp_y_position]); // 1202
-                g.temp_y_position += 40; // 1203
-              } // 1195
-              g.text_surface = g.font.render(g.displayed_text,true,g.border_color); // 1206
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),(g.y_position-2)]); // 1207
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),(g.y_position-2)]); // 1208
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),(g.y_position+2)]); // 1209
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),(g.y_position+2)]); // 1210
-              g.text_surface = g.font.render(g.displayed_text,true,g.text_color); // 1214
-              g.screen.blit(g.text_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2)),g.y_position]); // 1215
-              pygame.display.update(); // 1217
-              (yield 100); // 1218
-            } // 1189
-            py_append(g.completed_lines,g.line); // 1220
-            g.y_position += 40; // 1221
-          } // 1186
-          (yield 3000); // 1222
-        } // 1163
+        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]);
         g.current_background = 8; // 1224
         g.jonny_x = 50; // 1225
         g.showing_scene5 = false; // 1226
@@ -965,8 +888,7 @@ function* adventure(g,skipIntro){
       } // 1586
     } // 1585
     if ((g.current_background===6)) {
-      g.jana_image_to_draw = ((g.jana_data["image"]==="profilo")?g.jana_profilo_image:g.jana_image); // 1593
-      g.screen.blit(g.jana_image_to_draw,[g.jana_data["x"],(g.jana_data["y"]-((g.jana_data["image"]==="profilo")?4:10))]); // 1594
+      disegnaJana(g);
       if (((!g.jana_data["interacted"]) && (abs((g.jonny_x-g.jana_data["x"]))>=100))) {
         g.font = pygame.font.Font(null,28); // 1598
         g.draw_speech_bubble(g.jana_data["message"],(g.jana_data["x"]+50),g.jana_data["y"],g.font,80,40); // 1599
@@ -976,40 +898,8 @@ function* adventure(g,skipIntro){
         g.font = pygame.font.Font(null,28); // 1611
         g.draw_speech_bubble("Take the relic, follow the sun, and it\u2019ll guide you there",g.jana_data["x"],(g.jana_data["y"]-20),g.font,510); // 1612
         if ((!g.jana_data["interacted"])) {
-          g.scena4_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena4.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 1620
-          g.screen.blit(g.scena4_image,[0,0]); // 1621
-          pygame.display.update(); // 1622
-          (yield 1000); // 1623
           g.narration_lines = ["Jonny, moving deeper into the jungle,","meets Princess Jana, her plea clear and humble.","Her father, the one who sent his best to fight,","is trapped in the temple, hidden from the light."]; // 1626
-          g.font = pygame.font.Font(null,36); // 1632
-          g.text_color = [0,255,0]; // 1633
-          g.border_color = [0,0,0]; // 1634
-          g.y = g.WINDOW_HEIGHT; // 1635
-          g.line_spacing = 40; // 1636
-          g.speed = 30; // 1637
-          while ((g.y>((-len(g.narration_lines))*g.line_spacing))) {
-            for (g.event of pygame.event.get()) {
-              if ((g.event.type===pygame.QUIT)) {
-                g.quit_game(); // 1642
-              } // 1641
-              if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-                g.y = ((-len(g.narration_lines))*g.line_spacing); // 1644
-              } // 1643
-            } // 1640
-            g.screen.blit(g.scena4_image,[0,0]); // 1645
-            for ([g.i,g.line] of enumerate(g.narration_lines)) {
-              g.line_y = (g.y+(g.i*g.line_spacing)); // 1647
-              for ([g.dx,g.dy] of [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]) {
-                g.border_surface = g.font.render(g.line,true,g.border_color); // 1649
-                g.screen.blit(g.border_surface,[(100+g.dx),(g.line_y+g.dy)]); // 1650
-              } // 1648
-              g.text_surface = g.font.render(g.line,true,g.text_color); // 1651
-              g.screen.blit(g.text_surface,[100,g.line_y]); // 1652
-            } // 1646
-            pygame.display.update(); // 1653
-            (yield g.speed); // 1654
-            g.y -= 2; // 1655
-          } // 1639
+          yield* scenetta(g,4,g.narration_lines);
           g.jana_data["interacted"] = true; // 1657
         } // 1619
       } else {
@@ -1017,21 +907,14 @@ function* adventure(g,skipIntro){
       } // 1609
       for (g.treasure3 of g.treasures3) {
         if ((!g.treasure3["collected"])) {
-          g.screen.blit(g.tesoro3_image,[g.treasure3["x"],g.treasure3["y"]]); // 1664
+          disegnaTesoro(g,g.treasure3,g.tesoro3_image);
           if (((abs((g.jonny_x-g.treasure3["x"]))<50) && (abs((g.jonny_y-g.treasure3["y"]))<50))) {
             g.treasure3["collected"] = true; // 1666
             g.score += 50; // 1667
             if (((g.treasure3["x"]===550) && (g.treasure3["y"]===200))) {
-              for (g.angle of range(0,360,10)) {
-                g.rotated_jonny = pygame.transform.rotate(g.jonny_fermo,g.angle); // 1672
-                g.screen.blit(g.background_images[g.current_background],[0,0]); // 1673
-                g.jonny_rect = g.rotated_jonny.get_rect("center",[Math.floor(g.WINDOW_WIDTH/2),Math.floor(g.WINDOW_HEIGHT/2)]); // 1674
-                g.screen.blit(g.rotated_jonny,g.jonny_rect.topleft); // 1675
-                pygame.display.update(); // 1676
-                (yield 1000/30); // 1677
-              } // 1671
+              yield* risucchio(g);
               g.current_background = 7; // 1679
-              [g.jonny_x,g.jonny_y] = [100,500]; // 1680
+              [g.jonny_x,g.jonny_y] = [100,400]; // 1680
             } // 1670
           } // 1665
         } // 1663
