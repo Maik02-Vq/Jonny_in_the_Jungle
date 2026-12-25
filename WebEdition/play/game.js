@@ -585,111 +585,24 @@ function* adventure(g,skipIntro){
       if (g.jonny_x>g.WINDOW_WIDTH-120 && !g.showing_scene5) endQuake(g);
       if (((g.jonny_x>(g.WINDOW_WIDTH-120)) && (!g.showing_scene5))) {
         g.showing_scene5 = true; // 1160
-        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]);
+        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);
         g.current_background = 8; // 1224
         g.jonny_x = 50; // 1225
         g.showing_scene5 = false; // 1226
       } // 1159
     } // 1059
     if ((g.current_background===8)) {
-      if ((!contains(g,"letters"))) {
-        g.letters = random.sample(["S","U","N","C","D"],5); // 1231
-        g.letter_positions = range(len(g.letters)).map(($i)=>([((Math.floor(g.WINDOW_WIDTH/2)-250)+($i*120)),Math.floor(g.WINDOW_HEIGHT/2)])); // 1232
-        g.collected_letters = []; // 1236
-        g.errors = 0; // 1237
-        g.arrows = []; // 1238
-        g.light_active = false; // 1239
-        g.light_alpha = 0; // 1240
-        g.light_height = 0; // 1241
-        for (g.letter of g.letters) {
-          g.letter_images[g.letter] = pygame.transform.scale(g.letter_images[g.letter],[80,80]); // 1245
-        } // 1244
-        g.arrow_image = pygame.transform.scale(g.freccia_destra,[70,70]); // 1246
-      } // 1230
-      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1249
-      for ([g.i,g.letter] of enumerate(g.letters.slice(0))) {
-        g.letter_rect = pygame.Rect(g.letter_positions[g.i][0],g.letter_positions[g.i][1],80,80); // 1251
-        if (g.jonny_rect.colliderect(g.letter_rect)) {
-          py_append(g.collected_letters,g.letter); // 1253
-          py_pop(g.letters,g.i); // 1254
-          py_pop(g.letter_positions,g.i); // 1255
-          break; // 1256
-        } else {
-          g.screen.blit(g.letter_images[g.letter],g.letter_positions[g.i]); // 1258
-        } // 1252
-      } // 1250
-      g.font = pygame.font.Font(null,74); // 1261
-      g.collected_word = g.collected_letters.join(""); // 1262
-      if ((g.collected_word==="SUN")) {
-        g.draw_text(g.collected_word,g.font,[0,255,0],(Math.floor(g.WINDOW_WIDTH/2)-100),50); // 1265
-        if ((!g.light_active)) {
-          g.light_active = true; // 1267
-          g.light_alpha = 0; // 1268
-          g.light_height = 0; // 1269
-        } // 1266
-      } else {
-        if (((len(g.collected_word)>0) && (!py_startswith("SUN",g.collected_word)))) {
-          g.errors += 1; // 1271
-          if ((g.errors>=3)) {
-            g.arrows = range(10).map(($_)=>({["x"]:random.randint(50,(g.WINDOW_WIDTH-50)),["y"]:random.randint((-200),(-50)),["dy"]:8,["image"]:g.arrow_image})); // 1274
-            g.errors = 0; // 1278
-          } // 1272
-          (g.collected_letters.length=0); // 1279
-          g.letters = random.sample(["S","U","N","C","D"],5); // 1280
-          g.letter_positions = range(len(g.letters)).map(($i)=>([((Math.floor(g.WINDOW_WIDTH/2)-250)+($i*120)),Math.floor(g.WINDOW_HEIGHT/2)])); // 1281
-          g.draw_text("RESET",g.font,[255,0,0],(Math.floor(g.WINDOW_WIDTH/2)-100),50); // 1285
-        } else {
-          g.draw_text(g.collected_word,g.font,[255,255,255],(Math.floor(g.WINDOW_WIDTH/2)-100),50); // 1287
-        } // 1270
-      } // 1264
-      for (g.arrow of g.arrows.slice(0)) {
-        g.arrow["y"] += g.arrow["dy"]; // 1291
-        g.screen.blit(g.arrow["image"],[g.arrow["x"],g.arrow["y"]]); // 1292
-        g.arrow_rect = pygame.Rect(g.arrow["x"],g.arrow["y"],70,70); // 1293
-        if (g.jonny_rect.colliderect(g.arrow_rect)) {
-          g.life -= 10; // 1295
-          py_remove(g.arrows,g.arrow); // 1296
-          if ((g.life<=0)) {
-            (yield* g.game_over()); // 1298
-          } // 1297
-        } else {
-          if ((g.arrow["y"]>g.WINDOW_HEIGHT)) {
-            py_remove(g.arrows,g.arrow); // 1300
-          } // 1299
-        } // 1294
-      } // 1290
-      if (g.light_active) {
-        g.light_alpha = min((g.light_alpha+5),150); // 1304
-        g.light_height = min((g.light_height+10),g.WINDOW_HEIGHT); // 1305
-        g.light_surface = pygame.Surface([200,g.light_height],pygame.SRCALPHA); // 1308
-        g.light_surface.fill([255,255,0,g.light_alpha]); // 1309
-        g.light_x = (Math.floor(g.WINDOW_WIDTH/2)-100); // 1310
-        g.light_y = 0; // 1311
-        g.screen.blit(g.light_surface,[g.light_x,g.light_y]); // 1312
-        g.light_rect = pygame.Rect(g.light_x,g.light_y,200,g.light_height); // 1315
-        if (((g.light_height>=g.WINDOW_HEIGHT) && g.jonny_rect.colliderect(g.light_rect))) {
-          g.jonny_y = max((g.jonny_y-5),(-100)); // 1317
-          if ((g.jonny_y<=(-100))) {
-            (yield 500); // 1319
-            g.current_background = 9; // 1320
-            g.light_active = false; // 1321
-            (g.collected_letters.length=0); // 1322
-            g.jonny_x = 100; // 1324
-            g.jonny_y = 400; // 1325
-            g.is_jumping = false; // 1326
-            g.jump_count = 15; // 1327
-            if ((contains(g,"materializing_phase"))) {
-              g.materializing_phase = 0; // 1330
-            } // 1329
-            if ((contains(g,"materialization_start_time"))) {
-              g.materialization_start_time = 0; // 1332
-            } // 1331
-            if ((contains(g,"speech_start_time"))) {
-              g.speech_start_time = 0; // 1334
-            } // 1333
-          } // 1318
-        } // 1316
-      } // 1303
+      if (aggiornaEnigma(g)) (yield* g.game_over());
+      if (g.enigma.finito && due-g.enigma.finito>520) {
+        g.current_background = 9; // 1320
+        g.jonny_x = 100; // 1324
+        g.jonny_y = 400; // 1325
+        g.is_jumping = false; // 1326
+        g.jump_count = 15; // 1327
+        if ((contains(g,"materializing_phase"))) g.materializing_phase = 0; // 1330
+        if ((contains(g,"materialization_start_time"))) g.materialization_start_time = 0; // 1332
+        if ((contains(g,"speech_start_time"))) g.speech_start_time = 0; // 1334
+      }
     } // 1228
     if ((g.current_background===2)) {
       g.sentiero_arrivo = camminaSentiero(g);

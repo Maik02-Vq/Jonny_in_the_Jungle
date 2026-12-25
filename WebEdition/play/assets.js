@@ -195,5 +195,18 @@ const files = {
   "s_soldato_allarme.mp3": "s_soldato_allarme.mp3",
   "s_soldato_morte.mp3": "s_soldato_morte.mp3",
   "s_soldato_sparo.mp3": "s_soldato_sparo.mp3",
-  "s_terremoto.mp3": "s_terremoto.mp3"
+  "s_terremoto.mp3": "s_terremoto.mp3",
+  "portone.png": "portone.webp",
+  "vento_8.png": "vento_8.webp",
+  "s_incisione.mp3": "s_incisione.mp3",
+  "s_sole.mp3": "s_sole.mp3",
+  "s_runa_1.mp3": "s_runa_1.mp3",
+  "s_runa_2.mp3": "s_runa_2.mp3",
+  "s_runa_3.mp3": "s_runa_3.mp3",
+  "s_enigma_errore.mp3": "s_enigma_errore.mp3",
+  "s_freccia_cade.mp3": "s_freccia_cade.mp3",
+  "s_freccia_pianta.mp3": "s_freccia_pianta.mp3",
+  "s_lettere_crollo.mp3": "s_lettere_crollo.mp3",
+  "s_raggio.mp3": "s_raggio.mp3",
+  "s_ascesa.mp3": "s_ascesa.mp3"
 };

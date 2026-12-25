@@ -203,7 +203,21 @@ cambia('g.screen.blit(g.tesoro3_image,[g.treasure3["x"],g.treasure3["y"]]); // 1
 rimpiazza('              for (g.angle of range(0,360,10)) {\n                g.rotated_jonny','              g.current_background = 7; // 1679','              yield* risucchio(g);\n')
 cambia('[g.jonny_x,g.jonny_y] = [100,500]; // 1680','[g.jonny_x,g.jonny_y] = [100,400]; // 1680')
 rimpiazza('      if ((!contains(g,"entry_time"))) {','      for (g.bullet of g.nemico["bullets"]) {\n        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151','      if (aggiornaGrotta(g)) (yield* g.game_over());\n')
-rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]);\n')
+rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);\n')
+# Scena 8: l'enigma SUN e il raggio stanno in enigma.js.
+rimpiazza('      if ((!contains(g,"letters"))) {','    if ((g.current_background===2)) {','''      if (aggiornaEnigma(g)) (yield* g.game_over());
+      if (g.enigma.finito && due-g.enigma.finito>520) {
+        g.current_background = 9; // 1320
+        g.jonny_x = 100; // 1324
+        g.jonny_y = 400; // 1325
+        g.is_jumping = false; // 1326
+        g.jump_count = 15; // 1327
+        if ((contains(g,"materializing_phase"))) g.materializing_phase = 0; // 1330
+        if ((contains(g,"materialization_start_time"))) g.materialization_start_time = 0; // 1332
+        if ((contains(g,"speech_start_time"))) g.speech_start_time = 0; // 1334
+      }
+    } // 1228
+''')
 # Scena 3: si entra accanto al tavolo e le gemme si prendono dal soppalco (capanna.js). Musica nuova (musica.py).
 cambia('[g.jonny_x,g.jonny_y] = [100,400]; // 1390','[g.jonny_x,g.jonny_y] = [165,400]; // 1390')
 cambia('if (((!g.treasure1["collected"]) && (abs((g.jonny_x','if (((!g.treasure1["collected"]) && sulSoppalco(g) && (abs((g.jonny_x')

@@ -1,4 +1,4 @@
-"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4, 5 e 6 le piante mosse dal vento.
+"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4, 5, 6 e 8 le piante mosse dal vento.
 
 Per ogni scena crea play/assets/vento_N.webp, che contiene le piante ritagliate e,
 in cima, i pezzi di sfondo ricostruiti dietro di loro, e scrive play/vento.js con
@@ -88,6 +88,15 @@ SCENE = {
         liane=[(b, .9+i % 3*.35) for i, b in enumerate((
             r(278, 54, 293, 157), r(332, 50, 341, 159), r(346, 52, 369, 160), r(367, 40, 377, 133), r(452, 50, 466, 96),
             r(485, 72, 493, 124), r(508, 82, 517, 151), r(518, 60, 530, 131), r(605, 62, 613, 151), r(146, 52, 171, 109)))])),
+    8: ('tempio1.webp', dict(
+        piante=[
+            ([(120, 292), (140, 286), (168, 290), (172, 312), (150, 332), (108, 332), (96, 312)], (138, 334), 1.3),
+            ([(680, 300), (694, 288), (724, 286), (748, 298), (752, 318), (738, 334), (686, 332)], (716, 336), 1.3),
+            ([(776, 118), (799, 112), (799, 234), (770, 232), (766, 190)], (797, 122), -.9)],
+        palme=[],
+        liane=[([(22, 74), (96, 48), (104, 46), (130, 60), (184, 32), (200, 34), (206, 98), (240, 92), (242, 52), (254, 50), (254, 108), (200, 120), (194, 142), (150, 172), (112, 172), (60, 112)], .8),
+               ([(668, 40), (700, 48), (722, 74), (756, 82), (799, 66), (799, 92), (768, 100), (728, 90), (694, 64)], .8),
+               (r(732, 86, 750, 172), 2), (r(583, 50, 595, 98), 1.5), (r(599, 46, 612, 84), 1.8)])),
     6: ('rifugio.webp', dict(
         piante=[
             ([(594, 410), (625, 400), (646, 372), (664, 372), (664, 404), (700, 386), (718, 398), (690, 418), (672, 428), (718, 438), (704, 456), (676, 448), (684, 480), (640, 480), (644, 448), (612, 450), (596, 432)], (660, 480), 1.6),
@@ -109,6 +118,7 @@ REGOLE = {
     (350, 200): 'scuro', (50, 277): 'scuro', (140, 330): 'scuro', (617, 215): 'scuro', (578, 473): 'scuro',
     (74, 372): 'chiaro', (745, 420): 'chiaro', (200, 495): 'fresco', (720, 485): 'fresco',
     (90, 141): 'saturo', (303, 1): 'saturo', (270, 77): 'saturo', (633, 278): 'chiaro', (517, 188): 'intero', (268, 232): 'intero', (415, 262): 'scuro', (674, 201): 'saturo',
+    (120, 292): 'vite', (680, 300): 'vite', (776, 118): 'vite',
     (243, 13): 'verde', (640, 254): 'verde', (230, 440): 'scuro', (88, 510): 'azzurro',
 }
 def poligono(punti):
@@ -127,7 +137,7 @@ def pianta(img, punti, stretto=False):
         luce = ((b+g*2+rosso)//4).astype(np.uint8)
         soglia, _ = cv2.threshold(luce[zona > 0].reshape(-1, 1), 0, 255, cv2.THRESH_BINARY+cv2.THRESH_OTSU)
         out = {'scuro': luce <= soglia, 'chiaro': luce > soglia, 'fresco': g > rosso+6, 'saturo': np.minimum(np.minimum(b, g), rosso) < 125,
-               'verde': (g > b+12) | (luce < 95), 'azzurro': b > rosso+18}[regola]
+               'verde': (g > b+12) | (luce < 95), 'azzurro': b > rosso+18, 'vite': (g > rosso-4) & (g > b+22)}[regola]
         out = cv2.morphologyEx(out.astype(np.uint8) & zona, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         n, etichette, dati, _ = cv2.connectedComponentsWithStats(out, connectivity=8)
         for k in range(1, n):
@@ -179,6 +189,12 @@ if __name__ == '__main__':
         for contorno, perno, amp in gruppi['piante']:
             pezzi.append((pianta(img, contorno), dict(t='pianta', px=perno[0], py=perno[1], a=amp)))
         for riquadro, amp in gruppi['liane']:
+            if scena == 8:                           # rampicanti del tempio: contano solo i pixel verdi
+                b, g, rosso = (img[..., k].astype(int) for k in range(3))
+                xs = [p[0] for p in riquadro]
+                verde = poligono(riquadro) & ((g > rosso+3) & (g > b+22)).astype(np.uint8)
+                pezzi.append((cv2.morphologyEx(verde, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), dict(t='liana', px=(min(xs)+max(xs))/2, py=min(p[1] for p in riquadro), a=amp)))
+                continue
             pezzi.append((liana(img, riquadro, scena not in (5, 6) or scena == 5 and 380 < riquadro[0][0] < 440), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
         for chioma, tronco, collo, base, amp in gruppi['palme']:
             c = pianta(img, chioma)

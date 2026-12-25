@@ -34,10 +34,10 @@ function* scenetta(g,numero,frasi){
   for(const e of pygame.event.get())if(e.type===pygame.KEYDOWN&&e.key===pygame.K_RETURN)salta=true;
   if(salta||t>=fine)break;
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
-  SCENETTA[numero](ctx,t,stato);
+  SCENETTA[numero](ctx,t,stato,frasi,tempi);
   ctx.restore();ctx.imageSmoothingEnabled=false;
   const i=tempi.findLastIndex(v=>t>=v);
-  if(i>=0)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),numero===2);
+  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),numero===2);
   if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),numero===2?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
   const buio=max(1-t/700,(t-fine+600)/600);
   if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
@@ -70,7 +70,53 @@ function cordeVela(ctx,v=1){
  CORDE.forEach(([x,y],i)=>{ctx.moveTo(390+(x-390)*v,300+(y-300)*v);ctx.lineTo(i<7?375:421,414)});ctx.stroke()
 }
 const LUCI=[[430,345],[402,384],[470,372],[430,420],[330,440],[352,478],[446,470],[330,548],[380,575],[438,545],[468,508],[520,568],[590,578],[640,590],[300,430],[418,396]];
-const DURATA={1:12500,2:12500,3:12500,4:12500,5:12500};
+// Fiamma di un braciere, a quadretti.
+function fiamma(ctx,t,x,y,k=1,seme=0){
+ for(let n=0;n<16;n++){
+  const u=(t/640+caso(n+seme))%1,l=((1-u)*13+2)*k;ctx.globalAlpha=1-u*.75;ctx.fillStyle=u<.25?'#fff6c0':u<.55?'#ffc04a':'#ef6a2a';
+  ctx.fillRect(x+((caso(n+seme*.45)-.5)*34*(1-u*.6)+onda(t,7,n)*3)*k-l/2,y-u*72*k-l/2,l,l)
+ }
+ ctx.globalAlpha=1
+}
+// Verso scolpito in rilievo nell'oro: le lettere affiorano una dopo l'altra.
+const PASSO_L=15,incisi=new Map(),PAROLE_LUCE=/GOLDEN GLOW|LIGHT/g;
+function rilievo(testo){
+ let c=incisi.get(testo);
+ if(c)return c;
+ c=blank(testo.length*30+20,60);incisi.set(testo,c); // al doppio, poi rimpicciolito
+ const x=c.getContext('2d'),q=5;
+ const punti=(dx,dy,tinta)=>{x.fillStyle=tinta;for(let i=0;i<testo.length;i++)LETTERE[testo[i]]?.forEach((col,cx)=>{for(let y=0;y<7;y++)if(col>>y&1)x.fillRect(8+i*30+cx*q+dx,8+y*q+dy,q,q)})};
+ for(const [dx,dy] of[[6,7],[4,5],[5,2],[2,5]])punti(dx,dy,'#2a1208');
+ for(const d of[3,2,1])punti(d,d,'#8a4d17');
+ punti(-2,-2,'#fffbe0');punti(-1,-1,'#ffeaa0');
+ const s=x.createLinearGradient(0,8,0,43);s.addColorStop(0,'#ffe9a0');s.addColorStop(1,'#eeb347');punti(0,0,s);
+ return c
+}
+function versoInciso(ctx,riga,cx,y,quante,acceso){
+ if(quante<=0)return;
+ const testo=riga.toUpperCase(),c=rilievo(testo),x=int(cx-testo.length*PASSO_L/2),fatte=min(testo.length,quante);
+ const intere=max(0,min(testo.length,Math.floor(quante-3)));
+ ctx.imageSmoothingEnabled=true;
+ const taglio=intere===testo.length?c.width:8+intere*30-2;
+ if(intere)ctx.drawImage(c,0,0,taglio,60,x-4,y-4,taglio/2,30);
+ for(let i=intere;i<fatte;i++){ // lettere che stanno uscendo dalla pietra
+  const k=max(0,min(1,(quante-i)/3));
+  ctx.globalAlpha=k;ctx.drawImage(c,6+i*30,0,30,60,x-1+i*PASSO_L,y-4+3*(1-k),15,30);
+  ctx.fillStyle='#ffe9a8';for(let n=0;n<3;n++){const v=(1-k)*.4+caso(i*3+n)*.6;ctx.globalAlpha=(1-k)*.9;ctx.fillRect(x+i*PASSO_L+caso(i+n*7)*13,y+14+v*16,2,2)}
+ }
+ ctx.globalAlpha=1;
+ if(acceso>0){ // le parole che contano brillano insieme al sole
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const m of testo.matchAll(PAROLE_LUCE)){
+   const l=m[0].length*PASSO_L,a=x+m.index*PASSO_L;
+   ctx.globalAlpha=acceso*(.45+.25*Math.sin(due/260));ctx.drawImage(c,6+m.index*30,0,l*2,60,a-1,y-4,l,30);
+   alone(ctx,a+l/2,y+9,l*.62,'255,205,90',.35*acceso)
+  }
+  ctx.restore()
+ }
+ ctx.imageSmoothingEnabled=true
+}
+const DURATA={1:12500,2:12500,3:12500,4:12500,5:14800};
 const SCENETTA={
  1(ctx,t){ // Jonny si lancia dall'aereo
   const k=fascia01(t,1900,4600);
@@ -210,33 +256,36 @@ const SCENETTA={
   pezzoScena(ctx,4,'fiori',onda(t,1.15)*2.2);pezzoScena(ctx,4,'foglia4',onda(t,1.1,1)*1.8);pezzoScena(ctx,4,'foglia5',onda(t,1,2)*1.6);
   foglieCadenti(ctx,5,560)
  },
- 5(ctx,t){ // Jonny davanti alla porta con i tre simboli
-  const via=fascia01(t,300,6200);
-  inquadra(ctx,tra(425,400,via),tra(430,300,via),tra(1.7,1,via));sfondoScena(ctx,5);
-  const simboli=[[165,118,'90,190,255',6500],[428,62,'255,200,90',7200],[685,118,'90,190,255',7900]],acceso=fascia01(t,9000,10500);
+ 5(ctx,t,st,frasi,tempi){ // il portone dorato: camera ferma, l'indovinello affiora dalla lastra
+  ctx.drawImage(images['portone.png'].img,0,0,800,600);
+  const fineTesto=tempi.at(-1)+frasi.at(-1).length*FRASE_MS,acceso=fascia01(t,fineTesto+200,fineTesto+1300);
+  const simboli=[[165,118,'90,190,255'],[425,60,'255,200,90'],[685,118,'90,190,255']];
   ctx.save();ctx.globalCompositeOperation='lighter';
-  for(const [x,y,tinta,da] of simboli){
-   const k=fascia01(t,da,da+350),lampo=t>da&&t<da+500?1-(t-da)/500:0;
+  simboli.forEach(([x,y,tinta],i)=>{ // si accendono mentre si legge il terzo verso
+   const da=tempi[2]+i*330,k=fascia01(t,da,da+350),lampo=t>da&&t<da+500?1-(t-da)/500:0;
    if(k)alone(ctx,x,y,58+40*lampo,tinta,.55*k+.15*onda(t,3,x)*k+.4*lampo)
-  }
-  alone(ctx,425,301,110+60*acceso+5*onda(t,2.6),'255,205,90',.3+.1*onda(t,2.6)+.45*acceso);
-  if(acceso>0)for(let i=0;i<14;i++){ // raggi dal sole della porta
-   ctx.save();ctx.translate(425,301);ctx.rotate(i*Math.PI/7+t/2600);ctx.globalAlpha=acceso*(i%2?.1:.18);ctx.fillStyle='#ffd870';
-   ctx.beginPath();ctx.moveTo(60,-3);ctx.lineTo(480,-26);ctx.lineTo(480,26);ctx.lineTo(60,3);ctx.fill();ctx.restore()
+  });
+  alone(ctx,425,234,96+70*acceso+5*onda(t,2.6),'255,205,90',.32+.1*onda(t,2.6)+.45*acceso);
+  if(acceso>0)for(let i=0;i<14;i++){ // raggi dal sole del portone
+   ctx.save();ctx.translate(425,234);ctx.rotate(i*Math.PI/7+t/2600);ctx.globalAlpha=acceso*(i%2?.07:.13);ctx.fillStyle='#ffd870';
+   ctx.beginPath();ctx.moveTo(56,-3);ctx.lineTo(520,-28);ctx.lineTo(520,28);ctx.lineTo(56,3);ctx.fill();ctx.restore()
   }
   [[67,415],[775,415]].forEach(([x,y],i)=>alone(ctx,x,y,95+8*onda(t,9,i),'255,150,50',.42+.1*onda(t,13,i*2)+.06*onda(t,29,i)));
   ctx.restore();
-  [[67,428],[775,428]].forEach(([x,y],i)=>{ // fiamme dei bracieri
-   for(let n=0;n<16;n++){
-    const u=(t/640+caso(n+i*20))%1,l=(1-u)*13+2;ctx.globalAlpha=1-u*.75;ctx.fillStyle=u<.25?'#fff6c0':u<.55?'#ffc04a':'#ef6a2a';
-    ctx.fillRect(x+(caso(n+i*9)-.5)*34*(1-u*.6)+onda(t,7,n)*3-l/2,y-u*72-l/2,l,l)
-   }
+  [[67,428],[775,428]].forEach(([x,y],i)=>fiamma(ctx,t,x,y,1,i*20));
+  frasi.forEach((f,i)=>{
+   if(t<tempi[i])return;
+   if(st.verso!==i&&(st.verso??-1)<i){st.verso=i;suono('incisione',.5)}
+   let resto=(t-tempi[i])/FRASE_MS;
+   spezza(f,22).forEach((r,j)=>{versoInciso(ctx,r,425,300+(i*2+j)*24,resto,acceso);resto-=r.length+1})
   });
-  for(let i=0;i<20;i++){const u=(t/5200+caso(i))%1;ctx.globalAlpha=.7*Math.sin(u*Math.PI);ctx.fillStyle='#ffe08a';ctx.fillRect(180+caso(i+3)*490+14*onda(t,1,i),560-u*420,2,2)}
+  if(acceso>0&&!st.sole){st.sole=true;suono('sole',.55)}
+  for(let i=0;i<20;i++){const u=(t/5200+caso(i))%1;ctx.globalAlpha=.7*Math.sin(u*Math.PI);ctx.fillStyle='#ffe08a';ctx.fillRect(130+caso(i+3)*560+14*onda(t,1,i),560-u*420,2,2)}
   ctx.globalAlpha=1;
-  const r=onda(t,1.8),su=1.1*r,alza=fascia01(t,6200,7000)*(1-fascia01(t,8300,8900));
-  pezzoScena(ctx,5,'corpo',0,0,0,1,1+.005*r);
-  pezzoScena(ctx,5,'braccio',onda(t,1.5)*2.2-15*alza,0,-su);
-  pezzoScena(ctx,5,'testa',onda(t,.9)*1.8-7*fascia01(t,6400,6700)*(1-fascia01(t,7000,7300))+7*fascia01(t,7700,8000)*(1-fascia01(t,8600,8900)),0,-su-2*acceso)
+  const r=onda(t,1.8),su=1.1*r,alza=fascia01(t,1500,2300)*(1-fascia01(t,fineTesto,fineTesto+600)),X=-274,Y=10;
+  ctx.fillStyle='rgba(12,6,10,.5)';ctx.beginPath();ctx.ellipse(420+X,572+Y,62,9,0,0,7);ctx.fill();
+  pezzoScena(ctx,5,'corpo',0,X,Y,1,1+.005*r);
+  pezzoScena(ctx,5,'braccio',onda(t,1.5)*2.2-13*alza,X,Y-su);
+  pezzoScena(ctx,5,'testa',onda(t,.9)*1.8+7*fascia01(t,900,1400)-3*acceso,X,Y-su-2*acceso)
  }
 };

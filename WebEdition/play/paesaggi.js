@@ -71,6 +71,7 @@ const paesaggi={
  0(ctx){foglieCadenti(ctx,3,455)},
  1(ctx){foglieCadenti(ctx,2,400)},
  2(ctx){foglieCadenti(ctx,2,420)},
+ 8(ctx){foglieCadenti(ctx,3,480)},
  3(ctx){ // lampade
   [[64,136],[663,136],[181,320]].forEach(([x,y],i)=>{
    const f=.2+.04*Math.sin(due/160+i*2)+.03*Math.sin(due/70+i*5);

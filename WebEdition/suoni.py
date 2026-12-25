@@ -113,6 +113,22 @@ S['terremoto'] = frana(3., 30, 0)*curva(3., (0, 0), (.25, 1), (2.5, 1), (3, 0))
 S['mostro_colpito'] = stanza(ruggito(.4, curva(.4, (0, 120), (.4, 70)), .85)*curva(.4, (0, 0), (.03, 1), (.4, 0)), .4, .2)
 S['mostro_morte'] = stanza(ruggito(1.5, curva(1.5, (0, 130), (.3, 150), (1.5, 40)), .8)*curva(1.5, (0, 0), (.06, 1), (.9, .8), (1.5, 0)), .9, .3)
 S['jonny_colpito'] = stanza(voce(curva(.26, (0, 200), (.06, 235), (.26, 130)), scala(O, 1.05), .15, .2)*curva(.26, (0, 0), (.02, 1), (.26, 0)), .25, .1)
+# ---- Portone e enigma SUN
+def nota(f, s, coda=5., corpo=(1, 2.76, 5.4)):        # campana di pietra
+    return sum(np.sin(2*np.pi*f*k*T(s)+i)*np.exp(-T(s)*coda*(1+i*1.4))/(1+i*1.7) for i, k in enumerate(corpo))
+def coro(s, note, forma):                             # tante voci un po' scordate che entrano piano
+    return sum(np.sin(2*np.pi*f*d*T(s)+rng.uniform(0, 6))*g for f in note for d, g in ((.996, .5), (1, .8), (1.0045, .5), (2.001, .28), (3.002, .1)))*curva(s, *forma)/len(note)
+colpetti = metti(1.3, *[(a+rng.uniform(0, .03), sasso(rng.uniform(700, 1500), .07), rng.uniform(.25, .6)) for a in np.arange(0, 1.15, .085)])
+S['incisione'] = stanza(colpetti+passa(banda(rumore(1.3), 250, 1500), 1800)*curva(1.3, (0, 0), (.1, 1), (1.1, .8), (1.3, 0))*(.6+.4*np.sin(2*np.pi*11.7*T(1.3))**2)*.9, .5, .2, 2500)
+S['sole'] = stanza(coro(3.2, (146.8, 220, 293.7, 370, 440), [(0, 0), (1.1, 1), (2.2, .8), (3.2, 0)])+metti(3.2, (.7, nota(587.3, 2.2, 2.2), .35), (1., nota(880, 2.1, 2.4), .25)), .8, .25)
+for i, f in enumerate((293.7, 370, 440), 1):
+    S[f'runa_{i}'] = stanza(metti(1.2, (0, nota(f, 1.15, 3.6), .8), (0, nota(f*2, 1.1, 4.5), .4), (0, sasso(420, .12), .5), (0, tonfo(100, .15), .4)), .8, .28)
+S['enigma_errore'] = stanza(metti(1.3, (0, nota(98, 1.25, 2.6, (1, 1.48, 2.09, 2.9)), 1), (0, nota(103.8, 1.25, 2.6, (1, 1.51, 2.2)), .8), (0, tonfo(55, .4), .9), (.1, frana(1., 8), .35)), .7, .25, 2200)
+S['freccia_cade'] = fischio(.55, 1900, 700)*curva(.55, (0, .5), (.45, 1), (.55, 0))
+S['freccia_pianta'] = stanza(metti(.45, (0, tonfo(140, .14), .9), (0, sasso(820, .07), .7), (.01, np.sin(2*np.pi*165*T(.4)+3*np.sin(2*np.pi*23*T(.4)))*np.exp(-T(.4)*13), .45)), .3, .12)
+S['lettere_crollo'] = stanza(metti(2., *[(.08+i*.13, metti(.9, (0, tonfo(62+i*5, .3), 1), (0, passa(rumore(.5), 1100)*np.exp(-T(.5)*12), 1.4), *[(rng.uniform(.02, .6), sasso(rng.uniform(260, 900), .14), rng.uniform(.25, .7)) for _ in range(12)]), .8) for i in range(5)]), .8, .25, 3000)
+S['raggio'] = stanza(metti(3., (0, tonfo(48, .7), 1.3), (0, passa(rumore(1.2), 900)*np.exp(-T(1.2)*5), 1), (0, coro(3., (146.8, 220, 293.7, 370, 587.3), [(0, 0), (.25, 1), (1.6, .8), (3, 0)]), 1.1), *[(.15+i*.09, nota(f, 1.6, 2.6), .22) for i, f in enumerate((587.3, 740, 880, 1174.7))]), .9, .28)
+S['ascesa'] = stanza(coro(3., (293.7, 440, 587.3), [(0, 0), (.8, .6), (2.4, 1), (3, 0)])*.7+metti(3., (0, fischio(2.9, 350, 1500), .35), *[(i*.19, nota(f, 1.4, 3), .4) for i, f in enumerate((293.7, 370, 440, 587.3, 740, 880, 1174.7, 1480, 1760))]), .9, .3)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

@@ -87,10 +87,11 @@ def build():
             shutil.copyfile(file, assets/name)
             manifest[name]=name
     for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
-    for n in [0,1,2,4,5,6]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
+    for n in [0,1,2,4,5,6,8]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
     for n in [1,2,3,4,5]: # creati da scenette.py
         manifest[f'scenetta_{n}.png']=f'scenetta_{n}.webp';manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}_sfondo.webp'
     manifest['acqua_1.png']='acqua_1.webp' # creata da acqua.py
+    manifest['portone.png']='portone.webp' # creata da portone.py
     manifest['ringhiera.png']='ringhiera.png' # creata da paesaggi.py
     manifest.pop('indie_1.mp3',None);manifest['tema_giungla.mp3']='tema_giungla.mp3' # creata da musica.py
     for f in sorted(assets.glob('s_*.mp3')):manifest[f.name]=f.name # creati da suoni.py
