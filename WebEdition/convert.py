@@ -204,6 +204,10 @@ rimpiazza('              for (g.angle of range(0,360,10)) {\n                g.r
 cambia('[g.jonny_x,g.jonny_y] = [100,500]; // 1680','[g.jonny_x,g.jonny_y] = [100,400]; // 1680')
 rimpiazza('      if ((!contains(g,"entry_time"))) {','      for (g.bullet of g.nemico["bullets"]) {\n        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151','      if (aggiornaGrotta(g)) (yield* g.game_over());\n')
 rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three symbols bright, a hidden key,","Unravel the light, and you shall see."]);\n')
+# Scena 3: si entra accanto al tavolo e le gemme si prendono dal soppalco (capanna.js). Musica nuova (musica.py).
+cambia('[g.jonny_x,g.jonny_y] = [100,400]; // 1390','[g.jonny_x,g.jonny_y] = [165,400]; // 1390')
+cambia('if (((!g.treasure1["collected"]) && (abs((g.jonny_x','if (((!g.treasure1["collected"]) && sulSoppalco(g) && (abs((g.jonny_x')
+cambia('["Indie_1.mp3"]','["Tema_Giungla.mp3"]')
 i=source.index('      g.golem_bar_width = 200;');j=source.index('\n',source.index('// 1761',i))+1
 source=source[:i]+('      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");\n')+source[j:]
 i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"]');j=source.index('\n',source.index('// 1893',i))+1

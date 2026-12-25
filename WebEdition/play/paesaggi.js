@@ -92,6 +92,7 @@ function disegnaPaesaggio(g){
  const id=g.current_background;
  if(!paesaggi[id])return;
  if(id===5)ondaTerra(g);
+ if(id===1)disegnaAcqua(g);
  disegnaVento(g,id);
  paesaggi[id](g.screen.ctx)
 }

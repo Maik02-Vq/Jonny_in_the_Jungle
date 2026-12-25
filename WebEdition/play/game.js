@@ -58,7 +58,7 @@ function* adventure(g,skipIntro){
   g.BACKGROUND_PATH = os.path.join(g.BASE_PATH,"Background"); // 69
   g.CHARACTER_PATH = os.path.join(g.BASE_PATH,"Personaggi"); // 70
   g.SOUND_PATH = os.path.join(g.BASE_PATH,"Testing_Sounds"); // 71
-  g.music_tracks = ["Indie_1.mp3"].map(($track)=>(os.path.join(g.SOUND_PATH,$track))); // 74
+  g.music_tracks = ["Tema_Giungla.mp3"].map(($track)=>(os.path.join(g.SOUND_PATH,$track))); // 74
   g.jonny_shoot_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jonny_Shoot.mp3")); // 80
   g.jonny_shoot_sound.set_volume(0.1); // 81
   g.jonny_treasure_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jonny_Treasure.mp3")); // 83
@@ -699,7 +699,7 @@ function* adventure(g,skipIntro){
       g.house_bottom_y = 450; // 1383
       if (g.sentiero_arrivo) {
         g.current_background = 3; // 1389
-        [g.jonny_x,g.jonny_y] = [100,400]; // 1390
+        [g.jonny_x,g.jonny_y] = [165,400]; // 1390
         g.font = pygame.font.Font(null,36); // 1391
         g.story = "Through the jungle, Jonny pressed on,\nuntil a wooden house appeared at dawn.\nIs someone inside, where the sun hasn\u2019t shone?"; // 1392
         yield* scenetta(g,2,g.story.split("\n"));
@@ -1253,7 +1253,7 @@ function* adventure(g,skipIntro){
     } // 2134
     if ((g.current_background===3)) {
       for (g.treasure1 of g.treasures1) {
-        if (((!g.treasure1["collected"]) && (abs((g.jonny_x-g.treasure1["x"]))<50) && (abs((g.jonny_y-g.treasure1["y"]))<50))) {
+        if (((!g.treasure1["collected"]) && sulSoppalco(g) && (abs((g.jonny_x-g.treasure1["x"]))<50) && (abs((g.jonny_y-g.treasure1["y"]))<50))) {
           g.treasure1["collected"] = true; // 2144
           g.score += 50; // 2145
           g.jonny_treasure_sound.stop(); // 2146

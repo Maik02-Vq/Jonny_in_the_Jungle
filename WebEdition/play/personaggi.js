@@ -148,6 +148,7 @@ function disegnaAmico(g){
 }
 function disegnaGuerriero(g,attacca){
  const d=g.duello_indiano1,a=g.nemiciAnimati,ctx=g.screen.ctx,serie=attacca?'guerriero_attacca':'guerriero';
+ a.attacca=attacca;
  if(a.vita!==null&&d.life<a.vita)a.colpito=due;
  a.vita=d.life;
  a.fase=mod(a.fase+.5,ANIM.serie[serie][1]);
@@ -159,6 +160,7 @@ function disegnaGuerriero(g,attacca){
 function fineFotogramma(g){
  if(g.scenaDisegnata!==g.current_background){for(const k in tap)delete tap[k];return true}
  if(g.current_background===7)disegnaFuga(g);
+ suoniNemici(g);
  festeggiaTesori(g);
  disegnaSchegge(g);
  disegnaDanni(g);

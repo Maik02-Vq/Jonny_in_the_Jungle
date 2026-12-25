@@ -112,7 +112,7 @@ function aggiornaGolem(g){
   d.x+=d.direction*d.speed;
   const prima=mod(d.fase||0,.5);
   d.fase=mod((d.fase||0)+d.speed/PASSO_GOLEM,1);
-  if(mod(d.fase,.5)<prima){scuoti(g,1.5,130,true);schegge(g,lato(d,45),oy+295,5,['#d9c49a','#b89b6c','#7fc742'],1.6)}
+  if(mod(d.fase,.5)<prima){suono('golem_passo',.4);scuoti(g,1.5,130,true);schegge(g,lato(d,45),oy+295,5,['#d9c49a','#b89b6c','#7fc742'],1.6)}
   if(d.x<=100){d.x=100;d.direction=1}
   else if(d.x>=g.WINDOW_WIDTH-300){d.x=g.WINDOW_WIDTH-300;d.direction=-1}
  }

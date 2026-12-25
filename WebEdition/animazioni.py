@@ -308,7 +308,7 @@ def rettangolo(t, x0, y0, x1, y1, tinte, angolo=2):
                 k = (x-x0)/(x1-x0)
                 t.punto(x, y, tinte[0 if .5 < k < .85 and y < y1-2 else 2 if k < .14 or y > y1-2 else 1])
 
-def dritto(f, spalle, cammina=True):
+def dritto(f, spalle, cammina=True, scala=None):
     """Jonny visto lungo il sentiero; f e' la fase del passo (0-1)."""
     t = Tela()
     s = math.sin(f*2*math.pi) if cammina else 0
@@ -321,6 +321,9 @@ def dritto(f, spalle, cammina=True):
         px, py = 34+segno*5.2-lato*.3, TERRA-alza+(q*1.5 if spalle else -q*1.5)-1
         anca = (cx+segno*5, 67+su)
         gin = ((anca[0]+px)/2+segno*.8, (anca[1]+py-6)/2+1)
+        if scala is not None:                        # un piede per piolo, a turno
+            px, py = 34+segno*7, TERRA-3-max(0, segno*scala)*17
+            gin = (px+segno*3, (anca[1]+py-6)/2-max(0, segno*scala)*3); k = 0
         t.arto([anca, gin, (px, py-7)], [5, 4.3, 3.5], CALZONI if k <= .3 else CALZONI_DIETRO)
         rettangolo(t, px-4, py-7, px+4, py, CUOIO if k <= .3 else [CUOIO[1], CUOIO[2], CUOIO[2]], 1)
         if not spalle:
@@ -331,6 +334,9 @@ def dritto(f, spalle, cammina=True):
     for segno, k in ((-1, -s), (1, s)):              # braccia opposte alle gambe
         sp, go = (cx+segno*12, 48+su), (cx+segno*15.5, 56+su-max(0, k)*1.5)
         ma = (cx+segno*(15-max(0, k)*3), 64+su-k*4)
+        if scala is not None:                        # la mano opposta al piede che sale va piu' in alto
+            alta = max(0, -segno*scala)*13
+            sp, go, ma = (cx+segno*11, 47+su), (cx+segno*16, 36+su-alta*.55), (34+segno*12, 23+su-alta)
         t.arto([go, ma], [2.6, 2.4], PELLE)
         t.arto([sp, go], [4, 3.4], CAMICIA)
         t.arto([ma, (ma[0], ma[1]+1)], [3, 3], PELLE)
@@ -383,6 +389,7 @@ def dritto(f, spalle, cammina=True):
 for nome, spalle in (('spalle', True), ('fronte', False)):
     fogli[nome] = [dritto(i/12, spalle) for i in range(12)]
     fogli[nome+'_fermo'] = [dritto(k, spalle, False) for k in (0, .5)]
+fogli['scala'] = [dritto(0, True, False, math.sin(i/8*2*math.pi)) for i in range(8)]
 
 # ---- Soldato della casa (guarda a sinistra, come l'originale) ----------------
 def pezzo(im, dentro):

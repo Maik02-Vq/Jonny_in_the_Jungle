@@ -16,7 +16,7 @@ def smoke(p):
       window.scene=(id,setup={})=>{
         clearKeys();reset(true);advance(1);Object.assign(game,{current_background:id,life:1000,jonny_x:120,jonny_y:400},setup)
       };
-      return [Object.keys(images).length,Object.keys(soundBank).length,soundBank['indie_1.mp3'].readyState]
+      return [Object.keys(images).length,Object.keys(soundBank).length,soundBank['tema_giungla.mp3'].readyState]
     }'''))
     fails=[]
     for i in range(24):

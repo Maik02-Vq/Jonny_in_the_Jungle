@@ -158,7 +158,19 @@ def liana(img, punti, foglie=True):
     verdi = img[..., 1].astype(int) > img[..., 0].astype(int)+40
     return (((img.astype(int).sum(2) < sfondo-60) | (verdi & foglie)) & (zona > 0)).astype(np.uint8)
 
+def ringhiera():
+    """Ritaglia dalla capanna (scena 3) la ringhiera del soppalco: Jonny ci cammina dietro."""
+    img = np.array(Image.open(assets/'casa.webp').convert('RGB'))
+    m = poligono([(0, 167), (150, 206), (438, 207), (438, 219), (155, 219), (140, 213), (0, 180)]) | poligono(r(0, 262, 455, 292))
+    for x0, x1 in ((82, 97), (103, 117), (124, 137), (143, 157), (187, 199), (226, 242), (268, 285), (311, 327), (354, 370), (394, 413)):
+        m |= poligono(r(x0, 212, x1, 264))
+    edera = poligono([(408, 235), (420, 235), (452, 240), (458, 270), (442, 290), (432, 311), (402, 311), (396, 290), (402, 272), (390, 263), (396, 249), (408, 248)])
+    rosso, g, b = (img[..., k].astype(int) for k in range(3))
+    foglie = cv2.morphologyEx((edera & ((g > rosso-6) | (rosso+g+b < 190))).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    Image.fromarray(np.dstack([img, (m | foglie)*255])[160:312, :460]).save(assets/'ringhiera.png', optimize=True)
+
 if __name__ == '__main__':
+    ringhiera()
     cv2.setRNGSeed(1)
     dati = {}
     for scena, (nome, gruppi) in SCENE.items():

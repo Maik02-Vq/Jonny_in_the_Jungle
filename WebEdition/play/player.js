@@ -158,6 +158,7 @@ const pygame={
 };
 function advanceBullets(g){
  if(g.arrivo)g.keys={};
+ tastiCapanna(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
@@ -175,8 +176,9 @@ function advanceBullets(g){
 }
 function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
+ muoviCapanna(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -192,7 +194,9 @@ function drawPlayerAndFire(g){
  else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
  else if(id===2)disegnaSentiero(g);
+ else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
+ disegnaDavantiCapanna(g);
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
   let shot;
@@ -257,7 +261,7 @@ async function preload(){
    const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
    if(key.endsWith('.mp3')){
     if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
-    if(key!=='indie_1.mp3')await preparaEffetto(key,url)
+    if(key!=='tema_giungla.mp3')await preparaEffetto(key,url)
    }else if(!images[key]){
     const img=new Image();
     for(let attempt=0;;attempt++){
