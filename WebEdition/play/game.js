@@ -1321,6 +1321,7 @@ function* adventure(g,skipIntro){
         g.screen.blit(g.jonny_deltaplano_image,[g.jonny_x,g.jonny_y]); // 3204
       } // 3106
     } // 2966
+    if (g.current_background===18) yield* volo(g); // il volo che scorre, al posto della schermata ferma
     if (((g.current_background===18) && g.falco_data["alive"])) {
       if ((!py_get(g.falco_data,"attacking",false))) {
         g.falco_data["x"] += (g.falco_data["direction"]*g.falco_data["speed"]); // 3211

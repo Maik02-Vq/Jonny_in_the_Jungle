@@ -38,7 +38,8 @@ function disegnaAliante(g,x,y){
  const h=g.colpito,t=h?due-h.da:1e9;
  if(t>=COLPITO_MS&&invulnerabile(g)&&Math.floor(due/50)%2)return;
  const salto=t<COLPITO_MS?Math.round(Math.sin(t/COLPITO_MS*Math.PI)*-10):0;
- lampeggia(g.screen.ctx,t<110?1:0,()=>g.screen.blit(g.current_image,[x+salto,y-salto/2]))
+ const v=g.keys.ArrowDown?6:g.keys.ArrowUp?-6:0;g.inclinato=tra(g.inclinato??0,v,.12);
+ lampeggia(g.screen.ctx,t<110?1:0,()=>disegnaDeltaplanoV(g.screen.ctx,x+salto,y-salto/2,{tipo:g.aliante?.tipo,a:g.inclinato,colpito:t<COLPITO_MS,rovina:1-g.life/100}))
 }
 function disegnaDanni(g){
  const h=g.colpito,t=h?due-h.da:1e9,ctx=g.screen.ctx;
