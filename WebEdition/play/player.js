@@ -1,0 +1,351 @@
+'use strict';
+// Runtime for the subset of Python and Pygame used in the original game.
+const $=id=>document.getElementById(id), noop=()=>{}, restart=Symbol(),finished=Symbol();
+const {abs,min,max,trunc:int}=Math, math=Math, mod=(v,n)=>((v%n)+n)%n;
+const len=a=>a.length, enumerate=a=>Array.from(a.entries()), all=a=>a.every(Boolean);
+function range(a,b,d=1){if(b==null){b=a;a=0}let list=[];for(let i=a;d>0?i<b:i>b;i+=d)list.push(i);return list}
+const random={
+ random:Math.random,uniform:(a,b)=>a+Math.random()*(b-a),
+ randint:(a,b)=>Math.floor(a+Math.random()*(b+1-a)),
+ choice:a=>a[Math.floor(Math.random()*a.length)],
+ sample(a,n){a=a.slice();return range(n).map(()=>a.splice(random.randint(0,a.length-1),1)[0])}
+};
+const contains=(obj,k)=>Array.isArray(obj)||typeof obj==='string'?obj.includes(k):Object.hasOwn(obj,k);
+const py_get=(obj,k,d=null)=>Object.hasOwn(obj,k)?obj[k]:d, getattr=py_get, hasattr=(obj,k)=>k in obj;
+const py_setdefault=(obj,k,d)=>Object.hasOwn(obj,k)?obj[k]:(obj[k]=d);
+const py_append=(a,v)=>a.push(v),py_remove=(a,v)=>{let i=a.indexOf(v);if(i>=0)a.splice(i,1)};
+const py_pop=(a,i=-1)=>a.splice(i,1)[0], py_update=Object.assign,py_index=(a,v)=>a.indexOf(v),py_startswith=(s,p)=>s.startsWith(p);
+const __file__='',sys={exit(msg){if(msg)throw Error(msg);throw finished}},os={path:{join:(...parts)=>parts.at(-1),dirname:()=>'',exists:k=>k==='Testing_Sounds'||!!files[k.toLowerCase()]}};
+const color=([r,g,b,a=255])=>'rgba('+[r,g,b,a/255].join(',')+')';
+function Rect(x,y,w,h){
+ return {x:int(x),y:int(y),w:int(w),h:int(h),topleft:[int(x),int(y)],
+ colliderect(r){return this.w>0&&this.h>0&&r.w>0&&r.h>0&&this.x<r.x+r.w&&r.x<this.x+this.w&&this.y<r.y+r.h&&r.y<this.y+this.h}};
+}
+function blank(w,h){
+ const c=document.createElement('canvas');c.width=max(1,int(w));c.height=max(1,int(h));return c
+}
+class Surface {
+ constructor(image,w=image.width,h=image.height){this.img=image;this.w=w;this.h=h;this.alpha=255}
+ get ctx(){return this.context??=this.img.getContext('2d')}
+ get_width(){return this.w}
+ get_height(){return this.h}
+ get_alpha(){return this.alpha}
+ set_alpha(v){this.alpha=max(0,min(255,v??255))}
+ get_rect(mode,[x,y]){return mode==='center'?Rect(x-int(this.w/2),y-int(this.h/2),this.w,this.h):Rect(x,y,this.w,this.h)}
+ fill(col){let c=this.ctx;c.clearRect(0,0,this.w,this.h);c.fillStyle=color(col);c.fillRect(0,0,this.w,this.h)}
+ blit(src,p){
+  const [x,y]=p.topleft||p,c=this.ctx;
+  c.globalAlpha=src.alpha/255;c.imageSmoothingEnabled=false;
+  c.drawImage(src.img,int(x),int(y),src.w,src.h);c.globalAlpha=1;
+ }
+ copy(){let dest=new Surface(blank(this.w,this.h));dest.blit(this,[0,0]);return dest}
+}
+const images={},scale=(s,[w,h])=>new Surface(s.img,w,h);
+function load_image(path,size){
+ const s=images[path.toLowerCase()];if(!s)throw Error('Missing '+path);
+ return scale(s,size||[s.w,s.h])
+}
+function rotate(s,degrees){
+ const a=-degrees*Math.PI/180,cs=abs(Math.cos(a)),sn=abs(Math.sin(a));
+ const r=new Surface(blank(s.w*cs+s.h*sn,s.h*cs+s.w*sn));
+ r.ctx.translate(r.w/2,r.h/2);r.ctx.rotate(a);r.blit(s,[-s.w/2,-s.h/2]);return r
+}
+const textCache=new Map(),measure=blank(1,1).getContext('2d');
+function speech(t,x,y,font,w=250,h=60){
+ const left=min(795-w,max(5,x-int(w/2))),top=max(4,y-h-20);
+ pygame.draw.rect(screenSurface,[255,255,255],[left,top,w,h],0,10);
+ pygame.draw.rect(screenSurface,[0,0,0],[left,top,w,h],2,10);
+ const lines=t.split('\n'),lineHeight=min((h-12)/lines.length,font.size('Tg')[1]);
+ lines.forEach((line,i)=>{
+  const s=font.render(line,true,[0,0,0]);
+  screenSurface.blit(scale(s,[min(w-18,s.w),lineHeight]),[left+9,top+(h-lines.length*lineHeight)/2+i*lineHeight])
+ })
+}
+function Font(_,pt){
+ const style='bold '+Math.round(pt*.68)+'px Arial, sans-serif',h=Math.ceil(pt*.8);
+ function size(t){measure.font=style;return [min(744,Math.ceil(measure.measureText(t).width)+2),h]}
+ return {size,render(t,aa,col){
+  const key=JSON.stringify([pt,t,col]);
+  if(textCache.has(key))return textCache.get(key);
+  const s=new Surface(blank(...size(t))),ctx=s.ctx;
+  ctx.font=style;ctx.textBaseline='middle';ctx.fillStyle=color(col);ctx.fillText(t,1,h*.52,s.w-1);
+  if(textCache.size>=240)textCache.delete(textCache.keys().next().value);
+  textCache.set(key,s);return s
+ }}
+}
+const soundBank={},active=new Set();
+let muted=false,paused=false;
+// Use a fresh low-latency voice for each round. Never seek or interrupt the
+// previous attack. The HTML audio element remains as a compatibility fallback.
+let audioContext,shotBuffer,shotBus;
+async function preparePistol(){
+ if(!window.AudioContext)return;
+ try{
+  audioContext??=new AudioContext({latencyHint:'interactive'});
+  audioContext.resume().catch(noop);
+  if(!shotBuffer){
+   shotBus=audioContext.createGain();
+   shotBus.connect(audioContext.destination);
+   const bytes=Uint8Array.from(atob(files['jonny_shoot.mp3'].split(',')[1]),c=>c.charCodeAt(0));
+   shotBuffer=await audioContext.decodeAudioData(bytes.buffer);
+  }
+ }catch(err){console.warn('Using standard audio for shots',err)}
+}
+function playShot(){
+ if(paused||muted)return;
+ if(!shotBuffer||audioContext.state!=='running'){game.jonny_shoot_sound.play();return}
+ const voice=audioContext.createBufferSource();
+ voice.buffer=shotBuffer;
+ shotBus.gain.value=.11;
+ voice.connect(shotBus);
+ voice.start();
+}
+function Sound(name){
+ let audio,volume=1;
+ const handle={
+  load(k){audio=soundBank[k.toLowerCase()]},
+  set_volume(v){volume=v;if(audio)audio.volume=v},
+  set_endevent:noop,
+  play(loops=0){
+   if(!audio)return;
+   audio.loop=loops===-1;audio.volume=volume;audio.muted=muted;
+   audio.currentTime=0;active.add(audio);audio.onended=()=>active.delete(audio);
+   if(!paused)audio.play().catch(noop)
+  },
+  stop(){if(audio){audio.pause();active.delete(audio)}}
+ };
+ if(name)handle.load(name);return handle
+}
+const screenSurface=new Surface($('canvas')),keys={},tap={},events=[];
+let now=0;
+const pygame={
+ init:noop,quit:noop,KEYDOWN:1,QUIT:2,USEREVENT:3,SRCALPHA:1,
+ K_LEFT:'ArrowLeft',K_RIGHT:'ArrowRight',K_UP:'ArrowUp',K_DOWN:'ArrowDown',
+ K_RETURN:'Enter',K_SPACE:'Space',K_a:'KeyA',K_s:'KeyS',K_k:'KeyK',K_p:'KeyP',
+ event:{get:()=>events.splice(0)},key:{get_pressed:()=>({...keys,...tap})},
+ display:{set_caption:noop,update:noop,set_mode:()=>screenSurface},
+ mixer:{init:noop,Sound,music:Sound()},time:{Clock:noop,get_ticks:()=>Math.floor(due)},
+ font:{Font},image:{load:load_image},transform:{scale,rotate},Rect,Surface:([w,h])=>new Surface(blank(w,h)),
+ draw:{
+  rect(s,col,[x,y,w,h],line=0,radius=0){
+   if(w<=0||h<=0)return;const c=s.ctx;c.fillStyle=c.strokeStyle=color(col);
+   if(!radius&&!line){c.fillRect(int(x),int(y),int(w),int(h));return}
+   c.beginPath();c.roundRect(x,y,w,h,radius);if(line){c.lineWidth=line;c.stroke()}else c.fill()
+  },
+  circle(s,col,[x,y],r){const c=s.ctx;c.fillStyle=color(col);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ }
+};
+function endQuake(g){
+ g.shake_screen=g.rocks_falling=false;
+ g.falling_rocks.length=0;
+}
+function drawTemple(g){
+ const idol=g.treasures4[0],time=pygame.time.get_ticks();
+ if(!idol.collected){
+  idol.x=g.WINDOW_WIDTH/2-20;
+  idol.y=g.WINDOW_HEIGHT/2-50;
+  if(abs(g.jonny_x-idol.x)>=50||abs(g.jonny_y-idol.y)>=50){
+   g.screen.blit(g.tesoro4_image,[idol.x,idol.y]);
+   return
+  }
+  idol.collected=true;
+  g.score+=100;
+  g.jonny_treasure_sound.play();
+  g.shake_screen=g.rocks_falling=true;
+  g.shake_start_time=g.rock_fall_start_time=time;
+  g.last_rock_spawn_time=time-g.rock_spawn_interval;
+ }
+ if(g.shake_screen){
+  const jitter=()=>random.randint(-g.shake_intensity,g.shake_intensity);
+  g.screen.blit(g.background_images[7],[jitter(),jitter()]);
+ }
+ if(g.rocks_falling&&time-g.last_rock_spawn_time>=g.rock_spawn_interval){
+  g.last_rock_spawn_time=time;
+  g.falling_rocks.push({x:random.randint(0,g.WINDOW_WIDTH-80),y:-40,dy:2});
+ }
+ for(let i=g.falling_rocks.length-1;i>=0;i--){
+  const rock=g.falling_rocks[i];
+  rock.y+=rock.dy;
+  if(rock.y>=g.WINDOW_HEIGHT)g.falling_rocks.splice(i,1);
+  else g.screen.blit(g.rocks_image,[rock.x,rock.y]);
+ }
+}
+function advanceBullets(g){
+ if(g.shotScene!==g.current_background){
+  g.bullets.length=0;g.shotScene=g.current_background;
+  g.nextShot=0;g.flashUntil=0;g.pendingShot=-1;
+ }
+ for(let i=g.bullets.length-1;i>=0;i--){
+  const b=g.bullets[i];
+  b.x+=g.bullet_velocity;
+  if(b.x>g.WINDOW_WIDTH)g.bullets.splice(i,1);
+  else if(g.current_background===0&&g.snake_alive&&abs(b.x-g.snake.x)<60&&abs(b.y-g.snake.y)<60){
+   g.snake_alive=false;g.bullets.splice(i,1)
+  }
+ }
+}
+function drawPlayerAndFire(g){
+ const id=g.current_background,air=id>=18&&id<=22;
+ const locked=g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ // A tap survives a single short cooldown, never a scene or a pause.
+ if(tap.KeyA&&!locked)g.pendingShot=due+100;
+ if(locked)g.pendingShot=-1;
+ // Bound the rate, not the number in flight. Otherwise a distant target
+ // creates a silent gap after every five shots, unlike a nearby one.
+ const fire=!locked&&(g.keys.KeyA||g.pendingShot>=due)&&due+.01>=g.nextShot;
+ if(fire){
+  g.nextShot=due+100;
+  g.flashUntil=due+50;
+  g.pendingShot=-1;
+ }
+ const pose=!air&&!locked&&due<g.flashUntil?(g.is_jumping?g.jonny_salta_spara:g.jonny_spara):g.current_image;
+ const x=int(g.jonny_x),y=int(g.jonny_y);
+ if(!g.is_on_canoa&&id!==15&&id!==16)g.screen.blit(pose,[x,y]);
+ if(fire){
+  const shot={x:x+(air?148:g.is_jumping?72:79),y:y+(air?56:36)};
+  g.bullets.push(shot);
+  playShot();
+ }
+ for(const b of g.bullets){
+  const c=g.screen.ctx;
+  c.fillStyle='#ffae27';c.fillRect(b.x-3,b.y+1,5,2);
+  g.screen.blit(g.bullet_image,[b.x,b.y]);
+  c.fillStyle='#fff9ab';c.fillRect(b.x+1,b.y+1,3,2);
+ }
+}
+// The simulation clock advances at the source frame rate, including during cutscenes.
+let game,run,due=0,last=0,playing=false,loading=false;
+function reset(skip){
+ game={restart_game:skip?{_has_reset:true}:{}};run=adventure(game,skip);now=0;due=0;events.length=0;
+ for(const a of active)a.pause();active.clear()
+}
+function step(){
+ try{
+  const result=run.next();
+  for(const key in tap)delete tap[key];
+  events.length=0;
+  if(result.done)throw finished;
+  if(!Number.isFinite(result.value))throw Error('Invalid timer');
+  due+=max(1,result.value)
+ }catch(e){
+  if(e===restart){reset(true);return}
+  if(e===finished){stop();return}
+  throw e
+ }
+}
+function tick(t){
+ if(!playing)return;
+ if(!paused){
+  now+=last?min(80,t-last):0;
+  // rAF timestamps are rounded. A small tolerance prevents alternating
+  // duplicate and double steps on nominal 60 Hz displays.
+  try{while(playing&&due<=now+1)step()}catch(e){console.error(e);stop('Game interrupted. Press play to restart.');return}
+ }
+ last=t;if(playing)requestAnimationFrame(tick)
+}
+const message=document.querySelector('output'),bar=document.querySelector('progress');
+function stop(msg=''){
+ playing=false;loading=false;paused=false;last=0;
+ for(const a of active)a.pause();active.clear();clearKeys();
+ $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
+ bar.hidden=true;$('play').hidden=false;message.textContent=msg
+}
+async function preload(){
+ const entries=Object.entries(files);
+ let count=0,current=0;
+ async function worker(){
+  while(current<entries.length){
+   const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
+   if(key.endsWith('.mp3')){
+    if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
+   }else if(!images[key]){
+    const img=new Image();
+    for(let attempt=0;;attempt++){
+     try{
+      if(img.decode){img.src=url;await img.decode()}
+      else await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});
+      break
+     }catch(error){
+      if(attempt||url.startsWith('data:'))throw error;
+      await new Promise(resolve=>setTimeout(resolve,200));
+     }
+    }
+    images[key]=new Surface(img)
+   }
+   bar.value=++count/entries.length;message.textContent='LOADING  '+Math.round(bar.value*100)+'%'
+  }
+ }
+ const results=await Promise.allSettled(range(6).map(worker));
+ for(const result of results)if(result.status==='rejected')throw result.reason
+}
+async function start(){
+ if(playing||loading)return;
+ loading=true;$('play').hidden=true;bar.hidden=false;bar.value=0;
+ // Start media during the user gesture on browsers that restrict autoplay.
+ for(const [name,file] of Object.entries(files)){
+  if(!name.endsWith('.mp3'))continue;
+  const a=soundBank[name]??=new Audio(file.startsWith('data:')?file:'assets/'+file);
+  a.muted=true;a.play().catch(noop);a.pause();
+ }
+ try{
+  await Promise.all([preparePistol(),preload()]);reset(false);
+  $('cover').hidden=true;$('pause').disabled=false;
+  playing=true;loading=false;requestAnimationFrame(tick);
+  if(document.hidden)pause(true)
+ }catch(e){console.error(e);stop('Loading failed. Please try again.')}
+}
+function clearKeys(){
+ for(const key in keys)delete keys[key];for(const key in tap)delete tap[key];events.length=0;
+ document.querySelectorAll('.down').forEach(el=>el.classList.remove('down'))
+}
+function pause(value){
+ if(!playing||paused===value)return;
+ clearKeys();paused=value;last=0;$('paused').hidden=!paused;
+ game.pendingShot=-1;
+ if(shotBus&&paused)shotBus.gain.value=0;
+ if(!paused&&audioContext?.state==='suspended')audioContext.resume().catch(noop);
+ for(const a of active)if(paused)a.pause();else a.play().catch(noop)
+}
+function toggleSound(){
+ muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
+ if(muted&&shotBus)shotBus.gain.value=0;
+ for(const a of active)a.muted=muted
+}
+async function full(){
+ const stage=$('stage');
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(stage.classList.contains('expand')){stage.classList.remove('expand');return}
+ if(stage.requestFullscreen){try{await stage.requestFullscreen();return}catch{}}
+ stage.classList.toggle('expand')
+}
+function input(key,down){
+ if(!playing||paused)return;
+ if(down&&key==='Enter'&&game.phase==='intro')game.skipIntro=true;
+ if(down&&!keys[key]){events.push({type:1,key});tap[key]=true}
+ keys[key]=down
+}
+$('play').onclick=start;$('resume').onclick=()=>pause(false);
+$('pause').onclick=()=>pause(!paused);$('sound').onclick=toggleSound;$('full').onclick=full;
+document.addEventListener('keydown',e=>{
+ if(e.code==='Escape')$('stage').classList.remove('expand');
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const key=e.code==='NumpadEnter'?'Enter':e.code;
+ if(!['KeyF','KeyM','KeyP','Enter','Space','KeyA','KeyS','KeyK','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(key))return;
+ if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(key)&&e.target.matches(':focus-visible'))return;
+ e.preventDefault();if(e.repeat)return;
+ if(key==='KeyF')full();
+ else if(key==='KeyM')toggleSound();
+ else if(key==='KeyP')pause(!paused);
+ else if(key==='Enter'&&!playing)start();
+ else if(key==='Enter'&&paused)pause(false);
+ else input(key,true)
+});
+document.addEventListener('keyup',e=>input(e.code==='NumpadEnter'?'Enter':e.code,false));
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+document.querySelectorAll('[data-key]').forEach(b=>{
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');input(b.dataset.key,true)};
+ b.onlostpointercapture=()=>{b.classList.remove('down');input(b.dataset.key,false)};
+ b.oncontextmenu=e=>e.preventDefault()
+});
+window.addEventListener('blur',()=>pause(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});

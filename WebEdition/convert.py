@@ -1,0 +1,140 @@
+"""Translate the Python constructs used by Jonny. Unsupported syntax fails the build."""
+import ast as a
+import json
+from assets import src,out
+tree=a.parse(src.read_text(encoding="utf-8"))
+ops={a.Add:"+",a.Sub:"-",a.Mult:"*",a.Div:"/",a.Pow:"**",a.Mod:"%",a.Eq:"===",a.NotEq:"!==",a.Lt:"<",a.Gt:">",a.GtE:">=",a.LtE:"<=",a.Is:"===",a.IsNot:"!=="}
+co={'show_start_screen','show_intro_scene','smooth_transition_to_background','fade_in_image','game_over','pause_game','type_text','show_final_credits_on_image','boss_karu.update','update'}
+native=set('pygame random math os sys __file__ getattr hasattr abs min max len all enumerate range int load_image'.split())
+scope=set()
+def jsname(k):
+    if k in scope:return '$'+k
+    if k in native:return k
+    return 'g.'+k
+def expr(n):
+    if n is None:return 'null'
+    if isinstance(n,a.Constant):return json.dumps(n.value)
+    if isinstance(n,a.Name):return jsname(n.id)
+    if isinstance(n,a.Attribute):return expr(n.value)+'.'+n.attr
+    if isinstance(n,(a.Tuple,a.List)):return '['+','.join(map(expr,n.elts))+']'
+    if isinstance(n,a.Dict):return '{'+','.join('['+expr(k)+']:'+expr(v) for k,v in zip(n.keys,n.values))+'}'
+    if isinstance(n,a.JoinedStr):return '('+'+'.join(expr(i.value if isinstance(i,a.FormattedValue) else i) for i in n.values)+')'
+    if isinstance(n,a.Subscript):
+        s=n.slice
+        if isinstance(s,a.Slice):return expr(n.value)+'.slice('+(expr(s.lower) if s.lower else '0')+(','+expr(s.upper) if s.upper else '')+')'
+        return expr(n.value)+'['+expr(s)+']'
+    if isinstance(n,a.UnaryOp):return '('+('!' if isinstance(n.op,a.Not) else '-')+expr(n.operand)+')'
+    if isinstance(n,a.BoolOp):return '('+(' && ' if isinstance(n.op,a.And) else ' || ').join(map(expr,n.values))+')'
+    if isinstance(n,a.BinOp):
+        l,r=expr(n.left),expr(n.right)
+        if isinstance(n.op,a.FloorDiv):return f'Math.floor({l}/{r})'
+        if isinstance(n.op,a.Mod):return f'mod({l},{r})'
+        return '('+l+ops[type(n.op)]+r+')'
+    if isinstance(n,a.Compare):
+        left=expr(n.left)
+        parts=[]
+        for op,other in zip(n.ops,n.comparators):
+            right=expr(other)
+            if isinstance(op,(a.In,a.NotIn)):
+                parts.append(('!' if isinstance(op,a.NotIn) else '')+f'contains({right},{left})')
+            else:parts.append(left+ops[type(op)]+right)
+            left=right
+        return '('+' && '.join(parts)+')'
+    if isinstance(n,a.IfExp):return '('+expr(n.test)+'?'+expr(n.body)+':'+expr(n.orelse)+')'
+    if isinstance(n,(a.ListComp,a.GeneratorExp,a.DictComp)):
+        c,=n.generators
+        seq=expr(c.iter)
+        old=scope.copy()
+        scope.update(k.id for k in a.walk(c.target) if isinstance(k,a.Name))
+        body=expr(c.target)+')=>'+('['+expr(n.key)+','+expr(n.value)+']' if isinstance(n,a.DictComp) else '('+expr(n.elt)+')')
+        scope.clear();scope.update(old)
+        value=seq+'.map(('+body+')'
+        return 'Object.fromEntries('+value+')' if isinstance(n,a.DictComp) else value
+    if isinstance(n,a.Call):
+        f=a.unparse(n.func)
+        if n.lineno==3712 and f=='len':return 'len(g.final_credits_lines)'
+        args=[expr(i) for i in n.args]
+        if f in ('globals','locals'):return 'g'
+        if f=='clock.tick':return '(yield 1000/'+args[0]+')'
+        if f in ('pygame.time.wait','pygame.time.delay'):return '(yield '+args[0]+')'
+        if f=='BossKaru':return 'new g.BossKaru()'
+        if f=='pygame.draw.rect' and len(args)==3:args.append('0')
+        if f.endswith('.get_rect'):args.append(json.dumps(n.keywords[0].arg))
+        args.extend(expr(i.value) for i in n.keywords)
+        if isinstance(n.func,a.Attribute):
+            attr=n.func.attr
+            obj=expr(n.func.value)
+            if attr=='join' and f!='os.path.join':return args[0]+'.join('+obj+')'
+            if attr=='clear':return '('+obj+'.length=0)'
+            if attr in ['get','setdefault','remove','pop','append','index','startswith','update'] and f not in ('pygame.display.update','boss_karu.update','pygame.event.get'):
+                return 'py_'+attr+'('+','.join([obj]+args)+')'
+        value=expr(n.func)+'('+','.join(args)+')'
+        return '(yield* '+value+')' if f in co else value
+    raise ValueError(a.dump(n))
+def block(seq,d=1,method=False):
+    lines=[]
+    pad='  '*d
+    for n in seq:
+        # Web player owns audio unlock, pause, initial cover and the keyboard.
+        if 989<=n.lineno<=1019 or n.lineno in [960,983,2173,120,155,165,199,886,1556,1557,1558,1559]:continue
+        # Draw once at the updated position. Move live rounds one full step before
+        # collision checks, then spawn new ones at the muzzle without advancing them.
+        if n.lineno in [1425,1495,1936,1943,1945,1978,2005]:continue
+        if n.lineno==581:lines.append(pad+'[g.frame_index,g.frame_delay,g.frame_counter]=[0,8,0];');continue
+        if n.lineno==585:lines.append(pad+'g.bullet_velocity=14;');continue
+        if n.lineno==1022:lines.append(pad+'advanceBullets(g);')
+        # Draw the shaking backdrop before the bats. The Python loop references
+        # the previous jungle treasure instead of the temple idol.
+        if n.lineno==1059:lines.append(pad+'if (g.current_background===7) drawTemple(g);')
+        if 1114<=n.lineno<=1148:continue
+        if n.lineno==1159:lines.append(pad+'if (g.jonny_x>g.WINDOW_WIDTH-120 && !g.showing_scene5) endQuake(g);')
+        if n.lineno==2014:lines.append(pad+'drawPlayerAndFire(g);');continue
+        if n.lineno==131:lines.append(pad+'g.draw_speech_bubble=speech;')
+        if isinstance(n,(a.Import,a.Pass,a.Global)):continue
+        if isinstance(n,a.Expr) and isinstance(n.value,a.Constant):continue
+        if n.lineno==982:
+            lines.append(pad+'g.phase="play";')
+        if n.lineno==961:lines.append(pad+'g.phase="intro";')
+        if n.lineno==142:lines.append(pad+'if (g.phase==="intro" && g.skipIntro) return;')
+        if n.lineno==926:lines.append(pad+'if (g.skipIntro) return;')
+        if n.lineno==197:lines.append(pad+'throw restart;');continue
+        if n.lineno==1555:lines.append(pad+'throw finished;');continue
+        if isinstance(n,a.FunctionDef):
+            old=scope.copy()
+            params=[v.arg for v in n.args.args]
+            loc={k.id for k in a.walk(n) if isinstance(k,a.Name) and isinstance(k.ctx,a.Store)}
+            loc-={key for k in a.walk(n) if isinstance(k,a.Global) for key in k.names}
+            loc-=set(params)
+            scope.update(loc|set(params))
+            if method:params=params[1:]
+            args=list(map(jsname,params))
+            for i,default in enumerate(n.args.defaults,-len(n.args.defaults)):args[i]+='='+expr(default)
+            label=('*' if n.name in co else '')
+            label=label+n.name if method else 'g.'+n.name+'=function'+label
+            code=label+'('+','.join(args)+'){\n'
+            if method:code+=pad+'  const $self=this;\n'
+            if loc:code+=pad+'  let '+','.join(map(jsname,sorted(loc)))+';\n'
+            code+=block(n.body,d+1)+pad+'};'
+            scope.clear();scope.update(old)
+        elif isinstance(n,a.ClassDef):
+            code='g.'+n.name+'=class {constructor(){this.__init__()}\n'+block(n.body,d+1,True)+pad+'};'
+        elif isinstance(n,a.Assign):
+            code=expr(n.targets[0])+' = '+expr(n.value)+';'
+        elif isinstance(n,a.AugAssign) and isinstance(n.op,a.Add) and isinstance(n.value,(a.List,a.ListComp)):
+            code=expr(n.target)+'.push(...'+expr(n.value)+');'
+        elif isinstance(n,a.AugAssign):code=expr(n.target)+' '+ops[type(n.op)]+'= '+expr(n.value)+';'
+        elif isinstance(n,a.Expr):code=expr(n.value)+';'
+        elif isinstance(n,(a.While,a.If,a.For)):
+            if isinstance(n,a.For):code='for ('+expr(n.target)+' of '+expr(n.iter)+')'
+            else:code=('if' if isinstance(n,a.If) else 'while')+' ('+expr(n.test)+')'
+            code+=' {\n'+block(n.body,d+1)+pad+'}'
+            if n.orelse:code+=' else {\n'+block(n.orelse,d+1)+pad+'}'
+        elif isinstance(n,a.Break):code='break;'
+        elif isinstance(n,a.Continue):code='continue;'
+        elif isinstance(n,a.Return):code='return '+expr(n.value)+';'
+        else:raise ValueError(a.dump(n))
+        lines.append(pad+code+' // '+str(n.lineno))
+    return '\n'.join(lines)+'\n'
+source='// Generated from '+src.name+'. Comments reference Python line numbers.\nfunction* adventure(g,skipIntro){\n'+block(tree.body)+'}\n'
+source=source.replace('  (yield* g.show_intro_scene()); // 961','  if (!skipIntro) (yield* g.show_intro_scene()); // 961')
+(out/'game.js').write_text(source,encoding='utf8')

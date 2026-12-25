@@ -1,0 +1,91 @@
+"""Build a case-normalized bundle at the game's actual display sizes."""
+import ast, json, shutil
+from pathlib import Path
+from base64 import b64decode,b64encode
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parent
+src = root.parent / 'Jonny_In_the_Jungle_Optimized.py'
+out = root / 'play'
+assets = out / 'assets'
+
+def sizes():
+    tree = ast.parse(src.read_text(encoding="utf-8"))
+    paths = {n.targets[0].id:n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id.endswith('_path')}
+    result = {'scena11.png':(800,600)}
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.Call) or ast.unparse(n.func) not in ('load_image','load_images_with_size'): continue
+        if n.lineno == 543: continue
+        size = (800,600) if 'WINDOW_WIDTH' in ast.unparse(n.args[-1]) else ast.literal_eval(n.args[-1])
+        if len(n.args)==3:
+            names = ast.literal_eval(n.args[1])
+        else:
+            name = n.args[0]
+            if isinstance(name,ast.Name): name=paths[name.id]
+            last=name.args[-1]
+            names = ['Lettera_'+c+'.png' for c in 'SUNCD'] if isinstance(last,ast.JoinedStr) else [last.value]
+        for name in names:
+            key=name.lower()
+            if key not in result or result[key][0]<size[0]: result[key]=size
+    return result
+
+def pistol_sample(file):
+    """Keep the original attack, remove decoder padding, LF hum and the ringing tail."""
+    import io, os, wave
+    os.environ['SDL_AUDIODRIVER']='dummy'
+    import pygame,numpy as np
+    rate=44100
+    pygame.mixer.init(rate,-16,2)
+    sample=pygame.sndarray.array(pygame.mixer.Sound(str(file))).mean(1)/32768
+    pygame.mixer.quit()
+    start=max(0,int(np.argmax(abs(sample)>.02))-22)
+    signal=sample[start:start+int(.108*rate)]
+    # Second-order Butterworth high-pass, followed by a soft attack and release.
+    k=np.tan(np.pi*145/rate)
+    a=1/(1+np.sqrt(2)*k+k*k)
+    b=2*(k*k-1)*a
+    c=(1-np.sqrt(2)*k+k*k)*a
+    y=np.zeros_like(signal)
+    for i in range(2,len(signal)):
+        y[i]=a*(signal[i]-2*signal[i-1]+signal[i-2])-b*y[i-1]-c*y[i-2]
+    t=np.arange(len(y))/rate
+    y*=np.minimum(t/.001,1)*np.cos(np.clip((t-.034)/.074,0,1)*np.pi/2)**2
+    pcm=(y*.91/max(abs(y))*32767).astype('<i2')
+    buf=io.BytesIO()
+    with wave.open(buf,'wb') as wav:
+        wav.setparams((1,2,rate,len(pcm),'NONE','not compressed'))
+        wav.writeframes(pcm.tobytes())
+    return 'data:audio/wav;base64,'+b64encode(buf.getvalue()).decode()
+
+def build():
+    assets.mkdir(parents=True,exist_ok=True)
+    files={p.name.lower():p for folder in ['Background','Personaggi','Testing_Sounds'] for p in (src.parent/folder).iterdir()}
+    manifest={}
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel='chrome',headless=True)
+        page=browser.new_page()
+        page.set_content('<input type=file>')
+        for name,(w,h) in sizes().items():
+            file=files[name]
+            dest = assets / (file.stem.lower()+('.webp' if w==800 else '.png'))
+            if not dest.exists() or dest.stat().st_mtime<file.stat().st_mtime:
+                page.set_input_files('input',str(file))
+                data=page.evaluate("""async ([w,h])=>{
+                    const bitmap=await createImageBitmap(document.querySelector('input').files[0]);
+                    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+                    const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+                    ctx.drawImage(bitmap,0,0,w,h);bitmap.close();
+                    return canvas.toDataURL(w===800?'image/webp':'image/png',0.94).split(',')[1];
+                }""",[w,h])
+                dest.write_bytes(b64decode(data))
+            manifest[name]=dest.name
+        browser.close()
+    for name,file in files.items():
+        if name=='jonny_shoot.mp3':
+            manifest[name]=pistol_sample(file)
+        elif name.endswith('.mp3'):
+            shutil.copyfile(file, assets/name)
+            manifest[name]=name
+    (out/'assets.js').write_text('const files = '+json.dumps(manifest,indent=2)+';\n')
+    print(len(manifest),sum(p.stat().st_size for p in assets.iterdir()))
+if __name__=='__main__':build()
