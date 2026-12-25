@@ -534,17 +534,170 @@ def guerra(f, attacco):
 fogli['guerriero'] = [guerra(i/12, False) for i in range(12)]
 fogli['guerriero_attacca'] = [guerra(i/12, True) for i in range(12)]
 
-COLONNE = 12
-tutti = [im for k in fogli.values() for im in k]
-foglio = Image.new('RGBA', (COLONNE*W, -(-len(tutti)//COLONNE)*H))
-for i, im in enumerate(tutti):
-    foglio.paste(im, (i % COLONNE*W, i//COLONNE*H))
-foglio.save(assets/'jonny_animazioni.png', optimize=True)
-indice, n = {}, 0
-for k, v in fogli.items():
-    indice[k] = [n, len(v)]
-    n += len(v)
+def salva(fogli, colonne, nome, variabile):
+    """Scrive il foglio PNG e restituisce la riga JavaScript con l'indice."""
+    tutti = [im for k in fogli.values() for im in k]
+    foglio = Image.new('RGBA', (colonne*W, -(-len(tutti)//colonne)*H))
+    for i, im in enumerate(tutti):
+        foglio.paste(im, (i % colonne*W, i//colonne*H))
+    foglio.save(assets/nome, optimize=True)
+    indice, n = {}, 0
+    for k, v in fogli.items():
+        indice[k] = [n, len(v)]
+        n += len(v)
+    print(nome, len(tutti), foglio.size, (assets/nome).stat().st_size)
+    return f'const {variabile}={json.dumps(dict(foglio=nome, w=W, h=H, ox=OX, oy=OY, colonne=colonne, serie=indice))};\n'
+righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
+
+# ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra
+W, H, OX, OY = 200, 176, 45, 48
+animali = {}
+serpente = carica('mostro_serpente.png')
+def _tieni(x, y):                                    # via l'anello grigio e gli schizzi isolati
+    return not (x < 29 and 42 < y < 63) and not (x < 12 and y > 62) and not (x < 24 and y < 32) and not (x < 34 and 31 < y < 41)
+serpente = senza_briciole(pezzo(serpente, _tieni), 14)
+MASCELLA = ritaglia(serpente, [(31, 27), (44, 24), (47, 30), (43, 44), (30, 46)])
+CRANIO = ritaglia(serpente, [(22, 9), (34, 4), (50, 3), (50, 26), (44, 26), (32, 27), (32, 34), (22, 34)])
+RESTO = pezzo(serpente, lambda x, y: not MASCELLA.getpixel((x, y))[3] and not CRANIO.getpixel((x, y))[3])
+def striscia(f, morso=0., apre=0.):
+    """f fase dell'ondulazione; morso sposta collo e testa in avanti; apre la mascella."""
+    t = Tela()
+    w = 2*math.pi*f
+    def sposta(x, y):
+        su = max(0, min(1, (66-y)/50))               # quanto il collo e' libero di muoversi
+        dx = su*(3.2*math.sin(w+y*.05)-morso*16*su)
+        dy = su*(1.6*math.cos(w)+morso*7)
+        if y > 56:                                   # spire: onda che scorre lungo il corpo
+            k = min(1, (y-56)/12)
+            dx += k*1.3*math.sin(w+x*.09)
+            dy += k*1.5*math.sin(w-x*.11)*(1 if y < 90 else .4)
+        return dx, dy
+    for y in range(-24, 112):
+        for x in range(-34, 114):
+            dx, dy = sposta(x, y)
+            dx, dy = sposta(x-dx, y-dy)
+            sx, sy = round(x-dx), round(y-dy)
+            if 0 <= sx < 100 and 0 <= sy < 100:
+                c = RESTO.getpixel((sx, sy))
+                if c[3]:
+                    t.punto(x, y, c)
+    hx, hy = sposta(44, 16)
+    if .1 < f % 1 < .55 and not morso:               # lingua biforcuta che guizza
+        lung = 15*math.sin((f-.1)/.45*math.pi)
+        for k in range(int(lung)):
+            y = 33+math.sin(k*.5+w*2)*1.4
+            t.punto(33-k+hx, y+hy, (196, 40, 66)); t.punto(33-k+hx, y+1+hy, (110, 18, 44))
+            if k > lung-4:
+                t.punto(33-k+hx, y+hy-(k-lung+4), (196, 40, 66)); t.punto(33-k+hx, y+hy+(k-lung+4), (196, 40, 66))
+    t.incolla(ruota(MASCELLA, -apre, (45, 26)), hx, hy)
+    t.incolla(ruota(CRANIO, apre*.55, (47, 22)), hx, hy)
+    if math.sin(w) > .3 or morso:                    # occhio acceso
+        for i, j in ((38, 16), (39, 16), (38, 17), (39, 17), (40, 17), (39, 18)):
+            t.punto(i+hx, j+hy, (214, 255, 190))
+    return t.im
+animali['serpente'] = [striscia(i/16, 0, 5*max(0, math.sin(i/16*4*math.pi))) for i in range(16)]
+animali['serpente_morde'] = [striscia(f, m, a) for f, m, a in ((0, -.35, 8), (.05, -.5, 16), (.1, .5, 22), (.15, 1, 20), (.2, .8, 2), (.25, .3, 0))]
+
+scimmia, roccia = carica('mostro_scimmia.png'), carica('roccia.png')
+PELO = [(66, 78, 124), (28, 32, 78), (10, 12, 48)]
+PELO_DIETRO = [(40, 46, 88), (18, 20, 58), (6, 8, 36)]
+PELLE_S = [(255, 200, 98), (240, 116, 34), (156, 26, 54)]
+M_TESTA = senza_briciole(ritaglia(scimmia, [(18, 14), (27, 5), (39, 4), (42, 10), (47, 10), (50, 18), (48, 28), (42, 30), (43, 38), (42, 51), (31, 52), (24, 45), (23, 36), (16, 31)]))
+M_PETTO = senza_briciole(ritaglia(scimmia, [(44, 30), (56, 32), (56, 62), (51, 77), (47, 74), (40, 62), (32, 56), (30, 51), (42, 51)]))
+def mano(t, x, y, dietro=False, r=5):
+    t.arto([(x, y), (x-1, y+1)], [r, r], PELLE_S)
+    for k in (-2, 0, 2):                             # dita
+        t.punto(x-r+1, y+k, PELLE_S[2]); t.punto(x-r+2, y+k, PELLE_S[2])
+def scim(corpo=(0, 0), testa=(0, 0), piedi=((34, 0), (68, 0)), mani=((22, 74), (74, 72)), gomiti=((24, 60), (70, 58)), coda=0., sasso=None, inclina=0):
+    """piedi = (x, sollevamento dal suolo); si guarda a sinistra, suolo a y=115."""
+    t = Tela()
+    bx, by = corpo
+    c = lambda k: math.sin(coda*2*math.pi+k)
+    t.arto([(58+bx, 76+by), (74+bx, 84+by+c(0)), (88+bx+c(.6)*2, 72+by+c(.6)*2), (92+bx+c(1.2)*4, 54+by+c(1.2)*2), (84+bx+c(1.8)*6, 41+by+c(1.8)*3)],
+           [5, 4.6, 4.2, 3.8, 3.4], PELO_DIETRO)
+    t.arto([(84+bx+c(1.8)*6, 41+by+c(1.8)*3), (75+bx+c(2.4)*7, 42+by+c(2.4)*3), (75+bx+c(2.6)*7, 49+by+c(2.6)*3)], [3.4, 3, 2.6], PELLE_S)
+    def gamba_s(anca, p, dietro):
+        x, su = p
+        cav = (x+3, 110-su)
+        dx, dy = cav[0]-anca[0], cav[1]-anca[1]
+        d = min(math.hypot(dx, dy), 41)
+        a = math.atan2(dy, dx)+math.acos(max(-1, min(1, d/42)))   # ginocchio verso sinistra
+        gin = (anca[0]+21*math.cos(a), anca[1]+21*math.sin(a))
+        t.arto([anca, gin, cav], [9, 6.8, 4.6], PELO_DIETRO if dietro else PELO)
+        t.arto([(cav[0], 111-su), (cav[0]-11, 112-su)], [3.8, 3], PELLE_S)
+        for k in (-12, -9, -6):
+            t.punto(cav[0]+k, 113-su, PELLE_S[2])
+    def braccio_s(spalla, g, m, dietro):
+        t.arto([spalla, g, m], [7.4, 6, 4.8], PELO_DIETRO if dietro else PELO)
+        mano(t, m[0], m[1]+2, dietro)
+    gamba_s((57+bx, 80+by), piedi[1], True)
+    braccio_s((57+bx, 42+by), (gomiti[1][0]+bx, gomiti[1][1]+by), (mani[1][0]+bx, mani[1][1]+by), True)
+    t.arto([(49+bx-inclina, 42+by), (52+bx, 76+by)], [13, 11.5], PELO)
+    t.incolla(M_PETTO, bx-inclina*.6, by)
+    gamba_s((46+bx, 80+by), piedi[0], False)
+    if sasso:
+        t.incolla(roccia, sasso[0]+bx-20, sasso[1]+by-20)
+    t.incolla(M_TESTA, bx+testa[0]-inclina, by+testa[1])
+    braccio_s((40+bx-inclina, 46+by), (gomiti[0][0]+bx, gomiti[0][1]+by), (mani[0][0]+bx, mani[0][1]+by), False)
+    return t.im
+animali['scimmia'] = [scim((0, 4+1.6*math.sin(i/8*2*math.pi)), (0, 1.2*math.sin(i/8*2*math.pi-.8)), coda=i/8,
+                           mani=((20, 76+math.sin(i/8*2*math.pi)), (72, 74)), gomiti=((22, 60), (72, 58))) for i in range(8)]
+animali['scimmia_petto'] = [scim((0, 1), (0, -3 if i % 2 else -2), coda=i/4,
+                                 mani=((38, 54), (76, 36)) if i < 2 else ((14, 38), (54, 54)), gomiti=((20, 60), (76, 52)) if i < 2 else ((18, 54), (66, 58))) for i in range(4)]
+animali['scimmia_carica'] = [
+    scim((2, 7), (0, 3), coda=.1, mani=((18, 98), (40, 100)), gomiti=((18, 78), (44, 80)), sasso=(28, 98)),
+    scim((3, 5), (0, 1), coda=.3, mani=((18, 40), (56, 36)), gomiti=((16, 58), (68, 50)), sasso=(34, 26)),
+    scim((5, 3), (1, -1), coda=.5, mani=((30, 2), (62, 2)), gomiti=((20, 24), (72, 22)), sasso=(46, -12), inclina=-3)]
+animali['scimmia_lancia'] = [
+    scim((-3, 4), (0, 1), coda=.6, mani=((-4, 26), (20, 20)), gomiti=((16, 30), (42, 24)), inclina=5),
+    scim((-4, 8), (0, 4), coda=.8, mani=((-2, 62), (20, 64)), gomiti=((14, 52), (40, 56)), inclina=7),
+    scim((-1, 6), (0, 2), coda=.95, mani=((14, 76), (66, 74)), gomiti=((18, 60), (70, 58)), inclina=2)]
+animali['scimmia_salta'] = [
+    scim((0, 13), (0, 3), coda=.2, mani=((24, 84), (80, 80)), gomiti=((20, 66), (74, 64))),
+    scim((0, 0), (0, -2), ((40, 2), (72, 8)), ((12, 14), (82, 14)), ((18, 34), (76, 32)), .4),
+    scim((0, 0), (0, 0), ((26, 22), (66, 20)), ((8, 34), (90, 32)), ((18, 46), (78, 46)), .6),
+    scim((0, 0), (0, 2), ((32, 8), (70, 4)), ((6, 26), (92, 24)), ((16, 40), (78, 38)), .8)]
+righe += salva(animali, 10, 'animali_animati.png', 'ANIMALI')
 (qui/'play'/'animazioni.js').write_text(
-    '// Generato da animazioni.py: [primo fotogramma, numero di fotogrammi] nel foglio.\n'
-    f'const ANIM={json.dumps(dict(w=W, h=H, ox=OX, oy=OY, colonne=COLONNE, serie=indice))};\n', encoding='utf8')
-print(len(tutti), foglio.size, (assets/'jonny_animazioni.png').stat().st_size)
+    "// Generato da animazioni.py. serie: nome -> [primo fotogramma, numero di fotogrammi].\n"+righe, encoding='utf8')
+
+# ==== Maschere dei paesaggi (scene 0-4): rosso = fronde mosse dal vento, verde = acqua
+from PIL import ImageChops, ImageFilter
+def maschera(nome, vento, acqua=None, fermi=(), fermi_acqua=()):
+    im = Image.open(assets/nome).convert('RGB').resize((400, 300), Image.BOX)
+    p = im.load()
+    def area(poligoni, pieno=255):
+        m = Image.new('L', im.size)
+        for q in poligoni:
+            ImageDraw.Draw(m).polygon([(x/2, y/2) for x, y in q], fill=pieno)
+        return m
+    v, a = Image.new('L', im.size), Image.new('L', im.size)
+    for y in range(300):
+        for x in range(400):
+            r, g, b = p[x, y]
+            if g > r+8 and g > b+8:
+                v.putpixel((x, y), 255)
+            if b >= r+6 or min(r, g, b) > 170:
+                a.putpixel((x, y), 255)
+    v = ImageChops.multiply(v, area(vento))
+    v = ImageChops.subtract(v, area(fermi)).filter(ImageFilter.GaussianBlur(5))
+    a = ImageChops.subtract(ImageChops.multiply(a, area(acqua or [])), area(fermi_acqua)).filter(ImageFilter.GaussianBlur(1.2))
+    return Image.merge('RGB', (v, ImageChops.subtract(a, v), Image.new('L', im.size))).resize((200, 150), Image.BOX)
+def r4(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+strisce = [
+    maschera('giungla.webp', [r4(0, 0, 800, 452), r4(0, 490, 800, 545)]),
+    maschera('giungla1.webp', [r4(0, 0, 800, 400), r4(0, 400, 280, 600)],
+             [[(90, 385), (300, 375), (500, 425), (480, 470), (800, 475), (800, 600), (0, 600), (0, 440)]], (),
+             [r4(485, 390, 530, 545), r4(600, 390, 655, 545), r4(735, 400, 775, 550), r4(560, 400, 590, 505), r4(480, 400, 800, 480),
+              [(640, 600), (660, 530), (715, 515), (800, 570), (800, 600)], [(0, 430), (90, 420), (200, 420), (270, 520), (300, 600), (0, 600)]]),
+    maschera('sentiero.webp', [r4(0, 0, 800, 385), r4(0, 430, 345, 600), r4(470, 430, 800, 600)], None, [r4(315, 215, 510, 400)]),
+    maschera('casa.webp', [r4(0, 0, 160, 80), r4(200, 0, 800, 85), r4(60, 105, 160, 215), r4(202, 120, 410, 215), r4(202, 215, 410, 262),
+                           r4(60, 292, 160, 415), r4(202, 290, 400, 412), r4(495, 145, 598, 235), r4(495, 320, 598, 402), r4(20, 230, 75, 300), r4(400, 215, 465, 420)]),
+    maschera('casa1.webp', [r4(0, 0, 800, 470)], None, [r4(385, 295, 460, 480), r4(0, 225, 235, 480)]),
+]
+tutte = Image.new('RGB', (200, 150*len(strisce)))
+for i, m in enumerate(strisce):
+    tutte.paste(m, (0, 150*i))
+tutte.save(assets/'paesaggi_maschere.png', optimize=True)
+print('maschere', (assets/'paesaggi_maschere.png').stat().st_size)

@@ -153,6 +153,15 @@ cambia('g.screen.blit(g.duello_indiano2_image,[g.duello_indiano1["x"],g.duello_i
 cambia('g.screen.blit(g.current_frame,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1891','disegnaGuerriero(g,false);')
 i=source.index('\n',source.index('// 1022'))+1
 source=source[:i]+'    disegnaNemici(g);\n'+source[i:]
+# Serpente, scimmia, rocce e tesori animati (paesaggi.js).
+cambia('g.screen.blit(g.monster_snake,[g.snake["x"],g.snake["y"]]); // 1960','disegnaSerpente(g);')
+i=source.index('        if ((!g.mostro_scimmia_data["is_jumping"])) {')
+j=source.index('\n',source.index('// 2056',i))+1
+source=source[:i]+'        muoviScimmia(g);\n'+source[j:]
+cambia('g.screen.blit(g.rock_image,[g.rock["x"],g.rock["y"]]); // 1985','disegnaRoccia(g,g.rock);')
+cambia('g.screen.blit(g.treasure_image,[g.treasure["x"],g.treasure["y"]]); // 2125','// disegnato una volta sola, piu\' avanti')
+cambia('g.screen.blit(g.tesoro1_image,[g.treasure1["x"],g.treasure1["y"]]); // 2149','disegnaTesoro(g,g.treasure1,g.tesoro1_image);')
+cambia('g.screen.blit(((g.current_background!==3)?g.treasure_image:g.tesoro1_image),[g.treasure["x"],g.treasure["y"]]); // 2193','disegnaTesoro(g,g.treasure,g.treasure_image);')
 # Se la scena cambia a meta' fotogramma, gli oggetti nuovi non vanno mostrati sul vecchio sfondo.
 cambia('    pygame.display.update(); // 3868','    if (fineFotogramma(g)) continue;\n    pygame.display.update(); // 3868')
 (out/'game.js').write_text(source,encoding='utf8')

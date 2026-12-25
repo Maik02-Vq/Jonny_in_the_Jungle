@@ -110,7 +110,9 @@ function cadutaNemico(ctx,serie,i,x,y,verso,perno,t,dietro=-verso){
 function disegnaNemici(g){
  const id=g.current_background,ctx=g.screen.ctx,ora=pygame.time.get_ticks();
  let a=g.nemiciAnimati;
+ disegnaPaesaggio(g);
  if(!a||a.scena!==id)a=g.nemiciAnimati={scena:id,entrata:due,fase:0,vita:null,colpito:-1e9,visto:false,morte:null};
+ animaliSconfitti(g,a);
  if(id===3){
   const s=g.nemico;
   if(s.alive){
@@ -148,6 +150,7 @@ function disegnaGuerriero(g,attacca){
 // Vero se la scena e' cambiata durante il fotogramma: va ridisegnato prima di mostrarlo.
 function fineFotogramma(g){
  if(g.scenaDisegnata!==g.current_background){for(const k in tap)delete tap[k];return true}
+ festeggiaTesori(g);
  const a=g.nemiciAnimati;
  if(g.current_background===3&&a&&due-a.entrata<450){
   const ctx=g.screen.ctx;ctx.fillStyle='rgba(0,0,0,'+(1-(due-a.entrata)/450)+')';ctx.fillRect(0,0,g.WINDOW_WIDTH,g.WINDOW_HEIGHT)

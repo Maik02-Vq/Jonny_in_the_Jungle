@@ -149,5 +149,7 @@ const files = {
   "jump_sound.mp3": "jump_sound.mp3",
   "karu_attack_sound.mp3": "karu_attack_sound.mp3",
   "mostrovoltante_attack_sound.mp3": "mostrovoltante_attack_sound.mp3",
-  "jonny_animazioni.png": "jonny_animazioni.png"
+  "jonny_animazioni.png": "jonny_animazioni.png",
+  "animali_animati.png": "animali_animati.png",
+  "paesaggi_maschere.png": "paesaggi_maschere.png"
 };

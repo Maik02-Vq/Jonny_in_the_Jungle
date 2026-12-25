@@ -1379,7 +1379,7 @@ function* adventure(g,skipIntro){
       if (((g.snake["x"]<400) || (g.snake["x"]>700))) {
         g.snake["direction"] *= (-1); // 1959
       } // 1958
-      g.screen.blit(g.monster_snake,[g.snake["x"],g.snake["y"]]); // 1960
+      disegnaSerpente(g);
       if (((abs((g.jonny_x-g.snake["x"]))<50) && (abs((g.jonny_y-g.snake["y"]))<50))) {
         g.life -= 5; // 1963
         if ((g.life<=0)) {
@@ -1398,7 +1398,7 @@ function* adventure(g,skipIntro){
     for (g.rock of g.rocks.slice(0)) {
       g.rock["x"] += g.rock["dx"]; // 1983
       g.rock["y"] += g.rock["dy"]; // 1984
-      g.screen.blit(g.rock_image,[g.rock["x"],g.rock["y"]]); // 1985
+      disegnaRoccia(g,g.rock);
       if ((g.rock["y"]>g.WINDOW_HEIGHT)) {
         py_remove(g.rocks,g.rock); // 1987
       } // 1986
@@ -1459,19 +1459,7 @@ function* adventure(g,skipIntro){
         g.screen.blit(g.wood_image,[g.wood["x"],g.wood["y"]]); // 2043
       } // 2042
       if (g.mostro_scimmia_data["alive"]) {
-        if ((!g.mostro_scimmia_data["is_jumping"])) {
-          g.mostro_scimmia_data["is_jumping"] = true; // 2047
-        } else {
-          if ((g.mostro_scimmia_data["jump_count"]>=(-10))) {
-            g.neg = ((g.mostro_scimmia_data["jump_count"]>0)?1:(-1)); // 2050
-            g.mostro_scimmia_data["y"] -= (((g.mostro_scimmia_data["jump_count"]**2)*0.3)*g.neg); // 2051
-            g.mostro_scimmia_data["jump_count"] -= 1; // 2052
-          } else {
-            g.mostro_scimmia_data["is_jumping"] = false; // 2054
-            g.mostro_scimmia_data["jump_count"] = 10; // 2055
-          } // 2049
-        } // 2046
-        g.screen.blit(g.mostro_scimmia,[g.mostro_scimmia_data["x"],g.mostro_scimmia_data["y"]]); // 2056
+        muoviScimmia(g);
         if ((g.mostro_scimmia_data["alive"] && (mod(pygame.time.get_ticks(),2000)<50))) {
           g.angle = random.uniform((-0.7),0.3); // 2059
           g.speed = random.randint(3,7); // 2060
@@ -1532,7 +1520,7 @@ function* adventure(g,skipIntro){
             g.jonny_treasure_sound.stop(); // 2122
             g.jonny_treasure_sound.play(); // 2123
           } else {
-            g.screen.blit(g.treasure_image,[g.treasure["x"],g.treasure["y"]]); // 2125
+            // disegnato una volta sola, piu' avanti
           } // 2119
         } // 2118
       } // 2117
@@ -1564,7 +1552,7 @@ function* adventure(g,skipIntro){
           g.jonny_treasure_sound.play(); // 2147
         } else {
           if ((!g.treasure1["collected"])) {
-            g.screen.blit(g.tesoro1_image,[g.treasure1["x"],g.treasure1["y"]]); // 2149
+            disegnaTesoro(g,g.treasure1,g.tesoro1_image);
           } // 2148
         } // 2143
       } // 2142
@@ -1597,7 +1585,7 @@ function* adventure(g,skipIntro){
           g.jonny_treasure_sound.stop(); // 2190
           g.jonny_treasure_sound.play(); // 2191
         } else {
-          g.screen.blit(((g.current_background!==3)?g.treasure_image:g.tesoro1_image),[g.treasure["x"],g.treasure["y"]]); // 2193
+          disegnaTesoro(g,g.treasure,g.treasure_image);
         } // 2187
       } // 2186
     } // 2185

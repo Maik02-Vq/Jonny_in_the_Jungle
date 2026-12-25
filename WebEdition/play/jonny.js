@@ -4,10 +4,10 @@
 const TEMPI_COLPO=[45,90,150],MIRA_MS=380,TEMPI_FRUSTA=[70,130,180,270,350,430];
 
 function fotogramma(serie,i,ctx,x,y,verso=1,perno=34){
- const n=ANIM.serie[serie][0]+i,{w,h,ox,oy,colonne}=ANIM;
+ const A=ANIM.serie[serie]?ANIM:ANIMALI,n=A.serie[serie][0]+i,{w,h,ox,oy,colonne}=A;
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.translate(x+perno,y);ctx.scale(verso,1);
- ctx.drawImage(images['jonny_animazioni.png'].img,n%colonne*w,Math.floor(n/colonne)*h,w,h,-perno-ox,-oy,w,h);
+ ctx.drawImage(images[A.foglio].img,n%colonne*w,Math.floor(n/colonne)*h,w,h,-perno-ox,-oy,w,h);
  ctx.restore()
 }
 // Le scene che mostrano Jonny fermo usano lo stesso personaggio delle animazioni.
