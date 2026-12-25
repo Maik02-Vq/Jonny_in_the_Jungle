@@ -226,8 +226,13 @@ function* cantiere(g){
    ctx.drawImage(s,int(400-s.width*k/2),int(150-s.height*k/2),s.width*k,s.height*k);
    for(let i=0;i<3;i++){const acceso=c.voto>[.3,.6,.95][i],q=fascia01(t,300+i*220,460+i*220);if(q>0){ctx.globalAlpha=acceso?1:.3;stellona(ctx,330+i*70,232,26*q*(acceso?1:.8),acceso);ctx.globalAlpha=1}}
    const b=scritta('+'+c.bonus,4);if(t>900)ctx.drawImage(b,int(400-b.width/2),278);
-   const n=fascia01(t,2300,2800);if(n){ctx.fillStyle='rgba(0,0,0,'+n+')';ctx.fillRect(0,0,800,600)}
-   if(t>2850)break
+   if(t<1200)puntatore.premuto=false; // l'ultimo tocco del montaggio non vale
+   else if(!c.via){ // si torna al molo solo con Enter, o toccando lo schermo
+    if(due%900<620){const s=scritta('PRESS ENTER',4,'#ffffff','#ffd84a');ctx.drawImage(s,int(400-s.width/2),320)}
+    if(tap.Enter||puntatore.premuto){c.via=due;suono('presa',.4)}
+   }
+   const n=c.via?fascia01(due-c.via,0,400):0;if(n){ctx.fillStyle='rgba(0,0,0,'+n+')';ctx.fillRect(0,0,800,600)}
+   if(c.via&&due-c.via>430)break
   }
   applicaScossa(g);yield 1000/60
  }
