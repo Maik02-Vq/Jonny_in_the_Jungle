@@ -116,10 +116,69 @@ def testa_girata(verso, bocca='sorriso'):
     t[buio], m[buio] = (62, 28, 40), 1
     return t, m
 
+def testa_trequarti(bocca='sorriso', su=False):
+    """Il viso della scena 3 girato verso destra: stesso cappello, stessa pelle, stessi occhi grandi.
+    'su' alza lo sguardo. Da usare dove Jonny guarda qualcuno e il viso si deve leggere bene."""
+    t, m = testa_jonny()
+    k = 2
+    def riempi(punti, colore, dentro=None):
+        z = cv2.resize(poligono(punti)[::k, ::k], None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)[:600, :800] > 0
+        if dentro is not None:
+            z &= dentro
+        t[z], m[z] = colore, 1
+        return z
+    pelle, rosa, ombra, rosso, nero = (255, 240, 186), (252, 206, 148), (236, 146, 104), (150, 24, 44), (22, 10, 24)
+    m[142:200, 196:226] = 0
+    m[158:172, 292:300] = 0
+    m[(t.min(2) > 200) & (poligono([(299, 146), (322, 146), (322, 164), (299, 164)]) > 0)] = 0      # cielo tra i capelli
+    riempi([(190, 138), (222, 132), (216, 144), (206, 151), (190, 155)], (62, 28, 40))              # sotto la tesa, dov'era l'orecchio
+    # contorno del viso, poi pelle: la guancia vicina e' larga, il naso sporge a destra
+    riempi([(222, 132), (298, 136), (299, 150), (305, 158), (304, 164), (298, 167), (298, 174), (292, 184), (282, 190), (254, 190), (238, 184), (224, 172), (218, 158)], rosso)
+    viso = riempi([(224, 134), (296, 138), (296, 150), (302, 158), (301, 162), (295, 165), (295, 173), (289, 182), (280, 187), (256, 187), (241, 181), (228, 170), (222, 158)], pelle)
+    riempi([(228, 168), (241, 177), (256, 183), (281, 183), (292, 174), (289, 183), (280, 188), (256, 188), (240, 182)], rosa, viso)
+    riempi([(227, 169), (240, 180), (254, 186), (244, 186), (232, 178)], ombra, viso)
+    riempi([(296, 160), (302, 160), (301, 164), (296, 165)], ombra)
+    riempi([(242, 164), (252, 164), (252, 170), (242, 170)], rosa, viso)
+    # capelli: nuca e basetta dietro l'orecchio, ciuffo sotto la tesa
+    c = CAPELLI
+    riempi([(204, 134), (236, 130), (240, 146), (236, 152), (238, 164), (230, 168), (228, 180), (218, 176), (208, 162), (203, 148)], c[0])
+    riempi([(208, 136), (234, 134), (237, 144), (232, 154), (228, 172), (220, 172), (212, 160), (207, 148)], c[1])
+    for x, y0, y1 in ((211, 138, 154), (217, 138, 166), (223, 138, 172), (229, 136, 146)):
+        riempi([(x, y0), (x+3, y0), (x+3, y1), (x, y1)], c[2])
+    riempi([(236, 128), (300, 132), (300, 140), (294, 137), (288, 142), (280, 137), (274, 139), (266, 136), (258, 139), (250, 136), (244, 146), (238, 148)], c[0])
+    riempi([(240, 128), (298, 132), (290, 139), (282, 133), (276, 138), (268, 131), (260, 136), (250, 131), (242, 139)], c[1])
+    # orecchio, piu' vicino al centro che nel viso di fronte
+    riempi([(226, 144), (236, 142), (244, 146), (246, 156), (240, 166), (232, 168), (226, 160)], rosso)
+    riempi([(228, 146), (236, 144), (242, 148), (244, 156), (238, 164), (232, 165), (228, 158)], rosa)
+    riempi([(232, 150), (238, 150), (240, 155), (236, 161), (232, 160)], ombra)
+    # occhi grandi, con l'iride verso destra
+    d = -2 if su else 0
+    serio = bocca == 'seria'
+    riempi([(254, 139), (272, 143), (272, 147), (254, 143)] if serio else [(254, 140), (260, 137), (272, 138), (272, 142), (260, 141), (254, 143)], nero)      # sopracciglia
+    riempi([(284, 143), (296, 140), (296, 144), (284, 147)] if serio else [(284, 138), (296, 139), (296, 143), (284, 142)], nero)
+    for x0, x1, i0 in ((256, 272, 261), (284, 295, 287)):
+        riempi([(x0, 147), (x1, 147), (x1, 160), (x0, 160)], (244, 246, 250))
+        riempi([(x0-2, 146), (x1+1, 146), (x1+1, 149), (x0-2, 149)], nero)
+        riempi([(i0, 148), (x1, 148), (x1, 160+d), (i0, 160+d)], (14, 18, 46))
+        riempi([(i0+2, 153+d), (x1-3, 153+d), (x1-3, 158+d), (i0+2, 158+d)], (16, 84, 92))
+        riempi([(x1-4, 150), (x1-1, 150), (x1-1, 153), (x1-4, 153)], (255, 255, 255))
+    if serio:
+        riempi([(268, 174), (288, 173), (288, 176), (268, 177)], rosso)
+    elif bocca == 'aperta':
+        riempi([(272, 168), (286, 168), (289, 174), (286, 181), (274, 181), (270, 174)], rosso)
+        riempi([(274, 171), (285, 171), (286, 175), (284, 179), (275, 179), (273, 175)], (54, 14, 30))
+        riempi([(276, 176), (284, 176), (283, 179), (277, 179)], (206, 92, 84))
+    else:
+        riempi([(262, 168), (265, 168), (268, 173), (288, 172), (288, 175), (268, 177), (262, 173)], (200, 40, 44))
+    dolce = cv2.GaussianBlur(t, (3, 3), .7)          # la stessa morbidezza del disegno originale
+    interno = cv2.erode(m, np.ones((5, 5), np.uint8)) > 0
+    t[interno] = dolce[interno]
+    return t, m
+
 def testa_unica(img, x, y, s, luce=(1, 1, 1), bocca=None, via=None, cielo=None, orlo=CAPPELLO[0], verso=None, gradi=0):
     """Mette la testa di Jonny col mento in (x, y). 'via' e' la testa vecchia: ai lati torna lo sfondo."""
     if verso:
-        t, m = testa_girata(verso, bocca)
+        t, m = testa_trequarti(bocca, gradi > 0) if verso == 'trequarti' else testa_girata(verso, bocca)
         if gradi:                                    # alza lo sguardo
             M = cv2.getRotationMatrix2D((262, 187), gradi, 1)
             t, m = (cv2.warpAffine(q, M, (800, 600), flags=cv2.INTER_NEAREST) for q in (t, m))
@@ -286,6 +345,13 @@ def zaino():
         alto[1:spesso-1, x] = CUOIO[0]
     return alto, mm
 
+def senza_scritta(img, x0, y0, x1, y1):
+    """Via la scritta rossa stampata sull'illustrazione: il testo lo mette il gioco."""
+    z = img[y0:y1, x0:x1].astype(int)
+    m = np.zeros((600, 800), np.uint8)
+    m[y0:y1, x0:x1] = (z[..., 0] > z[..., 1]+55) & (z[..., 0] > z[..., 2]+40)
+    img[:] = cv2.inpaint(img, cv2.dilate(m, np.ones((5, 5), np.uint8)), 4, cv2.INPAINT_TELEA)
+
 def scena1():
     img = originale('Scena1.png')
     P = dove(345, 400, 6)
@@ -335,7 +401,8 @@ def canoa():
     tinta(img, P((1100, 1215), (1270, 1212), (1270, 1370), (1405, 1395), (1405, 1450), (1115, 1465)), SCARPONI, .1, 1)
     z, m = zaino()
     incolla(img, z, m, 344, 223, 1.42, (.94, .88, .84), CUOIO[0])
-    testa_unica(img, 398, 222, .58, (.98, .92, .84), 'sorriso', verso='profilo', via=P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275)))
+    nodo(img, 400, 224, 19)
+    testa_unica(img, 398, 222, .66, (1, .95, .88), 'sorriso', verso='trequarti', via=P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275)))
     return img
 
 def scena3():
@@ -382,7 +449,12 @@ def scena10():
     gamba(img, P((240, 785), (412, 790), (375, 870), (330, 950), (312, 1045), (212, 1045), (222, 930), (238, 850)), .3)
     gamba(img, P((438, 785), (602, 785), (592, 900), (588, 1045), (482, 1045), (474, 930), (470, 840)), .36)
     tinta(img, P((590, 550), (640, 545), (700, 650), (720, 720), (700, 760), (650, 770), (620, 700)), PELLE, .2, .9, cielo)
-    testa_unica(img, 224, 334, .55, (.94, .88, .82), 'seria', verso='profilo', gradi=11, via=P((185, 215), (300, 160), (290, 80), (480, 30), (550, 85), (690, 78), (685, 115), (640, 135), (635, 170), (590, 270), (560, 285), (470, 270), (440, 290), (370, 275), (330, 235)))
+    img[:] = cv2.inpaint(img, cv2.dilate(P((185, 215), (300, 160), (290, 80), (480, 30), (550, 85), (690, 78), (685, 115), (640, 135), (635, 170), (590, 270), (560, 285), (470, 270), (440, 290), (370, 275), (330, 235)), np.ones((7, 7), np.uint8)), 5, cv2.INPAINT_TELEA)
+    # inquadratura piu' stretta: Jonny e Karu piu' grandi, il viso si legge
+    x0, y0, z = 84, 78, 1.25
+    img = cv2.resize(img[y0:y0+480, x0:x0+640], (800, 600), interpolation=cv2.INTER_CUBIC)
+    nodo(img, round((227-x0)*z), round((334-y0)*z), 21)
+    testa_unica(img, round((226-x0)*z), round((334-y0)*z), .74, (.98, .94, .9), 'seria', verso='trequarti', gradi=8)
     return img
 
 def scena11():
@@ -402,7 +474,7 @@ def scena11():
     tinta(img, P((750, 600), (900, 575), (1110, 600), (1120, 760), (1135, 880), (1015, 880), (940, 715), (900, 740), (870, 880), (745, 880), (740, 700)), PANTALONI, .08, .92, luce)
     t, m = testa_jonny()
     x, y, w, h = cv2.boundingRect(m)
-    incolla(img, t[y:y+h, x:x+w], m[y:y+h, x:x+w], 391, 117, .41, (.82, .76, .7), CAPPELLO[0])
+    incolla(img, t[y:y+h, x:x+w], m[y:y+h, x:x+w], 384, 109, .48, (.92, .86, .8), CAPPELLO[0])
     return img
 
 def copertina():
