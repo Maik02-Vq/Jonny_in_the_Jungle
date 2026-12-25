@@ -130,7 +130,7 @@ function sorriso(ctx,x,y,k){ // gli angoli della bocca salgono
 SCENETTA[9]=(ctx,t,st)=>{
  const guarda=fascia01(t,3300,4700),largo=fascia01(t,7600,11500); // prima Jonny, poi la canoa rotta, poi tutto il fiume
  inquadra(ctx,tra(tra(330,490,guarda),400,largo),tra(tra(235,368,guarda),300,largo),tra(tra(1.5,1.3,guarda),1,largo));sfondoScena(ctx,9);
- if(t%3300<130){ctx.fillStyle='#ffe6cb';ctx.fillRect(416,197,15,9);ctx.fillStyle='#3a1a16';ctx.fillRect(416,203,15,2)} // batte le ciglia
+ if(t%3300<130){ctx.fillStyle='#ffe6cb';ctx.fillRect(414,195,17,11);ctx.fillStyle='#3a1a16';ctx.fillRect(416,203,15,2)} // batte le ciglia
  ctx.save();ctx.globalCompositeOperation='lighter';
  alone(ctx,620,150,230+10*onda(t,.9),'255,226,140',.24+.05*onda(t,1.4)); // luce tra gli alberi
  for(let i=0;i<120;i++){ // luccichii: fitti nella scia del sole, radi ai lati; mai addosso a Jonny
