@@ -1,5 +1,5 @@
 'use strict';
-// ---- Scenette 7-10: Duskar sconfitto, Jana col padre, la canoa, Karu sul ponte -----
+// ---- Scenette 7-10: Duskar sconfitto, Jana col padre, la canoa, il guerriero sul ponte
 // Stessi pezzi e stessa regia di scenette.js (ritagli in scenette.py).
 Object.assign(DURATA,{7:12800,8:15600,9:12600,10:14200});
 
@@ -168,9 +168,9 @@ SCENETTA[9]=(ctx,t,st)=>{
  if(volta2(st,'trovata',t>4200))suono('reliquia_appare',.35)
 };
 
-// Karu sul ponte: Jonny lo guarda in faccia, il manto di foglie si gonfia, la lancia si alza e gli occhi si accendono.
+// Il guerriero alato sul ponte (scena 17): Jonny lo guarda in faccia, il manto di foglie si gonfia, la lancia si alza e gli occhi si accendono.
 SCENETTA[10]=(ctx,t,st)=>{
- const lui=fascia01(t,3000,4400),largo=fascia01(t,7200,9800),sfida=fascia01(t,9900,10500); // Jonny, poi Karu, poi tutti e due
+ const lui=fascia01(t,3000,4400),largo=fascia01(t,7200,9800),sfida=fascia01(t,9900,10500); // Jonny, poi il guerriero, poi tutti e due
  inquadra(ctx,tra(tra(255,520,lui),400,largo),tra(tra(330,235,lui),300,largo),tra(tra(1.9,1.7,lui),1,largo));
  sfondoScena(ctx,10);
  pezzoScena(ctx,10,'chioma',onda(t,.9)*1.5,0,0,1+.01*onda(t,1.7),1);pezzoScena(ctx,10,'ramo',onda(t,1.1,2)*2.2);
@@ -179,7 +179,7 @@ SCENETTA[10]=(ctx,t,st)=>{
  const raggio=ctx.createLinearGradient(0,20,0,430);raggio.addColorStop(0,'rgba(255,243,176,1)');raggio.addColorStop(1,'rgba(255,243,176,0)');ctx.fillStyle=raggio;
  for(let i=0;i<5;i++){ctx.globalAlpha=.1+.07*onda(t,.7+.2*caso(i),i*1.9);const x=150+i*42,l=16+caso(i)*20;ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x+l,20);ctx.lineTo(x+l*2.4+210,430);ctx.lineTo(x+190,430);ctx.fill()}
  ctx.restore();
- jonnyInPiedi(ctx,10,t,onda(t,.8)*.9-3.5*fascia01(t,1500,2300)); // alza lo sguardo verso Karu
+ jonnyInPiedi(ctx,10,t,onda(t,.8)*.9-3.5*fascia01(t,1500,2300)); // alza lo sguardo verso di lui
  const r=onda(t,1.35),su=1.6*r+1.6,vento=5+3*onda(t,.6);
  pezzoScena(ctx,10,'gambe');
  ombraCollo(ctx,'#0d1c0d',[[528,132],[545,142],[556,152],[560,196],[528,192]],0);

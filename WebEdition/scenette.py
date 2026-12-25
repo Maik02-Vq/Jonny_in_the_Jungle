@@ -1,5 +1,5 @@
 """Prepara le scenette animate (paracadute, capanna, Golem sconfitto, Jana, porta del tempio,
-vittoria su Duskar, Jana col padre, canoa, Karu sul ponte).
+vittoria su Duskar, Jana col padre, canoa, il guerriero sul ponte).
 
 Le illustrazioni con Jonny passano prima da jonny_uguale.py, che lo veste come nel gioco.
 Da ogni illustrazione ritaglia personaggi, piante e aereo, ricostruisce lo sfondo
@@ -88,7 +88,7 @@ SCENE = {
         mano=([(440, 292), (452, 276), (464, 268), (466, 256), (470, 246), (484, 246), (488, 256), (496, 248), (506, 250), (504, 266), (492, 280), (480, 292), (468, 300), (460, 306), (446, 304)], (453, 299), 'contorno 135 0'),
         jonny=([(376, 236), (392, 232), (424, 238), (434, 250), (448, 268), (458, 278), (452, 286), (450, 298), (464, 302), (462, 308), (440, 314), (438, 336), (442, 370), (440, 420), (440, 440), (436, 454), (462, 474), (460, 490), (430, 494), (424, 488), (400, 484), (402, 440), (400, 380), (396, 372), (390, 392), (376, 440), (366, 480), (370, 502), (334, 502), (338, 478), (338, 430), (352, 390), (350, 360), (350, 334), (330, 334), (312, 326), (310, 318), (332, 314), (330, 306), (324, 300), (324, 280), (344, 256), (358, 246)], (396, 500), 'contorno 135 0'),
         testa_jonny=([(352, 196), (366, 186), (380, 186), (380, 176), (400, 166), (424, 168), (432, 180), (434, 194), (458, 196), (458, 206), (434, 222), (430, 236), (420, 244), (398, 246), (386, 232), (378, 224), (374, 218), (352, 208)], (402, 243), 'contorno 135 0'))),
-    10: ('scena10.webp', dict(                       # Karu sul ponte
+    10: ('scena10.webp', dict(                       # il guerriero alato sul ponte (Karu e' il boss della scena 22)
         chioma=([(118, 74), (150, 60), (212, 62), (232, 100), (266, 122), (266, 178), (240, 180), (216, 208), (190, 204), (160, 180), (140, 140), (116, 120)], (112, 92), 'taglia'),
         ramo=([(612, 92), (632, 74), (690, 70), (690, 100), (672, 104), (640, 110), (620, 108)], (692, 82), 'taglia'),
         felce1=([(112, 500), (112, 452), (124, 434), (150, 436), (178, 448), (176, 470), (184, 492), (170, 499)], (132, 499), 'taglia'),
@@ -113,7 +113,7 @@ PIENI = {(9, 'jonny'): [[(358, 251), (376, 254), (376, 280), (362, 283), (354, 2
 JONNY = ('nodo', 'mano', 'jonny', 'testa_jonny')
 
 def contorno_chiuso(img, zona, buio, blu, semi):
-    """Tutto cio' che sta dentro il contorno scuro (o, per le foglie di Karu, dove il blu e' poco)."""
+    """Tutto cio' che sta dentro il contorno scuro (o, per il manto di foglie, dove il blu e' poco)."""
     p, z = img[::2, ::2], zona[::2, ::2]
     luce = p @ np.array([.11, .59, .3])
     muro = (luce < buio) | (p[..., 0] < blu)

@@ -383,7 +383,7 @@ def scena5():
     return img
 
 def scena10():
-    return intera('karu.png', colore=1.15, contrasto=1.14, figure=[(180, 215, 300, 370), (225, 255, 275, 300), (410, 100, 680, 440)])
+    return intera('guerriero_ponte.png', colore=1.15, contrasto=1.14, figure=[(180, 215, 300, 370), (225, 255, 275, 300), (410, 100, 680, 440)])
 
 def scena11():
     img = originale('Scena11.png')

@@ -258,7 +258,7 @@ rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((
 rimpiazza('      g.jonny_y = min(g.jonny_y,350); // 2728','    } // 2727','      if (g.fiume?.pronta && due-g.fiume.pronta>260) (yield* cantiere(g));\n      if ((g.life<=0)) (yield* g.game_over());\n')
 rimpiazza('      g.screen.blit(g.background_images[15],[0,0]); // 2746','    } // 2745','      if ((g.life<=0)) (yield* g.game_over());\n')
 rimpiazza('      g.screen.blit(g.background_images[16],[0,0]); // 2827','      if (((g.current_background===16) &&','      if ((g.life<=0)) (yield* g.game_over());\n')
-# Dopo le parole di Karu: la scenetta sul ponte (scenette_finali.js).
+# Dopo le parole del guerriero alato: la scenetta sul ponte (scenette_finali.js).
 rimpiazza('        g.scena10_image = load_image(','        g.story = ["Jonny stands firm','')
 rimpiazza('        g.y_position = g.WINDOW_HEIGHT; // 3014','        g.scena_mostrata = true; // 3046','        yield* scenetta(g,10,g.story);\n')
 (out/'game.js').write_text(source,encoding='utf8')
