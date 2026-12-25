@@ -162,6 +162,24 @@ cambia('g.screen.blit(g.rock_image,[g.rock["x"],g.rock["y"]]); // 1985','disegna
 cambia('g.screen.blit(g.treasure_image,[g.treasure["x"],g.treasure["y"]]); // 2125','// disegnato una volta sola, piu\' avanti')
 cambia('g.screen.blit(g.tesoro1_image,[g.treasure1["x"],g.treasure1["y"]]); // 2149','disegnaTesoro(g,g.treasure1,g.tesoro1_image);')
 cambia('g.screen.blit(((g.current_background!==3)?g.treasure_image:g.tesoro1_image),[g.treasure["x"],g.treasure["y"]]); // 2193','disegnaTesoro(g,g.treasure,g.treasure_image);')
+cambia('g.screen.blit(g.tesoro2_image,[g.treasure2["x"],g.treasure2["y"]]); // 1691','disegnaTesoro(g,g.treasure2,g.tesoro2_image);')
+# Indiano saggio (scena 4) e Golem (scena 5) animati.
+cambia('g.screen.blit(g.amico_indiano_image,[g.amico_indiano_data["x"],g.amico_indiano_data["y"]]); // 1869','disegnaAmico(g);')
+i=source.index('\n',source.index('    if (g.golem_data["alive"]) {'))+1
+j=source.index('      g.golem_bar_width = 200;',i)
+source=source[:i]+'      if (aggiornaGolem(g)) (yield* g.game_over());\n'+source[j:]
+i=source.index('      g.golem_data["speed"] = 2; // 1764')
+j=source.index('\n',source.index('// 1766',i))+1
+source=source[:i]+source[j:]
+cambia('      if ((g.golem_data["life"]<=0)) {\n        g.golem_data["life"] = 0; // 1781','      if (golemCrollato(g)) {\n        g.golem_data["life"] = 0; // 1781')
+i=source.index('        while ((g.golem_data["x"]>(-200))) {')
+j=source.index('\n',source.index('// 1783',i))+1
+source=source[:i]+source[j:]
+# Danni per colpo e frusta che ferisce i nemici (combattimento.js).
+for vecchio,chi in [('g.golem_data["life"] -= 2; // 1777','golem'),('g.duello_indiano1["life"] -= 3; // 1905','guerriero'),('$self.life -= 2; // 776','karu'),('g.boss_life -= 1; // 2402','duskar'),('g.mostro_volante_vita -= 2; // 3103','volante'),('g.mostro_condor_data["health"] -= 2; // 3521','condor')]:
+    cambia(vecchio,vecchio.split('-=')[0]+'-= DANNI.colpo.'+chi+';')
+i=source.index('      if ((g.snake_alive && (abs((g.jonny_x-g.snake["x"]))<120)')
+source=source[:i]+source[source.index('\n',source.index('// 2138',i))+1:]
 # Se la scena cambia a meta' fotogramma, gli oggetti nuovi non vanno mostrati sul vecchio sfondo.
 cambia('    pygame.display.update(); // 3868','    if (fineFotogramma(g)) continue;\n    pygame.display.update(); // 3868')
 (out/'game.js').write_text(source,encoding='utf8')

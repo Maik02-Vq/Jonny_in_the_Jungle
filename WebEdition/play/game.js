@@ -429,7 +429,7 @@ function* adventure(g,skipIntro){
       for ($bullet of g.bullets.slice(0)) {
         $bullet_rect = pygame.Rect($bullet["x"],$bullet["y"],5,5); // 774
         if (($karu_rect.colliderect($bullet_rect) && $self.can_be_hit)) {
-          $self.life -= 2; // 776
+          $self.life -= DANNI.colpo.karu;
           py_remove(g.bullets,$bullet); // 777
           if (($self.life<=0)) {
             $self.life = 0; // 779
@@ -1103,7 +1103,7 @@ function* adventure(g,skipIntro){
       g.screen.blit(g.legenda3_image,[g.legenda3_x,g.legenda3_y]); // 1687
       for (g.treasure2 of g.treasures2) {
         if ((!g.treasure2["collected"])) {
-          g.screen.blit(g.tesoro2_image,[g.treasure2["x"],g.treasure2["y"]]); // 1691
+          disegnaTesoro(g,g.treasure2,g.tesoro2_image);
           if (((abs((g.jonny_x-g.treasure2["x"]))<50) && (abs((g.jonny_y-g.treasure2["y"]))<50))) {
             g.treasure2["collected"] = true; // 1693
             g.score += 50; // 1694
@@ -1115,52 +1115,7 @@ function* adventure(g,skipIntro){
       } // 1689
     } // 1682
     if (g.golem_data["alive"]) {
-      g.distance_to_jonny = abs((g.jonny_x-g.golem_data["x"])); // 1699
-      g.golem_rect = pygame.Rect(g.golem_data["x"],g.golem_data["y"],200,300); // 1700
-      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1701
-      if ((g.distance_to_jonny<150)) {
-        g.golem_data["attacking"] = true; // 1705
-      } else {
-        g.golem_data["attacking"] = false; // 1707
-      } // 1704
-      if (g.golem_data["attacking"]) {
-        g.screen.blit(g.golem_attacca,[g.golem_data["x"],g.golem_data["y"]]); // 1710
-        g.current_time = pygame.time.get_ticks(); // 1711
-        if (((g.current_time-py_get(g.golem_data,"attack_timer",0))>800)) {
-          if (g.jonny_rect.colliderect(g.golem_rect)) {
-            g.golem_attack_sound.stop(); // 1715
-            g.golem_attack_sound.play(); // 1716
-            g.golem_mid_y = (g.golem_data["y"]+150); // 1717
-            g.jonny_bottom_y = (g.jonny_y+100); // 1718
-            if (g.is_jumping) {
-              g.golem_data["attack_timer"] = g.current_time; // 1721
-            } else {
-              g.life -= 20; // 1724
-              g.golem_data["attack_timer"] = g.current_time; // 1725
-              if ((g.life<=0)) {
-                (yield* g.game_over()); // 1727
-              } // 1726
-              for (g._ of range(10)) {
-                g.offset_x = random.randint((-10),10); // 1730
-                g.offset_y = random.randint((-10),10); // 1731
-                g.screen.blit(g.background_images[g.current_background],[g.offset_x,g.offset_y]); // 1732
-                g.screen.blit(g.jonny_fermo,[(g.jonny_x+g.offset_x),(g.jonny_y+g.offset_y)]); // 1733
-                g.screen.blit(g.golem_attacca,[(g.golem_data["x"]+g.offset_x),(g.golem_data["y"]+g.offset_y)]); // 1734
-                pygame.display.update(); // 1735
-                (yield 1000/60); // 1736
-              } // 1729
-            } // 1720
-          } // 1714
-        } // 1713
-      } else {
-        g.golem_data["frame_counter"] += 1; // 1738
-        if ((g.golem_data["frame_counter"]>=g.golem_data["frame_delay"])) {
-          g.golem_data["frame_counter"] = 0; // 1740
-          g.golem_data["current_frame"] = (1-g.golem_data["current_frame"]); // 1741
-        } // 1739
-        g.current_golem_image = ((g.golem_data["current_frame"]===0)?g.golem_cammina:g.golem_cammina1); // 1742
-        g.screen.blit(g.current_golem_image,[g.golem_data["x"],g.golem_data["y"]]); // 1743
-      } // 1709
+      if (aggiornaGolem(g)) (yield* g.game_over());
       g.golem_bar_width = 200; // 1746
       g.golem_bar_height = 10; // 1747
       g.golem_bar_x = g.golem_data["x"]; // 1748
@@ -1176,35 +1131,16 @@ function* adventure(g,skipIntro){
         g.screen.blit(g.border_text,[(g.golem_text_rect.x+g.dx),(g.golem_text_rect.y+g.dy)]); // 1760
       } // 1758
       g.screen.blit(g.golem_text,g.golem_text_rect); // 1761
-      g.golem_data["speed"] = 2; // 1764
-      g.golem_data["x"] += (g.golem_data["direction"]*g.golem_data["speed"]); // 1765
-      if ((g.golem_data["x"]<=100)) {
-        g.golem_data["x"] = 100; // 1767
-        g.golem_data["direction"] = 1; // 1768
-      } else {
-        if ((g.golem_data["x"]>=(g.WINDOW_WIDTH-300))) {
-          g.golem_data["x"] = (g.WINDOW_WIDTH-300); // 1770
-          g.golem_data["direction"] = (-1); // 1771
-        } // 1769
-      } // 1766
       for (g.bullet of g.bullets.slice(0)) {
         g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1775
         if (g.bullet_rect.colliderect(g.golem_rect)) {
-          g.golem_data["life"] -= 2; // 1777
+          g.golem_data["life"] -= DANNI.colpo.golem;
           py_remove(g.bullets,g.bullet); // 1778
         } // 1776
       } // 1774
-      if ((g.golem_data["life"]<=0)) {
+      if (golemCrollato(g)) {
         g.golem_data["life"] = 0; // 1781
         g.golem_data["alive"] = false; // 1782
-        while ((g.golem_data["x"]>(-200))) {
-          g.golem_data["x"] -= 5; // 1784
-          g.screen.blit(g.background_images[g.current_background],[0,0]); // 1785
-          g.screen.blit(g.jonny_fermo,[g.jonny_x,g.jonny_y]); // 1786
-          g.screen.blit(g.golem_cammina,[g.golem_data["x"],g.golem_data["y"]]); // 1787
-          pygame.display.update(); // 1788
-          (yield 1000/g.FPS); // 1789
-        } // 1783
         g.font = pygame.font.Font(null,74); // 1792
         g.draw_text_with_border=function($text,$font,$color,$border_color,$x,$y){
           let $border_surface,$dx,$dy,$offsets,$text_surface;
@@ -1283,7 +1219,7 @@ function* adventure(g,skipIntro){
       g.legenda2_x = ((g.WINDOW_WIDTH-g.legenda2_width)-20); // 1866
       g.legenda2_y = 20; // 1867
       g.screen.blit(g.legenda2_image,[g.legenda2_x,g.legenda2_y]); // 1868
-      g.screen.blit(g.amico_indiano_image,[g.amico_indiano_data["x"],g.amico_indiano_data["y"]]); // 1869
+      disegnaAmico(g);
       g.duello_indiano1["x"] += (g.duello_indiano1["direction"]*(g.duello_indiano1["speed"]*2)); // 1870
       if (((g.duello_indiano1["x"]<0) || (g.duello_indiano1["x"]>(g.WINDOW_WIDTH-g.duello_indiano1["width"])))) {
         g.duello_indiano1["direction"] *= (-1); // 1873
@@ -1325,7 +1261,7 @@ function* adventure(g,skipIntro){
           g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1902
           g.duello_indiano1_rect = pygame.Rect(g.duello_indiano1["x"],g.duello_indiano1["y"],g.duello_indiano1["width"],g.duello_indiano1["height"]); // 1903
           if ((g.duello_indiano1["alive"] && g.duello_indiano1_rect.colliderect(g.bullet_rect))) {
-            g.duello_indiano1["life"] -= 3; // 1905
+            g.duello_indiano1["life"] -= DANNI.colpo.guerriero;
             if ((contains(g.bullets,g.bullet))) {
               py_remove(g.bullets,g.bullet); // 1907
             } // 1906
@@ -1539,9 +1475,6 @@ function* adventure(g,skipIntro){
       g.last_whip_time = g.current_time; // 2135
       g.jonny_whip_sound.stop(); // 2136
       g.jonny_whip_sound.play(); // 2137
-      if ((g.snake_alive && (abs((g.jonny_x-g.snake["x"]))<120) && (abs((g.jonny_y-g.snake["y"]))<120))) {
-        g.snake_alive = false; // 2139
-      } // 2138
     } // 2134
     if ((g.current_background===3)) {
       for (g.treasure1 of g.treasures1) {
@@ -1785,7 +1718,7 @@ function* adventure(g,skipIntro){
       for (g.bullet of g.bullets.slice(0)) {
         g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 2400
         if (g.bullet_rect.colliderect(g.boss_rect)) {
-          g.boss_life -= 1; // 2402
+          g.boss_life -= DANNI.colpo.duskar;
           py_remove(g.bullets,g.bullet); // 2403
         } // 2401
       } // 2399
@@ -2394,7 +2327,7 @@ function* adventure(g,skipIntro){
         for (g.bullet of g.bullets.slice(0)) {
           g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 3101
           if (g.mostro_rect.colliderect(g.bullet_rect)) {
-            g.mostro_volante_vita -= 2; // 3103
+            g.mostro_volante_vita -= DANNI.colpo.volante;
             py_remove(g.bullets,g.bullet); // 3104
           } // 3102
         } // 3100
@@ -2776,7 +2709,7 @@ function* adventure(g,skipIntro){
         for (g.bullet of g.bullets.slice(0)) {
           g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 3519
           if (g.bullet_rect.colliderect(g.mostro_condor_rect)) {
-            g.mostro_condor_data["health"] -= 2; // 3521
+            g.mostro_condor_data["health"] -= DANNI.colpo.condor;
             py_remove(g.bullets,g.bullet); // 3522
           } // 3520
         } // 3518

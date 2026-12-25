@@ -1,5 +1,5 @@
 'use strict';
-// Alberi mossi dal vento nelle scene 0-4, tesori animati, serpente, scimmia e rocce.
+// Alberi mossi dal vento nelle scene 0-5, tesori animati, serpente, scimmia e rocce.
 // Solo aspetto, tranne la scimmia: ora alterna attesa, salto e lancio.
 
 // ---- Vento -----------------------------------------------------------------
@@ -64,11 +64,12 @@ const paesaggi={
    ctx.globalAlpha=.35+.5*caso(i+60);ctx.fillStyle=i%3?'#f4ffff':'#8fd4e6';ctx.fillRect(int(x),int(y),2,int(8+18*u))
   }
   ctx.restore();ctx.globalAlpha=1;foglieCadenti(ctx,2,470)
- }
+ },
+ 5(ctx){foglieCadenti(ctx,3,470)}
 };
 function disegnaPaesaggio(g){
  const id=g.current_background;
- if(id>4)return;
+ if(id>5)return;
  disegnaVento(g,id);
  paesaggi[id](g.screen.ctx)
 }
@@ -80,42 +81,45 @@ function stella(ctx,x,y,r){
  for(let k=-r;k<=r;k++){const l=r-abs(k)>r*.6?2:1;ctx.fillRect(int(x+k),int(y),1,l);ctx.fillRect(int(x),int(y+k),l,1)}
 }
 function disegnaTesoro(g,t,img){
- const ctx=g.screen.ctx,f=due/1000+t.x*.013,y=t.y+Math.round(Math.sin(f*2.4)*4),gemma=img===g.tesoro1_image;
+ const ctx=g.screen.ctx,f=due/1000+t.x*.013,y=t.y+Math.round(Math.sin(f*2.4)*4),gemma=img===g.tesoro1_image,k=img.w/50,liquido=img===g.treasure_image;
  t.mostrato=g.current_background;
- alone(ctx,t.x+25,y+25,44,gemma?'120,240,255':'255,214,90',.34+.12*Math.sin(f*3));
+ ctx.save();ctx.translate(int(t.x),y);ctx.scale(k,k);
+ alone(ctx,25,25,44,gemma?'120,240,255':'255,214,90',.34+.12*Math.sin(f*3));
  // Lampo di luce che attraversa l'oggetto.
- brillio??=blank(50,50);
+ brillio??=blank(100,100);
  const b=brillio.getContext('2d'),u=(f*.55)%1*2.4-.7;
- b.globalCompositeOperation='source-over';b.clearRect(0,0,50,50);b.imageSmoothingEnabled=false;b.drawImage(img.img,0,0,50,50);
+ b.setTransform(2,0,0,2,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,50,50);b.imageSmoothingEnabled=false;b.drawImage(img.img,0,0,50,50);
  b.globalCompositeOperation='source-atop';b.fillStyle='rgba(255,255,255,.62)';
  b.beginPath();b.moveTo(u*50,0);b.lineTo(u*50+11,0);b.lineTo(u*50-9,50);b.lineTo(u*50-20,50);b.fill();
  const largo=gemma?.86+.14*Math.cos(f*2):1;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(int(t.x)+25,y);ctx.scale(largo,1);ctx.drawImage(brillio,-25,0);ctx.restore();
- if(!gemma)for(let i=0;i<4;i++){ // bollicine nel liquido verde
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(25,0);ctx.scale(largo,1);ctx.drawImage(brillio,-25,0,50,50);ctx.restore();
+ if(liquido)for(let i=0;i<4;i++){ // bollicine nel liquido verde
   const v=(f*.7+i*.27)%1;
-  ctx.globalAlpha=1-v;ctx.fillStyle='#d8ff8a';ctx.fillRect(int(t.x+16+caso(i+int(f*.7+i*.27))*18),int(y+16-v*13),2,2)
+  ctx.globalAlpha=1-v;ctx.fillStyle='#d8ff8a';ctx.fillRect(int(16+caso(i+int(f*.7+i*.27))*18),int(16-v*13),2,2)
  }
  ctx.globalAlpha=1;
  for(let i=0;i<3;i++){
-  const v=(f*.8+i/3)%1,k=int(f*.8+i/3)+i*11;
-  stella(ctx,t.x+4+caso(k)*42,y+2+caso(k+5)*42,Math.round(Math.sin(v*Math.PI)*5))
+  const v=(f*.8+i/3)%1,n=int(f*.8+i/3)+i*11;
+  stella(ctx,4+caso(n)*42,2+caso(n+5)*42,Math.round(Math.sin(v*Math.PI)*5))
  }
+ ctx.restore()
 }
 function festeggiaTesori(g){
  const ctx=g.screen.ctx,id=g.current_background;
- for(const t of[...g.treasures,...g.treasures1]){
+ for(const t of[...g.treasures,...g.treasures1,...g.treasures2]){
   if(!t.collected||t.mostrato!==id)continue;
   t.preso??=due;
+  const m=g.treasures2.includes(t)?50:25;
   const u=(due-t.preso)/700;
   if(u>=1)continue;
   ctx.globalAlpha=1-u;
   for(let i=0;i<14;i++){
    const a=i/14*Math.PI*2,r=(1-(1-u)**2)*(34+caso(i)*22);
-   stella(ctx,t.x+25+Math.cos(a)*r,t.y+25+Math.sin(a)*r+u*u*16,i%3?2:4)
+   stella(ctx,t.x+m+Math.cos(a)*r,t.y+m+Math.sin(a)*r+u*u*16,i%3?2:4)
   }
   ctx.font='bold 20px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineWidth=4;ctx.strokeStyle='#26122c';ctx.fillStyle='#ffe45c';
-  ctx.strokeText('+50',t.x+25,t.y+6-u*34);ctx.fillText('+50',t.x+25,t.y+6-u*34);
+  ctx.strokeText('+50',t.x+m,t.y+6-u*34);ctx.fillText('+50',t.x+m,t.y+6-u*34);
   ctx.globalAlpha=1;ctx.textAlign='start'
  }
 }

@@ -189,13 +189,12 @@ function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
  const locked=g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
- if(tap.KeyA&&!locked)g.pendingShot=due+100;
+ if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
- // Bound the rate, not the number in flight. Otherwise a distant target
- // creates a silent gap after every five shots, unlike a nearby one.
- const fire=!locked&&(g.keys.KeyA||g.pendingShot>=due)&&due+.01>=g.nextShot;
+ // One round per key press: holding the key does not fire again.
+ const fire=!locked&&g.pendingShot>=due&&due+.01>=g.nextShot;
  if(fire){
-  g.nextShot=due+100;
+  g.nextShot=due+CADENZA;
   g.ultimoColpo=due;
   g.pendingShot=-1;
  }

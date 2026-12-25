@@ -113,6 +113,7 @@ function disegnaNemici(g){
  disegnaPaesaggio(g);
  if(!a||a.scena!==id)a=g.nemiciAnimati={scena:id,entrata:due,fase:0,vita:null,colpito:-1e9,visto:false,morte:null};
  animaliSconfitti(g,a);
+ frustataColpisce(g);
  if(id===3){
   const s=g.nemico;
   if(s.alive){
@@ -137,6 +138,15 @@ function disegnaNemici(g){
   }
  }
 }
+// L'indiano saggio: aspetta con la lancia, esulta quando il guerriero cade, poi parla.
+function disegnaAmico(g){
+ const d=g.amico_indiano_data,a=g.nemiciAnimati,vinto=!g.duello_indiano1.alive,dx=g.jonny_x-d.x;
+ const parla=vinto&&abs(dx)<100&&abs(g.jonny_y-d.y)<100,festa=a.morte?due-a.morte.t:1e9;
+ let serie='amico',i=Math.floor(due/150)%8;
+ if(festa<1500&&!(parla&&festa>700)){serie='amico_esulta';i=Math.floor(festa/110)%6}
+ else if(parla){serie='amico_parla';i=Math.floor(due/125)%12}
+ fotogramma(serie,i,g.screen.ctx,d.x,d.y,dx>20?-1:1,38)
+}
 function disegnaGuerriero(g,attacca){
  const d=g.duello_indiano1,a=g.nemiciAnimati,ctx=g.screen.ctx,serie=attacca?'guerriero_attacca':'guerriero';
  if(a.vita!==null&&d.life<a.vita)a.colpito=due;
@@ -151,6 +161,8 @@ function disegnaGuerriero(g,attacca){
 function fineFotogramma(g){
  if(g.scenaDisegnata!==g.current_background){for(const k in tap)delete tap[k];return true}
  festeggiaTesori(g);
+ disegnaSchegge(g);
+ applicaScossa(g);
  const a=g.nemiciAnimati;
  if(g.current_background===3&&a&&due-a.entrata<450){
   const ctx=g.screen.ctx;ctx.fillStyle='rgba(0,0,0,'+(1-(due-a.entrata)/450)+')';ctx.fillRect(0,0,g.WINDOW_WIDTH,g.WINDOW_HEIGHT)

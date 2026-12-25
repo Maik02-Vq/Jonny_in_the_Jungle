@@ -1,4 +1,4 @@
-"""Ritaglia dagli sfondi delle scene 0, 1, 2 e 4 le piante mosse dal vento.
+"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4 e 5 le piante mosse dal vento.
 
 Per ogni scena crea play/assets/vento_N.webp, che contiene le piante ritagliate e,
 in cima, i pezzi di sfondo ricostruiti dietro di loro, e scrive play/vento.js con
@@ -46,6 +46,22 @@ SCENE = {
             ([(270, 77), (290, 79), (331, 111), (333, 135), (349, 192), (320, 213), (302, 206), (288, 182), (268, 176), (250, 207), (235, 213), (205, 197), (209, 160), (205, 140), (214, 121), (243, 90)],
              [(262, 168), (287, 172), (300, 228), (347, 275), (349, 314), (325, 316), (288, 270)], (276, 172), 312, 4)],
         liane=[(r(161, 62, 180, 357), 1.0)])),
+    5: ('test5.webp', dict(
+        piante=[
+            ([(0, 345), (24, 348), (40, 385), (90, 400), (70, 414), (30, 414), (0, 425)], (20, 422), 1.5),
+            ([(94, 378), (112, 346), (132, 366), (135, 384), (174, 378), (166, 398), (128, 410), (108, 408), (66, 372)], (118, 408), 1.6),
+            ([(712, 430), (715, 405), (760, 392), (758, 360), (785, 334), (799, 345), (799, 425)], (782, 425), 1.5),
+            ([(630, 378), (672, 384), (674, 360), (688, 346), (706, 368), (706, 398), (690, 412), (655, 408)], (690, 410), 1.6),
+            ([(165, 418), (180, 398), (217, 397), (208, 418), (180, 428)], (178, 430), 2.2),
+            ([(589, 396), (625, 398), (637, 416), (628, 430), (600, 418)], (630, 428), 2.2)],
+        palme=[
+            ([(213, 188), (240, 166), (278, 172), (314, 165), (318, 178), (334, 192), (337, 210), (325, 220), (324, 238), (308, 236), (296, 220), (288, 238), (262, 236), (256, 222), (240, 234), (226, 232), (226, 206), (213, 192)], [(268, 232), (287, 236), (278, 268), (248, 318), (216, 318), (250, 280)], (277, 234), 316, 4.5),
+            ([(517, 188), (531, 182), (541, 180), (541, 168), (560, 167), (575, 176), (590, 167), (612, 166), (621, 172), (604, 180), (624, 181), (637, 193), (637, 202), (626, 203), (632, 222), (629, 236), (618, 232), (606, 218), (601, 214), (594, 235), (580, 238), (566, 234), (561, 218), (548, 230), (532, 234), (531, 212), (537, 198)], [(570, 234), (590, 234), (594, 266), (626, 312), (610, 324), (584, 290)], (580, 234), 318, 4.5),
+            ([(319, 244), (330, 212), (355, 212), (388, 210), (404, 232), (404, 244), (394, 246), (396, 270), (376, 262), (366, 268), (345, 266), (336, 258), (322, 270)], [(350, 264), (364, 266), (358, 290), (342, 312), (328, 312)], (358, 265), 312, 2.6),
+            ([(415, 262), (426, 250), (476, 250), (486, 268), (478, 292), (466, 284), (450, 288), (440, 282), (424, 286)], [(443, 286), (455, 286), (456, 300), (468, 318), (454, 316)], (449, 286), 317, 2)],
+        liane=[(b, .8+i % 3*.4) for i, b in enumerate((
+            r(383, 40, 404, 106), r(432, 60, 445, 98), r(53, 22, 63, 190), r(76, 40, 91, 183), r(133, 36, 142, 200), r(290, 60, 299, 119),
+            r(322, 50, 329, 112), r(464, 50, 473, 142), r(638, 60, 649, 160), r(671, 50, 679, 165), r(741, 60, 750, 170)))])),
     2: ('sentiero.webp', dict(
         piante=[
             ([(230, 440), (250, 434), (292, 436), (306, 480), (288, 514), (240, 514), (230, 478)], (266, 508), 1.6),
@@ -78,7 +94,7 @@ SCENE = {
 REGOLE = {
     (350, 200): 'scuro', (50, 277): 'scuro', (140, 330): 'scuro', (617, 215): 'scuro', (578, 473): 'scuro',
     (74, 372): 'chiaro', (745, 420): 'chiaro', (200, 495): 'fresco', (720, 485): 'fresco',
-    (90, 141): 'saturo', (303, 1): 'saturo', (270, 77): 'saturo', (633, 278): 'chiaro', (674, 201): 'saturo',
+    (90, 141): 'saturo', (303, 1): 'saturo', (270, 77): 'saturo', (633, 278): 'chiaro', (517, 188): 'intero', (268, 232): 'intero', (415, 262): 'scuro', (674, 201): 'saturo',
     (243, 13): 'verde', (640, 254): 'verde', (230, 440): 'scuro', (88, 510): 'azzurro',
 }
 def poligono(punti):
@@ -90,6 +106,8 @@ def pianta(img, punti, stretto=False):
     """Contorno preciso con GrabCut a partire dal poligono indicato a mano."""
     zona = poligono(punti)
     regola = REGOLE.get(punti[0])
+    if regola == 'intero':
+        return zona
     if regola:
         b, g, rosso = (img[..., k].astype(int) for k in range(3))
         luce = ((b+g*2+rosso)//4).astype(np.uint8)
@@ -120,10 +138,11 @@ def pianta(img, punti, stretto=False):
         out = zona
     return out
 
-def liana(img, punti):
+def liana(img, punti, foglie=True):
     zona = poligono(punti)
     sfondo = cv2.medianBlur(img, 31).astype(int).sum(2)
-    return (((img.astype(int).sum(2) < sfondo-60) | (img[..., 1].astype(int) > img[..., 0].astype(int)+40)) & (zona > 0)).astype(np.uint8)
+    verdi = img[..., 1].astype(int) > img[..., 0].astype(int)+40
+    return (((img.astype(int).sum(2) < sfondo-60) | (verdi & foglie)) & (zona > 0)).astype(np.uint8)
 
 if __name__ == '__main__':
     cv2.setRNGSeed(1)
@@ -134,7 +153,7 @@ if __name__ == '__main__':
         for contorno, perno, amp in gruppi['piante']:
             pezzi.append((pianta(img, contorno), dict(t='pianta', px=perno[0], py=perno[1], a=amp)))
         for riquadro, amp in gruppi['liane']:
-            pezzi.append((liana(img, riquadro), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
+            pezzi.append((liana(img, riquadro, scena != 5 or 380 < riquadro[0][0] < 440), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
         for chioma, tronco, collo, base, amp in gruppi['palme']:
             c = pianta(img, chioma)
             t = pianta(img, tronco, True) & (1-c)

@@ -534,6 +534,40 @@ def guerra(f, attacco):
 fogli['guerriero'] = [guerra(i/12, False) for i in range(12)]
 fogli['guerriero_attacca'] = [guerra(i/12, True) for i in range(12)]
 
+# ---- L'indiano saggio della scena 4 (guarda a sinistra) ------------------------
+amico = carica('amico_indiano.png')
+A_TESTA = senza_briciole(ritaglia(amico, [(22, 0), (65, 0), (65, 24), (50, 24), (43, 25), (41, 33), (35, 33), (34, 26), (24, 26), (22, 21)]))
+A_GAMBE = senza_briciole(pezzo(amico, lambda x, y: 66 <= y < 98 and x < 66 and not (y > 95 and 28 < x < 48)), 25)
+A_BUSTO = senza_briciole(pezzo(amico, lambda x, y: y < 75 and x < 68 and not A_TESTA.getpixel((x, y))[3]
+                               and not (x < 22 and y > 40 and x < 16+(y < 58)*4) and not (x > 48 and 39 < y < 68 and x > 51-(y > 58)*2)), 25)
+def saggio(su=0, testa=(0, 0), bocca=False, sinistra=((11, 50), (9, 61)), asta=(71, 58), inclina=-90, vento=0., occhi=True):
+    """sinistra = gomito e mano del braccio libero; asta = punto in cui impugna la lancia."""
+    t = Tela()
+    t.incolla(A_GAMBE)
+    gomito = ((56+asta[0])/2-2, max(43, (41+asta[1])/2+7)+su)
+    lancia(t, (asta[0], asta[1]+2), inclina, vento)
+    t.incolla(A_BUSTO, 0, su)
+    t.incolla(A_TESTA, testa[0], su+testa[1])
+    if bocca:
+        for x in range(25, 29):
+            t.punto(x+testa[0], 24+su+testa[1], (92, 22, 34))
+            t.punto(x+testa[0], 25+su+testa[1], (150, 44, 46) if x > 25 else CONTORNO)
+            t.punto(x+testa[0], 26+su+testa[1], BRONZO[1])
+    t.arto([(54, 41+su), gomito, asta], [3.9, 3.3, 2.6], BRONZO)
+    bracciale(t, gomito, asta)
+    t.arto([asta, (asta[0]+.6, asta[1])], [3.3, 3.3], BRONZO)
+    g, m = [(x, y+su) for x, y in sinistra]
+    t.arto([(17, 41+su), g, m], [3.7, 3.1, 2.5], BRONZO)
+    bracciale(t, g, m)
+    t.arto([m, (m[0]-.6, m[1])], [3.2, 3.2], BRONZO)
+    return t.im
+fogli['amico'] = [saggio(round(.5-.5*math.cos(i/8*2*math.pi)), (0, 1 if i in (4, 5, 6) else 0), vento=math.sin(i/8*2*math.pi)) for i in range(8)]
+GESTI = [((9, 50), (3, 40)), ((8, 50), (-1, 36)), ((8, 49), (-4, 34)), ((9, 50), (-3, 41)), ((10, 51), (-1, 47)), ((9, 51), (1, 44)),
+         ((9, 50), (4, 36)), ((10, 49), (8, 32)), ((10, 49), (7, 30)), ((9, 50), (2, 35)), ((9, 51), (-2, 42)), ((9, 51), (0, 45))]
+fogli['amico_parla'] = [saggio(1 if i % 6 in (2, 3) else 0, (-1 if i in (1, 2, 3, 9, 10) else 0, 1 if i % 4 == 2 else 0), i % 3 != 2,
+                               g, vento=math.sin(i/12*2*math.pi)) for i, g in enumerate(GESTI)]
+fogli['amico_esulta'] = [saggio(s, (0, -1 if s < 1 else 0), s < 1, ((7, 38+s*3), (3, 24+s*6)), (68, y), -90, v)
+                         for s, y, v in ((1, 46, 0), (0, 34, -1), (-1, 24, -1), (0, 32, 1), (1, 42, 1), (0, 38, 0))]
 def salva(fogli, colonne, nome, variabile):
     """Scrive il foglio PNG e restituisce la riga JavaScript con l'indice."""
     tutti = [im for k in fogli.values() for im in k]
@@ -658,5 +692,40 @@ animali['scimmia_salta'] = [
     scim((0, 0), (0, 0), ((26, 22), (66, 20)), ((8, 34), (90, 32)), ((18, 46), (78, 46)), .6),
     scim((0, 0), (0, 2), ((32, 8), (70, 4)), ((6, 26), (92, 24)), ((16, 40), (78, 38)), .8)]
 righe += salva(animali, 10, 'animali_animati.png', 'ANIMALI')
+# ==== Golem (scena 5): pezzi da muovere nel gioco (golem.js) ===================
+golem = carica('golem_cammina.png')
+def poli(*punti):
+    return senza_briciole(ritaglia(golem, punti), 20)
+G_CAPO = poli((50, 0), (90, 0), (98, 18), (96, 28), (89, 32), (87, 52), (82, 63), (72, 69), (60, 65), (54, 52), (52, 36))
+G_AVAMB = poli((0, 118), (34, 118), (50, 118), (62, 124), (78, 138), (74, 150), (62, 166), (52, 184), (42, 199), (0, 204))
+G_BRACCIO = poli((150, 50), (172, 58), (190, 66), (199, 100), (199, 204), (150, 204), (150, 122), (142, 104), (138, 86), (143, 74), (150, 68))
+G_COSCIA = poli((70, 176), (78, 160), (100, 148), (128, 148), (140, 158), (140, 182), (128, 192), (108, 212), (86, 214), (52, 212), (50, 190), (58, 178))
+G_STINCO = poli((52, 180), (66, 177), (80, 180), (88, 196), (88, 206), (100, 214), (100, 250), (89, 256), (89, 274), (54, 274))
+G_PIEDE = poli((54, 260), (89, 260), (89, 299), (24, 299), (30, 284), (50, 266))
+G_TRONCO = Image.new('RGBA', golem.size)
+_d = ImageDraw.Draw(G_TRONCO)                        # buio dietro le giunture
+_d.ellipse((62, 24, 104, 92), fill=(38, 0, 52, 255))
+_d.ellipse((128, 62, 164, 112), fill=(38, 0, 52, 255))
+_d.ellipse((84, 130, 142, 192), fill=(38, 0, 52, 255))
+G_TRONCO.alpha_composite(pezzo(golem, lambda x, y: y < 188 and x < 152 and not G_CAPO.getpixel((x, y))[3] and not (G_AVAMB.getpixel((x, y))[3] and x < 74)
+                               and not (x < 86 and y > 138) and not (x < 50) and not (x > 140 and y > 100)))
+def spento(im):                                      # arti lontani: stessi pezzi, in ombra
+    return scurisci(im, .52)
+PEZZI_GOLEM = dict(
+    tronco=(G_TRONCO, (118, 165)), capo=(G_CAPO, (88, 52)), braccio=(G_BRACCIO, (158, 84)),
+    coscia=(G_COSCIA, (120, 168)), stinco=(G_STINCO, (70, 197)), piede=(G_PIEDE, (72, 270)),
+    braccio2=(spento(G_BRACCIO), (158, 84)), coscia2=(spento(G_COSCIA), (120, 168)), stinco2=(spento(G_STINCO), (70, 197)), piede2=(spento(G_PIEDE), (72, 270)))
+foglio, posti, x, y, alto = Image.new('RGBA', (512, 640)), {}, 0, 0, 0
+for nome, (im, (px, py)) in PEZZI_GOLEM.items():
+    x0, y0, x1, y1 = im.getbbox()
+    if x+x1-x0 > foglio.width:
+        x, y, alto = 0, y+alto+2, 0
+    foglio.paste(im.crop((x0, y0, x1, y1)), (x, y))
+    posti[nome] = [x, y, x1-x0, y1-y0, px-x0, py-y0]
+    x, alto = x+x1-x0+2, max(alto, y1-y0)
+foglio = foglio.crop((0, 0, 512, y+alto))
+foglio.save(assets/'golem_pezzi.png', optimize=True)
+print('golem_pezzi.png', foglio.size)
+righe += 'const GOLEM='+json.dumps(posti)+';\n'
 (qui/'play'/'animazioni.js').write_text(
     "// Generato da animazioni.py. serie: nome -> [primo fotogramma, numero di fotogrammi].\n"+righe, encoding='utf8')

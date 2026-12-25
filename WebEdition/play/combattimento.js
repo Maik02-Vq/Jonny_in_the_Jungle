@@ -1,0 +1,60 @@
+'use strict';
+// ---- Pistola, frusta e danni -------------------------------------------------
+// La pistola spara un colpo per ogni pressione del tasto. I nemici con la barra
+// della vita perdono piu' energia a colpo di quando sparava a raffica.
+const CADENZA=220; // ms minimi tra due colpi
+const DANNI={
+ colpo:{guerriero:10,golem:6,duskar:3,volante:6,karu:6,condor:6},
+ frusta:{guerriero:25,golem:15,duskar:8,volante:15} // Karu si affronta sull'aliante, senza frusta
+};
+function schegge(g,x,y,quante,tinte,forza=3){
+ g.schegge??=[];
+ for(let i=0;i<quante;i++)g.schegge.push({x,y,vx:random.uniform(-forza,forza),vy:random.uniform(-forza*1.3,.4),nata:due,vita:random.uniform(260,560),l:random.randint(2,5),tinta:random.choice(tinte)})
+}
+function disegnaSchegge(g){
+ if(!g.schegge?.length)return;
+ const ctx=g.screen.ctx;
+ g.schegge=g.schegge.filter(s=>due-s.nata<s.vita);
+ for(const s of g.schegge){
+  s.x+=s.vx;s.y+=s.vy;s.vy+=.22;
+  ctx.globalAlpha=min(1,2*(1-(due-s.nata)/s.vita));ctx.fillStyle=s.tinta;ctx.fillRect(int(s.x),int(s.y),s.l,s.l)
+ }
+ ctx.globalAlpha=1
+}
+const LAMPO=['#fffbe0','#ffe45c','#ffae27'];
+// La frusta colpisce solo dal lato in cui guarda Jonny, mentre e' distesa,
+// e ogni frustata ferisce lo stesso nemico una volta sola.
+function frustataColpisce(g){
+ const quando=g.last_whip_time,t=due-quando,id=g.current_background;
+ if(!(quando>0)||t<130||t>330||id===2||g.is_on_canoa||!g.animazione||g.animazione.scena!==id)return;
+ if(g.frustati?.quando!==quando)g.frustati={quando,chi:new Set()};
+ const verso=g.animazione.verso,x=verso>0?g.jonny_x+34:g.jonny_x-62,area=pygame.Rect(x,g.jonny_y+15,96,80);
+ const colpita=(chi,rx,ry,w,h)=>{
+  if(g.frustati.chi.has(chi)||!area.colliderect(pygame.Rect(rx,ry,w,h)))return false;
+  g.frustati.chi.add(chi);
+  schegge(g,verso>0?max(rx+8,min(x+92,rx+w/2)):min(rx+w-8,max(x+4,rx+w/2)),g.jonny_y+50,9,LAMPO);
+  return true
+ };
+ const d=DANNI.frusta;
+ if(id===0&&g.snake_alive&&colpita('serpente',g.snake.x+10,g.snake.y+20,80,80))g.snake_alive=false;
+ const s=g.mostro_scimmia_data;
+ if(id===1&&s.alive&&colpita('scimmia',s.x,s.y,100,120)){s.alive=false;g.score+=400}
+ if(id===3&&g.nemico.alive&&colpita('soldato',g.nemico.x,g.nemico.y,80,100))g.nemico.alive=false;
+ const i=g.duello_indiano1;
+ if(id===4&&i.alive&&colpita('guerriero',i.x,i.y,i.width,i.height)){i.life-=d.guerriero;if(i.life<=0)i.alive=false}
+ if(id===5&&golemVulnerabile(g)&&colpita('golem',g.golem_data.x+20,g.golem_data.y,160,300))g.golem_data.life-=d.golem;
+ if(id===7)for(const p of g.pipistrelli)if(p.alive&&colpita(p,p.x,p.y,80,80)){
+  p.alive=false;schegge(g,p.x+40,p.y+40,16,['#3a2145','#6b3f7d','#1d1026'])
+ }
+ if(id===10&&g.boss_life>0&&colpita('duskar',g.boss_fermo_x+40,g.boss_fermo_y,220,350))g.boss_life-=d.duskar;
+ if(g.mostro_volante_attivo&&g.mostro_volante_vita>0&&(id===11||id===17)&&colpita('volante',g.mostro_volante_x,g.mostro_volante_y,205,200))g.mostro_volante_vita-=d.volante;
+}
+// Tremolio dello schermo: ridisegna il fotogramma spostato di qualche pixel.
+function scuoti(g,forza,durata){g.scossa={forza,durata,da:due}}
+function applicaScossa(g){
+ const s=g.scossa,t=s?due-s.da:1e9;
+ if(!s||t>=s.durata)return;
+ const f=s.forza*(1-t/s.durata),c=g.screen.ctx;
+ c.imageSmoothingEnabled=false;
+ c.drawImage(g.screen.img,Math.round(random.uniform(-f,f)),Math.round(random.uniform(-f,f)))
+}
