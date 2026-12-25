@@ -236,6 +236,9 @@ for y in (23.4, 25.6): t.linea([(33.4, y), (36.6, y+.8)], (246, 244, 236), 1); t
 t.forma([(34, 26), (41, 25.4), (49, 26), (49, 33), (45, 41), (41, 46), (37, 41), (33.6, 33)], CANUTO, 7, lambda X, Y: np.where(X % 4 < .9, -.2, 0), bordo=.8)                          # barba
 t.linea([(38, 28.4), (41, 29.2), (44, 28.4)], (120, 52, 40), 1.1)
 v = Image.fromarray(np.where((vuoto > 0)[..., None], 0, b).astype(np.uint8)); v.alpha_composite(t.finita()); aggiungi('karu_volto', v, bx, by)
+sb, sx, sy = pezzi['busto_scocca']; b = np.array(sb); sposta = 5                                         # lo stesso volto sul busto a cavallo
+m2 = np.zeros(b.shape[:2], np.uint8); cv2.fillPoly(m2, [np.array(testa)+[sposta, 0]], 1); m2[b[..., 1].astype(int) > b[..., 0].astype(int)+4] = 0; vuoto = cv2.dilate(m2, np.ones((3, 3), np.uint8)); vuoto[b[..., 1].astype(int) > b[..., 0].astype(int)+4] = 0
+v = Image.fromarray(np.where((vuoto > 0)[..., None], 0, b).astype(np.uint8)); v.alpha_composite(t.finita().crop((0, 0, W, 50)), (sposta, 0)); aggiungi('busto_volto', v, sx, sy)
 
 # ---- Isole sospese: ritagliate dal vecchio sfondo della scena 22 (contorno a mano, bordo trovato da grabCut)
 cielo = np.array(Image.open(assets/'cielo4.webp').convert('RGB').resize((800, 600), Image.NEAREST))

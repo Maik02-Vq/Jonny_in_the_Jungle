@@ -82,6 +82,7 @@ function muoreTuono(g,v,n){
 }
 // Una freccia contro la nube del condor o contro una sfera.
 function colpisciCielo(g,v,d){
+ if(v.karu&&colpisciKaru(g,v,d))return true;
  const c=v.tana;
  if(c&&c.k>1&&dentroV(d.x+12,d.y,c.x,c.y,80*c.k,46*c.k)){c.colpi+=d.elettrica?2:1;c.botta=due;suono('mostro_colpito',.4,60);suono('raggio',.25,120);schegge(g,d.x+12,d.y,10,['#ffffff','#9fe4ff','#4aa8ff'],4);return true}
  for(const s of v.sfere)if(!s.via&&Math.hypot(d.x+14-s.x,d.y-s.y)<30){s.via=true;g.score+=10;schegge(g,s.x,s.y,12,['#ffffff','#9fe4ff','#4aa8ff'],5);suono('raggio',.2,80);if(!d.elettrica)return true}
@@ -119,6 +120,7 @@ function disegnaTuono(ctx,v,n){
  if(n.apre){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,n.x-74*n.k,n.y+12,46,'150,215,255',1);ctx.restore()}
 }
 function cieloV(g,ctx,v){ // folgori, sfere, tana e sagoma dietro alle nubi
+ if(v.karu)dietroKaru(g,ctx,v,v.karu);
  if(v.ombra!=null){const u=(due-v.ombra)/2600;if(u<1){ctx.save();ctx.globalAlpha=.5*Math.sin(u*Math.PI);disegnaTuonoPezzi(ctx,tra(-160,960,u),150-30*Math.sin(u*Math.PI),{k:1.7,fase:due/190});ctx.restore()}}
  for(const f of v.folgori){
   const t=due-f.da;if(t<0)continue;

@@ -1333,63 +1333,13 @@ function* adventure(g,skipIntro){
       g.screen.blit(g.jonny_deltaplano_image,[g.jonny_x,g.jonny_y]); // 3631
     } // 3580
     if ((g.current_background===22)) {
-      if ((!hasattr(g.boss_karu,"defeated"))) {
-        g.boss_karu.defeated = false; // 3636
-        g.boss_karu.defeat_time = 0; // 3637
-        g.boss_karu.fade_alpha = 255; // 3638
-        g.boss_karu.fading = false; // 3639
-        g.boss_karu.treasure_spawned = false; // 3640
-      } // 3635
-      if (((g.boss_karu.life<=0) && (!g.boss_karu.defeated))) {
-        g.boss_karu.defeated = true; // 3643
-        g.boss_karu.defeat_time = pygame.time.get_ticks(); // 3644
-        g.boss_karu.fading = false; // 3645
-        g.boss_karu.fade_alpha = 255; // 3646
-      } // 3642
-      if (g.boss_karu.defeated) {
-        g.boss_karu.state = "idle"; // 3650
-        g.boss_karu.can_be_hit = false; // 3651
-        g.elapsed = (pygame.time.get_ticks()-g.boss_karu.defeat_time); // 3653
-        if ((g.elapsed<2000)) {
-          g.boss_karu.draw(g.screen); // 3656
-        } else {
-          if ((!g.boss_karu.fading)) {
-            g.boss_karu.fading = true; // 3658
-            g.boss_karu.fade_alpha = 255; // 3659
-            g.boss_karu.fade_start = pygame.time.get_ticks(); // 3660
-          } else {
-            if ((g.boss_karu.fading && (g.boss_karu.fade_alpha>0))) {
-              g.fade_elapsed = (pygame.time.get_ticks()-g.boss_karu.fade_start); // 3663
-              g.boss_karu.fade_alpha = max(0,(255-int(((g.fade_elapsed/1000)*255)))); // 3664
-              g.img = g.boss_karu.idle_images[g.boss_karu.current_frame].copy(); // 3665
-              g.img.set_alpha(g.boss_karu.fade_alpha); // 3666
-              g.screen.blit(g.img,[g.boss_karu.x,g.boss_karu.y]); // 3667
-            } else {
-              if ((!g.boss_karu.treasure_spawned)) {
-                g.boss_karu.treasure_spawned = true; // 3672
-                g.boss_karu.treasure_x = (g.boss_karu.x+10); // 3673
-                g.boss_karu.treasure_y = (g.boss_karu.y+40); // 3674
-                g.treasures10[0]["x"] = g.boss_karu.treasure_x; // 3675
-                g.treasures10[0]["y"] = g.boss_karu.treasure_y; // 3676
-                g.treasures10[0]["collected"] = false; // 3677
-              } // 3671
-            } // 3661
-          } // 3657
-        } // 3654
-      } else {
-        (yield* g.boss_karu.update()); // 3679
-        g.boss_karu.draw(g.screen); // 3680
-      } // 3648
-      if ((getattr(g.boss_karu,"treasure_spawned",false) && (!g.treasures10[0]["collected"]))) {
-        g.screen.blit(g.tesoro10_image,[g.treasures10[0]["x"],g.treasures10[0]["y"]]); // 3684
-        g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 3685
-        g.treasure_rect = pygame.Rect(g.treasures10[0]["x"],g.treasures10[0]["y"],120,120); // 3686
-        if (g.jonny_rect.colliderect(g.treasure_rect)) {
-          g.treasures10[0]["collected"] = true; // 3688
-          g.score += 100; // 3689
-          g.jonny_treasure_sound.stop(); // 3690
-          g.jonny_treasure_sound.play(); // 3691
-          yield* scenetta(g,15,["With Karu fallen, silence grows,","The jungle breathes as sunlight glows.","If all the feathers Jonny claimed,","A gift awaits in lands unnamed..."]);
+      if ((!g.treasures10[0]["collected"])) {
+        {
+          yield* karuVolo(g,g.karuFase);
+          g.karuFase = null;
+          g.life = g.vita = 100;
+          g.screen.blit(g.background_images[22],[0,0]);
+          yield* scenetta(g,15,["Karu bows, the storm is gone,","The last feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
           g.showing_light_portal = true; // 3734
           g.portal_radius = 0; // 3735
           g.jonny_portal_x = g.jonny_x; // 3736

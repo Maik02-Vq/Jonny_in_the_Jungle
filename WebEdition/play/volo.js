@@ -286,6 +286,7 @@ function disegnaVolo(g,v){
  for(const n of v.nemici)if(n.stato==='preso')disegnaUccello(ctx,'corvo',n.x,n.y,{k:n.k,fase:n.fase,a:n.a,verso:n.verso});
  if(sc)for(let i=0;i<4;i++){const a=i*1.57+due/200;saetta(ctx,cx+20*Math.cos(a),cy+14*Math.sin(a),cx+86*Math.cos(a+.4),cy+56*Math.sin(a+.4),i*11,.8)}
  if(v.carico>0){const c=Math.cos(v.a*RAD),s=Math.sin(v.a*RAD),bx=v.x+CENTRO_V[0]+76*c-30*s,by=v.y+CENTRO_V[1]+76*s+30*c;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,bx,by,(v.pronto?34+5*Math.sin(due/40):10+18*v.carico),v.pronto?'255,240,140':'255,170,60',.9);ctx.restore();if(v.pronto){ctx.globalAlpha=.4;ctx.strokeStyle='#fff3b0';ctx.lineWidth=2;ctx.setLineDash([5,9]);for(const d of[-13,0,13]){const a=(v.a*.55+d)*RAD;ctx.beginPath();ctx.moveTo(bx+16,by);ctx.lineTo(bx+110*Math.cos(a),by+110*Math.sin(a));ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}}
+ if(v.karu)davantiKaru(g,ctx,v,v.karu);
  disegnaSchegge(g);davantiVolo(ctx,v);
  for(const s of v.scritte){const u=(due-s.da)/1000,c=scritta(s.testo,Math.round(s.k*2)/2,s.alto,s.basso),k=u<.12?1.5-.5*u/.12:1;ctx.globalAlpha=min(1,(1-u)*3);ctx.drawImage(c,int(max(4,min(796-c.width,s.x-c.width/2))),int(max(70,s.y-40*u-c.height*k/2)),c.width*k,c.height*k)}ctx.globalAlpha=1;v.scritte=v.scritte.filter(s=>due-s.da<980);
  disegnaHud(g);cartelloV(g,v,ctx);

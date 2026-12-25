@@ -22,7 +22,7 @@ const grossoS=i=>i<9?tra(.7,1,dolce(i/9)):i<ANELLI_S*.55?1:tra(1,.3,((i-ANELLI_S
 const POSTI_S=[70];let LUNGO_S=0; // distanza di ogni anello dalla testa, e lunghezza di tutto il serpente
 function nuovoSerpente(strada,o={}){
  if(!LUNGO_S){for(let i=0;i<ANELLI_S;i++)POSTI_S.push(POSTI_S[i]+PASSO_S*max(.34,grossoS(i)));LUNGO_S=POSTI_S.at(-1)}
- return{strada,passi:0,dx:0,dy:0,verso:1,k:.86,bocca:0,piume:[],colpitoDa:-1e9,seme:0,...o}
+ return{strada,passi:0,dx:0,dy:0,verso:1,k:.86,bocca:0,piume:[],colpitoDa:-1e9,seme:0,fatti:{},...o}
 }
 // Dove sta e dove guarda il punto a distanza d dalla testa; null se non e' ancora sulla strada.
 function puntoS(s,d){
@@ -31,8 +31,8 @@ function puntoS(s,d){
  return{x:tra(x,x1,u)+s.dx,y:tra(y,y1,u)+s.dy,z:tra(z,z1,u),a:Math.atan2(s.strada[i1][1]-s.strada[i0][1],s.strada[i1][0]-s.strada[i0][0])}
 }
 function anelliS(s){ // calcolati una volta per fotogramma
- if(s.fatti===due)return s.anelli;
- s.fatti=due;s.anelli=[];
+ if(s.quadro===due)return s.anelli;
+ s.quadro=due;s.anelli=[];
  for(let i=0;i<ANELLI_S;i++){const p=puntoS(s,POSTI_S[i]);if(p){p.i=i;p.k=s.k*grossoS(i)*(1+.1*p.z);s.anelli.push(p)}}
  return s.anelli
 }
@@ -114,7 +114,7 @@ function karuInGroppa(ctx,s,posa='scocca',parte,colpo=0){
   for(const [l,q] of[[5,'#26120f'],[2.6,'#d9a441']]){ctx.strokeStyle=q;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx,my,x1,y1);ctx.stroke()}
   ctx.fillStyle='#ffe08a';ctx.fillRect(int(x1)-3,int(y1)-3,7,7)
  }
- c.arco=M(-40,-52);return c.arco
+ const giraK=(x,y)=>{const C=Math.cos(pende),S=Math.sin(pende);return M(4+C*x-S*y,2+su+S*x+C*y)};c.arco=giraK(-44,-44);c.volto=giraK(-7,-70);return c.arco
 }
 function crepeMaschera(ctx,x,y,n){ // la maschera si crepa a ogni fulmine
  const linee=[[[2,-16],[-2,-8],[3,-3],[-1,4]],[[-1,4],[4,8],[1,17]],[[3,-3],[9,-6],[13,-3]],[[-2,-8],[-9,-10]],[[4,8],[10,9]]];
