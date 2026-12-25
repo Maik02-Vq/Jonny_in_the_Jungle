@@ -5,9 +5,10 @@
 // ---- Vento -----------------------------------------------------------------
 // Le piante ritagliate (vento.js) si piegano dalla base, le liane dondolano
 // dall'alto. Tutto il resto dello sfondo resta fermo.
+let ventata=0; // da 0 a 1: il guerriero alato (scena 17) solleva una bufera verso destra
 function raffica(x){ // da -1 a 1; arriva prima a sinistra e poi a destra
  const t=due/1000-x*.0022;
- return 1.35*(.62*Math.sin(t*1.15)+.23*Math.sin(t*2.3+x)+.15*Math.sin(t*.43))
+ return ventata*(1.7+.5*Math.sin(t*11+x*.05))+1.35*(.62*Math.sin(t*1.15)+.23*Math.sin(t*2.3+x)+.15*Math.sin(t*.43))
 }
 // Sfondo e zone dietro le piante uniti una volta sola, non a ogni fotogramma.
 const sfondi={};
@@ -36,6 +37,8 @@ function disegnaVento(g,id){
    ctx.transform(1,0,-k,1,k*p.base,0)
   }else if(p.t==='chioma'){
    ctx.translate(p.px+p.a*v,p.py);ctx.rotate((p.a*.45*v+.5*raffica(p.px+300))*Math.PI/180);ctx.translate(-p.px,-p.py)
+  }else if(p.t==='fune'){ // appesa ai due capi: si alza e si abbassa nel mezzo
+   ctx.translate(0,p.py);ctx.transform(1,0,-.02*p.a*v,1+.07*p.a*v+.03*Math.sin(due/210+p.px),0,0);ctx.translate(0,-p.py)
   }else if(p.t==='farfalla'){ // vola in tondo e batte le ali
    const t=due/1000,f=p.px;ctx.translate(p.px+46*Math.sin(t*.55+f)+16*Math.sin(t*1.7+f),p.py+26*Math.sin(t*.8+f)+5*Math.sin(t*5));ctx.rotate(.25*Math.sin(t*.9+f));ctx.scale(.25+.75*abs(Math.cos(t*8+f)),1);ctx.translate(-p.px,-p.py)
   }else{
@@ -110,10 +113,20 @@ const paesaggi={
   for(let i=0;i<20;i++){const u=(due/1000*(.07+.07*caso(i))+caso(i+5))%1;ctx.globalAlpha=.9*(1-u);ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(int(caso(i+8)*800+24*Math.sin(u*10+i)),int(600-u*560),3,3)}
   ctx.globalAlpha=1;
   if(!game.ponte)pavimentoInferi(ctx)
+ },
+ 17(ctx){ // ponte fra gli alberi: nebbia che sale dalla valle, uccelli, raggi, foglie; con la bufera tutto corre
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<6;i++){const u=(due/1000*(.012+.01*caso(i))*(1+3*ventata)+caso(i+3))%1;alone(ctx,330+u*330,250+caso(i+7)*120,56+34*caso(i+5),'190,230,215',.2*Math.sin(u*Math.PI))}
+  const luce=ctx.createLinearGradient(0,0,0,380);luce.addColorStop(0,'#fff6c4');luce.addColorStop(1,'rgba(255,246,196,0)');ctx.fillStyle=luce;
+  for(let i=0;i<4;i++){ctx.globalAlpha=.08+.05*onda(due,.5+.2*caso(i),i*1.9);const x=430+i*42;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+22,0);ctx.lineTo(x-60,380);ctx.lineTo(x-140,380);ctx.fill()}
+  ctx.restore();
+  for(let i=0;i<4;i++){const x=(due/28+i*37+caso(i)*20)%1500-100,y=96+i*11-12*Math.sin(due/1100+i),a=onda(due,7.5,i*2)*4;ctx.fillStyle='#35604f';ctx.fillRect(int(x),int(y),3,2);ctx.fillRect(int(x-4),int(y-a),4,2);ctx.fillRect(int(x+3),int(y-a),4,2)}
+  foglieCadenti(ctx,ventata>.3?3:7,600)
  }
 };
 function disegnaPaesaggio(g){
  const id=g.current_background;
+ if(id!==17)ventata=0;
  if(!paesaggi[id])return;
  if(id===5)ondaTerra(g);
  if(ACQUE[id])disegnaAcqua(g);

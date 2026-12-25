@@ -261,4 +261,16 @@ rimpiazza('      g.screen.blit(g.background_images[16],[0,0]); // 2827','      i
 # Dopo le parole del guerriero alato: la scenetta sul ponte (scenette_finali.js).
 rimpiazza('        g.scena10_image = load_image(','        g.story = ["Jonny stands firm','')
 rimpiazza('        g.y_position = g.WINDOW_HEIGHT; // 3014','        g.scena_mostrata = true; // 3046','        yield* scenetta(g,10,g.story);\n')
+# Dopo il fiume: la scenetta della scalata al posto dell'immagine ferma.
+rimpiazza('        g.scena9_image = load_image(','        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963','        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);\n')
+# Scena 17: il guerriero alato (guerriero.js). Sconfitto, lascia il deltaplano sul ponte.
+rimpiazza('        g.screen.blit(g.mostro_volante_fermo_image','      } // 2980','')
+cambia('      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981','      if (g.current_background===17) aggiornaAlato(g);\n      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981')
+cambia('g.draw_speech_bubble("You dare challenge me in my domain?",g.mostro_volante_x,(g.mostro_volante_y-25),g.font,450,45); // 2988','g.draw_speech_bubble("You dare challenge me in my domain?",340,168,g.font,450,45); // 2988')
+cambia('g.jonny_x = 400; // 3049','g.jonny_x = 300; // 3049')
+rimpiazza('      if (((!g.mostro_volante_attivo) && g.scena_mostrata)) {','      if ((g.mostro_volante_vita<=0)) {\n        g.mostro_volante_alive','      if ((g.life<=0)) (yield* g.game_over()); // 3098\n')
+cambia('      if ((g.mostro_volante_vita<=0)) {\n        g.mostro_volante_alive','      if (g.guerriero.vittoria && !g.guerriero.vinto) {\n        g.mostro_volante_attivo = false;\n        g.mostro_volante_alive')
+rimpiazza('        g.text_color = [0,255,0]; // 3109','        (yield 3000); // 3124','        titolone(g,"MISSION COMPLETED");\n')
+cambia('        g.scena12_image = load_image(','        g.guerriero.vinto = true;\n        [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];\n      }\n      if (g.guerriero.preso) {\n        g.scena12_image = load_image(')
+source=source.replace('int((g.WINDOW_WIDTH*0.65))','int((g.WINDOW_WIDTH*(ventata>.2?.9:.65)))') # la bufera puo' spingerlo oltre l'orlo
 (out/'game.js').write_text(source,encoding='utf8')

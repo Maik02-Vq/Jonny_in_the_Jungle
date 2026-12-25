@@ -385,6 +385,9 @@ def scena5():
 def scena10():
     return intera('guerriero_ponte.png', colore=1.15, contrasto=1.14, figure=[(180, 215, 300, 370), (225, 255, 275, 300), (410, 100, 680, 440)])
 
+def scalata():
+    return intera('scalata.png', colore=1.18, contrasto=1.16, figure=[(240, 130, 410, 560), (315, 175, 395, 245)])
+
 def scena11():
     img = originale('Scena11.png')
     P = dove(365, 105, 5, 620)
@@ -502,8 +505,8 @@ def scena14():
     return img
 
 TUTTE = dict(scena1=scena1, scena2=scena2, scena3=scena3, scena5=scena5, scena7=scena7, scena9=scena9, scena10=scena10, scena11=scena11, scena12=scena12, scena13=scena13, scena14=scena14,
-             vignetta_jonny_fuoco=canoa, copertina=copertina)
+             vignetta_jonny_fuoco=canoa, scalata=scalata, copertina=copertina)
 
 if __name__ == '__main__':
     for nome, fai in TUTTE.items():
-        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5, lossless=nome in ('scena10', 'vignetta_jonny_fuoco'))   # i quadretti restano netti
+        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5, lossless=nome in ('scena10', 'vignetta_jonny_fuoco', 'scalata'))   # i quadretti restano netti

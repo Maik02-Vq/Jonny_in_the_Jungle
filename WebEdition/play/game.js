@@ -642,7 +642,7 @@ function* adventure(g,skipIntro){
           } // 1440
           if (g.keys[pygame.K_RIGHT]) {
             if ((g.current_background===17)) {
-              g.max_bridge_x = int((g.WINDOW_WIDTH*0.65)); // 1448
+              g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1448
               if ((g.jonny_x<g.max_bridge_x)) {
                 g.jonny_x = min(g.max_bridge_x,(g.jonny_x+g.velocity)); // 1450
               } else {
@@ -711,7 +711,7 @@ function* adventure(g,skipIntro){
         g.jonny_x = 370; // 1503
       } else {
         if ((g.current_background===17)) {
-          g.max_bridge_x = int((g.WINDOW_WIDTH*0.65)); // 1507
+          g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1507
           if ((g.jonny_x>g.max_bridge_x)) {
             g.jonny_x = g.max_bridge_x; // 1509
           } // 1508
@@ -1253,43 +1253,7 @@ function* adventure(g,skipIntro){
         g.jonny_y = 330; // 2912
         g.is_on_canoa = false; // 2914
         g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2915
-        g.scena9_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena9.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2917
-        g.font = pygame.font.Font(null,36); // 2919
-        g.text_color = [255,223,0]; // 2920
-        g.border_color = [0,0,0]; // 2921
-        g.story = ["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]; // 2922
-        g.y_position = g.WINDOW_HEIGHT; // 2929
-        g.speed = 1; // 2930
-        g.skip = false; // 2931
-        g.text_start_time = pygame.time.get_ticks(); // 2933
-        g.scene_duration = 8000; // 2934
-        while (((pygame.time.get_ticks()-g.text_start_time)<g.scene_duration)) {
-          for (g.event of pygame.event.get()) {
-            if ((g.event.type===pygame.QUIT)) {
-              g.quit_game(); // 2939
-            } // 2938
-            if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-              g.skip = true; // 2941
-              break; // 2942
-            } // 2940
-          } // 2937
-          if (g.skip) {
-            break; // 2944
-          } // 2943
-          g.screen.blit(g.scena9_image,[0,0]); // 2946
-          for ([g.idx,g.line] of enumerate(g.story)) {
-            g.text_surface = g.font.render(g.line,true,g.border_color); // 2949
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.y_position+(g.idx*40))-2)]); // 2950
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.y_position+(g.idx*40))-2)]); // 2951
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.y_position+(g.idx*40))+2)]); // 2952
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.y_position+(g.idx*40))+2)]); // 2953
-            g.text_surface = g.font.render(g.line,true,g.text_color); // 2954
-            g.screen.blit(g.text_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2)),(g.y_position+(g.idx*40))]); // 2955
-          } // 2948
-          g.y_position -= g.speed; // 2957
-          pygame.display.update(); // 2959
-          (yield 1000/60); // 2960
-        } // 2936
+        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);
         g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963
         pygame.display.update(); // 2964
       } // 2909
@@ -1306,14 +1270,14 @@ function* adventure(g,skipIntro){
         g.mostro_volante_velocita = (-5); // 2976
         g.life = 100; // 2977
       } // 2968
+      if (g.current_background===17) aggiornaAlato(g);
       if ((!g.mostro_dialogo_finito)) {
         g.mostro_volante_x = 400; // 2981
         g.mostro_volante_y = 230; // 2982
-        g.screen.blit(g.mostro_volante_fermo_image,[g.mostro_volante_x,g.mostro_volante_y]); // 2983
       } // 2980
       if (((!g.mostro_dialogo_finito) && (abs((g.jonny_x-g.mostro_volante_x))<100))) {
         g.font = pygame.font.Font(null,32); // 2987
-        g.draw_speech_bubble("You dare challenge me in my domain?",g.mostro_volante_x,(g.mostro_volante_y-25),g.font,450,45); // 2988
+        g.draw_speech_bubble("You dare challenge me in my domain?",340,168,g.font,450,45); // 2988
         if ((g.dialogo_start_time===null)) {
           g.dialogo_start_time = pygame.time.get_ticks(); // 2991
         } // 2990
@@ -1330,73 +1294,18 @@ function* adventure(g,skipIntro){
         yield* scenetta(g,10,g.story);
         g.scena_mostrata = true; // 3046
         g.current_background = 17; // 3048
-        g.jonny_x = 400; // 3049
+        g.jonny_x = 300; // 3049
         g.jonny_y = 330; // 3050
         g.is_jumping = false; // 3051
         g.jump_count = 15; // 3052
         g.mostro_attacco_start_time = pygame.time.get_ticks(); // 3053
         g.mostro_volante_attivo = true; // 3054
       } // 3000
-      if (((!g.mostro_volante_attivo) && g.scena_mostrata)) {
-        g.mostro_volante_x = (g.WINDOW_WIDTH+100); // 3057
-        g.mostro_volante_vita = 100; // 3058
-      } // 3056
-      if (g.mostro_volante_attivo) {
-        if (((pygame.time.get_ticks()-g.mostro_attacco_start_time)>1500)) {
-          if ((g.mostro_volante_x===(g.WINDOW_WIDTH+100))) {
-            g.mostro_volante_attack_sound.stop(); // 3064
-            g.mostro_volante_attack_sound.play(); // 3065
-          } // 3063
-          g.mostro_volante_x += g.mostro_volante_velocita; // 3066
-          g.screen.blit(g.mostro_volante_attacca_image,[g.mostro_volante_x,(g.mostro_volante_y+40)]); // 3068
-          g.bar_width = 100; // 3070
-          g.bar_height = 10; // 3071
-          g.health_percentage = (g.mostro_volante_vita/100); // 3072
-          g.current_bar_width = int((g.bar_width*g.health_percentage)); // 3075
-          g.bar_x = (g.mostro_volante_x+50); // 3078
-          g.bar_y = (g.mostro_volante_y-20); // 3079
-          pygame.draw.rect(g.screen,[255,0,0],[g.bar_x,g.bar_y,g.bar_width,g.bar_height],0); // 3082
-          pygame.draw.rect(g.screen,[0,255,0],[g.bar_x,g.bar_y,g.current_bar_width,g.bar_height],0); // 3083
-          if ((g.mostro_volante_x<(-205))) {
-            g.mostro_volante_x = (g.WINDOW_WIDTH+100); // 3086
-          } // 3085
-        } // 3061
-        g.mostro_rect = pygame.Rect(g.mostro_volante_x,g.mostro_volante_y,205,200); // 3088
-        g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 3089
-        if (g.mostro_rect.colliderect(g.jonny_rect)) {
-          if ((g.jonny_y>=330)) {
-            g.life -= 15; // 3093
-            g.mostro_attacco_start_time = pygame.time.get_ticks(); // 3094
-            g.mostro_volante_x = (g.WINDOW_WIDTH+100); // 3095
-            g.mostro_volante_velocita = (-10); // 3096
-            if ((g.life<=0)) {
-              (yield* g.game_over()); // 3098
-            } // 3097
-          } // 3092
-        } // 3091
-        for (g.bullet of g.bullets.slice(0)) {
-          g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 3101
-          if (g.mostro_rect.colliderect(g.bullet_rect)) {
-            g.mostro_volante_vita -= DANNI.colpo.volante;
-            py_remove(g.bullets,g.bullet); // 3104
-          } // 3102
-        } // 3100
-      } // 3060
-      if ((g.mostro_volante_vita<=0)) {
+      if ((g.life<=0)) (yield* g.game_over()); // 3098
+      if (g.guerriero.vittoria && !g.guerriero.vinto) {
+        g.mostro_volante_attivo = false;
         g.mostro_volante_alive = false; // 3107
-        g.text_color = [0,255,0]; // 3109
-        g.border_color = [0,0,0]; // 3110
-        g.font = pygame.font.Font(null,80); // 3111
-        g.text_surface_border = g.font.render("MISSION COMPLETED",true,g.border_color); // 3113
-        g.text_rect = g.text_surface_border.get_rect("center",[Math.floor(g.WINDOW_WIDTH/2),Math.floor(g.WINDOW_HEIGHT/2)]); // 3114
-        for (g.offset_x of [(-3),3]) {
-          for (g.offset_y of [(-3),3]) {
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x+g.offset_x),(g.text_rect.y+g.offset_y)]); // 3118
-          } // 3117
-        } // 3116
-        g.text_surface = g.font.render("MISSION COMPLETED",true,g.text_color); // 3120
-        g.screen.blit(g.text_surface,g.text_rect); // 3121
-        pygame.display.update(); // 3123
+        titolone(g,"MISSION COMPLETED");
         (yield 3000); // 3124
         g.scena11_image = pygame.image.load(os.path.join(g.BACKGROUND_PATH,"Scena11.png")); // 3126
         g.scena11_image = pygame.transform.scale(g.scena11_image,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3127
@@ -1453,6 +1362,10 @@ function* adventure(g,skipIntro){
           } // 3181
           pygame.display.update(); // 3190
         } // 3178
+        g.guerriero.vinto = true;
+        [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];
+      }
+      if (g.guerriero.preso) {
         g.scena12_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena12.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3192
         g.screen.blit(g.scena12_image,[0,0]); // 3193
         pygame.display.update(); // 3194

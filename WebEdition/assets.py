@@ -87,14 +87,15 @@ def build():
             shutil.copyfile(file, assets/name)
             manifest[name]=name
     for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
-    for n in [0,1,2,4,5,6,8,12,13,14,15,16]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
+    for n in [0,1,2,4,5,6,8,12,13,14,15,16,17]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
     for n in [1,2,3,4,5]: # creati da scenette.py
         manifest[f'scenetta_{n}.png']=f'scenetta_{n}.webp';manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}_sfondo.webp'
     for n in [1,13,14,15,16]:manifest[f'acqua_{n}.png']=f'acqua_{n}.webp' # create da acqua.py
     manifest['portone.png']='portone.webp' # creata da portone.py
     manifest['duskar_pezzi.png']='duskar_pezzi.png' # questa e le due sotto: duskar.py
     manifest['pozzo.png']='pozzo.webp'
-    for n in [6,7,8,9,10]:manifest[f'scenetta_{n}.png'],manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}.webp',f'scenetta_{n}_sfondo.webp'
+    for n in [6,7,8,9,10,11]:manifest[f'scenetta_{n}.png'],manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}.webp',f'scenetta_{n}_sfondo.webp'
+    manifest['guerriero_pezzi.png']='guerriero_pezzi.png' # creata da guerriero.py
     manifest['ritorno_pezzi.png']='ritorno_pezzi.png' # questa e la prossima: ritorno.py
     manifest['jana_city.png']='jana_city_vuota.webp'
     manifest['canoa_pezzi.png'],manifest['canoa_alto.png']='canoa_pezzi.png','canoa_alto.webp' # create da canoa.py

@@ -1,4 +1,4 @@
-"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4, 5, 6, 8 e 12-16 le piante mosse dal vento.
+"""Ritaglia dagli sfondi delle scene 0, 1, 2, 4, 5, 6, 8 e 12-17 le piante mosse dal vento.
 
 Per ogni scena crea play/assets/vento_N.webp, che contiene le piante ritagliate e,
 in cima, i pezzi di sfondo ricostruiti dietro di loro, e scrive play/vento.js con
@@ -163,6 +163,22 @@ SCENE = {
             ([(420, 536), (440, 530), (462, 548), (476, 538), (508, 520), (510, 530), (486, 552), (520, 558), (526, 586), (505, 572), (488, 584), (468, 590), (455, 568), (432, 576), (418, 592), (424, 566)], (472, 592), 1.5)],
         palme=[],
         liane=[(r(254, 28, 284, 344), .45), (r(10, 60, 33, 326), .45), (r(574, 0, 592, 306), .5), (r(652, 40, 676, 130), 1), (r(500, 200, 576, 262), 1), (r(478, 200, 499, 258), 1.2)])),
+    17: ('fiume4.webp', dict(                        # piattaforma del guerriero alato
+        piante=[
+            ([(312, 164), (330, 136), (362, 126), (398, 134), (430, 164), (426, 178), (392, 176), (378, 190), (360, 188), (344, 172), (316, 172)], (374, 214), .9),
+            ([(396, 204), (404, 192), (420, 190), (436, 202), (432, 210), (418, 214), (400, 210)], (414, 224), 1.6),
+            ([(632, 158), (640, 128), (664, 118), (694, 124), (702, 150), (698, 170), (676, 172), (650, 170)], (676, 192), .9),
+            ([(60, 480), (74, 470), (90, 468), (96, 482), (108, 480), (128, 484), (126, 500), (104, 510), (84, 514), (64, 498)], (84, 520), 1.7),
+            ([(20, 566), (26, 536), (50, 516), (84, 518), (104, 536), (104, 554), (78, 560), (52, 572), (30, 586)], (92, 574), 1.5),
+            ([(66, 594), (62, 568), (84, 556), (116, 560), (138, 584), (140, 599), (70, 599)], (110, 599), 1.3),
+            ([(674, 512), (690, 498), (716, 500), (738, 512), (756, 536), (766, 566), (744, 556), (722, 532), (700, 520)], (764, 574), 1.4),
+            ([(740, 498), (748, 478), (776, 468), (799, 476), (799, 520), (780, 512), (756, 510)], (799, 520), 1.4),
+            ([(610, 566), (616, 532), (644, 522), (676, 528), (690, 540), (660, 546), (636, 552)], (688, 556), 1.7),
+            ([(650, 586), (658, 556), (686, 544), (716, 552), (734, 578), (730, 596), (704, 584), (676, 590)], (730, 599), 1.4)],
+        palme=[],
+        liane=[(r(582, 38, 605, 142), 1.6), (r(100, 62, 107, 278), .5), (r(303, 40, 309, 208), .8), (r(331, 52, 337, 142), 1), (r(626, 56, 633, 424), .35), (r(642, 50, 649, 312), .45), (r(224, 500, 230, 550), 1.6), (r(583, 502, 588, 560), 1.8), (r(550, 488, 558, 556), 1.4)],
+        fermi=[r(a, 334, b, 386) for a, b in ((60, 71), (108, 121), (151, 164), (250, 264), (295, 309), (364, 377), (471, 486), (563, 579))],
+        funi=[((x0, 340, x1, 368), y, a) for x0, x1, y, a in ((264, 296, 346, 1), (308, 366, 346, 1.4), (377, 474, 346, 2), (485, 566, 347, 1.7), (70, 109, 352, 1.2), (119, 152, 354, 1.2), (163, 236, 354, 1.6))])),
 }
 
 # Piante che GrabCut non separa: regola di colore, indicata dal primo punto del contorno.
@@ -258,6 +274,10 @@ if __name__ == '__main__':
                 pezzi.append((cv2.morphologyEx(verde, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), dict(t='liana', px=(min(xs)+max(xs))/2, py=min(p[1] for p in riquadro), a=amp)))
                 continue
             pezzi.append((liana(img, riquadro, scena not in (5, 6) or scena == 5 and 380 < riquadro[0][0] < 440), dict(t='liana', px=(riquadro[0][0]+riquadro[1][0])/2, py=riquadro[0][1], a=amp)))
+        for (x0, y0, x1, y1), py, amp in gruppi.get('funi', ()):      # corde fra due pali: cuoio e canapa, mai verdi
+            b, g, rosso = (img[..., k].astype(int) for k in range(3))
+            m = ((rosso > g+8) | (rosso+g+b < 110)).astype(np.uint8) & poligono(r(x0, y0, x1, y1))
+            pezzi.append((cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), dict(t='fune', px=(x0+x1)/2, py=py, a=amp)))
         for chioma, tronco, collo, base, amp in gruppi['palme']:
             c = pianta(img, chioma)
             t = pianta(img, tronco, True) & (1-c)
@@ -267,6 +287,8 @@ if __name__ == '__main__':
         for m, _ in pezzi:
             tutte |= m
         larga = cv2.dilate(tutte, np.ones((9, 9), np.uint8))
+        for palo in gruppi.get('fermi', ()):          # i pali che reggono le corde non si toccano
+            larga &= 1-poligono(palo)
         dietro = cv2.inpaint(img, larga, 4, cv2.INPAINT_TELEA)
         for contorno in gruppi.get('farfalle', ()):  # dietro ci sono tronchi dritti: si copia il pezzo appena sopra
             xs, ys = zip(*contorno)

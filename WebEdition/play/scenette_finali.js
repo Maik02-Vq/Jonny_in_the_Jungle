@@ -1,7 +1,7 @@
 'use strict';
-// ---- Scenette 7-10: Duskar sconfitto, Jana col padre, la canoa, il guerriero sul ponte
+// ---- Scenette 7-11: Duskar sconfitto, Jana col padre, la canoa, il guerriero sul ponte, la scalata
 // Stessi pezzi e stessa regia di scenette.js (ritagli in scenette.py).
-Object.assign(DURATA,{7:12800,8:15600,9:12600,10:14200});
+Object.assign(DURATA,{7:12800,8:15600,9:12600,10:14200,11:14600});
 
 // Pezzo a strisce ancorato in alto: piu' scende, piu' ondeggia (capelli, frange).
 function pezzoAlVento(ctx,n,nome,t,forza,fase=0){
@@ -198,4 +198,56 @@ SCENETTA[10]=(ctx,t,st)=>{
  foglieCadenti(ctx,10,560);
  if(volta2(st,'ponte',t>700))suono('corda',.35);
  if(volta2(st,'lancia',t>9900)){suono('fendente',.3);suono('guerriero_grido',.35)}
+};
+// La scalata: dal fiume lasciato alle spalle alla frusta tesa, poi lassu' chi lo aspetta.
+SCENETTA[11]=(ctx,t,st)=>{
+ const su=fascia01(t,2600,4600),alto=fascia01(t,6500,8300),largo=fascia01(t,10300,12600);
+ const X=tra(tra(tra(620,330,su),590,alto),400,largo),Y=tra(tra(tra(430,250,su),160,alto),300,largo),Z=tra(tra(tra(2.1,1.55,su),1.9,alto),1,largo);
+ inquadra(ctx,X,Y,Z);sfondoScena(ctx,11);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ alone(ctx,610,130,190+12*onda(t,.8),'255,240,170',.2+.06*onda(t,1.2)); // il sole dietro al ponte
+ for(let i=0;i<64;i++){ // luccichii sul fiume, che scendono con la corrente
+  const v=onda(t,1.6+2*caso(i),i*2.3);if(v<=0)continue;
+  const u=(caso(i+9)+t/26000)%1,y=404+u*180,x=628-46*u+(caso(i)-.5)*(34+120*u);
+  if(y>474&&y<530&&x>586)continue;
+  ctx.globalAlpha=.75*v;ctx.fillStyle=i%3?'#e6fff6':'#fff6cf';ctx.fillRect(int(x/2)*2,int(y/2)*2,2*int(2+5*caso(i+4)*(.4+u)),2)
+ }
+ const raggio=ctx.createLinearGradient(0,20,0,420);raggio.addColorStop(0,'#fff3b0');raggio.addColorStop(1,'rgba(255,243,176,0)');ctx.fillStyle=raggio;
+ for(let i=0;i<4;i++){ // raggi fra i rami
+  ctx.globalAlpha=.07+.05*onda(t,.6+.2*caso(i),i*1.9);const x=540+i*52;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+20,0);ctx.lineTo(x-70,420);ctx.lineTo(x-130,420);ctx.fill()
+ }
+ ctx.restore();
+ for(let i=0;i<3;i++){ // uccelli lontani sopra la valle
+  const x=460+(t/32+i*46)%380,y=236-i*13-10*Math.sin(t/900+i),a=onda(t,7,i*2)*4;ctx.fillStyle='#2f5a48';ctx.fillRect(int(x),int(y),3,2);ctx.fillRect(int(x-4),int(y-a),4,2);ctx.fillRect(int(x+3),int(y-a),4,2)
+ }
+ pezzoScena(ctx,11,'canoa',1.6*onda(t,1.1),1.2*onda(t,.7),1.5*onda(t,1.5));
+ pezzoScena(ctx,11,'liana2',2.2*onda(t,1));
+ const sfida=fascia01(t,8500,9100);
+ pezzoScena(ctx,11,'guerriero',0,0,0,1+.02*onda(t,1.6,1),1+.022*onda(t,1.6));
+ if(sfida>0){const f=sfida*(.75+.25*onda(t,3));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,607,119,7,'255,140,40',.7*f);alone(ctx,613,119,7,'255,140,40',.7*f);ctx.restore();ctx.globalAlpha=f;ctx.fillStyle='#fff0b0';ctx.fillRect(606,118,2,2);ctx.fillRect(612,118,2,2);ctx.globalAlpha=1}
+ pezzoScena(ctx,11,'scala',1.1*onda(t,.85)+.3*onda(t,2.1));
+ // Tira: il braccio e la frusta vanno insieme, il cuoio freme sotto il peso.
+ const tira=Math.max(0,onda(t,1.7)),sforzo=tira*tira,freme=t>5000&&t<5700?.35*onda(t,38):0;
+ pezzoScena(ctx,11,'frusta',.45*sforzo+freme,0,0,1,1);
+ pezzoScena(ctx,11,'nodo',9*onda(t,2.4)+5*onda(t,5.3,1),0,-sforzo);
+ pezzoScena(ctx,11,'braccio',-.9*sforzo-freme*.6,0,-.6*sforzo);
+ const [,,,,,,TX,TY]=SCENETTE[11].testa;
+ ctx.save();ctx.translate(TX,TY-1.2*sforzo);ctx.rotate((1.1*onda(t,.8)+1.6*sforzo+2.6*fascia01(t,5400,6300))*RAD);ctx.translate(-TX,-TY);
+ pezzoScena(ctx,11,'testa');
+ if(t%3400<130){ctx.fillStyle='#f2b077';ctx.fillRect(330,212,10,10);ctx.fillRect(346,212,14,10);ctx.fillStyle='#3a1a16';ctx.fillRect(330,218,10,2);ctx.fillRect(346,218,14,2)}
+ ctx.restore();
+ for(let i=0;i<9;i++){ // sassolini e polvere che si staccano sotto gli scarponi
+  const giro=t/1500+caso(i),u=giro%1,n=Math.floor(giro)*9+i,piede=i%3?[300,446]:[424,524],x=piede[0]-20+caso(n)*28+(caso(n+3)-.3)*26*u,y=piede[1]+260*u*u;
+  ctx.globalAlpha=1-u*.7;ctx.fillStyle=i%2?'#b99a6a':'#6e5a3e';const l=caso(n+5)>.6?4:2;ctx.fillRect(int(x/2)*2,int(y/2)*2,l,l)
+ }
+ ctx.globalAlpha=1;
+ pezzoScena(ctx,11,'palma',2.2*onda(t,1.05));
+ pezzoScena(ctx,11,'foglia1',2.2*onda(t,1.1,1));pezzoScena(ctx,11,'foglia2',2*onda(t,1,2));
+ pezzoScena(ctx,11,'felce1',2.4*onda(t,1.2));pezzoScena(ctx,11,'felce2',2.2*onda(t,1.1,1));
+ foglieCadenti(ctx,8,560);
+ if(volta2(st,'acqua',t>300))suono('acqua_tuffo',.25);
+ if(volta2(st,'frusta',t>3300))game.jonny_whip_sound?.play?.();
+ if(volta2(st,'corda',t>5000))suono('corda',.45);
+ if(volta2(st,'sassi',t>6000))suono('ramo',.2);
+ if(volta2(st,'guerriero',t>8500))suono('guerriero_grido',.3)
 };

@@ -5,7 +5,7 @@
 const CADENZA=220; // ms minimi tra due colpi
 const DANNI={
  colpo:{guerriero:10,golem:6,duskar:2,volante:6,karu:6,condor:6},
- frusta:{guerriero:25,golem:15,duskar:7,volante:15} // Karu si affronta sull'aliante, senza frusta
+ frusta:{guerriero:25,golem:15,duskar:7,volante:12} // Karu si affronta sull'aliante, senza frusta
 };
 function schegge(g,x,y,quante,tinte,forza=3){
  g.schegge??=[];
