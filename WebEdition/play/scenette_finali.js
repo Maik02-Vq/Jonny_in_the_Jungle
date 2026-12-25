@@ -1,7 +1,7 @@
 'use strict';
-// ---- Scenette 7, 8 e 9: Duskar sconfitto, Jana col padre, la canoa -----------------
+// ---- Scenette 7-10: Duskar sconfitto, Jana col padre, la canoa, Karu sul ponte -----
 // Stessi pezzi e stessa regia di scenette.js (ritagli in scenette.py).
-Object.assign(DURATA,{7:12800,8:15600,9:12600});
+Object.assign(DURATA,{7:12800,8:15600,9:12600,10:14200});
 
 // Pezzo a strisce ancorato in alto: piu' scende, piu' ondeggia (capelli, frange).
 function pezzoAlVento(ctx,n,nome,t,forza,fase=0){
@@ -126,11 +126,25 @@ function sorriso(ctx,x,y,k){ // gli angoli della bocca salgono
  ctx.strokeStyle='rgba(70,24,18,'+.85*k+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x-17,y-5*k);ctx.quadraticCurveTo(x,y+5,x+19,y-6*k);ctx.stroke()
 }
 
-// La canoa: Jonny, intero, mostra la canoa; la camera si allarga piano mentre la canoa dondola.
+// Jonny in piedi, scenette 9 e 10: respira, gira la testa, foulard al vento, batte le ciglia.
+function jonnyInPiedi(ctx,n,t,testa,mano=0){
+ const r=onda(t,1.8),su=1.1*r+1.1,[,,,,,,X,Y]=SCENETTE[n].testa_jonny;
+ pezzoScena(ctx,n,'nodo',7*onda(t,2.3)+4*onda(t,5.1,1),0,-su,1+.06*onda(t,3.1),1);
+ if(n===9)pezzoScena(ctx,9,'mano',mano,0,-su*.8);
+ pezzoScena(ctx,n,'jonny',0,0,0,1,1+.0042*(r+1));
+ ctx.save();ctx.translate(X,Y-su);ctx.rotate(testa*RAD);ctx.translate(-X,-Y);
+ pezzoScena(ctx,n,'testa_jonny');
+ if(t%3300<130){
+  const [a,b,y,l1,l2]=n===9?[398,416,212,10,8]:[240,260,264,12,8];
+  ctx.fillStyle=n===9?'#fbd598':'#fdd285';ctx.fillRect(a,y,l1,10);ctx.fillRect(b,y,l2,10);
+  ctx.fillStyle='#3a1a16';ctx.fillRect(a,y+6,l1,2);ctx.fillRect(b,y+6,l2,2)
+ }
+ ctx.restore()
+}
+// La canoa: Jonny la mostra con la mano; la camera si allarga piano mentre la canoa dondola.
 SCENETTA[9]=(ctx,t,st)=>{
  const guarda=fascia01(t,3300,4700),largo=fascia01(t,7600,11500); // prima Jonny, poi la canoa rotta, poi tutto il fiume
  inquadra(ctx,tra(tra(400,500,guarda),400,largo),tra(tra(245,372,guarda),300,largo),tra(tra(1.5,1.3,guarda),1,largo));sfondoScena(ctx,9);
- if(t%3300<130){ctx.fillStyle='#fdd99a';ctx.fillRect(398,212,11,10);ctx.fillRect(417,214,8,10);ctx.fillStyle='#3a1a16';ctx.fillRect(398,219,10,2);ctx.fillRect(418,221,6,2)} // batte le ciglia
  ctx.save();ctx.globalCompositeOperation='lighter';
  alone(ctx,620,150,230+10*onda(t,.9),'255,226,140',.24+.05*onda(t,1.4)); // luce tra gli alberi
  for(let i=0;i<120;i++){ // luccichii: fitti nella scia del sole, radi ai lati; mai addosso a Jonny
@@ -140,6 +154,8 @@ SCENETTA[9]=(ctx,t,st)=>{
   ctx.globalAlpha=(sole?.85:.45)*v;ctx.fillStyle=sole?'#fff6cf':'#dff6ff';ctx.fillRect(int(x),int(y),4+14*caso(i+4)*(y/400),2)
  }
  ctx.restore();
+ const indica=fascia01(t,3000,3800),stupore=t>4300&&t<5600?Math.sin((t-4300)/1300*Math.PI):0; // guarda la canoa, la indica, poi china il capo
+ jonnyInPiedi(ctx,9,t,onda(t,.9)*1.2+5*indica+3*stupore,2.5*onda(t,1.6)+(t<3000?5*onda(t,4.2)*fascia01(t,700,1100)*(1-fascia01(t,2300,2900)):0)+13*indica);
  pezzoScena(ctx,9,'palma',onda(t,1.1)*2.6);pezzoScena(ctx,9,'fronda',onda(t,1,1)*2.2);
  pezzoScena(ctx,9,'canoa',1.1*onda(t,1.2,.8),1.4*onda(t,.8),2.2*onda(t,1.5));
  ctx.strokeStyle='rgba(225,250,255,.55)';ctx.lineWidth=2;for(let i=0;i<3;i++){const u=(t/2600+i/3)%1;ctx.globalAlpha=.6*(1-u)*min(1,u*6);ctx.beginPath();ctx.ellipse(680,560,96+46*u,16+12*u,.3,.1,Math.PI*.62);ctx.stroke()}ctx.globalAlpha=1;
@@ -150,4 +166,36 @@ SCENETTA[9]=(ctx,t,st)=>{
  foglieCadenti(ctx,4,560);
  if(volta2(st,'acqua',t>900))suono('acqua_tuffo',.35);
  if(volta2(st,'trovata',t>4200))suono('reliquia_appare',.35)
+};
+
+// Karu sul ponte: Jonny lo guarda in faccia, il manto di foglie si gonfia, la lancia si alza e gli occhi si accendono.
+SCENETTA[10]=(ctx,t,st)=>{
+ const lui=fascia01(t,3000,4400),largo=fascia01(t,7200,9800),sfida=fascia01(t,9900,10500); // Jonny, poi Karu, poi tutti e due
+ inquadra(ctx,tra(tra(255,520,lui),400,largo),tra(tra(330,235,lui),300,largo),tra(tra(1.9,1.7,lui),1,largo));
+ sfondoScena(ctx,10);
+ pezzoScena(ctx,10,'chioma',onda(t,.9)*1.5,0,0,1+.01*onda(t,1.7),1);pezzoScena(ctx,10,'ramo',onda(t,1.1,2)*2.2);
+ pezzoScena(ctx,10,'felce1',onda(t,1.2)*1.8);pezzoScena(ctx,10,'felce2',onda(t,1.1,1)*1.8);
+ ctx.save();ctx.globalCompositeOperation='lighter'; // raggi di sole tra i rami
+ const raggio=ctx.createLinearGradient(0,20,0,430);raggio.addColorStop(0,'rgba(255,243,176,1)');raggio.addColorStop(1,'rgba(255,243,176,0)');ctx.fillStyle=raggio;
+ for(let i=0;i<5;i++){ctx.globalAlpha=.1+.07*onda(t,.7+.2*caso(i),i*1.9);const x=150+i*42,l=16+caso(i)*20;ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x+l,20);ctx.lineTo(x+l*2.4+210,430);ctx.lineTo(x+190,430);ctx.fill()}
+ ctx.restore();
+ jonnyInPiedi(ctx,10,t,onda(t,.8)*.9-3.5*fascia01(t,1500,2300)); // alza lo sguardo verso Karu
+ const r=onda(t,1.35),su=1.6*r+1.6,vento=5+3*onda(t,.6);
+ pezzoScena(ctx,10,'gambe');
+ ombraCollo(ctx,'#0d1c0d',[[528,132],[545,142],[556,152],[560,196],[528,192]],0);
+ pezzoScena(ctx,10,'penne',onda(t,1.5)*2.4+onda(t,3.7)*.8,0,-su,1+.012*onda(t,2.2),1+.02*r);
+ ctx.save();ctx.translate(0,-su);pezzoAlVento(ctx,10,'manto',t,vento);
+ pezzoScena(ctx,10,'lancia',onda(t,1.1)*.9+8*sfida+(sfida===1?.5*onda(t,9):0),1.2*onda(t,.9));
+ const [,,,,,,X,Y]=SCENETTE[10].testa;
+ ctx.translate(X,Y);ctx.rotate((onda(t,.75,1)*1.1-2.5*fascia01(t,4300,5200)+1.5*sfida)*RAD);ctx.translate(-X,-Y);
+ pezzoScena(ctx,10,'testa');
+ const occhi=fascia01(t,5000,5700)*(.78+.22*onda(t,3.2));
+ if(occhi>0){
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,467,150,8,'255,150,30',.5*occhi);alone(ctx,489,149,11,'255,150,30',.6*occhi);ctx.restore();
+  ctx.globalAlpha=occhi;ctx.fillStyle='#ffb52e';ctx.fillRect(466,148,2,4);ctx.fillRect(486,148,6,4);ctx.fillStyle='#fff3b0';ctx.fillRect(488,148,2,2);ctx.globalAlpha=1
+ }
+ ctx.restore();
+ foglieCadenti(ctx,10,560);
+ if(volta2(st,'ponte',t>700))suono('corda',.35);
+ if(volta2(st,'lancia',t>9900)){suono('fendente',.3);suono('guerriero_grido',.35)}
 };

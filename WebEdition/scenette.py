@@ -1,5 +1,5 @@
 """Prepara le scenette animate (paracadute, capanna, Golem sconfitto, Jana, porta del tempio,
-vittoria su Duskar, Jana col padre, canoa).
+vittoria su Duskar, Jana col padre, canoa, Karu sul ponte).
 
 Le illustrazioni con Jonny passano prima da jonny_uguale.py, che lo veste come nel gioco.
 Da ogni illustrazione ritaglia personaggi, piante e aereo, ricostruisce lo sfondo
@@ -77,14 +77,61 @@ SCENE = {
         chioma=([(250, 180), (230, 230), (180, 288), (110, 308), (96, 330), (98, 400), (120, 420), (155, 456), (170, 458), (236, 430), (210, 390), (194, 340), (240, 288), (262, 250), (262, 200)], (246, 240), 'taglia'),
         jana=([(185, 308), (240, 285), (262, 264), (300, 276), (340, 262), (356, 296), (380, 318), (395, 355), (422, 390), (426, 415), (380, 426), (352, 428), (362, 470), (380, 498), (406, 535), (408, 599), (143, 599), (146, 550), (138, 522), (175, 490), (186, 460), (230, 430), (212, 410), (198, 370), (184, 330)], (290, 599), 'taglia'),
         viso=([(226, 236), (240, 196), (262, 174), (300, 165), (336, 178), (354, 215), (360, 300), (346, 300), (330, 258), (318, 274), (290, 276), (262, 262), (252, 290), (238, 292)], (296, 272), 'taglia'))),
-    9: ('vignetta_jonny_fuoco.webp', dict(        # Jonny resta intero nello sfondo
+    9: ('vignetta_jonny_fuoco.webp', dict(
         palma=([(686, 222), (690, 210), (720, 200), (700, 184), (704, 178), (742, 186), (752, 194), (760, 168), (776, 156), (799, 156), (799, 218), (770, 214), (752, 206), (735, 212), (706, 222)], (776, 206), 'taglia'),
         fronda=([(400, 42), (410, 10), (420, 0), (546, 0), (546, 34), (520, 26), (500, 10), (496, 30), (484, 58), (470, 70), (456, 52), (454, 14), (430, 40)], (474, 0), 'taglia'),
-        canoa=([(560, 351), (563, 349), (574, 349), (582, 358), (589, 368), (603, 379), (620, 387), (650, 401), (673, 410), (700, 424), (719, 435), (736, 446), (753, 459), (769, 473), (783, 489), (788, 498), (788, 511), (785, 526), (783, 546), (776, 561), (767, 572), (765, 599), (682, 599), (661, 589), (640, 579), (620, 567), (600, 556), (584, 549), (532, 512), (530, 492), (526, 480), (523, 464), (522, 440), (526, 422), (535, 399), (547, 377), (555, 362)], (655, 485), 'netto'),
+        canoa=([(560, 351), (563, 349), (574, 349), (582, 358), (589, 368), (603, 379), (620, 387), (650, 401), (673, 410), (700, 424), (719, 435), (736, 446), (753, 459), (769, 473), (783, 489), (788, 498), (788, 511), (785, 526), (783, 546), (776, 561), (767, 572), (765, 599), (682, 599), (661, 589), (640, 579), (620, 567), (600, 556), (584, 549), (532, 512), (530, 492), (526, 480), (523, 464), (522, 440), (526, 422), (535, 399), (547, 377), (555, 362)], (655, 485), 'contorno 135 0'),
         palo=([(536, 484), (540, 478), (546, 476), (573, 476), (580, 481), (584, 482), (584, 506), (588, 505), (589, 511), (584, 517), (584, 526), (586, 526), (586, 533), (584, 537), (584, 578), (535, 578), (535, 544), (530, 540), (530, 532), (535, 530), (535, 515), (529, 507), (529, 503), (536, 506)], (560, 578), 'netto'),
         foglia1=([(0, 545), (40, 536), (64, 550), (110, 544), (150, 558), (196, 592), (170, 597), (130, 582), (100, 580), (94, 599), (0, 599)], (66, 582), 'taglia'),
-        foglia2=([(716, 599), (720, 556), (744, 566), (758, 586), (776, 566), (799, 558), (799, 599)], (799, 599), 'taglia'))),
+        foglia2=([(716, 599), (720, 556), (744, 566), (758, 586), (776, 566), (799, 558), (799, 599)], (799, 599), 'taglia'),
+        nodo=([(362, 224), (372, 224), (384, 230), (392, 238), (392, 252), (380, 252), (376, 246), (362, 246), (358, 238)], (384, 242), 'contorno 135 0'),
+        mano=([(440, 292), (452, 276), (464, 268), (466, 256), (470, 246), (484, 246), (488, 256), (496, 248), (506, 250), (504, 266), (492, 280), (480, 292), (468, 300), (460, 306), (446, 304)], (453, 299), 'contorno 135 0'),
+        jonny=([(376, 236), (392, 232), (424, 238), (434, 250), (448, 268), (458, 278), (452, 286), (450, 298), (464, 302), (462, 308), (440, 314), (438, 336), (442, 370), (440, 420), (440, 440), (436, 454), (462, 474), (460, 490), (430, 494), (424, 488), (400, 484), (402, 440), (400, 380), (396, 372), (390, 392), (376, 440), (366, 480), (370, 502), (334, 502), (338, 478), (338, 430), (352, 390), (350, 360), (350, 334), (330, 334), (312, 326), (310, 318), (332, 314), (330, 306), (324, 300), (324, 280), (344, 256), (358, 246)], (396, 500), 'contorno 135 0'),
+        testa_jonny=([(352, 196), (366, 186), (380, 186), (380, 176), (400, 166), (424, 168), (432, 180), (434, 194), (458, 196), (458, 206), (434, 222), (430, 236), (420, 244), (398, 246), (386, 232), (378, 224), (374, 218), (352, 208)], (402, 243), 'contorno 135 0'))),
+    10: ('scena10.webp', dict(                       # Karu sul ponte
+        chioma=([(118, 74), (150, 60), (212, 62), (232, 100), (266, 122), (266, 178), (240, 180), (216, 208), (190, 204), (160, 180), (140, 140), (116, 120)], (112, 92), 'taglia'),
+        ramo=([(612, 92), (632, 74), (690, 70), (690, 100), (672, 104), (640, 110), (620, 108)], (692, 82), 'taglia'),
+        felce1=([(112, 500), (112, 452), (124, 434), (150, 436), (178, 448), (176, 470), (184, 492), (170, 499)], (132, 499), 'taglia'),
+        felce2=([(606, 474), (632, 456), (654, 436), (690, 436), (690, 496), (640, 497), (612, 492)], (668, 499), 'taglia'),
+        gambe=([(462, 392), (500, 400), (510, 430), (508, 478), (500, 494), (504, 520), (434, 526), (432, 512), (464, 492), (462, 440), (456, 400), (540, 392), (590, 392), (592, 440), (600, 490), (592, 500), (600, 530), (556, 536), (554, 520), (560, 500), (550, 450), (546, 426), (530, 400)], (520, 530), 'contorno 95 90'),
+        penne=([(544, 140), (560, 128), (600, 116), (652, 130), (654, 140), (672, 172), (672, 182), (636, 192), (600, 200), (560, 196), (548, 170)], (556, 176), 'contorno 80 118'),
+        manto=([(440, 196), (462, 184), (520, 170), (556, 150), (600, 180), (640, 190), (674, 230), (672, 236), (644, 238), (666, 290), (662, 300), (628, 288), (628, 302), (616, 306), (648, 314), (640, 324), (606, 316), (604, 336), (624, 344), (642, 364), (640, 374), (618, 370), (652, 386), (646, 392), (616, 386), (622, 424), (616, 430), (590, 400), (594, 424), (588, 426), (570, 408), (552, 414), (530, 438), (522, 434), (516, 446), (510, 446), (496, 424), (470, 420), (462, 434), (456, 430), (456, 400), (440, 408), (438, 400), (446, 380), (424, 372), (424, 330), (436, 292), (440, 266), (426, 280), (424, 268), (430, 246), (414, 252), (412, 244), (424, 228), (418, 226), (420, 216), (432, 204)], (510, 190), 'contorno 95 118'),
+        lancia=([(412, 424), (560, 354), (564, 330), (564, 302), (566, 268), (578, 262), (600, 270), (602, 300), (598, 322), (600, 336), (682, 300), (684, 316), (598, 352), (596, 364), (574, 372), (562, 368), (430, 432), (412, 434)], (584, 272), 'lancia'),
+        testa=([(448, 126), (458, 108), (480, 96), (520, 98), (538, 106), (552, 130), (548, 160), (520, 180), (506, 194), (484, 202), (462, 194), (450, 180)], (508, 192), 'contorno 95 118'),
+        nodo=([(210, 278), (226, 278), (236, 288), (236, 302), (222, 300), (208, 298)], (230, 292), 'contorno 135 0'),
+        jonny=([(226, 286), (240, 282), (264, 288), (272, 300), (280, 314), (286, 338), (292, 352), (294, 372), (300, 380), (304, 396), (302, 408), (280, 406), (280, 380), (278, 380), (284, 406), (284, 420), (282, 460), (284, 476), (280, 494), (302, 510), (302, 522), (270, 524), (248, 520), (248, 480), (246, 430), (244, 416), (238, 420), (232, 450), (226, 480), (216, 502), (220, 526), (214, 532), (188, 532), (186, 516), (190, 480), (190, 464), (206, 434), (200, 430), (202, 408), (182, 406), (182, 356), (178, 350), (180, 336), (194, 318), (208, 298), (222, 294)], (240, 530), 'contorno 135 0'),
+        testa_jonny=([(198, 256), (212, 246), (220, 246), (220, 236), (240, 224), (260, 224), (268, 240), (272, 244), (294, 242), (294, 252), (274, 268), (270, 282), (262, 292), (250, 294), (238, 288), (222, 276), (200, 272)], (250, 292), 'contorno 135 0'))),
 }
+# Punti di sfondo chiusi dentro una figura (fra braccio e fianco, fra due foglie).
+BUCHI = {(9, 'jonny'): [(358, 294)], (10, 'jonny'): [(210, 350), (208, 366)], (10, 'manto'): [(612, 280), (598, 330), (592, 372), (598, 400)]}
+# Zone chiare che il contorno lascerebbe scappare: maniche, polso, bordo della canoa.
+PIENI = {(9, 'jonny'): [[(358, 251), (376, 254), (376, 280), (362, 283), (354, 296), (338, 302), (329, 301), (328, 284), (346, 262)]],
+         (9, 'canoa'): [[(563, 352), (573, 352), (584, 364), (566, 380), (552, 410), (550, 440), (560, 470), (536, 474), (530, 446), (532, 420), (543, 396), (556, 368)]],
+         (10, 'jonny'): [[(204, 308), (214, 304), (224, 320), (220, 334), (206, 342), (204, 354), (202, 374), (186, 374), (184, 340), (196, 322)],
+                         [(272, 308), (278, 318), (282, 336), (288, 350), (288, 358), (290, 374), (280, 374), (276, 356), (270, 336)]]}
+
+JONNY = ('nodo', 'mano', 'jonny', 'testa_jonny')
+
+def contorno_chiuso(img, zona, buio, blu, semi):
+    """Tutto cio' che sta dentro il contorno scuro (o, per le foglie di Karu, dove il blu e' poco)."""
+    p, z = img[::2, ::2], zona[::2, ::2]
+    luce = p @ np.array([.11, .59, .3])
+    muro = (luce < buio) | (p[..., 0] < blu)
+    if not blu:                                      # Jonny e la canoa: contorno bruno, mai verde
+        muro = (luce < 40) | (luce < buio) & (p[..., 2].astype(int) > p[..., 1].astype(int)+6)
+        muro = cv2.morphologyEx(muro.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0
+    libero = ((z == 0) | ~muro).astype(np.uint8)
+    _, et = cv2.connectedComponents(libero, connectivity=4)
+    fuori = np.isin(et, np.unique(et[(z == 0) & (libero > 0)])[:]) & (libero > 0)
+    for x, y in semi:
+        if libero[y//2, x//2]:
+            fuori |= et == et[y//2, x//2]
+    m = (~fuori & (z > 0)).astype(np.uint8)
+    n, et, dati, _ = cv2.connectedComponentsWithStats(m)
+    for k in range(1, n):
+        if dati[k, cv2.CC_STAT_AREA] < 14:
+            m[et == k] = 0
+    return m.repeat(2, 0).repeat(2, 1)
 
 def taglia(img, zona, cuore=5):
     """GrabCut con cuore sicuro: segue il bordo dentro il contorno indicato a mano."""
@@ -136,6 +183,7 @@ def scena(voce):
         img[:7] = img[7:14][::-1]                    # via la riga bianca in alto
     if numero == 9:
         rompi_canoa(img)
+        img = img[::2, ::2].repeat(2, 0).repeat(2, 1)
     maschere, tutte, note = {}, np.zeros((600, 800), np.uint8), []
     for chi, (punti, perno, modo) in pezzi.items():
         zona = poligono(punti)
@@ -150,10 +198,25 @@ def scena(voce):
             b, g, rosso = (img[..., k].astype(int) for k in range(3))
             m = (~((b > 150) & (g > 105) & (b > rosso+45))).astype(np.uint8) & zona
             m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        elif modo.startswith('contorno'):
+            buio, blu = map(int, modo.split()[1:3])
+            tutta = zona.copy()                      # il contorno si segue su tutta la figura, poi si divide
+            for altro in (JONNY if chi in JONNY else ()):
+                if altro in pezzi:
+                    tutta |= poligono(pezzi[altro][0])
+            m = contorno_chiuso(img, tutta, buio, blu, BUCHI.get((numero, chi), ())) & zona
+            for p in PIENI.get((numero, chi), ()):
+                m |= poligono(p)
+        elif modo == 'lancia':                       # legno e pelle: piu' rosso che verde, o la punta chiara
+            b, g, rosso = (img[..., k].astype(int) for k in range(3))
+            m = ((rosso > g+4) | (rosso+g+b < 60)).astype(np.uint8) & zona
+            m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) & zona
         elif modo == 'chiaro':
             m = cv2.dilate((img.min(2) > 95).astype(np.uint8), np.ones((2, 2), np.uint8)) & zona
         else:
             m = zona
+        if numero in (9, 10):                        # bordi sulla griglia dei quadretti
+            m = m[1::2, 1::2].repeat(2, 0).repeat(2, 1)
         maschere[chi] = m
         tutte |= m
     if numero == 1:                                  # le corde sottili si ridisegnano nel gioco
@@ -180,7 +243,9 @@ def scena(voce):
     if numero == 7:                                  # svanita la bestia resta il pendio, preso dal lato opposto
         piu = cv2.GaussianBlur(cv2.dilate(maschere['bestia'], np.ones((13, 13), np.uint8)).astype(np.float32), (13, 13), 0)[..., None]
         dietro = (dietro*(1-piu)+dietro[:, ::-1]*piu).astype(np.uint8)
-    Image.fromarray(cv2.cvtColor(dietro, cv2.COLOR_BGR2RGB)).save(assets/f'scenetta_{numero}_sfondo.webp', quality=90, method=5)
+    if numero in (9, 10):
+        dietro = dietro[::2, ::2].repeat(2, 0).repeat(2, 1)
+    Image.fromarray(cv2.cvtColor(dietro, cv2.COLOR_BGR2RGB)).save(assets/f'scenetta_{numero}_sfondo.webp', quality=90, method=5, lossless=numero in (9, 10))
     x = y = alto = 0
     posti, rgb = {}, cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     atlante = Image.new('RGBA', (800, 1400))
@@ -188,11 +253,20 @@ def scena(voce):
     if numero == 9:                                  # la canoa continua dietro al palo e alle foglie
         davanti = cv2.dilate(maschere['palo'] | maschere['foglia2'], np.ones((5, 5), np.uint8))
         sotto = cv2.inpaint(rgb, davanti, 4, cv2.INPAINT_TELEA)
+    if numero == 10:                                 # il manto continua dietro alla lancia
+        sotto = cv2.inpaint(rgb, cv2.dilate(maschere['lancia'], np.ones((5, 5), np.uint8)), 4, cv2.INPAINT_TELEA)
+        sotto = sotto[::2, ::2].repeat(2, 0).repeat(2, 1)
+        maschere['manto'] &= ~((sotto[..., 2] > 95) & (rgb != sotto).any(2))    # li' dietro c'e' cielo, non manto
+        sotto[maschere['testa'] > 0] = (9, 13, 8)
+        n, et, dati, _ = cv2.connectedComponentsWithStats(maschere['manto'])
+        for k in range(1, n):
+            if dati[k, cv2.CC_STAT_AREA] < 160:      # briciole rimaste accanto alla lancia
+                maschere['manto'][et == k] = 0
     for chi, m in maschere.items():
         bx, by, bw, bh = cv2.boundingRect(m)
         if x+bw+2 > 800:
             x, y, alto = 0, y+alto+2, 0
-        atlante.paste(Image.fromarray(np.dstack([sotto if chi == 'canoa' else rgb, m*255])[by:by+bh, bx:bx+bw]), (x, y))
+        atlante.paste(Image.fromarray(np.dstack([sotto if chi in ('canoa', 'manto') else rgb, m*255])[by:by+bh, bx:bx+bw]), (x, y))
         px, py = pezzi[chi][1]
         posti[chi] = [x, y, bw, bh, px-bx, py-by, px, py]
         x, alto = x+bw+2, max(alto, bh)
@@ -203,7 +277,7 @@ def scena(voce):
             k[m > 0] = (k[m > 0]*.45+np.array([(255, 0, 255), (0, 255, 255), (255, 80, 0)][i % 3])*.55).astype(np.uint8)
         cv2.imwrite(f'{sys.argv[1]}/t{numero}.png', np.hstack([k, dietro]))
     return numero, posti, note
-ZONE = {7: [(0, 0, 800, 600, True)], 8: [(0, 0, 800, 600, True)], 9: [(490, 330, 800, 600, False), (0, 0, 800, 600, True)],
+ZONE = {7: [(0, 0, 800, 600, True)], 8: [(0, 0, 800, 600, True)], 9: [(0, 0, 800, 600, True)], 10: [(0, 0, 800, 600, True)],
         1: [(270, 20, 560, 150, True), (200, 200, 640, 540, False), (0, 200, 420, 600, False), (560, 380, 800, 600, False)],
         2: [(170, 385, 482, 600, False), (0, 280, 200, 540, False)],
         3: [(0, 0, 800, 75, False), (60, 60, 450, 460, False), (100, 380, 440, 600, False), (540, 140, 640, 210, True)],

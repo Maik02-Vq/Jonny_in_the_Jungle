@@ -1326,43 +1326,8 @@ function* adventure(g,skipIntro){
         } // 2997
       } // 2986
       if ((g.mostro_dialogo_finito && (!g.scena_mostrata))) {
-        g.scena10_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena10.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3001
-        g.font = pygame.font.Font(null,36); // 3003
-        g.text_color = [255,223,0]; // 3004
-        g.border_color = [0,0,0]; // 3005
         g.story = ["Jonny stands firm, his fate is bright,","A warrior waits, bathed in light.","No turning back, the path is set,","With fearless heart, he fears no threat."]; // 3007
-        g.y_position = g.WINDOW_HEIGHT; // 3014
-        g.speed = 1; // 3015
-        g.skip = false; // 3016
-        g.text_start_time = pygame.time.get_ticks(); // 3017
-        g.scene_duration = 8000; // 3018
-        while (((pygame.time.get_ticks()-g.text_start_time)<g.scene_duration)) {
-          for (g.event of pygame.event.get()) {
-            if ((g.event.type===pygame.QUIT)) {
-              g.quit_game(); // 3023
-            } // 3022
-            if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-              g.skip = true; // 3025
-              break; // 3026
-            } // 3024
-          } // 3021
-          if (g.skip) {
-            break; // 3028
-          } // 3027
-          g.screen.blit(g.scena10_image,[0,0]); // 3030
-          for ([g.idx,g.line] of enumerate(g.story)) {
-            g.text_surface = g.font.render(g.line,true,g.border_color); // 3033
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.y_position+(g.idx*40))-2)]); // 3034
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.y_position+(g.idx*40))-2)]); // 3035
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.y_position+(g.idx*40))+2)]); // 3036
-            g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.y_position+(g.idx*40))+2)]); // 3037
-            g.text_surface = g.font.render(g.line,true,g.text_color); // 3038
-            g.screen.blit(g.text_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2)),(g.y_position+(g.idx*40))]); // 3039
-          } // 3032
-          g.y_position -= g.speed; // 3041
-          pygame.display.update(); // 3043
-          (yield 1000/60); // 3044
-        } // 3020
+        yield* scenetta(g,10,g.story);
         g.scena_mostrata = true; // 3046
         g.current_background = 17; // 3048
         g.jonny_x = 400; // 3049

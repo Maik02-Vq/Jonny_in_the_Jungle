@@ -322,12 +322,32 @@ def scena2():
     print('testa 2', contorno(cv2.dilate(testa_unica(img, 412, 458, .54, (.95, .92, .88), verso='spalle'), np.ones((3, 3), np.uint8))))
     return img
 
-def intera(nome):
-    """Vignetta disegnata da capo, gia' con il Jonny giusto: si porta solo alla misura del gioco."""
-    return np.array(Image.open(qui/'originali'/nome).convert('RGB').resize((800, 600), Image.LANCZOS))
+def intera(nome, colori=220, colore=1., contrasto=1., figure=()):
+    """Vignetta disegnata da capo, gia' con il Jonny giusto, portata alla grana delle altre:
+    quadretti da 2 punti (400x300), contorni scuri salvati, pochi colori scelti guardando le figure."""
+    i = Image.open(qui/'originali'/nome).convert('RGB')
+    i = ImageEnhance.Color(ImageEnhance.Contrast(i).enhance(contrasto)).enhance(colore)
+    w, h = 400, 300
+    medio = np.array(i.resize((w, h), Image.BOX)).astype(int)
+    fitto = np.array(i.resize((w*4, h*4), Image.LANCZOS)).reshape(h, 4, w, 4, 3).transpose(0, 2, 1, 3, 4).reshape(h, w, 16, 3)
+    luce = fitto @ np.array([.3, .59, .11])
+    ordine = np.argsort(luce, -1)
+    fitto, luce = np.take_along_axis(fitto, ordine[..., None], 2), np.take_along_axis(luce, ordine, -1)
+    netto = (luce[..., -3]-luce[..., 2] > 70)[..., None]                    # qui passa un contorno: non si sfuma
+    q = np.where(netto & (luce[..., 4] < 62)[..., None], fitto[:, :, :7].mean(2), np.where(netto, fitto[:, :, 5:11].mean(2), medio))
+    peso = np.array((.8, 1.3, 1.3))
+    lab = (cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_RGB2Lab)*peso).astype(np.float32)
+    campione = [lab.reshape(-1, 3)[::3]]
+    for x0, y0, x1, y1 in figure:
+        campione += [lab[y0//2:y1//2, x0//2:x1//2].reshape(-1, 3)]*4
+    cv2.setRNGSeed(4)
+    _, _, centri = cv2.kmeans(np.concatenate(campione), colori, None, (3, 12, .5), 1, cv2.KMEANS_PP_CENTERS)
+    scelti = np.concatenate([((p[:, None]-centri[None])**2).sum(2).argmin(1) for p in np.array_split(lab.reshape(-1, 3), 40)])
+    tavolozza = cv2.cvtColor(np.clip(centri/peso, 0, 255).astype(np.uint8)[None], cv2.COLOR_Lab2RGB)[0]
+    return tavolozza[scelti].reshape(h, w, 3).repeat(2, 0).repeat(2, 1)
 
 def canoa():
-    return intera('canoa.png')
+    return intera('canoa.png', figure=[(320, 165, 500, 330), (370, 200, 430, 250)])
 
 def scena3():
     img = originale('Scena3.png')
@@ -363,8 +383,7 @@ def scena5():
     return img
 
 def scena10():
-    img = Image.fromarray(intera('karu.png'))        # un po' piu' viva, come le altre vignette
-    return np.array(ImageEnhance.Color(ImageEnhance.Contrast(img).enhance(1.18)).enhance(1.22))
+    return intera('karu.png', colore=1.15, contrasto=1.14, figure=[(180, 215, 300, 370), (225, 255, 275, 300), (410, 100, 680, 440)])
 
 def scena11():
     img = originale('Scena11.png')
@@ -487,4 +506,4 @@ TUTTE = dict(scena1=scena1, scena2=scena2, scena3=scena3, scena5=scena5, scena7=
 
 if __name__ == '__main__':
     for nome, fai in TUTTE.items():
-        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5)
+        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5, lossless=nome in ('scena10', 'vignetta_jonny_fuoco'))   # i quadretti restano netti

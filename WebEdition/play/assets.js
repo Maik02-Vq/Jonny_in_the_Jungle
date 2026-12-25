@@ -266,6 +266,8 @@ const files = {
   "scenetta_8_sfondo.png": "scenetta_8_sfondo.webp",
   "scenetta_9.png": "scenetta_9.webp",
   "scenetta_9_sfondo.png": "scenetta_9_sfondo.webp",
+  "scenetta_10.png": "scenetta_10.webp",
+  "scenetta_10_sfondo.png": "scenetta_10_sfondo.webp",
   "s_abbraccio.mp3": "s_abbraccio.mp3",
   "s_acqua_tuffo.mp3": "s_acqua_tuffo.mp3",
   "s_arrivo_luce.mp3": "s_arrivo_luce.mp3",
