@@ -3,7 +3,7 @@
 // Lo sfondo e i pezzi mobili sono in titolo.webp e titolo_pezzi.webp (titolo.py). Qui il gioco non
 // gira ancora, quindi il tempo e' quello vero e non quello della partita.
 const MENU=['comandi','play','suono'],MENU_X=[160,400,640],MENU_Y=571,MENU_L=208,MENU_H=42;
-const titolo={scelta:1,pannello:false,gira:false,da:0,salto:0,fine:null,polvere:[]};
+const titolo={scelta:1,pannello:false,gira:false,da:0,chiude:0};
 const RIGHE=[['ARROWS','MOVE'],['SPACE','JUMP'],['A','SHOOT'],['S','WHIP'],['ENTER','CONTINUE'],['P','PAUSE']];
 
 async function preparaTitolo(){
@@ -19,11 +19,11 @@ async function preparaTitolo(){
   $('stage').classList.add('pronto');apriTitolo();
   // Intanto si preparano le immagini del gioco, una alla volta: NEW GAME parte prima.
   for(const chiave in files)if(!chiave.endsWith('.mp3')&&!loading&&!playing)await carica(chiave).catch(noop)
- }catch(e){console.warn('Title art not available',e)} // restano i pulsanti normali
+ }catch(e){console.warn('Title art not available',e);if(!titolo.gira)$('stage').classList.add('guasto')} // solo allora servono i pulsanti normali
 }
 function apriTitolo(){
  if(!$('stage').classList.contains('pronto')||titolo.gira||playing)return;
- pannelloTitolo(false);Object.assign(titolo,{gira:true,scelta:1,da:performance.now(),salto:0,polvere:[]});requestAnimationFrame(quadroTitolo)
+ pannelloTitolo(false);Object.assign(titolo,{gira:true,scelta:1,da:performance.now(),chiude:0});requestAnimationFrame(quadroTitolo)
 }
 function quadroTitolo(t){
  if(playing){titolo.gira=false;return}
@@ -42,10 +42,10 @@ function tastoTitolo(key,e){ // vero se il tasto e' stato usato dal menu
 function pannelloTitolo(apri){
  titolo.pannello=apri;$('stage').classList.toggle('pannello',apri);$('comandi').setAttribute('aria-expanded',String(apri))
 }
-function saltoTitolo(){ // Jonny salta fuori dall'inquadratura, poi parte la scenetta del paracadute
+function chiudiTitolo(){ // una dissolvenza breve, poi comincia la scenetta del paracadute
  if(!titolo.gira)return;
- titolo.salto=performance.now();suono('fendente',.4);
- return new Promise(ok=>{titolo.fine=ok;setTimeout(ok,1150)}) // il timer vale anche se la scheda e' nascosta
+ titolo.chiude=performance.now();
+ return new Promise(ok=>setTimeout(ok,260)) // il timer vale anche se la scheda e' nascosta
 }
 
 // ---- Disegno ------------------------------------------------------------------------------------
@@ -64,14 +64,14 @@ function disegnaTitolo(ctx,t,ora){
  const c=(t+2600)%7600,gira=c<1700?-9*Math.sin(min(1,c/260)*Math.PI/2)*(1-fascia01(c,1350,1700)):0; // ogni tanto il tucano gira la testa
  pezzoTitolo(ctx,'becco',gira);
  lucciolaTitolo(ctx,t,0,9);
- jonnyTitolo(ctx,t,titolo.salto?ora-titolo.salto:-1);
+ jonnyTitolo(ctx,t);
  pezzoTitolo(ctx,'fiore',.9*onda(t,1.1,1));pezzoTitolo(ctx,'foglia1',1.3*onda(t,.9));pezzoTitolo(ctx,'foglia2',-1.3*onda(t,.8,2));
  lucciolaTitolo(ctx,t,9,16);
  riflessoTitolo(ctx,t);
  if(titolo.pannello)pannelloComandi(ctx,t);else menuTitolo(ctx,t);
- const via=titolo.salto?fascia01(ora-titolo.salto,700,1080):0,entra=1-fascia01(t,0,500);
+ const via=titolo.chiude?fascia01(ora-titolo.chiude,0,240):0,entra=1-fascia01(t,0,500);
  if(via){ctx.fillStyle='rgba(0,0,0,'+via+')';ctx.fillRect(0,0,800,600)}
- if(entra>0&&!titolo.salto){ctx.fillStyle='rgba(4,12,16,'+entra+')';ctx.fillRect(0,0,800,600)}
+ if(entra>0){ctx.fillStyle='rgba(4,12,16,'+entra+')';ctx.fillRect(0,0,800,600)}
 }
 function lucciolaTitolo(ctx,t,da,a){
  for(let i=da;i<a;i++){
@@ -80,22 +80,11 @@ function lucciolaTitolo(ctx,t,da,a){
   ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y,13,'210,255,120',.5*l);ctx.restore();ctx.globalAlpha=l;ctx.fillStyle='#f4ffc0';ctx.fillRect(int(x)-1,int(y)-1,3,3);ctx.globalAlpha=1
  }
 }
-function jonnyTitolo(ctx,t,salto){
- const r=onda(t,1.7),su=.9+.9*r,k=salto>0?fascia01(salto,0,200):0,v=salto>200?(salto-200)/1000:0;
- if(v)pezzoTitolo(ctx,'vuoto');
- if(v<=1){
-  ctx.save();ctx.translate(398,545);
-  if(v){ctx.translate(150*v,-1180*v+420*v*v);ctx.rotate(10*v*RAD);ctx.scale(1-.12*min(1,v*5),1+.12*min(1,v*5))} // si allunga nel balzo
-  else ctx.scale(1+.07*k,1-.13*k);
-  ctx.translate(-398,-545);
-  if(cambiato(titolo,'stacco',v>0)&&v>0)for(let i=0;i<18;i++)titolo.polvere.push([398+(caso(i)-.5)*120,540,(caso(i+4)-.5)*190,-70-caso(i+8)*150,i%3]);
-  pezzoTitolo(ctx,'gambe');pezzoTitolo(ctx,'pistola',.8*r,0,-su);pezzoTitolo(ctx,'busto',0,0,-su);pezzoTitolo(ctx,'testa',1.2*onda(t,.6),0,-su);
-  const b=(t-3200)%5200; // un lampo di luna corre sulla canna
-  if(b>0&&b<520){const u=b/520,x=int(478+38*u),y=int(452-su),l=4*Math.sin(u*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-l,2,2*l+1);ctx.fillRect(x-l,y-1,2*l+1,2)}
-  ctx.restore()
- }
- if(titolo.polvere.length&&v<=1)for(const [x,y,vx,vy,c] of titolo.polvere){ctx.globalAlpha=max(0,1-v*1.6);ctx.fillStyle=['#96d64a','#c8e060','#4a9e34'][c];ctx.fillRect(int(x+vx*v),int(y+vy*v+260*v*v),5,5)}
- ctx.globalAlpha=1
+function jonnyTitolo(ctx,t){
+ const r=onda(t,1.7),su=.9+.9*r;
+ pezzoTitolo(ctx,'gambe');pezzoTitolo(ctx,'pistola',.8*r,0,-su);pezzoTitolo(ctx,'busto',0,0,-su);pezzoTitolo(ctx,'testa',1.2*onda(t,.6),0,-su);
+ const b=(t-3200)%5200; // un lampo di luna corre sulla canna
+ if(b>0&&b<520){const u=b/520,x=int(478+38*u),y=int(452-su),l=4*Math.sin(u*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-l,2,2*l+1);ctx.fillRect(x-l,y-1,2*l+1,2)}
 }
 let lucido;
 function riflessoTitolo(ctx,t){ // un riflesso attraversa le lettere, che fanno parte dello sfondo

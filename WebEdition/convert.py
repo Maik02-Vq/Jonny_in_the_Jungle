@@ -262,7 +262,7 @@ rimpiazza('      g.screen.blit(g.background_images[16],[0,0]); // 2827','      i
 rimpiazza('        g.scena10_image = load_image(','        g.story = ["Jonny stands firm','')
 rimpiazza('        g.y_position = g.WINDOW_HEIGHT; // 3014','        g.scena_mostrata = true; // 3046','        yield* scenetta(g,10,g.story);\n')
 # Dopo il fiume: la scenetta della scalata al posto dell'immagine ferma.
-rimpiazza('        g.scena9_image = load_image(','        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963','        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);\n')
+rimpiazza('        g.scena9_image = load_image(','        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963','        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);\n        yield* torre(g); // la torre da scalare con la frusta (torre.js)\n')
 # Scena 17: il guerriero alato (guerriero.js). Sconfitto, lascia il deltaplano sul ponte.
 rimpiazza('        g.screen.blit(g.mostro_volante_fermo_image','      } // 2980','')
 cambia('      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981','      if (g.current_background===17) aggiornaAlato(g);\n      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981')

@@ -1254,6 +1254,7 @@ function* adventure(g,skipIntro){
         g.is_on_canoa = false; // 2914
         g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2915
         yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);
+        yield* torre(g); // la torre da scalare con la frusta (torre.js)
         g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963
         pygame.display.update(); // 2964
       } // 2909

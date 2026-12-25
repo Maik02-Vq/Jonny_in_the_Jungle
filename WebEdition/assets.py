@@ -100,6 +100,7 @@ def build():
     manifest['jana_city.png']='jana_city_vuota.webp'
     manifest['canoa_pezzi.png'],manifest['canoa_alto.png']='canoa_pezzi.png','canoa_alto.webp' # create da canoa.py
     manifest['titolo.png'],manifest['titolo_pezzi.png']='titolo.webp','titolo_pezzi.webp' # creata da titolo.py
+    manifest|={'torre.png':'torre.webp','torre_cielo.png':'torre_cielo.webp','torre_pezzi.png':'torre_pezzi.png'} # create da torre.py
     manifest['ringhiera.png']='ringhiera.png' # creata da paesaggi.py
     manifest.pop('indie_1.mp3',None);manifest['tema_giungla.mp3']='tema_giungla.mp3' # creata da musica.py
     manifest['tema_boss.mp3']='tema_boss.mp3' # creata da musica_boss.py

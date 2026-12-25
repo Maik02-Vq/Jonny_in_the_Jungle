@@ -321,7 +321,7 @@ async function start(dalMenu){
  }
  try{
   await preparePistol();await preload();
-  if(dalMenu===true)await saltoTitolo();
+  if(dalMenu===true)await chiudiTitolo();
   reset(false);$('stage').classList.add('gioca');$('stage').classList.remove('carica');
   $('cover').hidden=true;$('pause').disabled=false;
   playing=true;loading=false;requestAnimationFrame(tick);
