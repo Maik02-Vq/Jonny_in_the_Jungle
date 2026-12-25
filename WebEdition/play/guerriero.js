@@ -109,6 +109,7 @@ function urtoSchianto(ctx,x,y,t){ // onda, polvere ai lati e foglie che ricadono
 const DANNO_G={picchiata:15,tuffo:18,vuoto:12},COLPO_G={aria:3,scoperto:5},ORLO_G=562;
 const FERMO_G={ala:.8,apre:58},SOSPESO={ala:1,busto:-12,testa:8,lancia:24,raccolte:14},PIANTATA={ala:.9,busto:-24,testa:14,lancia:-34,apre:24,raccolte:10};
 function preparaAlato(g){
+ g.is_on_canoa=false; // sul ponte si combatte a piedi
  g.guerriero={da:due,x:500,y:PIANO_G,dir:-1,stato:'attesa',statoDa:due,life:100,colpito:-1e9,giro:0,passate:0,fumi:[],strisce:0,scorsa:null,k:1};
  g.mostro_volante_attack_sound?.stop?.()
 }

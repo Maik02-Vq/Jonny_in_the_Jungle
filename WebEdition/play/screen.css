@@ -46,7 +46,7 @@ main.expand header span{display:none}
 @media(pointer:coarse){
 main{touch-action:none;--w:min(96vw,calc((100dvh - 225px)*4/3))}
 footer{display:none}
-aside{display:flex;width:94vw;justify-content:space-between;margin-top:18px;pointer-events:none}
+aside{display:flex;width:88vw;justify-content:space-between;margin-top:18px;pointer-events:none}
 aside div{display:grid;grid-template-columns:repeat(3,clamp(44px,13vw,56px));gap:2px}
 aside button{pointer-events:auto;background:#102e24e0;border:1px solid #698172;border-radius:14px;height:clamp(44px,13vw,56px);font:700 15px monospace;touch-action:none;-webkit-touch-callout:none}
 aside button.down{background:#975618}

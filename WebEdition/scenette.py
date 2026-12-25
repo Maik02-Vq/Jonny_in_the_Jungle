@@ -282,6 +282,22 @@ def cielo_dietro(dietro, buco, distanza, dove):
     liscio = cv2.GaussianBlur(buco.astype(np.float32), (17, 17), 0)[..., None]*(buco > 0)[..., None]
     dietro[:] = (dietro*(1-liscio)+tavola[q]*liscio).astype(np.uint8)
 
+def righe_dietro(dietro, buco):
+    """Riempie il buco riga per riga, dai colori liberi a sinistra a quelli a destra: cielo a fasce, non toppe a raggiera."""
+    caso = np.random.default_rng(8)
+    for y in range(0, 600, 2):
+        sotto = buco[y:y+2].any(0)
+        bordi = np.flatnonzero(np.diff(np.r_[0, sotto.astype(int), 0]))
+        for a, b in zip(bordi[::2], bordi[1::2]):
+            lati = [r.reshape(-1, 3) for r in (dietro[max(0, y-3):y+5, max(0, a-16):a], dietro[max(0, y-3):y+5, b:b+16]) if r.size]
+            t = np.clip((np.arange(a, b, 2)-a)/max(1, b-a)+caso.uniform(-.07, .07, (b-a+1)//2), 0, 1)[:, None]
+            m = [np.median(r, 0) for r in lati]
+            riga = m[0]*(1-t)+m[-1]*t if len(m) > 1 else m[0]+0*t
+            riga = np.clip(riga+caso.normal(0, 3, (len(riga), 1))+caso.normal(0, 3), 0, 255).repeat(2, 0)[:b-a]
+            dietro[y:y+2, a:b] = riga
+    sfuma = cv2.GaussianBlur(dietro, (1, 13), 0)
+    dietro[buco > 0] = sfuma[buco > 0]
+
 def orizzonte(dietro):
     """Vignetta 1: dietro alla vela le nuvole scendono fino ai monti lontani; via i bordi netti delle toppe."""
     a = dietro[::2, ::2]                             # un punto = un quadretto
@@ -413,6 +429,10 @@ def scena(voce):
                 dietro[poligono(punti) > 0] = dietro[da]                                   # la cima del monte che l'isola copriva
     if numero == 1:
         orizzonte(dietro)
+    if numero == 8:                                  # via anche i bordi di foglie e capelli rimasti sul cielo
+        b, g, rosso = (img[..., k].astype(int) for k in range(3))
+        resti = ((g > rosso+8) | (rosso+g+b < 330)).astype(np.uint8) & poligono([(130, 60), (420, 60), (420, 280), (215, 300), (184, 292), (184, 262), (138, 246)])
+        righe_dietro(dietro, cv2.dilate(tutte | resti, np.ones((9, 9), np.uint8)))
     if numero in A_QUADRETTI:
         dietro = dietro[::2, ::2].repeat(2, 0).repeat(2, 1)
     Image.fromarray(cv2.cvtColor(dietro, cv2.COLOR_BGR2RGB)).save(assets/f'scenetta_{numero}_sfondo.webp', quality=90, method=5, lossless=numero in A_QUADRETTI)
@@ -451,7 +471,8 @@ def scena(voce):
             k[m > 0] = (k[m > 0]*.45+np.array([(255, 0, 255), (0, 255, 255), (255, 80, 0)][i % 3])*.55).astype(np.uint8)
         cv2.imwrite(f'{sys.argv[1]}/t{numero}.png', np.hstack([k, dietro]))
     return numero, posti, note
-VIA = {14: [[(436, 120), (500, 92), (560, 92), (572, 190), (566, 262), (520, 290), (450, 280), (436, 200)]], 15: [[(420, 392), (440, 364), (470, 348), (496, 340), (496, 392), (486, 424), (452, 466), (428, 466)]]}   # aloni da togliere
+VIA = {8: [[(72, 146), (86, 146), (94, 172), (120, 188), (152, 224), (154, 250), (194, 290), (182, 302), (138, 260), (112, 254), (96, 224), (96, 206), (86, 192), (82, 200), (72, 200)]],     # la freccia che spuntava dietro a Jana
+       14: [[(436, 120), (500, 92), (560, 92), (572, 190), (566, 262), (520, 290), (450, 280), (436, 200)]], 15: [[(420, 392), (440, 364), (470, 348), (496, 340), (496, 392), (486, 424), (452, 466), (428, 466)]]}   # aloni da togliere
 ZONE = {n: [(0, 0, 800, 600, True)] for n in (7, 12, 13, 14, 15)}
 ZONE |= { 8: [(0, 0, 800, 600, True)], 9: [(0, 0, 800, 600, True)], 10: [(0, 0, 800, 600, True)], 11: [(0, 0, 800, 600, True)],
         1: [(270, 20, 350, 70, True), (200, 60, 620, 200, False), (200, 196, 620, 330, False), (240, 200, 640, 599, False), (0, 370, 200, 600, False), (0, 200, 420, 600, False), (560, 380, 800, 600, False)],

@@ -94,7 +94,7 @@ SCENETTA[8]=(ctx,t,st)=>{
  // Jana: foglie, capelli, corpo e viso su tempi diversi.
  const jx=vicini,jy=-1.7*r-1.7,tb=onda(t,1.05,.5)*1.1+3*fascia01(t,5000,6400);
  pezzoScena(ctx,8,'foglie',onda(t,1.25)*1.5+tb,jx,jy,1+.008*onda(t,2.6),1+.008*onda(t,2.1));
- ombraCollo(ctx,'#4a2016',[[270,200],[235,212],[210,246],[208,270],[262,276]],jx);
+ ombraCollo(ctx,'#64351c',[[284,182],[256,192],[236,210],[224,240],[222,272],[262,276]],jx);
  ombraCollo(ctx,'#2a0f12',[[262,232],[340,240],[346,276],[334,292],[266,290]],jx);
  ctx.save();ctx.translate(jx,jy);pezzoAlVento(ctx,8,'chioma',t,11);ctx.restore();
  pezzoScena(ctx,8,'jana',0,jx,0,1+.0015*r,1+.0055*r);

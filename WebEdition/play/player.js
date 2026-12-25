@@ -248,6 +248,7 @@ function reset(skip){
 }
 function step(){
  try{
+  riprendiDita();
   const result=run.next();
   aggiornaMusica(game);
   for(const key in tap)delete tap[key];
@@ -329,8 +330,7 @@ async function start(dalMenu){
  }catch(e){console.error(e);stop('Loading failed. Please try again.')}
 }
 function clearKeys(){
- for(const key in keys)delete keys[key];for(const key in tap)delete tap[key];events.length=0;
- document.querySelectorAll('.down').forEach(el=>el.classList.remove('down'))
+ for(const key in keys)delete keys[key];for(const key in tap)delete tap[key];events.length=0
 }
 function pause(value){
  if(!playing||paused===value)return;
@@ -378,9 +378,34 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>input(e.code==='NumpadEnter'?'Enter':e.code,false));
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
-document.querySelectorAll('[data-key]').forEach(b=>{
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');input(b.dataset.key,true)};
- b.onlostpointercapture=()=>{b.classList.remove('down');input(b.dataset.key,false)};
+// Pulsanti sullo schermo. Le dita appoggiate si rileggono per intero a ogni tocco (e.touches):
+// se un rilascio va perso il tasto non resta giu'. Il dito puo' scivolare da un pulsante all'altro.
+const pulsanti=[...document.querySelectorAll('[data-key]')],premuti=new Set;
+const MOVIMENTO=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+function sotto(x,y){ // il pulsante sotto il dito, o il piu' vicino entro 16 punti
+ let scelto=null,minimo=16;
+ for(const b of pulsanti){
+  const r=b.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+  if(d<minimo){minimo=d;scelto=b;if(!d)break}
+ }
+ return scelto
+}
+function dita(e){
+ if(e.cancelable)e.preventDefault(); // niente lente, selezione o doppio tocco di iOS
+ const ora=new Set;
+ for(const t of e.touches)if(t.target.closest?.('aside')){const b=sotto(t.clientX,t.clientY);if(b)ora.add(b)}
+ premi(ora)
+}
+function premi(ora){
+ for(const b of premuti)if(!ora.has(b)){premuti.delete(b);b.classList.remove('down');input(b.dataset.key,false)}
+ for(const b of ora)if(!premuti.has(b)){premuti.add(b);b.classList.add('down');input(b.dataset.key,true)}
+}
+// Dopo una scenetta o una pausa i tasti si azzerano: la freccia ancora sotto il dito riparte da sola.
+function riprendiDita(){for(const b of premuti)if(MOVIMENTO.includes(b.dataset.key))keys[b.dataset.key]=true}
+for(const tipo of ['touchstart','touchmove','touchend','touchcancel'])document.querySelector('aside').addEventListener(tipo,dita,{passive:false});
+pulsanti.forEach(b=>{
+ b.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();b.setPointerCapture(e.pointerId);premi(new Set([b]))};
+ b.onlostpointercapture=e=>{if(e.pointerType!=='touch')premi(new Set)};
  b.oncontextmenu=e=>e.preventDefault()
 });
 window.addEventListener('blur',()=>pause(true));

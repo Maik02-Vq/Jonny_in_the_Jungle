@@ -253,6 +253,8 @@ rimpiazza('      [g.indiano_x,g.indiano_y] = [600,350]; // 2509','    } // 2508'
 rimpiazza('      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2561','    } // 2560','      if (aggiornaCitta(g)) (yield* scenetta(g,8,VERSI_JANA));\n')
 cambia('    if (((!g.golem_data["alive"]) && (g.jonny_x','    if (((g.current_background===5) && (!g.golem_data["alive"]) && (g.jonny_x') # l'uscita del Golem vale solo nella sua scena
 cambia('                                    g.current_background = mod((g.current_background+1)','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    g.current_background = mod((g.current_background+1)')
+# Fine del fiume: decide il blocco della scena 16 (vignetta della scalata, torre), non il passaggio generico alla scena dopo
+cambia('                                  if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);','                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);')
 rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')
 # Scene 14-16: canoa da riparare e discesa del fiume (fiume.js, cantiere.js).
 rimpiazza('      g.jonny_y = min(g.jonny_y,350); // 2728','    } // 2727','      if (g.fiume?.pronta && due-g.fiume.pronta>260) (yield* cantiere(g));\n      if ((g.life<=0)) (yield* g.game_over());\n')

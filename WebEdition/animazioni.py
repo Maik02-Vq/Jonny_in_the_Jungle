@@ -68,8 +68,26 @@ def senza_briciole(im, minimo=12):
                     q[v] = (0, 0, 0, 0)
     return im
 
+def castani(im):
+    """Capelli castani: il viola sotto la tesa diventa bruno, con le stesse luci. Occhio e pelle restano."""
+    q = im.load()
+    for y in range(24, 46):
+        for x in range(15, 60):
+            r, g, b, a = q[x, y]
+            if not a or 36 <= x <= 45 and 30 <= y <= 38 or b < r*.72 or r+g+b > 520 or g > 170:
+                continue
+            q[x, y] = bruno(.3*r+.5*g+.2*b)+(255,)
+    return im
+
+def bruno(lume):
+    """Dal piu' scuro al piu' chiaro, sulle tinte delle scenette (jonny_uguale.py)."""
+    tinte = [(38, 18, 26), (84, 44, 28), (130, 76, 42), (178, 116, 64)]
+    t = max(0, min(2.999, (lume-18)/35))
+    i = int(t)
+    return tuple(round(p+(d-p)*(t-i)) for p, d in zip(tinte[i], tinte[i+1]))
+
 spara, fermo = carica('jonny_spara.png'), carica('jonny_fermo.png')
-TESTA = senza_briciole(senza_alone(ritaglia(spara, [(15, 11), (59, 11), (59, 28), (52, 30), (52, 35), (48, 36), (47, 42), (44, 45), (38, 44), (30, 40), (27, 36), (23, 35), (23, 29), (15, 28)]), lambda x, y: y < 30 or y > 42))
+TESTA = castani(senza_briciole(senza_alone(ritaglia(spara, [(15, 11), (59, 11), (59, 28), (52, 30), (52, 35), (48, 36), (47, 42), (44, 45), (38, 44), (30, 40), (27, 36), (23, 35), (23, 29), (15, 28)]), lambda x, y: y < 30 or y > 42)))
 BUSTO = senza_briciole(senza_alone(ritaglia(spara, [(11, 35), (27, 35), (31, 40), (38, 44), (41, 45), (41, 63), (38, 67), (24, 69), (20, 66), (16, 61), (18, 56), (15, 51), (11, 50)]), lambda x, y: y < 45 or y > 57 or x < 14))
 PISTOLA = ritaglia(spara, [(41, 43), (49, 42), (55, 42), (55, 31), (79, 31), (79, 42), (70, 46), (67, 51), (64, 56), (41, 57)])
 STIVALE = ritaglia(fermo, [(35, 82), (47, 82), (51, 89), (51, 94), (35, 94)])
@@ -295,7 +313,7 @@ for _x, _y in _pieni:                 # contorno completo, si stacca dal sentier
     for _v in ((_x+1, _y), (_x-1, _y), (_x, _y+1), (_x, _y-1)):
         if _v not in _pieni:
             CAPPELLO.putpixel(_v, CONTORNO)
-CAPELLI = [(104, 84, 118), (72, 54, 88), (46, 32, 62)]
+CAPELLI = [(134, 80, 44), (92, 50, 30), (58, 30, 26)]
 def rettangolo(t, x0, y0, x1, y1, tinte, angolo=2):
     for y in range(round(y0)-1, round(y1)+2):
         for x in range(round(x0)-1, round(x1)+2):

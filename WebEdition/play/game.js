@@ -764,7 +764,7 @@ function* adventure(g,skipIntro){
                                   g.jonny_x = (g.canoa_x+65); // 1571
                                   g.jonny_y = (g.canoa_y-20); // 1572
                                 } else {
-                                  if ((g.current_background===17)) {
+                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {
                                     g.jonny_x = (g.WINDOW_WIDTH-80); // 1574
                                   } else {
                                     if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));
