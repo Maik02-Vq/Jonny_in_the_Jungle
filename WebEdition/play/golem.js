@@ -97,9 +97,10 @@ function aggiornaGolem(g){
  if(d.attacco!=null){
   const t=due-d.attacco;
   if(t>=COLPO&&!d.battuto){
-   d.battuto=true;scuoti(g,7,260);
+   d.battuto=true;scuoti(g,13,700,true);
+   g.terra={x:lato(d,10),da:due};
    g.golem_attack_sound.stop();g.golem_attack_sound.play();
-   schegge(g,lato(d,10),oy+292,14,['#8a5a34','#5e3a26',...SASSI],4);
+   schegge(g,lato(d,10),oy+292,30,['#8a5a34','#5e3a26','#7fc742',...SASSI],6);
    // Come prima: saltando si evita il colpo.
    if(!g.is_jumping&&pygame.Rect(g.jonny_x,g.jonny_y,80,100).colliderect(pygame.Rect(d.x,d.y,200,300))){g.life-=20;morto=g.life<=0}
   }
@@ -111,15 +112,35 @@ function aggiornaGolem(g){
   d.x+=d.direction*d.speed;
   const prima=mod(d.fase||0,.5);
   d.fase=mod((d.fase||0)+d.speed/PASSO_GOLEM,1);
-  if(mod(d.fase,.5)<prima)schegge(g,lato(d,45),oy+295,5,['#d9c49a','#b89b6c','#7fc742'],1.6);
+  if(mod(d.fase,.5)<prima){scuoti(g,1.5,130,true);schegge(g,lato(d,45),oy+295,5,['#d9c49a','#b89b6c','#7fc742'],1.6)}
   if(d.x<=100){d.x=100;d.direction=1}
   else if(d.x>=g.WINDOW_WIDTH-300){d.x=g.WINDOW_WIDTH-300;d.direction=-1}
  }
  ctx.fillStyle='rgba(25,15,35,.32)';ctx.beginPath();ctx.ellipse(d.x+100,oy+297,88,8,0,0,7);ctx.fill();
  ctx.save();ctx.translate(int(d.x)+(d.verso<0?0:200),oy);ctx.scale(d.verso<0?1:-1,1);
- if(due-(d.colpito??-1e9)<70)ctx.filter='brightness(1.7)';
- disegnaPezziGolem(ctx,posaGolem(d),d.attacco!=null&&due-d.attacco<COLPO?dolce((due-d.attacco)/ALZA):0);ctx.restore();
+ if(due-(d.colpito??-1e9)<70)lampeggia(ctx,.7,()=>disegnaPezziGolem(ctx,posaGolem(d),0));
+ else disegnaPezziGolem(ctx,posaGolem(d),d.attacco!=null&&due-d.attacco<COLPO?dolce((due-d.attacco)/ALZA):0);ctx.restore();
  if(random.random()<.03)schegge(g,d.x+random.uniform(50,150),oy+random.uniform(20,120),1,FOGLIAME,1);
  return morto
+}
+// Il pugno a terra manda un'onda nel terreno: solleva zolle, piante e Jonny al passaggio.
+const TERRA=488,ONDA=950;
+function altezzaTerra(g,x){
+ const o=g.terra,t=o?due-o.da:1e9;
+ if(t>=ONDA)return 0;
+ const d=(abs(x-o.x)-t*.72)/34;
+ return 24*Math.exp(-d*d)*(1-t/ONDA)
+}
+function ondaTerra(g){
+ const o=g.terra,t=o?due-o.da:1e9;
+ if(t>=ONDA)return;
+ const ctx=g.screen.ctx,sfondo=sfondi[5].img;
+ for(let x=0;x<800;x+=8){
+  const h=Math.round(altezzaTerra(g,x+4));
+  if(h<1)continue;
+  ctx.drawImage(sfondo,x,TERRA,8,600-TERRA,x,TERRA-h,8,600-TERRA+h);
+  ctx.fillStyle='rgba(60,32,20,'+h/40+')';ctx.fillRect(x,TERRA-h+3,8,h);
+  if(h>6&&random.random()<.09)schegge(g,x,TERRA-h+4,1,['#d9c49a','#b89b6c','#8a5a34','#7fc742'],2.6)
+ }
 }
 const golemCrollato=g=>{const d=g.golem_data;return d.crollo!=null&&due-d.crollo>=CROLLA};

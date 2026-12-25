@@ -49,12 +49,25 @@ function frustataColpisce(g){
  if(id===10&&g.boss_life>0&&colpita('duskar',g.boss_fermo_x+40,g.boss_fermo_y,220,350))g.boss_life-=d.duskar;
  if(g.mostro_volante_attivo&&g.mostro_volante_vita>0&&(id===11||id===17)&&colpita('volante',g.mostro_volante_x,g.mostro_volante_y,205,200))g.mostro_volante_vita-=d.volante;
 }
-// Tremolio dello schermo: ridisegna il fotogramma spostato di qualche pixel.
-function scuoti(g,forza,durata){g.scossa={forza,durata,da:due}}
+// Lampo bianco di chi viene colpito: lo stesso disegno sommato a se stesso (piu' leggero di un filtro).
+function lampeggia(ctx,quanto,disegna){
+ disegna();
+ if(!quanto)return;
+ ctx.save();ctx.globalAlpha*=quanto;ctx.globalCompositeOperation='lighter';disegna();ctx.restore()
+}
+// Tremolio dello schermo: sposta la tela dentro la cornice, senza ridisegnare nulla.
+function scuoti(g,forza,durata,terra=false){
+ const s=g.scossa;
+ if(s&&due-s.da<s.durata&&s.forza*(1-(due-s.da)/s.durata)>forza)return; // non spegne una scossa piu' forte
+ g.scossa={forza,durata,terra,da:due}
+}
+function spostaTela(x,y,zoom=1){
+ const s=$('canvas').style,v=x||y?`translate(${x/8}%,${y/6}%) scale(${zoom})`:'';
+ if(s.transform!==v)s.transform=v
+}
 function applicaScossa(g){
  const s=g.scossa,t=s?due-s.da:1e9;
- if(!s||t>=s.durata)return;
- const f=s.forza*(1-t/s.durata),c=g.screen.ctx;
- c.imageSmoothingEnabled=false;
- c.drawImage(g.screen.img,Math.round(random.uniform(-f,f)),Math.round(random.uniform(-f,f)))
+ if(!s||t>=s.durata){spostaTela(0,0);return}
+ const f=s.forza*(1-t/s.durata),x=random.uniform(-f,f)*(s.terra?.35:1),y=s.terra?Math.cos(t/21)*f:random.uniform(-f,f);
+ spostaTela(x.toFixed(1),y.toFixed(1),(1+f/290).toFixed(4)) // quel tanto di ingrandimento copre i bordi
 }

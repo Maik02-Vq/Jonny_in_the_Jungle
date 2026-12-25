@@ -156,5 +156,11 @@ const files = {
   "vento_2.png": "vento_2.webp",
   "vento_4.png": "vento_4.webp",
   "vento_5.png": "vento_5.webp",
-  "golem_pezzi.png": "golem_pezzi.png"
+  "golem_pezzi.png": "golem_pezzi.png",
+  "scenetta_1.png": "scenetta_1.webp",
+  "scenetta_1_sfondo.png": "scenetta_1_sfondo.webp",
+  "scenetta_2.png": "scenetta_2.webp",
+  "scenetta_2_sfondo.png": "scenetta_2_sfondo.webp",
+  "scenetta_3.png": "scenetta_3.webp",
+  "scenetta_3_sfondo.png": "scenetta_3_sfondo.webp"
 };

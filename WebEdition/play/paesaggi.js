@@ -9,13 +9,25 @@ function raffica(x){ // da -1 a 1; arriva prima a sinistra e poi a destra
  const t=due/1000-x*.0022;
  return 1.35*(.62*Math.sin(t*1.15)+.23*Math.sin(t*2.3+x)+.15*Math.sin(t*.43))
 }
+// Sfondo e zone dietro le piante uniti una volta sola, non a ogni fotogramma.
+const sfondi={};
+function disegnaSfondo(g){
+ const id=g.current_background,sfondo=g.background_images[id];
+ let c=sfondi[id];
+ if(!VENTO[id]){g.screen.blit(sfondo,[0,0]);return}
+ if(!c||c.da!==sfondo){
+  const tela=blank(800,600),x=tela.getContext('2d');
+  c=sfondi[id]=new Surface(tela);c.da=sfondo;c.blit(sfondo,[0,0]);
+  x.drawImage(images['vento_'+id+'.png'].img,0,0,800,600,0,0,800,600)
+ }
+ g.screen.blit(c,[0,0])
+}
 function disegnaVento(g,id){
  const pezzi=VENTO[id];
  if(!pezzi)return;
  const ctx=g.screen.ctx,foglio=images['vento_'+id+'.png'].img;
  ctx.save();
- ctx.drawImage(foglio,0,0,800,600,0,0,800,600); // sfondo dietro le piante
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
  for(const p of pezzi){
   const v=raffica(p.px),[sx,sy,w,h]=p.s;
   ctx.save();
@@ -42,10 +54,18 @@ function foglieCadenti(ctx,n,fondo,tinte=['#7fc742','#4c9a3a','#d9b24a']){
   ctx.fillStyle=tinte[i%tinte.length];ctx.fillRect(int(x-largo/2),int(y),int(largo)+1,3)
  }
 }
+const aloni={}; // una macchia di luce per tinta, poi solo ingrandita
 function alone(ctx,x,y,r,tinta,alfa){
- const l=ctx.createRadialGradient(x,y,0,x,y,r);
- l.addColorStop(0,'rgba('+tinta+','+alfa+')');l.addColorStop(1,'rgba('+tinta+',0)');
- ctx.fillStyle=l;ctx.fillRect(x-r,y-r,2*r,2*r)
+ let c=aloni[tinta];
+ if(!c){
+  c=aloni[tinta]=blank(64,64);
+  const a=c.getContext('2d'),l=a.createRadialGradient(32,32,0,32,32,32);
+  l.addColorStop(0,'rgba('+tinta+',1)');l.addColorStop(1,'rgba('+tinta+',0)');
+  a.fillStyle=l;a.fillRect(0,0,64,64)
+ }
+ const prima=ctx.globalAlpha,liscio=ctx.imageSmoothingEnabled;
+ ctx.globalAlpha=prima*max(0,min(1,alfa));ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x-r,y-r,2*r,2*r);
+ ctx.globalAlpha=prima;ctx.imageSmoothingEnabled=liscio
 }
 const paesaggi={
  0(ctx){foglieCadenti(ctx,3,455)},
@@ -70,12 +90,28 @@ const paesaggi={
 function disegnaPaesaggio(g){
  const id=g.current_background;
  if(id>5)return;
+ if(id===5)ondaTerra(g);
  disegnaVento(g,id);
  paesaggi[id](g.screen.ctx)
 }
 
 // ---- Tesori ----------------------------------------------------------------
-let brillio;
+const brillii=new Map(),LAMPI=24;
+// Lampo di luce che attraversa l'oggetto: fotogrammi preparati la prima volta.
+function brillio(img){
+ let c=brillii.get(img);
+ if(c)return c;
+ c=blank(100*LAMPI,100);brillii.set(img,c);
+ const b=c.getContext('2d');
+ for(let i=0;i<LAMPI;i++){
+  const o=blank(100,100),x=o.getContext('2d'),u=i/LAMPI*2.4-.7;
+  x.scale(2,2);x.imageSmoothingEnabled=false;x.drawImage(img,0,0,50,50);
+  x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.62)';
+  x.beginPath();x.moveTo(u*50,0);x.lineTo(u*50+11,0);x.lineTo(u*50-9,50);x.lineTo(u*50-20,50);x.fill();
+  b.drawImage(o,i*100,0)
+ }
+ return c
+}
 function stella(ctx,x,y,r){
  ctx.fillStyle='#fffbe0';
  for(let k=-r;k<=r;k++){const l=r-abs(k)>r*.6?2:1;ctx.fillRect(int(x+k),int(y),1,l);ctx.fillRect(int(x),int(y+k),l,1)}
@@ -85,14 +121,8 @@ function disegnaTesoro(g,t,img){
  t.mostrato=g.current_background;
  ctx.save();ctx.translate(int(t.x),y);ctx.scale(k,k);
  alone(ctx,25,25,44,gemma?'120,240,255':'255,214,90',.34+.12*Math.sin(f*3));
- // Lampo di luce che attraversa l'oggetto.
- brillio??=blank(100,100);
- const b=brillio.getContext('2d'),u=(f*.55)%1*2.4-.7;
- b.setTransform(2,0,0,2,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,50,50);b.imageSmoothingEnabled=false;b.drawImage(img.img,0,0,50,50);
- b.globalCompositeOperation='source-atop';b.fillStyle='rgba(255,255,255,.62)';
- b.beginPath();b.moveTo(u*50,0);b.lineTo(u*50+11,0);b.lineTo(u*50-9,50);b.lineTo(u*50-20,50);b.fill();
  const largo=gemma?.86+.14*Math.cos(f*2):1;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(25,0);ctx.scale(largo,1);ctx.drawImage(brillio,-25,0,50,50);ctx.restore();
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(25,0);ctx.scale(largo,1);ctx.drawImage(brillio(img.img),Math.floor((f*.55)%1*LAMPI)*100,0,100,100,-25,0,50,50);ctx.restore();
  if(liquido)for(let i=0;i<4;i++){ // bollicine nel liquido verde
   const v=(f*.7+i*.27)%1;
   ctx.globalAlpha=1-v;ctx.fillStyle='#d8ff8a';ctx.fillRect(int(16+caso(i+int(f*.7+i*.27))*18),int(16-v*13),2,2)
@@ -168,9 +198,8 @@ function animaliSconfitti(g,a){
  if(t>1050)return;
  if(id===0){ // si affloscia a terra
   ctx.save();ctx.globalAlpha=t<600?1:max(0,1-(t-600)/450);
-  if(t<90&&Math.floor(t/30)%2===0)ctx.filter='brightness(2)';
   const k=min(1,t/450);
   ctx.translate(chi.x+50,chi.y+96);ctx.scale(1+.25*k,1-.72*k*k);
-  fotogramma('serpente_morde',2,ctx,-50,-96,chi.verso,50);ctx.restore()
+  lampeggia(ctx,t<90&&Math.floor(t/30)%2===0?1:0,()=>fotogramma('serpente_morde',2,ctx,-50,-96,chi.verso,50));ctx.restore()
  }else cadutaNemico(ctx,'scimmia_salta',3,chi.x,chi.y+min(245,(t/1000)**2*700),1,50,t,1)
 }

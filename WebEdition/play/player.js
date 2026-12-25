@@ -100,23 +100,44 @@ function playShot(){
  voice.connect(shotBus);
  voice.start();
 }
+// Effetti brevi gia' decodificati in memoria: partono senza bloccare il gioco.
+// La musica, e gli effetti dove WebAudio manca, usano l'elemento audio normale.
+const effetti={};
+let effettiBus;
+async function preparaEffetto(key,url){
+ if(!audioContext||effetti[key])return;
+ try{
+  const dati=url.startsWith('data:')?Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0)).buffer:await(await fetch(url)).arrayBuffer();
+  effetti[key]=await audioContext.decodeAudioData(dati);
+  if(!effettiBus){effettiBus=audioContext.createGain();effettiBus.gain.value=muted?0:1;effettiBus.connect(audioContext.destination)}
+ }catch(err){console.warn('Using standard audio for '+key,err)}
+}
+const voci=new Set(),fermaVoci=()=>{for(const v of voci)v.stop();voci.clear()};
 function Sound(name){
- let audio,volume=1;
+ let audio,volume=1,chiave,voce;
  const handle={
-  load(k){audio=soundBank[k.toLowerCase()]},
+  load(k){chiave=k.toLowerCase();audio=soundBank[chiave]},
   set_volume(v){volume=v;if(audio)audio.volume=v},
   set_endevent:noop,
   play(loops=0){
    if(!audio)return;
+   if(effetti[chiave]&&!loops&&audioContext.state==='running'){
+    handle.stop();
+    const v=voce=audioContext.createBufferSource(),g=audioContext.createGain();
+    g.gain.value=volume;v.buffer=effetti[chiave];v.connect(g);g.connect(effettiBus);
+    v.onended=()=>voci.delete(v);voci.add(v);v.start();return
+   }
    audio.loop=loops===-1;audio.volume=volume;audio.muted=muted;
    audio.currentTime=0;active.add(audio);audio.onended=()=>active.delete(audio);
    if(!paused)audio.play().catch(noop)
   },
-  stop(){if(audio){audio.pause();active.delete(audio)}}
+  stop(){if(voce&&voci.delete(voce))voce.stop();if(audio){audio.pause();active.delete(audio)}}
  };
  if(name)handle.load(name);return handle
 }
-const screenSurface=new Surface($('canvas')),keys={},tap={},events=[];
+const screenSurface=new Surface($('canvas'));
+screenSurface.context=$('canvas').getContext('2d',{alpha:false});
+const keys={},tap={},events=[];
 let now=0;
 const pygame={
  init:noop,quit:noop,KEYDOWN:1,QUIT:2,USEREVENT:3,SRCALPHA:1,
@@ -201,7 +222,7 @@ function drawPlayerAndFire(g){
  const x=int(g.jonny_x),y=int(g.jonny_y);
  if(air)g.screen.blit(g.current_image,[x,y+Math.round(2*Math.sin(due/300))]);
  else if(id===2)disegnaSentiero(g);
- else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y);
+ else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
   let shot;
@@ -224,7 +245,7 @@ function drawPlayerAndFire(g){
 let game,run,due=0,last=0,playing=false,loading=false;
 function reset(skip){
  game={restart_game:skip?{_has_reset:true}:{}};run=adventure(game,skip);now=0;due=0;events.length=0;
- for(const a of active)a.pause();active.clear()
+ for(const a of active)a.pause();active.clear();fermaVoci();spostaTela(0,0)
 }
 function step(){
  try{
@@ -243,7 +264,8 @@ function step(){
 function tick(t){
  if(!playing)return;
  if(!paused){
-  now+=last?min(80,t-last):0;
+  // Al massimo due passi per volta: recuperarne di piu' allungherebbe lo scatto.
+  now+=last?min(34,t-last):0;
   // rAF timestamps are rounded. A small tolerance prevents alternating
   // duplicate and double steps on nominal 60 Hz displays.
   try{while(playing&&due<=now+1)step()}catch(e){console.error(e);stop('Game interrupted. Press play to restart.');return}
@@ -253,7 +275,7 @@ function tick(t){
 const message=document.querySelector('output'),bar=document.querySelector('progress');
 function stop(msg=''){
  playing=false;loading=false;paused=false;last=0;
- for(const a of active)a.pause();active.clear();clearKeys();
+ for(const a of active)a.pause();active.clear();fermaVoci();clearKeys();
  $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
  bar.hidden=true;$('play').hidden=false;message.textContent=msg
 }
@@ -265,6 +287,7 @@ async function preload(){
    const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
    if(key.endsWith('.mp3')){
     if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
+    if(key!=='indie_1.mp3')await preparaEffetto(key,url)
    }else if(!images[key]){
     const img=new Image();
     for(let attempt=0;;attempt++){
@@ -277,7 +300,8 @@ async function preload(){
       await new Promise(resolve=>setTimeout(resolve,200));
      }
     }
-    images[key]=new Surface(img)
+    // Immagine gia' decodificata: nessuno scatto la prima volta che compare.
+    images[key]=new Surface(window.createImageBitmap?await createImageBitmap(img).catch(()=>img):img)
    }
    bar.value=++count/entries.length;message.textContent='LOADING  '+Math.round(bar.value*100)+'%'
   }
@@ -296,7 +320,7 @@ async function start(){
   a.muted=true;a.play().catch(noop);a.pause();
  }
  try{
-  await Promise.all([preparePistol(),preload()]);reset(false);
+  await preparePistol();await preload();reset(false);
   $('cover').hidden=true;$('pause').disabled=false;
   playing=true;loading=false;requestAnimationFrame(tick);
   if(document.hidden)pause(true)
@@ -311,12 +335,13 @@ function pause(value){
  clearKeys();paused=value;last=0;$('paused').hidden=!paused;
  game.pendingShot=-1;
  if(shotBus&&paused)shotBus.gain.value=0;
- if(!paused&&audioContext?.state==='suspended')audioContext.resume().catch(noop);
+ if(paused)audioContext?.suspend().catch(noop);else audioContext?.resume().catch(noop);
  for(const a of active)if(paused)a.pause();else a.play().catch(noop)
 }
 function toggleSound(){
  muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
  if(muted&&shotBus)shotBus.gain.value=0;
+ if(effettiBus)effettiBus.gain.value=muted?0:1;
  for(const a of active)a.muted=muted
 }
 async function full(){

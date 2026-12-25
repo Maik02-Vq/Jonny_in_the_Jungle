@@ -100,10 +100,9 @@ function cadutaNemico(ctx,serie,i,x,y,verso,perno,t,dietro=-verso){
  const k=min(1,t/420);
  ctx.save();
  ctx.globalAlpha=t<700?1:max(0,1-(t-700)/350);
- if(t<90&&Math.floor(t/30)%2===0)ctx.filter='brightness(2)';
  ctx.translate(x+perno+dietro*22*k,y+94-Math.sin(k*Math.PI)*16);
  ctx.rotate(dietro*k*k*1.5);
- fotogramma(serie,i,ctx,-perno,-94,verso,perno);
+ lampeggia(ctx,t<90&&Math.floor(t/30)%2===0?1:0,()=>fotogramma(serie,i,ctx,-perno,-94,verso,perno));
  ctx.restore()
 }
 // Chiamata subito dopo lo sfondo.
@@ -153,8 +152,7 @@ function disegnaGuerriero(g,attacca){
  a.vita=d.life;
  a.fase=mod(a.fase+.5,ANIM.serie[serie][1]);
  ctx.save();
- if(due-a.colpito<70)ctx.filter='brightness(1.9)';
- fotogramma(serie,Math.floor(a.fase),ctx,d.x+9,d.y,d.direction>0?1:-1,31);
+ lampeggia(ctx,due-a.colpito<70?.9:0,()=>fotogramma(serie,Math.floor(a.fase),ctx,d.x+9,d.y,d.direction>0?1:-1,31));
  ctx.restore()
 }
 // Vero se la scena e' cambiata durante il fotogramma: va ridisegnato prima di mostrarlo.

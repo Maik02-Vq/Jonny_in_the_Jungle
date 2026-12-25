@@ -504,40 +504,7 @@ function* adventure(g,skipIntro){
     $text_color = [34,139,34]; // 914
     $border_color = [0,0,0]; // 915
     $story = ["Jonny, once again, follows the glowing sun,","chasing adventure, toward a treasure that can't be outrun.","A true explorer at heart, his journey has only just begun!"]; // 916
-    (yield* g.fade_in_image(g.scena1_image,g.screen,g.clock,3)); // 921
-    $text_y = g.WINDOW_HEIGHT; // 922
-    $scroll_speed = 1; // 923
-    $running = true; // 924
-    if (g.skipIntro) return;
-    while ($running) {
-      for ($event of pygame.event.get()) {
-        if (($event.type===pygame.QUIT)) {
-          g.quit_game(); // 929
-        } else {
-          if ((($event.type===pygame.KEYDOWN) && ($event.key===pygame.K_RETURN))) {
-            return null; // 931
-          } // 930
-        } // 928
-      } // 927
-      g.screen.blit(g.scena1_image,[0,0]); // 933
-      for ([$idx,$line] of enumerate($story)) {
-        $line_y = ($text_y+($idx*40)); // 937
-        $text_x = Math.floor(g.WINDOW_WIDTH/2); // 938
-        $text_surface = $jungle_font.render($line,true,$border_color); // 941
-        for ([$offset_x,$offset_y] of [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]) {
-          g.screen.blit($text_surface,[(($text_x-Math.floor($text_surface.get_width()/2))+$offset_x),($line_y+$offset_y)]); // 943
-        } // 942
-        $text_surface = $jungle_font.render($line,true,$text_color); // 946
-        g.screen.blit($text_surface,[($text_x-Math.floor($text_surface.get_width()/2)),$line_y]); // 947
-      } // 936
-      $text_y -= $scroll_speed; // 949
-      if ((($text_y+(len($story)*40))<0)) {
-        $running = false; // 953
-      } // 952
-      pygame.display.update(); // 955
-      (yield 1000/60); // 956
-    } // 926
-    (yield 1000); // 958
+    yield* scenetta(g,1,$story);
   }; // 912
   g.phase="intro";
   if (!skipIntro) (yield* g.show_intro_scene()); // 961
@@ -566,7 +533,7 @@ function* adventure(g,skipIntro){
   while (g.running) {
     g.keys = pygame.key.get_pressed(); // 987
     advanceBullets(g);
-    g.screen.blit(g.background_images[g.current_background],[0,0]); // 1022
+    disegnaSfondo(g);
     disegnaNemici(g);
     if (((g.current_background===3) && g.nemico["alive"])) {
       g.draw_speech_bubble("These diamonds are mine!",g.nemico["x"],g.nemico["y"],pygame.font.Font(null,27)); // 1026
@@ -812,7 +779,7 @@ function* adventure(g,skipIntro){
         [g.jonny_x,g.jonny_y] = [100,400]; // 1390
         g.font = pygame.font.Font(null,36); // 1391
         g.story = "Through the jungle, Jonny pressed on,\nuntil a wooden house appeared at dawn.\nIs someone inside, where the sun hasn\u2019t shone?"; // 1392
-        (yield* g.fade_in_image(g.scena2_image,g.screen,g.clock,3)); // 1393
+        yield* scenetta(g,2,g.story.split("\n"));
         g.y_position = 100; // 1394
         g.x_position = 150; // 1395
         g.draw_text_with_border=function($screen,$text,$font,$text_color,$border_color,$x,$y){
@@ -825,32 +792,6 @@ function* adventure(g,skipIntro){
           $text_surface = $font.render($text,true,$text_color); // 1402
           $screen.blit($text_surface,[$x,$y]); // 1403
         }; // 1397
-        g.skip = false; // 1405
-        for (g.line of g.story.split("\n")) {
-          g.displayed_text = ""; // 1407
-          for (g.char of g.line) {
-            for (g.event of pygame.event.get()) {
-              if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-                g.skip = true; // 1411
-                break; // 1412
-              } // 1410
-            } // 1409
-            if (g.skip) {
-              break; // 1414
-            } // 1413
-            g.displayed_text += g.char; // 1415
-            g.draw_text_with_border(g.screen,g.displayed_text,g.font,[144,238,144],[0,0,0],g.x_position,g.y_position); // 1416
-            pygame.display.update(); // 1417
-            (yield 50); // 1418
-          } // 1408
-          if (g.skip) {
-            break; // 1420
-          } // 1419
-          g.y_position += 40; // 1421
-        } // 1406
-        if ((!g.skip)) {
-          (yield 1000); // 1424
-        } // 1423
       } // 1384
     } // 1336
     if ((g.current_background!==2)) {
@@ -1116,21 +1057,7 @@ function* adventure(g,skipIntro){
     } // 1682
     if (g.golem_data["alive"]) {
       if (aggiornaGolem(g)) (yield* g.game_over());
-      g.golem_bar_width = 200; // 1746
-      g.golem_bar_height = 10; // 1747
-      g.golem_bar_x = g.golem_data["x"]; // 1748
-      g.golem_bar_y = (g.golem_data["y"]-20); // 1749
-      g.current_health_width = max(0,int(((g.golem_bar_width*g.golem_data["life"])/100))); // 1750
-      pygame.draw.rect(g.screen,[255,0,0],[g.golem_bar_x,g.golem_bar_y,g.golem_bar_width,g.golem_bar_height],0); // 1751
-      pygame.draw.rect(g.screen,[0,255,0],[g.golem_bar_x,g.golem_bar_y,g.current_health_width,g.golem_bar_height],0); // 1752
-      g.font = pygame.font.Font(null,28); // 1755
-      g.golem_text = g.font.render("GOLEM",true,[128,128,128]); // 1756
-      g.golem_text_rect = g.golem_text.get_rect("center",[(g.golem_bar_x+Math.floor(g.golem_bar_width/2)),(g.golem_bar_y-15)]); // 1757
-      for ([g.dx,g.dy] of [[(-2),0],[2,0],[0,(-2)],[0,2]]) {
-        g.border_text = g.font.render("GOLEM",true,[0,0,0]); // 1759
-        g.screen.blit(g.border_text,[(g.golem_text_rect.x+g.dx),(g.golem_text_rect.y+g.dy)]); // 1760
-      } // 1758
-      g.screen.blit(g.golem_text,g.golem_text_rect); // 1761
+      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");
       for (g.bullet of g.bullets.slice(0)) {
         g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1775
         if (g.bullet_rect.colliderect(g.golem_rect)) {
@@ -1152,45 +1079,11 @@ function* adventure(g,skipIntro){
           $text_surface = $font.render($text,true,$color); // 1798
           g.screen.blit($text_surface,[$x,$y]); // 1799
         }; // 1793
-        g.draw_text_with_border("MISSION COMPLETED",g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-250),(Math.floor(g.WINDOW_HEIGHT/2)-50)); // 1801
+        titolone(g,"MISSION COMPLETED");
         pygame.display.update(); // 1802
         (yield 2000); // 1803
-        g.scena3_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 1806
-        g.screen.blit(g.scena3_image,[0,0]); // 1807
-        pygame.display.update(); // 1808
-        (yield 500); // 1809
-        g.font = pygame.font.Font(null,36); // 1812
         g.narration_lines = ["Jonny moved through the jungle, brave and bold,","defeating the beast, guarding treasures of old.","With the sun as his guide, he pushed on ahead,","toward a village where others needed to be helped."]; // 1813
-        g.y = g.WINDOW_HEIGHT; // 1819
-        g.skip = false; // 1820
-        while ((g.y>((-len(g.narration_lines))*40))) {
-          for (g.event of pygame.event.get()) {
-            if ((g.event.type===pygame.QUIT)) {
-              g.quit_game(); // 1824
-            } // 1823
-            if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-              g.skip = true; // 1826
-              break; // 1827
-            } // 1825
-          } // 1822
-          if (g.skip) {
-            break; // 1829
-          } // 1828
-          g.screen.blit(g.scena3_image,[0,0]); // 1830
-          for ([g.i,g.line] of enumerate(g.narration_lines)) {
-            g.draw_text_with_border(g.line,g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-200),(g.y+(g.i*40))); // 1832
-          } // 1831
-          pygame.display.update(); // 1833
-          (yield 30); // 1834
-          g.y -= 2; // 1835
-        } // 1821
-        if (g.skip) {
-          g.screen.blit(g.scena3_image,[0,0]); // 1839
-          for ([g.i,g.line] of enumerate(g.narration_lines)) {
-            g.draw_text_with_border(g.line,g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-200),((g.y+(g.i*40))+(g.i*40))); // 1841
-          } // 1840
-          pygame.display.update(); // 1842
-        } // 1837
+        yield* scenetta(g,3,g.narration_lines);
         g.life = 100; // 1844
       } // 1780
     } // 1698
@@ -1245,8 +1138,7 @@ function* adventure(g,skipIntro){
           g.current_frame = g.duello_cammina_frames[g.duello_indiano1["frame_index"]]; // 1890
           disegnaGuerriero(g,false);
         } // 1877
-        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"],(g.duello_indiano1["y"]-20),100,10],0); // 1892
-        pygame.draw.rect(g.screen,[0,255,0],[g.duello_indiano1["x"],(g.duello_indiano1["y"]-20),g.duello_indiano1["life"],10],0); // 1893
+        barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);
         if (((abs((g.jonny_x-g.duello_indiano1["x"]))<100) && (!g.duello_indiano1["attacking"]))) {
           g.duello_indiano1["attacking"] = true; // 1895
           g.attack_timer = pygame.time.get_ticks(); // 1896
@@ -1490,22 +1382,10 @@ function* adventure(g,skipIntro){
         } // 2143
       } // 2142
     } // 2141
-    pygame.draw.rect(g.screen,[255,0,0],[10,10,200,20],0); // 2152
-    pygame.draw.rect(g.screen,[0,255,0],[10,10,max(0,(g.life*2)),20],0); // 2153
-    g.font = pygame.font.Font(null,36); // 2154
-    g.jonny_text = g.font.render("Jonny",true,[255,255,255]); // 2156
-    g.jonny_text_rect = g.jonny_text.get_rect("center",[(10+100),(10+10)]); // 2157
-    g.screen.blit(g.jonny_text,g.jonny_text_rect); // 2158
-    g.score_text = ("Score: "+g.score); // 2160
-    g.text_color = [0,255,0]; // 2161
-    g.border_color = [0,0,0]; // 2162
-    g.text_surface = g.font.render(g.score_text,true,g.text_color); // 2163
-    g.text_rect = g.text_surface.get_rect("topleft",[10,40]); // 2164
-    for ([g.dx,g.dy] of [[(-2),0],[2,0],[0,(-2)],[0,2]]) {
-      g.border_surface = g.font.render(g.score_text,true,g.border_color); // 2167
-      g.screen.blit(g.border_surface,[(g.text_rect.x+g.dx),(g.text_rect.y+g.dy)]); // 2168
-    } // 2166
-    g.screen.blit(g.text_surface,g.text_rect.topleft); // 2170
+    disegnaHud(g);
+    g.font = pygame.font.Font(null,36);
+    g.text_color = [0,255,0];
+    g.border_color = [0,0,0];
     g.ground_height = ((g.current_background===2)?480:500); // 2180
     if (((g.jonny_y+100)>g.ground_height)) {
       g.jonny_y = (g.ground_height-100); // 2182

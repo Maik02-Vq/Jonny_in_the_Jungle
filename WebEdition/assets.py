@@ -88,6 +88,8 @@ def build():
             manifest[name]=name
     for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
     for n in [0,1,2,4,5]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
+    for n in [1,2,3]: # creati da scenette.py
+        manifest[f'scenetta_{n}.png']=f'scenetta_{n}.webp';manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}_sfondo.webp'
     (out/'assets.js').write_text('const files = '+json.dumps(manifest,indent=2)+';\n')
     print(len(manifest),sum(p.stat().st_size for p in assets.iterdir()))
 if __name__=='__main__':build()

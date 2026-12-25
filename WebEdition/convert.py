@@ -182,4 +182,22 @@ i=source.index('      if ((g.snake_alive && (abs((g.jonny_x-g.snake["x"]))<120)'
 source=source[:i]+source[source.index('\n',source.index('// 2138',i))+1:]
 # Se la scena cambia a meta' fotogramma, gli oggetti nuovi non vanno mostrati sul vecchio sfondo.
 cambia('    pygame.display.update(); // 3868','    if (fineFotogramma(g)) continue;\n    pygame.display.update(); // 3868')
+# Sfondo gia' composto, scenette animate, barra della vita e punteggio nuovi.
+def rimpiazza(inizio,fine,nuovo): # dall'inizio della riga "inizio" fino a "fine" escluso
+    global source
+    i=source.index(inizio);j=source.index(fine,i)
+    source=source[:i]+nuovo+source[j:]
+cambia('g.screen.blit(g.background_images[g.current_background],[0,0]); // 1022','disegnaSfondo(g);')
+rimpiazza('    (yield* g.fade_in_image(g.scena1_image,g.screen,g.clock,3)); // 921','  }; // 912','    yield* scenetta(g,1,$story);\n')
+cambia('(yield* g.fade_in_image(g.scena2_image,g.screen,g.clock,3)); // 1393','yield* scenetta(g,2,g.story.split("\\n"));')
+rimpiazza('        g.skip = false; // 1405','      } // 1384','')
+cambia('g.draw_text_with_border("MISSION COMPLETED",g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-250),(Math.floor(g.WINDOW_HEIGHT/2)-50)); // 1801','titolone(g,"MISSION COMPLETED");')
+rimpiazza('        g.scena3_image = load_image(','        g.narration_lines = ["Jonny moved','')
+rimpiazza('        g.y = g.WINDOW_HEIGHT; // 1819','        g.life = 100; // 1844','        yield* scenetta(g,3,g.narration_lines);\n')
+i=source.index('      g.golem_bar_width = 200;');j=source.index('\n',source.index('// 1761',i))+1
+source=source[:i]+('      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");\n')+source[j:]
+i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"]');j=source.index('\n',source.index('// 1893',i))+1
+source=source[:i]+'        barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);\n'+source[j:]
+i=source.index('    pygame.draw.rect(g.screen,[255,0,0],[10,10,200,20],0); // 2152');j=source.index('\n',source.index('// 2170',i))+1
+source=source[:i]+'    disegnaHud(g);\n    g.font = pygame.font.Font(null,36);\n    g.text_color = [0,255,0];\n    g.border_color = [0,0,0];\n'+source[j:]
 (out/'game.js').write_text(source,encoding='utf8')
