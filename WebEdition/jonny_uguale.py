@@ -491,8 +491,16 @@ def copertina():
     tinta(img, P((190, 310), (400, 310), (420, 540), (210, 550)), GILET, .1, .95, fondo | luce)
     tinta(img, P((55, 610), (120, 600), (165, 630), (155, 695), (70, 700)), PELLE, .25, 1, fondo | luce)
     tinta(img, P((215, 590), (510, 590), (560, 800), (600, 960), (460, 985), (430, 800), (350, 660), (280, 700), (240, 960), (100, 960), (120, 800)), PANTALONI, .05, 1, fondo | luce)
-    z, m = zaino()
-    incolla(img, z, m, 392, 397, 1.12, (.86, .78, .84), CUOIO[0])
+    # mani guantate, avambracci e scarponi come nelle altre scene
+    pelle = [(120, 58, 48), (196, 116, 80), (238, 170, 120), (255, 214, 164)]
+    scuro = fondo | luce | ((r < 95) & (b < 80))
+    tinta(img, P((44, 500), (135, 500), (135, 612), (60, 615)), pelle, .1, .9, scuro)
+    tinta(img, P((480, 515), (590, 490), (640, 560), (655, 590), (560, 600)), pelle, .1, .9, scuro)
+    tinta(img, P((560, 585), (655, 570), (728, 575), (735, 650), (640, 690), (560, 700)), PELLE, .2, .95, fondo | luce)
+    tinta(img, P((85, 838), (245, 838), (240, 985), (70, 985)), SCARPONI, .15, .8, fondo | luce)
+    tinta(img, P((435, 838), (615, 838), (640, 990), (440, 990)), SCARPONI, .15, .8, fondo | luce)
+    for a, b in ((118, 216), (458, 570)):
+        cv2.line(img, (360+a//5, 507), (360+b//5, 507), (176, 108, 66), 2)
     return img
 
 def scena9():

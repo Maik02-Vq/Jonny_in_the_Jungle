@@ -1,6 +1,7 @@
-"""Prepara la schermata iniziale: sfondo, titolo, tucano, lanterna, foglie e Jonny a figura intera.
+"""Prepara la schermata iniziale: sfondo, titolo, tucano, lanterna, foglie e Jonny di spalle.
 
-Parte dalla copertina originale (../Background/Copertina.png) e dal Jonny unico di jonny_uguale.py.
+Parte dalla copertina originale (../Background/Copertina.png), con Jonny vestito da jonny_uguale.py
+e la pistola al posto della torcia elettrica.
 Scrive play/assets/titolo.webp, titolo_pezzi.webp e play/titolo_dati.js.
 Richiede: pip install pillow numpy opencv-contrib-python-headless.
 Uso: python titolo.py [cartella di controllo]
@@ -10,8 +11,8 @@ import cv2
 import numpy as np
 from PIL import Image
 from paesaggi import assets, poligono, qui
-from jonny_uguale import originale, scena3
-from scenette import SCENE, taglia
+from jonny_uguale import copertina, originale
+from scenette import taglia
 
 SPOSTA = 32                                          # di quanto tutto scorre a sinistra per avere luna e titolo al centro
 P = lambda *punti: poligono([(x/2, y/2) for x, y in punti])     # contorni presi dall'ingrandimento a 1600x1200
@@ -45,15 +46,30 @@ foglia = P((640, 135), (740, 135), (745, 190), (645, 190)) & (g > r).astype(np.u
 titolo = cv2.dilate(caldo, np.ones((5, 5), np.uint8)) | foglia
 pezzi['titolo'] = (img.copy(), titolo, (431, 104))
 
-# ---- sfondo: via il titolo, il vecchio Jonny di spalle, la torcia e i pezzi mobili
-buco = cv2.dilate(titolo, np.ones((7, 7), np.uint8))
+# ---- Jonny di spalle: gambe ferme, busto e testa che respirano, la pistola dietro il pugno
+corpo = copertina()
+figura = P((758, 738), (768, 714), (804, 716), (810, 688), (892, 688), (900, 714), (948, 724), (950, 750), (898, 772), (900, 788), (934, 796), (954, 870), (968, 904), (1012, 914), (1010, 948), (964, 968), (940, 950), (914, 904), (926, 930), (956, 1052), (976, 1092), (866, 1092), (862, 970), (840, 940), (818, 1000), (810, 1092), (744, 1092), (762, 1040), (792, 936), (778, 952), (742, 966), (742, 1004), (722, 1028), (688, 1002), (682, 948), (704, 944), (714, 984), (728, 960), (732, 876), (768, 816), (800, 792), (816, 772), (768, 762))
+m, quota = taglia(bgr(corpo), figura, 3)
+print('jonny', round(quota, 2))
+m |= cv2.erode(figura, np.ones((5, 5), np.uint8))
+
+# ---- sfondo: via la torcia elettrica col suo fascio, Jonny e i pezzi che si muovono; il titolo resta
+sfondo = img.copy()
+fascio = P((960, 890), (1010, 905), (1110, 900), (1396, 874), (1396, 974), (1100, 957), (1030, 967), (950, 967))
+siepe, felci = img[378:432, 484:574], img[436:490, 258:342]                 # due pezzi di giungla senza oggetti
+foglie = img.copy()
+foglie[434:488, 474:564], foglie[434:488, 564:648], foglie[434:488, 648:738] = siepe, felci[:, ::-1], siepe[:, ::-1]
+bestia = P((1396, 860), (1500, 860), (1500, 980), (1396, 980)) > 0
+sfondo[bestia] = foglie[bestia]                      # il bordo del fascio non deve schiarire la siepe
+fx, fy, fw, fh = cv2.boundingRect(fascio)
+sfondo = cv2.seamlessClone(foglie, sfondo, fascio*255, (fx+fw//2, fy+fh//2), cv2.NORMAL_CLONE)
+sfondo[bestia] = img[bestia]
+base = sfondo.copy()
+buco = cv2.dilate(m, np.ones((9, 9), np.uint8))
 for nome in ('becco', 'lanterna'):
     buco |= cv2.dilate(pezzi[nome][1], np.ones((11, 11), np.uint8))
-jonny = P((760, 700), (850, 680), (900, 680), (955, 720), (940, 770), (900, 790), (960, 890), (1010, 905), (1110, 900), (1420, 870), (1520, 900), (1500, 970), (1400, 970), (1100, 955), (1000, 965), (940, 950), (985, 1080), (900, 1130), (860, 980), (830, 1090), (700, 1160), (770, 1000), (770, 970), (730, 1030), (670, 1000), (680, 930), (730, 930), (725, 860), (780, 790), (820, 770), (765, 750))
-buco |= cv2.dilate(jonny, np.ones((9, 9), np.uint8))
 buco &= 1-P((1362, 500), (1470, 490), (1470, 590), (1350, 590))        # il collo del tucano resta
-sfondo = img.copy()
-for x0, y0, x1, y1 in ((190, 0, 690, 240), (560, 180, 740, 330), (690, 0, 800, 230), (260, 300, 800, 600)):
+for x0, y0, x1, y1 in ((560, 180, 740, 330), (690, 0, 800, 230), (300, 300, 620, 600)):
     p, q = sfondo[y0:y1, x0:x1], buco[y0:y1, x0:x1].copy()
     lab, pieno = cv2.cvtColor(p, cv2.COLOR_RGB2Lab), np.zeros_like(p)
     cv2.xphoto.inpaint(lab, ((1-q)*255).astype(np.uint8), pieno, cv2.xphoto.INPAINT_SHIFTMAP)
@@ -63,37 +79,11 @@ for x0, y0, x1, y1 in ((190, 0, 690, 240), (560, 180, 740, 330), (690, 0, 800, 2
         nuovo = cv2.inpaint(nuovo, vuoti, 4, cv2.INPAINT_TELEA)
     p[q > 0] = nuovo[q > 0]
     buco[y0:y1, x0:x1] = 0
-def blocchi(zona, base, chiaro, seme, lato=3):
-    """Riempie una zona a quadretti, piu' chiara in alto, come le pietre delle altre scene."""
-    caso = np.random.default_rng(seme)
-    rumore = cv2.resize(caso.uniform(-1, 1, (600//lato, 800//lato)), (800, 600), interpolation=cv2.INTER_NEAREST)
-    ys, xs = np.nonzero(zona)
-    t = np.clip(.75-(ys-ys.min())/max(1, np.ptp(ys))*.75+rumore[ys, xs]*.12, 0, 1)[:, None]
-    sfondo[ys, xs] = np.array(base)*(1-t)+np.array(chiaro)*t
-
-# il tempio lontano davanti alla luna, con la porta illuminata
-for i, (mezzo, su) in enumerate(((54, 264), (45, 252), (36, 240), (27, 228), (18, 216))):
-    gradone = poligono([(432-mezzo, su+12), (432-mezzo+3, su), (432+mezzo-3, su), (432+mezzo, su+12)])
-    blocchi(gradone, (16, 50, 74), (44, 104, 122), i)
-    sfondo[su:su+2, 432-mezzo+3:432+mezzo-3] = (104, 178, 178)
-blocchi(poligono([(422, 216), (422, 203), (442, 203), (442, 216)]), (16, 50, 74), (44, 104, 122), 9)
-sfondo[200:203, 419:445] = (104, 178, 178)
-sfondo[207:217, 428:436] = (255, 196, 84)
-for y in range(218, 276, 4):
-    sfondo[y:y+2, 426:438] = (92, 158, 160)
-
-# la roccia su cui sta Jonny
-roccia = poligono([(104, 600), (112, 572), (128, 552), (158, 541), (236, 537), (318, 541), (352, 550), (372, 570), (384, 600)])
-blocchi(roccia, (34, 40, 58), (138, 148, 148), 21, 4)
-for a, c in (((150, 548), (138, 600)), ((214, 545), (228, 572)), ((228, 572), (218, 600)), ((290, 546), (300, 600)), ((338, 556), (326, 582))):
-    cv2.line(sfondo, a, c, (20, 20, 36), 2)
-    cv2.line(sfondo, (a[0]+2, a[1]), (c[0]+2, c[1]), (130, 142, 142), 1)
-caso = np.random.default_rng(4)
-for x in range(110, 380, 3):                         # muschio sul bordo
-    y = int(np.nonzero(roccia[:, x])[0][0])
-    for k in range(int(caso.integers(4, 13))):
-        sfondo[min(599, y+k-2), x:x+3] = ((150, 214, 74), (74, 158, 52), (30, 92, 48))[min(2, k//3)]
-# luna e tempio vanno al centro, sotto il titolo; a destra chiude il tronco che esce da sinistra,
+# 'vuoto' copre il posto di Jonny solo quando salta: da fermo resta il bordo di luce originale
+pezzi['vuoto'] = (sfondo.copy(), cv2.dilate(m, np.ones((9, 9), np.uint8)), (430, 545))
+fermo = pezzi['vuoto'][1] & (1-cv2.erode(m, np.ones((3, 3), np.uint8))) > 0
+sfondo[fermo] = base[fermo]
+# titolo, luna e Jonny vanno al centro; a destra chiude il tronco che esce da sinistra,
 # allo specchio, cucito dove i due disegni si somigliano di piu'
 SOPRA = 34                                           # larghezza della zona in comune
 largo = np.hstack([sfondo[:, SPOSTA:], np.zeros((600, SPOSTA, 3), np.uint8)])
@@ -111,22 +101,37 @@ for y in range(599, -1, -1):
 sfondo = largo
 Image.fromarray(sfondo).save(assets/'titolo.webp', quality=92, method=5)
 
-# ---- Jonny: gli stessi pezzi della scenetta del Golem, rimpiccioliti e nella luce della notte
-K, X0, Y0 = .72, 108, 208
-corpo = scena3()
-for nome in ('fascia', 'jonny', 'braccio', 'testa'):
-    punti, (px, py), _ = SCENE[3][1][nome]
-    m, quota = taglia(bgr(corpo), cv2.dilate(poligono(punti), np.ones((7, 7), np.uint8)), dict(jonny=6, testa=6, braccio=6, fascia=4)[nome])
-    if nome == 'braccio':                            # al posto della pistola la frusta, disegnata dal gioco
-        m &= 1-poligono([(90+x/3, 60+y/3) for x, y in ((745, 90), (948, 90), (948, 326), (900, 322), (852, 338), (826, 380), (745, 380))])
-        m &= 1-poligono([(408, 160), (450, 160), (450, 210), (413, 210), (408, 199)])      # il calcio
-    M = np.float32([[K, 0, X0-K*102], [0, K, Y0-K*84]])
-    piccolo = cv2.warpAffine(cv2.GaussianBlur(corpo, (3, 3), .55), M, (800, 600), flags=cv2.INTER_LINEAR)
-    m = (cv2.warpAffine(m.astype(np.float32), M, (800, 600), flags=cv2.INTER_LINEAR) > .5).astype(np.uint8)
-    luce = np.clip(piccolo*np.array((.86, .9, .96)), 0, 255).astype(np.uint8)
-    pezzi[nome] = (luce, m, (px*K+X0-K*102, py*K+Y0-K*84))
-    bordo = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
-    pezzi['orlo_'+nome] = (np.full_like(img, (196, 255, 232)), bordo, pezzi[nome][2])
+# ---- pezzi di Jonny
+righe = np.arange(600)[:, None]
+mani = P((670, 900), (788, 900), (788, 964), (760, 964), (760, 1030), (670, 1030)) | P((938, 900), (1030, 900), (1030, 980), (938, 980))
+for nome, zona, perno in (('gambe', (righe >= 448) & (mani == 0), (430, 545)), ('busto', (righe < 458) | (mani > 0), (430, 456)), ('testa', righe < 393, (430, 392))):
+    pezzi[nome] = (corpo.copy(), (m & zona).astype(np.uint8), perno)
+pezzi['busto'][1][:391] = 0                          # la testa e' un pezzo a parte
+DISEGNO = """
+......................OO...
+....OO...............OLO...
+...OMLOOOOOOOOOOOOOOOOLOO..
+..OMLLLLLLLLLLLLLLLLLLLLLO.
+..OMMMMOOOOOOOMMMMMMMMMMMO.
+.OBMMMODLLDLLDOMDDDDDDDDDO.
+.OBBMMODMMDMMDOMOOOOOOOOO..
+OBCBOMODDDDDDDOMOO.........
+OBCBBOOOOOOOOOOMO..........
+OBCBBO..OO..OOOO...........
+OBCBBO...OOOO..............
+OBBBO......................
+.OOO.......................
+""".split()
+TINTE = dict(O=(30, 18, 34), M=(136, 150, 172), L=(226, 236, 246), D=(78, 88, 112), B=(128, 62, 36), C=(184, 104, 58))
+arma, am = np.zeros_like(img), np.zeros((600, 800), np.uint8)
+AX, AY = 490, 444                                    # angolo della pistola: il calcio sta nel pugno
+for j, riga in enumerate(DISEGNO):
+    for i, c in enumerate(riga):
+        if c != '.':
+            arma[AY+2*j:AY+2*j+2, AX+2*i:AX+2*i+2], am[AY+2*j:AY+2*j+2, AX+2*i:AX+2*i+2] = TINTE[c], 1
+orlo = cv2.dilate(am, np.ones((5, 5), np.uint8))     # stesso bordo di luna della figura
+arma[(orlo > 0) & (am == 0)] = (222, 244, 196)
+pezzi['pistola'] = (arma, orlo, (498, 466))
 
 # ---- foglio dei pezzi
 x = y = alto = 0
@@ -143,7 +148,7 @@ foglio.crop((0, 0, 800, y+alto)).save(assets/'titolo_pezzi.webp', lossless=True,
 (qui/'play'/'titolo_dati.js').write_text('// Generato da titolo.py. pezzo: [x, y, larghezza, altezza nel foglio, perno nel pezzo, perno sullo schermo].\nconst TITOLO='+json.dumps(posti)+';\n', encoding='utf8')
 if len(sys.argv) > 1:
     prova = Image.fromarray(sfondo).convert('RGBA')
-    for nome in ['titolo', 'becco', 'lanterna', *['orlo_'+n for n in ('fascia', 'jonny', 'braccio', 'testa')], 'fascia', 'jonny', 'braccio', 'testa', 'foglia1', 'fiore', 'foglia2']:
+    for nome in ['titolo', 'becco', 'lanterna', 'gambe', 'pistola', 'busto', 'testa', 'foglia1', 'fiore', 'foglia2']:
         a, c, w, h, qx, qy, px, py = posti[nome]
         t = foglio.crop((a, c, a+w, c+h))
         prova.alpha_composite(t, (max(0, round(px-qx)), max(0, round(py-qy))))
