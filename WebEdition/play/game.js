@@ -1307,69 +1307,12 @@ function* adventure(g,skipIntro){
         g.mostro_volante_alive = false; // 3107
         titolone(g,"MISSION COMPLETED");
         (yield 3000); // 3124
-        g.scena11_image = pygame.image.load(os.path.join(g.BACKGROUND_PATH,"Scena11.png")); // 3126
-        g.scena11_image = pygame.transform.scale(g.scena11_image,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3127
-        g.screen.blit(g.scena11_image,[0,0]); // 3129
-        pygame.display.update(); // 3130
-        g.font = pygame.font.Font(null,50); // 3132
-        g.text_color = [0,255,0]; // 3133
-        g.border_color = [0,0,0]; // 3134
-        g.story_lines = ["The winged warrior is finally slain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","Yet danger lurks beyond the shore."]; // 3136
-        g.y_position = g.WINDOW_HEIGHT; // 3143
-        g.speed = 2; // 3144
-        g.scroll_duration = 8000; // 3145
-        g.start_time = pygame.time.get_ticks(); // 3146
-        g.skip = false; // 3147
-        while (((pygame.time.get_ticks()-g.start_time)<g.scroll_duration)) {
-          for (g.event of pygame.event.get()) {
-            if ((g.event.type===pygame.QUIT)) {
-              g.quit_game(); // 3152
-            } // 3151
-            if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-              g.skip = true; // 3154
-              break; // 3155
-            } // 3153
-          } // 3150
-          if (g.skip) {
-            break; // 3158
-          } // 3157
-          g.screen.blit(g.scena11_image,[0,0]); // 3160
-          for ([g.i,g.line] of enumerate(g.story_lines)) {
-            g.text_surface_border = g.font.render(g.line,true,g.border_color); // 3163
-            g.text_rect = g.text_surface_border.get_rect("center",[Math.floor(g.WINDOW_WIDTH/2),(g.y_position+(g.i*50))]); // 3164
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x-2),(g.text_rect.y-2)]); // 3166
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x+2),(g.text_rect.y-2)]); // 3167
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x-2),(g.text_rect.y+2)]); // 3168
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x+2),(g.text_rect.y+2)]); // 3169
-            g.text_surface = g.font.render(g.line,true,g.text_color); // 3171
-            g.screen.blit(g.text_surface,g.text_rect); // 3172
-          } // 3162
-          pygame.display.update(); // 3174
-          g.y_position -= g.speed; // 3175
-          (yield 15); // 3176
-        } // 3149
-        if (g.skip) {
-          g.screen.blit(g.scena11_image,[0,0]); // 3180
-          for ([g.i,g.line] of enumerate(g.story_lines)) {
-            g.text_surface_border = g.font.render(g.line,true,g.border_color); // 3182
-            g.text_rect = g.text_surface_border.get_rect("center",[Math.floor(g.WINDOW_WIDTH/2),(g.y_position+(g.i*50))]); // 3183
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x-2),(g.text_rect.y-2)]); // 3184
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x+2),(g.text_rect.y-2)]); // 3185
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x-2),(g.text_rect.y+2)]); // 3186
-            g.screen.blit(g.text_surface_border,[(g.text_rect.x+2),(g.text_rect.y+2)]); // 3187
-            g.text_surface = g.font.render(g.line,true,g.text_color); // 3188
-            g.screen.blit(g.text_surface,g.text_rect); // 3189
-          } // 3181
-          pygame.display.update(); // 3190
-        } // 3178
+        yield* scenetta(g,12,["The winged warrior is finally slain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","Yet danger lurks beyond the shore."]);
         g.guerriero.vinto = true;
         [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];
       }
       if (g.guerriero.preso) {
-        g.scena12_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena12.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3192
-        g.screen.blit(g.scena12_image,[0,0]); // 3193
-        pygame.display.update(); // 3194
-        (yield 5000); // 3195
+        yield* scenetta(g,13,["Broken wings of leaf and wood,","Jonny mends them as he should.","The engine coughs, the blades now fly,","The jungle opens to the sky."]);
         g.current_background = 18; // 3198
         [g.jonny_x,g.jonny_y] = [100,400]; // 3199
         g.life = 100; // 3200
@@ -1730,43 +1673,7 @@ function* adventure(g,skipIntro){
       } // 3572
     } // 3459
     if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {
-      g.scena13_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena13.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3581
-      g.screen.blit(g.scena13_image,[0,0]); // 3582
-      pygame.display.update(); // 3583
-      g.narrative_text = ["In jungle deep where silence grew,","Jonny meets Karu, fierce and true.","He speaks of feathers lost in flight,","And arrows drawn by sacred light."]; // 3586
-      g.font = pygame.font.Font(null,50); // 3592
-      g.text_color = [255,223,0]; // 3593
-      g.border_color = [0,0,0]; // 3594
-      g.text_y = g.WINDOW_HEIGHT; // 3595
-      g.scroll_speed = 1; // 3596
-      g.skip = false; // 3597
-      while ((g.text_y>((-len(g.narrative_text))*50))) {
-        for (g.event of pygame.event.get()) {
-          if ((g.event.type===pygame.QUIT)) {
-            g.quit_game(); // 3603
-          } // 3602
-          if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-            g.skip = true; // 3605
-            break; // 3606
-          } // 3604
-        } // 3601
-        if (g.skip) {
-          break; // 3608
-        } // 3607
-        g.screen.blit(g.scena13_image,[0,0]); // 3610
-        for ([g.i,g.line] of enumerate(g.narrative_text)) {
-          g.text_surface = g.font.render(g.line,true,g.border_color); // 3613
-          g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.text_y+(g.i*50))-2)]); // 3614
-          g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.text_y+(g.i*50))-2)]); // 3615
-          g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.text_y+(g.i*50))+2)]); // 3616
-          g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.text_y+(g.i*50))+2)]); // 3617
-          g.text_surface = g.font.render(g.line,true,g.text_color); // 3618
-          g.screen.blit(g.text_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2)),(g.text_y+(g.i*50))]); // 3619
-        } // 3612
-        pygame.display.update(); // 3621
-        g.text_y -= g.scroll_speed; // 3622
-        (yield 1000/g.FPS); // 3623
-      } // 3600
+      yield* scenetta(g,14,["In jungle deep where silence grew,","Jonny meets Karu, fierce and true.","He speaks of feathers lost in flight,","And arrows drawn by sacred light."]);
       g.current_background = 22; // 3626
       [g.jonny_x,g.jonny_y] = [100,400]; // 3627
       g.screen.blit(g.background_images[g.current_background],[0,0]); // 3630
@@ -1829,41 +1736,7 @@ function* adventure(g,skipIntro){
           g.score += 100; // 3689
           g.jonny_treasure_sound.stop(); // 3690
           g.jonny_treasure_sound.play(); // 3691
-          g.scena14_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena14.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3694
-          g.screen.blit(g.scena14_image,[0,0]); // 3695
-          pygame.display.update(); // 3696
-          g.font = pygame.font.Font(null,50); // 3699
-          g.text_color = [255,223,0]; // 3700
-          g.border_color = [0,0,0]; // 3701
-          g.final_credits_lines = ["With Karu fallen, silence grows,","The jungle breathes as sunlight glows.","If all the feathers Jonny claimed,","A gift awaits in lands unnamed..."]; // 3702
-          g.text_y = g.WINDOW_HEIGHT; // 3708
-          g.scroll_speed = 1; // 3709
-          g.skip = false; // 3710
-          while ((g.text_y>((-len(g.final_credits_lines))*60))) {
-            for (g.event of pygame.event.get()) {
-              if ((g.event.type===pygame.QUIT)) {
-                g.quit_game(); // 3715
-              } // 3714
-              if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-                g.skip = true; // 3717
-                break; // 3718
-              } // 3716
-            } // 3713
-            if (g.skip) {
-              break; // 3720
-            } // 3719
-            g.screen.blit(g.scena14_image,[0,0]); // 3722
-            for ([g.i,g.line] of enumerate(g.final_credits_lines)) {
-              g.text_surface = g.font.render(g.line,true,g.border_color); // 3724
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-2),((g.text_y+(g.i*60))-2)]); // 3725
-              g.screen.blit(g.text_surface,[((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))+2),((g.text_y+(g.i*60))+2)]); // 3726
-              g.text_surface = g.font.render(g.line,true,g.text_color); // 3727
-              g.screen.blit(g.text_surface,[(Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2)),(g.text_y+(g.i*60))]); // 3728
-            } // 3723
-            pygame.display.update(); // 3729
-            g.text_y -= g.scroll_speed; // 3730
-            (yield 1000/60); // 3731
-          } // 3712
+          yield* scenetta(g,15,["With Karu fallen, silence grows,","The jungle breathes as sunlight glows.","If all the feathers Jonny claimed,","A gift awaits in lands unnamed..."]);
           g.showing_light_portal = true; // 3734
           g.portal_radius = 0; // 3735
           g.jonny_portal_x = g.jonny_x; // 3736

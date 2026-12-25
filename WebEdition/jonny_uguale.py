@@ -504,9 +504,20 @@ def scena14():
     testa_unica(img, 316, 286, 1.13, (1, .95, .86), 'aperta', cielo=(338, 384, 214), via=poligono([(226, 226), (234, 194), (262, 178), (300, 170), (340, 174), (374, 186), (390, 212), (376, 234), (360, 236), (360, 256), (344, 280), (322, 286), (296, 282), (270, 262), (250, 252), (246, 234)]))
     return img
 
+# Vignette intere approvate da Michele: basta portarle alla grana delle altre. nome: (disegno, figure da guardare per i colori)
+INTERE = {
+    'scena1': ('paracadute.jpg', [(320, 240, 480, 540), (240, 80, 550, 200)]),
+    'scena2': ('capanna.jpg', [(355, 325, 460, 580), (355, 325, 460, 480)]),
+    'scena7': ('vittoria.jpg', [(130, 60, 400, 560), (170, 80, 330, 220), (520, 200, 700, 430)]),
+    'scena11': ('ponte_dopo.jpg', [(370, 100, 510, 350), (320, 360, 560, 530)]),
+    'scena12': ('deltaplano.jpg', [(130, 220, 420, 570), (190, 220, 370, 330), (350, 90, 640, 340)]),
+    'scena13': ('piume.jpg', [(80, 150, 400, 510), (580, 60, 800, 300), (440, 90, 570, 290)]),
+    'scena14': ('finale.jpg', [(170, 170, 410, 500), (570, 100, 730, 320), (420, 340, 490, 460)])}
+
 TUTTE = dict(scena1=scena1, scena2=scena2, scena3=scena3, scena5=scena5, scena7=scena7, scena9=scena9, scena10=scena10, scena11=scena11, scena12=scena12, scena13=scena13, scena14=scena14,
              vignetta_jonny_fuoco=canoa, scalata=scalata, copertina=copertina)
+TUTTE.update({nome: (lambda d=d, f=f: intera(d, colori=240, figure=f)) for nome, (d, f) in INTERE.items()})
 
 if __name__ == '__main__':
     for nome, fai in TUTTE.items():
-        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5, lossless=nome in ('scena10', 'vignetta_jonny_fuoco', 'scalata'))   # i quadretti restano netti
+        Image.fromarray(fai()).save(assets/f'{nome}.webp', quality=94, method=5, lossless=nome in ('scena10', 'vignetta_jonny_fuoco', 'scalata', *INTERE))   # i quadretti restano netti

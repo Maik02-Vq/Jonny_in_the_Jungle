@@ -29,14 +29,14 @@ function prepara_cenere(){
 }
 SCENETTA[7]=(ctx,t,st)=>{
  if(!cenere)prepara_cenere();
- const via=fascia01(t,2600,4400),largo=fascia01(t,6200,8600),alba=fascia01(t,3400,7600);
- inquadra(ctx,tra(tra(628,410,via),400,largo),tra(tra(320,215,via),300,largo),tra(tra(2.05,1.65,via),1,largo));
+ const via=fascia01(t,2800,4700),largo=fascia01(t,7000,9400),alba=fascia01(t,3400,7600);
+ inquadra(ctx,tra(tra(612,262,via),400,largo),tra(tra(320,215,via),300,largo),tra(tra(2.05,1.7,via),1,largo));
  sfondoScena(ctx,7);
  ctx.save();ctx.globalCompositeOperation='lighter'; // il sole che torna
- alone(ctx,412,312,tra(150,330,alba)+7*onda(t,2.2),'255,190,80',.25+.5*alba);alone(ctx,412,312,tra(90,190,alba),'255,250,220',.3+.5*alba);ctx.restore();
- if(alba>0)raggiera(ctx,412,312,t,.17*alba,'#ffd870',18,120,700);
- ctx.save();ctx.globalCompositeOperation='lighter'; // riflessi sulla lava
- for(let i=0;i<54;i++){const a=onda(t,2.2+2*caso(i),i*2.4);if(a>.15){ctx.globalAlpha=.65*a;ctx.fillStyle=i%2?'#fff0a8':'#ffb04a';const giu=caso(i+7),x=i%3?345+caso(i)*110:520+caso(i)*200*(.4+giu),y=i%3?408+giu*78:470+giu*70;ctx.fillRect(int(x),int(y),4+caso(i+3)*10,3)}}
+ alone(ctx,412,312,tra(150,330,alba)+7*onda(t,2.2),'255,190,80',.12+.34*alba);ctx.restore();
+ if(alba>0)raggiera(ctx,412,312,t,.13*alba,'#ffd870',18,130,700);
+ ctx.save();ctx.globalCompositeOperation='lighter'; // riflessi che scorrono sulla lava
+ for(let i=0;i<70;i++){const a=onda(t,2.2+2*caso(i),i*2.4);if(a>.1){const u=caso(i+7),x=tra(405,690,u*u)+(caso(i)-.5)*(50+260*u),y=404+190*u;if(y>500&&x<585)continue;ctx.globalAlpha=.75*a;ctx.fillStyle=i%2?'#fff6c0':'#ffb04a';ctx.fillRect(int(x),int(y),6+int(caso(i+3)*14),2+int(2*u))}}
  ctx.restore();
  const [bx,by,bw,bh,bpx,bpy,BX,BY]=SCENETTE[7].bestia,img=images['scenetta_7.png'].img,X=BX-bpx,Y=BY-bpy,trema=t>500&&t<2600?2.2*Math.sin(t/23):0;
  for(const [u,v,r,s] of cenere){
@@ -47,32 +47,25 @@ SCENETTA[7]=(ctx,t,st)=>{
   ctx.fillRect(X+u+(30+90*s)*k*k+10*Math.sin(k*9+r*6),Y+v-150*k*(.4+s),l,l)
  }
  ctx.globalAlpha=1;
- if(t<3000){const o=(1-fascia01(t,1700,2700))*(.7+.3*onda(t,17));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,637,233,20,'255,70,20',o);alone(ctx,646,232,18,'255,70,20',o);ctx.restore()}
- // Jonny: respira, alza il dito al cielo, spara in aria e strizza l'occhio.
- const r=onda(t,1.9),su=1.7*r,sparo=t-5600,rinc=sparo>0?20*Math.exp(-sparo/190):0,pompa=t>6500?5*Math.max(0,onda(t,5.2)):0;
- pezzoScena(ctx,7,'corpo',0,0,0,1,1+.0035*r);
- const ap=onda(t,1.5)*1.3+rinc;
- pezzoScena(ctx,7,'pistola',ap,0,-su);
- pezzoScena(ctx,7,'braccio',onda(t,1.3,1)*1.6+pompa*.35,0,-su-pompa);
- if(sparo>0&&sparo<1400){
-  const c=Math.cos(ap*RAD),s=Math.sin(ap*RAD),dx=186-354,dy=140-256,mx=354+dx*c-dy*s,my=256-su+dx*s+dy*c;
-  if(sparo<130){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,mx-10,my-6,78,'255,210,100',1);ctx.restore();ctx.fillStyle='#fffbe0';ctx.fillRect(mx-22,my-15,20,14);ctx.fillRect(mx-34,my-22,12,10)}
-  for(let i=0;i<8;i++){const v=min(1,sparo/1400+i*.03);ctx.globalAlpha=.5*(1-v);ctx.fillStyle='#fff0dc';const l=5+v*16;ctx.fillRect(mx-12-v*26*(i%3)+7*Math.sin(v*5+i),my-8-v*70-i*4,l,l)}
-  ctx.globalAlpha=1
- }
- const cenno=t>8700&&t<10200?4.5*Math.sin((t-8700)/1500*Math.PI):0;
- ctx.save();ctx.translate(412,186-su);ctx.rotate((onda(t,1.05)*1.2+cenno)*RAD);ctx.translate(-412,-186);
+ if(t<3000){const o=(1-fascia01(t,1700,2700))*(.7+.3*onda(t,17));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,561+trema,291,20,'255,70,20',o);alone(ctx,547+trema,300,16,'255,70,20',o);ctx.restore()}
+ // Jonny: respira, scuote il pugno verso il cielo e strizza l'occhio.
+ const r=onda(t,1.9),su=1.3*r+1.3,pompa=t>5200&&t<8200||t>10400?7*Math.max(0,onda(t,6.4)):0;
+ pezzoScena(ctx,7,'nodo',10*onda(t,2.6)+5*onda(t,5.7,1),0,-su,1+.1*onda(t,3.4),1);
+ pezzoScena(ctx,7,'pistola',onda(t,1.2)*1.4,0,-su*.7);
+ pezzoScena(ctx,7,'braccio',onda(t,1.3,1)*1.6-pompa*.5,0,-su*.7-pompa*.8);
+ const cenno=t>8900&&t<10400?4.5*Math.sin((t-8900)/1500*Math.PI):0;
+ ctx.save();ctx.translate(252,190-su);ctx.rotate((onda(t,1.05)*1.2+cenno-pompa*.15)*RAD);ctx.translate(-252,-190);
  pezzoScena(ctx,7,'testa');
- const chiusi=t%3100<120,occhiolino=t>9000&&t<9900;
- if(chiusi||occhiolino){ctx.fillStyle='#f6c890';if(chiusi)ctx.fillRect(393,141,18,10);ctx.fillRect(425,145,13,11);ctx.fillStyle='#3a1a16';if(chiusi)ctx.fillRect(394,147,16,3);ctx.fillRect(426,151,12,3)}
+ const occhio=t>9200&&t<10100;
+ if(t%3100<120)batti(ctx,[[235,142,18,13],[265,144,12,14]],'#fbdd97');else if(occhio)batti(ctx,[[265,144,12,14]],'#fbdd97');
  ctx.restore();
+ if(pompa>6.5&&t>5200)stella(ctx,382,64-su-pompa,10);
  for(let i=0;i<34;i++){const u=(t/1000*(.1+.11*caso(i))+caso(i+5))%1;ctx.globalAlpha=1-u;ctx.fillStyle=i%2?'#ffb04a':'#ffe08a';ctx.fillRect(caso(i+8)*800+24*Math.sin(u*9+i),600-u*580,3,3)}
  ctx.globalAlpha=1;
  const ombra=.44*(1-fascia01(t,2400,5200));
  if(ombra>.01){ctx.fillStyle='rgba(24,2,26,'+ombra+')';ctx.fillRect(-50,-50,900,700)}
  if(volta2(st,'crollo',t>1500))suono('duskar_morte',.55);
- if(volta2(st,'alba',t>3500))suono('sole',.6);
- if(volta2(st,'sparo',sparo>0))suono('soldato_sparo',.4)
+ if(volta2(st,'alba',t>3500))suono('sole',.6)
 };
 const volta2=(st,nome,ora)=>ora&&!st[nome]&&(st[nome]=true); // una volta sola per scenetta
 

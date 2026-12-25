@@ -94,7 +94,7 @@ def build():
     manifest['portone.png']='portone.webp' # creata da portone.py
     manifest['duskar_pezzi.png']='duskar_pezzi.png' # questa e le due sotto: duskar.py
     manifest['pozzo.png']='pozzo.webp'
-    for n in [6,7,8,9,10,11]:manifest[f'scenetta_{n}.png'],manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}.webp',f'scenetta_{n}_sfondo.webp'
+    for n in [6,7,8,9,10,11,12,13,14,15]:manifest[f'scenetta_{n}.png'],manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}.webp',f'scenetta_{n}_sfondo.webp'
     manifest['guerriero_pezzi.png']='guerriero_pezzi.png' # creata da guerriero.py
     manifest['ritorno_pezzi.png']='ritorno_pezzi.png' # questa e la prossima: ritorno.py
     manifest['jana_city.png']='jana_city_vuota.webp'

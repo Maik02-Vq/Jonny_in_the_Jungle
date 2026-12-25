@@ -65,12 +65,14 @@ function cascata(ctx,t,x1,x2,y1,y2,storta=0,n=26){
  }
  ctx.globalAlpha=1
 }
-const CORDE=[[222,322],[240,311],[262,301],[285,293],[312,286],[345,279],[372,277],[400,277],[424,281],[450,287],[472,295],[500,307],[525,322],[542,333]];
-function cordeVela(ctx,v=1){
- ctx.strokeStyle='rgba(244,248,255,.88)';ctx.lineWidth=1.3;ctx.beginPath();
- CORDE.forEach(([x,y],i)=>{ctx.moveTo(390+(x-390)*v,300+(y-300)*v);ctx.lineTo(i<7?375:421,414)});ctx.stroke()
+const CORDE=[[262,200],[272,186],[285,178],[298,170],[312,163],[330,154],[350,148],[372,143],[424,143],[446,148],[464,153],[480,160],[494,168],[506,180],[520,188],[541,180]];
+function cordeVela(ctx,v=1){ // dal bordo della vela ai due moschettoni sopra le spalle
+ for(const [tinta,largo] of[['#2a1c18',2.6],['#8a6a50',1]]){
+  ctx.strokeStyle=tinta;ctx.lineWidth=largo;ctx.beginPath();
+  CORDE.forEach(([x,y],i)=>{ctx.moveTo(395+(x-395)*v,150+(y-150)*v);ctx.lineTo(i<8?348:452,264)});ctx.stroke()
+ }
 }
-const LUCI=[[430,345],[402,384],[470,372],[430,420],[330,440],[352,478],[446,470],[330,548],[380,575],[438,545],[468,508],[520,568],[590,578],[640,590],[300,430],[418,396]];
+const LUCI=[[430,330],[470,350],[440,400],[330,460],[300,480],[480,420],[350,520],[420,560],[460,590],[380,440],[500,350],[520,330],[400,480],[340,560],[470,520],[410,360]];
 // Fiamma di un braciere, a quadretti.
 function fiamma(ctx,t,x,y,k=1,seme=0){
  for(let n=0;n<16;n++){
@@ -123,10 +125,12 @@ const SCENETTA={
   const k=fascia01(t,1900,4600);
   inquadra(ctx,tra(560,400,k),tra(120,300,k),tra(1.75,1,k));
   sfondoScena(ctx,1);
-  cascata(ctx,t,90,108,300,450,28);cascata(ctx,t+500,713,732,250,452);cascata(ctx,t+900,578,588,240,298,0,10);
-  LUCI.forEach(([x,y],i)=>{const a=onda(t,2+caso(i)*2,i*2);if(a>.1){ctx.globalAlpha=a*.8;ctx.fillStyle='#eaffff';const l=6+caso(i+5)*14;ctx.fillRect(x-l/2,y,l,2);ctx.fillRect(x-l/4+4,y+5,l/2,1)}});ctx.globalAlpha=1;
-  pezzoScena(ctx,1,'aereino',0,-120+t*.016,20-t*.002);
-  ctx.strokeStyle='#26323c';ctx.lineWidth=1.6;
+  cascata(ctx,t,90,106,300,446,22);cascata(ctx,t+500,710,732,252,456);cascata(ctx,t+900,576,588,240,300,0,10);cascata(ctx,t+300,243,250,256,312,0,7);cascata(ctx,t+700,192,197,252,308,0,6);
+  for(let i=0;i<9;i++){const u=(t/6500+i/9)%1,l=8+22*u;ctx.globalAlpha=.5*(1-u)*min(1,u*6);ctx.fillStyle=i%2?'#8d8790':'#b3adb0';ctx.fillRect(int(152+62*u+5*Math.sin(u*9+i)-l/2),int(122-74*u-l/2),l,l)} // il vulcano fuma
+  ctx.globalAlpha=1;
+  LUCI.forEach(([x,y],i)=>{const a=onda(t,2+caso(i)*2,i*2);if(a>.1){ctx.globalAlpha=a*.8;ctx.fillStyle='#eaffff';const l=6+caso(i+5)*14;ctx.fillRect(int(x-l/2),y,l,2);ctx.fillRect(int(x-l/4+4),y+6,l/2,2)}});ctx.globalAlpha=1;
+  pezzoScena(ctx,1,'aereino',0,-70+t*.012,8-t*.002);
+  ctx.strokeStyle='#26323c';ctx.lineWidth=2;
   for(let i=0;i<5;i++){ // stormo
    const x=880-t*.045-i*17,y=165+abs(i-2)*8+onda(t,1,i)*3,a=onda(t,11,i)*4;
    ctx.beginPath();ctx.moveTo(x-6,y-a);ctx.lineTo(x,y);ctx.lineTo(x+6,y-a);ctx.stroke()
@@ -135,66 +139,66 @@ const SCENETTA={
   const aereo=()=>pezzoScena(ctx,1,'aereo',onda(t,1.1)*1.6,ax,ay);
   if(t>=2050)aereo();
   if(t>1500){
-   // cade, apre il paracadute e scende dondolando
-   const u=fascia01(t,1500,5200),v=t<3000?0:min(1,1-Math.exp(-(t-3000)/170)*Math.cos((t-3000)/95)),x0=430+250-1500*.062,s=tra(.13,1,u),w=max(0,t-3000);
+   // cade, apre il paracadute e scende dondolando. Il gruppo e' appeso al centro della vela (398,140).
+   const u=fascia01(t,1500,5200),v=t<3000?0:min(1,1-Math.exp(-(t-3000)/170)*Math.cos((t-3000)/95)),x0=430+250-1500*.062,s=tra(.11,1,u),w=max(0,t-3000);
    const calma=fascia01(t,4300,6000),cade=min(1,(t-1500)/1500);
    // Lo strappo: la vela lo tira indietro e in su, il corpo continua in avanti.
-   const X=tra(tra(x0,405,cade),510,1-Math.exp(-w/330))-122*fascia01(t,4300,6600)+onda(t,.8)*16*calma;
-   const Y=78+150*cade*cade-62*fascia01(t,2990,3700)+90*fascia01(t,3900,6600)+onda(t,.55)*9*calma+max(0,t-9500)*.02;
-   const a=(w?44*Math.exp(-w/800)*Math.sin(w/330+.35):0)+onda(t,1.25,.6)*3.6*calma;
-   ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.rotate(a*RAD);ctx.translate(-388,-250);
+   const X=tra(tra(x0,405,cade),510,1-Math.exp(-w/330))-112*fascia01(t,4300,6600)+onda(t,.8)*16*calma;
+   const Y=84+130*cade*cade-86*fascia01(t,2990,3700)+12*fascia01(t,3900,6600)+onda(t,.55)*9*calma+max(0,t-9500)*.006;
+   const a=(w?44*Math.exp(-w/800)*Math.sin(w/330+.35):0)+onda(t,1.25,.6)*3.2*calma;
+   ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.rotate(a*RAD);ctx.translate(-398,-140);
    if(!v&&t>2450){ // la vela esce dallo zaino e si allunga dietro di lui
-    const k=(t-2450)/550;ctx.save();ctx.translate(400,425);ctx.rotate((38+6*onda(t,17))*RAD);
+    const k=(t-2450)/550;ctx.save();ctx.translate(404,290);ctx.rotate((38+6*onda(t,17))*RAD);
     for(let i=0;i<22;i++){ // stoffa che sbatte nel vento, piu' larga in fondo
-     const u=i/21,x=Math.sin(u*7-t/45)*15*u*k,l=(5+17*u)*k;
-     ctx.fillStyle='#33262e';ctx.fillRect(x-l/2-2,-(u*135+8)*k,l+4,9*k);ctx.fillStyle=i%4<2?'#9c8576':'#6f5a56';ctx.fillRect(x-l/2,-(u*135+8)*k,l,9*k)
+     const u=i/21,x=Math.sin(u*7-t/45)*28*u*k,l=(10+30*u)*k;
+     ctx.fillStyle='#2c1c1a';ctx.fillRect(x-l/2-3,-(u*240+14)*k,l+6,15*k);ctx.fillStyle=i%4<2?'#a8794e':'#74503a';ctx.fillRect(x-l/2,-(u*240+14)*k,l,15*k)
     }
     ctx.restore()
    }
    if(v>.03){
     cordeVela(ctx,v);
-    ctx.strokeStyle='#221420';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(375,412);ctx.lineTo(383,435);ctx.moveTo(421,412);ctx.lineTo(415,435);ctx.stroke();
-    pezzoScena(ctx,1,'vela',0,0,0,v,.45+.55*v+.015*onda(t,5))
+    pezzoScena(ctx,1,'vela',0,0,0,v,.45+.55*v+.012*onda(t,5))
    }
-   const g=onda(t,1.25,1.7)*9+(1-v)*onda(t,14)*22;
-   ctx.translate(397,432);ctx.rotate(onda(t,1.25,1.2)*2.5*RAD+(1-v)*onda(t,6)*.35);ctx.translate(-397,-432);
-   pezzoScena(ctx,1,'gamba1',g);pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'corpo');
+   const g=onda(t,1.25,1.7)*7+(1-v)*onda(t,14)*20;
+   ctx.translate(400,268);ctx.rotate(onda(t,1.25,1.2)*2*RAD+(1-v)*onda(t,6)*.35);ctx.translate(-400,-268);
+   pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'gamba1',g*.7);pezzoScena(ctx,1,'corpo');
    ctx.restore()
   }
   if(t<2050)aereo(); // Jonny esce da dietro la fusoliera
   pezzoScena(ctx,1,'palma1',onda(t,1.3)*2.4+onda(t,2.9)*.7);pezzoScena(ctx,1,'palma4',onda(t,1.2,2)*2.2);
   pezzoScena(ctx,1,'palma2',onda(t,1.15,.8)*2.2+onda(t,2.6)*.6);pezzoScena(ctx,1,'palma3',onda(t,1,1.6)*1.7+onda(t,2.3)*.5)
  },
- 2(ctx,t){ // Jonny arriva alla capanna: dentro c'e' qualcuno
-  const z=tra(1.14,1,fascia01(t,0,6500));
+ 2(ctx,t){ // Jonny arriva alla capanna, di spalle: dentro c'e' qualcuno
+  const z=tra(1.12,1,fascia01(t,0,6500));
   inquadra(ctx,400,420,z);sfondoScena(ctx,2);
-  const luce=fascia01(t,6600,7100)*(.8+.12*onda(t,13)+.08*onda(t,31));
-  if(luce>0){ // si accende una lampada e passa un'ombra
-   const ombra=355+(t-7600)*.034;
-   ctx.save();ctx.beginPath();ctx.rect(364,361,17,12);ctx.rect(384,361,17,12);ctx.rect(364,376,17,11);ctx.rect(384,376,17,11);ctx.clip();
-   ctx.globalAlpha=luce;ctx.fillStyle='#ffc04a';ctx.fillRect(360,355,45,40);ctx.fillStyle='#ffe9a0';ctx.fillRect(374,362,16,24);
-   if(t>7600){ctx.globalAlpha=.92;ctx.fillStyle='#1c0c12';ctx.beginPath();ctx.arc(ombra,369,6,0,7);ctx.fill();ctx.fillRect(ombra-9,374,18,20);ctx.fillRect(ombra-9,363,18,3)}
-   ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,382,374,70,'255,160,50',.38*luce);ctx.restore()
-  }
-  pezzoScena(ctx,2,'felce3',onda(t,1.2)*2.4);pezzoScena(ctx,2,'felce2',onda(t,1.05,1)*2);pezzoScena(ctx,2,'felce1',onda(t,1.1,2)*1.3);
-  const via=430,passoMs=5000,p=min(1,max(0,(t-300)/passoMs)),x=-via*(1-p),w=p<1?min(1,(1-p)*12):0,f=p*via/92*2*Math.PI;
-  const s=Math.sin(f),c=Math.cos(f),giu=56*(1-Math.cos(25*s*RAD))*w-(1-w)*(.8+.8*onda(t,2.4));
-  ctx.fillStyle='rgba(12,6,10,.45)';ctx.beginPath();ctx.ellipse(408+x,580,56,6,0,0,7);ctx.fill();
-  const gamba=(n,hx,hy,kx,ky,riposo,rs,verso,avvicina)=>{ // anca e ginocchio
-   const th=25*s*verso,b=40*max(0,-c*verso),d=(th-riposo)*w,ds=(th+b-rs)*w,r=d*RAD,ox=kx-hx,oy=ky-hy;
-   const X=x+avvicina*w,Y=giu*(w?1:0);
-   const gx=hx+ox*Math.cos(r)-oy*Math.sin(r)-kx,gy=hy+ox*Math.sin(r)+oy*Math.cos(r)-ky;
-   pezzoScena(ctx,2,'stinco'+n,ds,X+gx,Y+gy);pezzoScena(ctx,2,'coscia'+n,d,X,Y)
-  };
-  const visto=fascia01(t,7900,8150);
-  pezzoScena(ctx,2,'sinistra',(18*s+6)*w,x,giu);
-  gamba(1,390,520,374,547,30.6,8,1,9);gamba(2,420,520,438,545,-35.8,-3,-1,-9);
-  pezzoScena(ctx,2,'busto',2*w,x,giu);
-  pezzoScena(ctx,2,'testa',(3+1.5*Math.sin(2*f))*w+(1-w)*(onda(t,.9)*1.6-4*visto),x,giu-2*visto);
-  pezzoScena(ctx,2,'destra',-24*s*w+(1-w)*(onda(t,1.2)*2-9*visto),x,giu);
-  if(p<1&&p>0&&Math.floor(f/Math.PI)!==Math.floor((f-.12)/Math.PI)){ctx.fillStyle='#d9c49a';for(let i=0;i<4;i++)ctx.fillRect(390+x+caso(i+f)*40,574-caso(i)*8,3,3)}
-  if(t>7950&&t<9800){const y=432-26*min(1,(t-7950)/140);ctx.fillStyle='#26122c';ctx.fillRect(491,y-36,18,30);ctx.fillRect(491,y-4,18,16);ctx.fillStyle='#ffe45c';ctx.fillRect(495,y-32,10,22);ctx.fillRect(495,y,10,8);ctx.fillStyle='#ff8a2a';ctx.fillRect(495,y-16,10,6)}
-  foglieCadenti(ctx,5,560)
+  const forza=.72+.14*onda(t,13)+.1*onda(t,31),spenta=t>6500&&t<6900||t>7060&&t<7180; // la lampada trema, si spegne un attimo e passa un'ombra
+  ctx.save();ctx.beginPath();for(const [x,y,l,h] of[[361,363,15,12],[379,364,13,10],[361,378,15,13],[379,378,13,13]])ctx.rect(x,y,l,h);ctx.clip();
+  if(spenta){ctx.fillStyle='rgba(24,8,14,.86)';ctx.fillRect(355,355,45,45)}
+  else{ctx.globalAlpha=.35*forza;ctx.fillStyle='#fff0a8';ctx.fillRect(355,355,45,45)}
+  if(t>7300&&t<8900){const o=350+(t-7300)*.032;ctx.globalAlpha=.94;ctx.fillStyle='#1c0c12';ctx.beginPath();ctx.arc(o,370,7,0,7);ctx.fill();ctx.fillRect(o-10,376,20,24);ctx.fillRect(o-11,364,22,3)}
+  ctx.restore();
+  if(!spenta){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,376,376,74,'255,170,60',.34*forza);ctx.restore()}
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#dfffe8'; // luce che filtra fra i tronchi
+  for(let i=0;i<5;i++){ctx.globalAlpha=.05+.04*onda(t,.6+.2*caso(i),i*2);const x=[180,300,420,530,690][i];ctx.beginPath();ctx.moveTo(x,60);ctx.lineTo(x+26,60);ctx.lineTo(x-40,430);ctx.lineTo(x-120,430);ctx.fill()}ctx.restore();
+  pezzoScena(ctx,2,'felce4',onda(t,1.2)*2.4);pezzoScena(ctx,2,'felce3',onda(t,1.05,1)*2);pezzoScena(ctx,2,'felce1',onda(t,1.1,2)*2);pezzoScena(ctx,2,'felce2',onda(t,1.2,.7)*1.8);pezzoScena(ctx,2,'fiore',onda(t,1.1,1.5)*2.4);
+  // Cammina verso la casa: entra dal basso, vicino a noi, e rimpicciolisce a ogni passo.
+  const p=min(1,max(0,(t-300)/5000)),q=1-(1-p)**1.5,w=p<1?min(1,(1-p)*9):0,f=p*7.5*Math.PI,s=Math.sin(f),k=tra(2.05,1,q),X=tra(-90,0,q),Y=tra(430,0,q);
+  const r=(1-w)*(.8+.8*onda(t,2.2)),su=5*abs(Math.cos(f))*w+r,ondeggia=2.2*s*w,visto=fascia01(t,8300,8550);
+  ctx.save();ctx.translate(410+X,580+Y);ctx.scale(k,k);ctx.translate(-410,-580);
+  ctx.fillStyle='rgba(12,6,10,.42)';ctx.beginPath();ctx.ellipse(412,577,58,7,0,0,7);ctx.fill();
+  const passoS=max(0,s)*w,passoD=max(0,-s)*w; // il piede che si alza accorcia la gamba, l'altro regge
+  pezzoScena(ctx,2,'gamba_s',0,3*passoS,-3-su*.5-7*passoS,1,1-.13*passoS+su*.004);
+  pezzoScena(ctx,2,'gamba_d',0,-3*passoD,-3-su*.5-7*passoD,1,1-.13*passoD+su*.004);
+  ctx.translate(410,470);ctx.rotate(ondeggia*.6*RAD);ctx.translate(-410,-470-su);
+  pezzoScena(ctx,2,'braccio_s',-2*w+3*s*w,0,-3*passoD,1,1-.08*passoD);
+  pezzoScena(ctx,2,'braccio_d',2*w+3*s*w+(1-w)*(onda(t,1.2)*1.4)-9*visto,0,-3*passoS,1,1-.08*passoS);
+  pezzoScena(ctx,2,'busto');
+  pezzoScena(ctx,2,'testa',-ondeggia*.8+(1-w)*(onda(t,.9)*1.6-7*visto),0,-2*visto);
+  ctx.restore();
+  if(p<1&&p>0&&abs(s)<.25){ctx.fillStyle='#d9c49a';for(let i=0;i<6;i++)ctx.fillRect(int(410+X+(caso(i+Math.floor(f))-.5)*110*k),int(576+Y-caso(i)*12*k),4,4)}
+  if(t>8300&&t<10200){const y=330-26*min(1,(t-8300)/140);ctx.fillStyle='#26122c';ctx.fillRect(404,y-36,18,30);ctx.fillRect(404,y-4,18,16);ctx.fillStyle='#ffe45c';ctx.fillRect(408,y-32,10,22);ctx.fillRect(408,y,10,8);ctx.fillStyle='#ff8a2a';ctx.fillRect(408,y-16,10,6)}
+  pezzoScena(ctx,2,'felce5',onda(t,1.15,2.2)*2.2);
+  foglieCadenti(ctx,6,560)
  },
  3(ctx,t,st){ // Jonny accanto al Golem sconfitto
   inquadra(ctx,380,300,tra(1.1,1,fascia01(t,0,7000)));sfondoScena(ctx,3);
