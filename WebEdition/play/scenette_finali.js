@@ -47,7 +47,7 @@ SCENETTA[7]=(ctx,t,st)=>{
   ctx.fillRect(X+u+(30+90*s)*k*k+10*Math.sin(k*9+r*6),Y+v-150*k*(.4+s),l,l)
  }
  ctx.globalAlpha=1;
- if(t<3000){const o=(1-fascia01(t,1700,2700))*(.7+.3*onda(t,17));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,574,291,24,'255,70,20',o);alone(ctx,583,311,20,'255,70,20',o);ctx.restore()}
+ if(t<3000){const o=(1-fascia01(t,1700,2700))*(.7+.3*onda(t,17));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,637,233,20,'255,70,20',o);alone(ctx,646,232,18,'255,70,20',o);ctx.restore()}
  // Jonny: respira, alza il dito al cielo, spara in aria e strizza l'occhio.
  const r=onda(t,1.9),su=1.7*r,sparo=t-5600,rinc=sparo>0?20*Math.exp(-sparo/190):0,pompa=t>6500?5*Math.max(0,onda(t,5.2)):0;
  pezzoScena(ctx,7,'corpo',0,0,0,1,1+.0035*r);
@@ -55,7 +55,7 @@ SCENETTA[7]=(ctx,t,st)=>{
  pezzoScena(ctx,7,'pistola',ap,0,-su);
  pezzoScena(ctx,7,'braccio',onda(t,1.3,1)*1.6+pompa*.35,0,-su-pompa);
  if(sparo>0&&sparo<1400){
-  const c=Math.cos(ap*RAD),s=Math.sin(ap*RAD),dx=150-354,dy=122-256,mx=354+dx*c-dy*s,my=256-su+dx*s+dy*c;
+  const c=Math.cos(ap*RAD),s=Math.sin(ap*RAD),dx=186-354,dy=140-256,mx=354+dx*c-dy*s,my=256-su+dx*s+dy*c;
   if(sparo<130){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,mx-10,my-6,78,'255,210,100',1);ctx.restore();ctx.fillStyle='#fffbe0';ctx.fillRect(mx-22,my-15,20,14);ctx.fillRect(mx-34,my-22,12,10)}
   for(let i=0;i<8;i++){const v=min(1,sparo/1400+i*.03);ctx.globalAlpha=.5*(1-v);ctx.fillStyle='#fff0dc';const l=5+v*16;ctx.fillRect(mx-12-v*26*(i%3)+7*Math.sin(v*5+i),my-8-v*70-i*4,l,l)}
   ctx.globalAlpha=1
@@ -64,11 +64,11 @@ SCENETTA[7]=(ctx,t,st)=>{
  ctx.save();ctx.translate(412,186-su);ctx.rotate((onda(t,1.05)*1.2+cenno)*RAD);ctx.translate(-412,-186);
  pezzoScena(ctx,7,'testa');
  const chiusi=t%3100<120,occhiolino=t>9000&&t<9900;
- if(chiusi||occhiolino){ctx.fillStyle='#d98c62';if(chiusi)ctx.fillRect(399,132,19,13);ctx.fillRect(427,132,16,13);ctx.fillStyle='#3a1a16';if(chiusi)ctx.fillRect(400,139,17,3);ctx.fillRect(428,139,14,3)}
+ if(chiusi||occhiolino){ctx.fillStyle='#f6c890';if(chiusi)ctx.fillRect(393,141,18,10);ctx.fillRect(425,145,13,11);ctx.fillStyle='#3a1a16';if(chiusi)ctx.fillRect(394,147,16,3);ctx.fillRect(426,151,12,3)}
  ctx.restore();
  for(let i=0;i<34;i++){const u=(t/1000*(.1+.11*caso(i))+caso(i+5))%1;ctx.globalAlpha=1-u;ctx.fillStyle=i%2?'#ffb04a':'#ffe08a';ctx.fillRect(caso(i+8)*800+24*Math.sin(u*9+i),600-u*580,3,3)}
  ctx.globalAlpha=1;
- const ombra=.62*(1-fascia01(t,2400,5200));
+ const ombra=.44*(1-fascia01(t,2400,5200));
  if(ombra>.01){ctx.fillStyle='rgba(24,2,26,'+ombra+')';ctx.fillRect(-50,-50,900,700)}
  if(volta2(st,'crollo',t>1500))suono('duskar_morte',.55);
  if(volta2(st,'alba',t>3500))suono('sole',.6);

@@ -193,7 +193,7 @@ const SCENETTA={
   pezzoScena(ctx,2,'testa',(3+1.5*Math.sin(2*f))*w+(1-w)*(onda(t,.9)*1.6-4*visto),x,giu-2*visto);
   pezzoScena(ctx,2,'destra',-24*s*w+(1-w)*(onda(t,1.2)*2-9*visto),x,giu);
   if(p<1&&p>0&&Math.floor(f/Math.PI)!==Math.floor((f-.12)/Math.PI)){ctx.fillStyle='#d9c49a';for(let i=0;i<4;i++)ctx.fillRect(390+x+caso(i+f)*40,574-caso(i)*8,3,3)}
-  if(t>7950&&t<9800){const y=432-26*min(1,(t-7950)/140);ctx.fillStyle='#26122c';ctx.fillRect(449,y-36,18,30);ctx.fillRect(449,y-4,18,16);ctx.fillStyle='#ffe45c';ctx.fillRect(453,y-32,10,22);ctx.fillRect(453,y,10,8);ctx.fillStyle='#ff8a2a';ctx.fillRect(453,y-16,10,6)}
+  if(t>7950&&t<9800){const y=432-26*min(1,(t-7950)/140);ctx.fillStyle='#26122c';ctx.fillRect(491,y-36,18,30);ctx.fillRect(491,y-4,18,16);ctx.fillStyle='#ffe45c';ctx.fillRect(495,y-32,10,22);ctx.fillRect(495,y,10,8);ctx.fillStyle='#ff8a2a';ctx.fillRect(495,y-16,10,6)}
   foglieCadenti(ctx,5,560)
  },
  3(ctx,t,st){ // Jonny accanto al Golem sconfitto
@@ -213,7 +213,7 @@ const SCENETTA={
   pezzoScena(ctx,3,'jonny',0,0,0,1,1+.0045*r);
   // solleva la pistola, la fa rinculare e soffia via il fumo
   const alza=1-fascia01(t,300,1500),gira=16*Math.exp(-max(0,t-1900)/160)*(t>1900?1:0);
-  const ab=38*alza-gira+onda(t,1.9,.5)*1.2,cs=Math.cos(ab*RAD),sn=Math.sin(ab*RAD),bx=360-318,by=66-240,mx=318+bx*cs-by*sn,my=240-su+bx*sn+by*cs;
+  const ab=38*alza-gira+onda(t,1.9,.5)*1.2,cs=Math.cos(ab*RAD),sn=Math.sin(ab*RAD),bx=360-318,by=97-240,mx=318+bx*cs-by*sn,my=240-su+bx*sn+by*cs;
   pezzoScena(ctx,3,'braccio',ab,0,-su);
   if(t>1900&&t<2030){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,mx,my-10,60,'255,200,90',.95);ctx.restore();ctx.fillStyle='#fff6c0';ctx.fillRect(mx-6,my-26,12,24)}
   if(t>1950)for(let i=0;i<7;i++){
