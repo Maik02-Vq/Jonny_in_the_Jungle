@@ -118,7 +118,7 @@ class Tela:
                 elif d <= 1:
                     self.punto(x, y, CONTORNO)
 
-def ginocchio(anca, caviglia, a=12.5, b=11.5):
+def ginocchio(anca, caviglia, a=13, b=12.2):
     dx, dy = caviglia[0]-anca[0], caviglia[1]-anca[1]
     d = min(math.hypot(dx, dy), a+b-.1)
     base = math.atan2(dy, dx)
@@ -223,19 +223,25 @@ def figura(anca=(0, 0), davanti=(4, TERRA, 0), dietro=(-4, TERRA, 0), testa=(0, 
     return t.im
 
 # ---- Pose delle gambe -------------------------------------------------------
+PASSI = 12                            # fotogrammi di un ciclo completo di corsa
+def misto(punti, u):
+    """Interpola con dolcezza una lista di (istante, valori...)."""
+    for a, b in zip(punti, punti[1:]):
+        if u <= b[0]:
+            k = (u-a[0])/(b[0]-a[0])
+            return tuple(p+(q-p)*k for p, q in zip(a[1:], b[1:]))
+    return punti[-1][1:]
+
+# Un passo: tallone a terra, gamba distesa sotto il bacino, spinta sulla punta,
+# tallone verso il sedere, ginocchio avanti, di nuovo a terra.
+PASSO = [(0, 13, TERRA, -16), (.08, 9, TERRA, 0), (.2, 0, TERRA, 0), (.32, -9, TERRA, 14), (.42, -15, TERRA-2, 42),
+         (.54, -17, TERRA-11, 72), (.66, -8, TERRA-14, 62), (.78, 6, TERRA-11, 26), (.9, 15, TERRA-6, -8), (1, 13, TERRA, -16)]
 def corsa(i):
-    def piede(f):
-        f %= 1
-        if f < .5:                                   # appoggio: da davanti a dietro
-            k = f/.5
-            return 14-28*k, TERRA, -14 if k < .15 else 0 if k < .7 else 26
-        k = (f-.5)/.5                                # volo: il piede torna avanti
-        return -14+28*k-3*math.sin(k*math.pi), TERRA-2-12*math.sin(k*math.pi)**.8, 58*(1-k)**1.2-14*k
-    f = i/8
-    su = [0, 1, 0, -2][i % 4]
+    f = i/PASSI
+    su = -4-1.6*math.cos((f-.42)*4*math.pi)          # si alza nella spinta, cede all'appoggio
     osc = math.cos(f*2*math.pi)
-    return dict(anca=(2, su), davanti=piede(f), dietro=piede(f+.5), testa=(1, 1 if i % 4 == 1 else 0),
-                vicino=((18-2*osc, 55), (17-9*osc, 63-abs(osc)*2)), lontano=((44+3*osc, 56), (47+6*osc, 57-4*osc)))
+    return dict(anca=(1, round(su)), davanti=misto(PASSO, f), dietro=misto(PASSO, (f+.5) % 1), testa=(1, 0),
+                vicino=((17-4*osc, 55-abs(osc)), (19-11*osc, 62-3*abs(osc))), lontano=((44+4*osc, 56-abs(osc)), (49+6*osc, 55-5*osc)))
 
 SALTO = [
     dict(anca=(2, -4), davanti=(3, 96, 34), dietro=(-9, 97, 48), testa=(1, -1), vicino=((16, 56), (9, 64)), lontano=((46, 47), (51, 38))),
@@ -248,7 +254,7 @@ ATTERRA = [
     dict(anca=(0, 8), davanti=(12, TERRA, 0), dietro=(-12, TERRA, 0), testa=(1, 3), vicino=((15, 53), (7, 58)), lontano=((47, 55), (54, 58))),
     dict(anca=(0, 3), davanti=(8, TERRA, 0), dietro=(-8, TERRA, 0), testa=(0, 1), vicino=((17, 55), (10, 62)), lontano=((46, 56), (51, 60))),
 ]
-MIRA = dict(anca=(0, 0), davanti=(17, TERRA, 0), dietro=(-15, TERRA, 0), vicino=((15, 55), (9, 63)))
+MIRA = dict(anca=(0, -5), davanti=(12, TERRA, 0), dietro=(-11, TERRA, 0), vicino=((15, 55), (9, 63)))
 FRUSTA = [
     ((46, 42), (47, 30), [(47, 30), (36, 8), (10, 4), (-14, 20), (-24, 44), (-14, 60)]),
     ((47, 41), (50, 27), [(50, 27), (44, 2), (18, -12), (-12, -4), (-22, 14)]),
@@ -261,17 +267,17 @@ FRUSTA = [
 fogli = {'fermo': [], 'corsa': [], 'salto': [], 'atterra': [], 'spara': [], 'frusta': []}
 for i in range(8):
     su = [0, 0, 0, 1, 1, 1, 1, 0][i]
-    fogli['fermo'].append(figura(anca=(0, -3+su), testa=(0, 1 if i in (4, 5, 6, 7) and not su else 0), vicino=((18, 55), (15, 65)), lontano=((43, 57), (46, 65)), sbatte=i == 2))
-fogli['corsa'] = [figura(**corsa(i)) for i in range(8)]
+    fogli['fermo'].append(figura(anca=(0, -5+su), testa=(0, 1 if i in (4, 5, 6, 7) and not su else 0), vicino=((18, 55), (15, 65)), lontano=((43, 57), (46, 65)), sbatte=i == 2))
+fogli['corsa'] = [figura(**corsa(i)) for i in range(PASSI)]
 fogli['salto'] = [figura(**p) for p in SALTO]
 fogli['atterra'] = [figura(**p) for p in ATTERRA]
 fogli['spara'] = [figura(**{**MIRA, 'busto': (-1 if m == 0 else 0, 0)}, mira=m) for m in range(4)]
 fogli['frusta'] = [figura(**{**MIRA, 'busto': ([-2, -2, 0, 2, 2, 0][n], 0)}, sferza=f) for n, f in enumerate(FRUSTA)]
 for m in range(4):
-    fogli[f'corsa_spara{m}'] = [figura(**corsa(i), mira=m) for i in range(8)]
+    fogli[f'corsa_spara{m}'] = [figura(**corsa(i), mira=m) for i in range(PASSI)]
     fogli[f'salto_spara{m}'] = [figura(**p, mira=m) for p in SALTO]
 for n, f in enumerate(FRUSTA):
-    fogli[f'corsa_frusta{n}'] = [figura(**corsa(i), sferza=f) for i in range(8)]
+    fogli[f'corsa_frusta{n}'] = [figura(**corsa(i), sferza=f) for i in range(PASSI)]
     fogli[f'salto_frusta{n}'] = [figura(**p, sferza=f) for p in SALTO]
 
 COLONNE = 12

@@ -43,16 +43,15 @@ function disegnaJonny(g,x,y){
  const sx=g.keys.ArrowLeft,dx=g.keys.ArrowRight,corre=!!sx!==!!dx;
  const colpo=due-(g.ultimoColpo??-1e9),spara=colpo<MIRA_MS;
  const frustata=g.last_whip_time>0?due-g.last_whip_time:1e9,frusta=!spara&&frustata<TEMPI_FRUSTA.at(-1);
- // I proiettili partono sempre verso destra, quindi quando spara guarda a destra.
- if(spara)a.verso=1;else if(corre)a.verso=sx?-1:1;
+ if(corre)a.verso=sx?-1:1;
 
  if(a.aria&&!aria){a.atterra=due;sollevaPolvere(a,x+32,y+92,10,1.7)}
  if(!a.aria&&g.is_jumping)sollevaPolvere(a,x+32,y+92,5,1);
  a.aria=aria;
  if(corre&&!aria){
-  const prima=Math.floor(a.fase/4);
-  a.fase=mod(a.fase+(sx&&a.verso>0?-1:1)/3,8);
-  if(Math.floor(a.fase/4)!==prima)sollevaPolvere(a,x+32-a.verso*8,y+92,2,.6)
+  const passi=ANIM.serie.corsa[1],prima=Math.floor(a.fase*2/passi);
+  a.fase=mod(a.fase+.5,passi);
+  if(Math.floor(a.fase*2/passi)!==prima)sollevaPolvere(a,x+32-a.verso*8,y+92,2,.6)
  }
  disegnaPolvere(a,ctx);
 

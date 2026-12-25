@@ -177,8 +177,8 @@ function advanceBullets(g){
  }
  for(let i=g.bullets.length-1;i>=0;i--){
   const b=g.bullets[i];
-  b.x+=g.bullet_velocity;
-  if(b.x>g.WINDOW_WIDTH)g.bullets.splice(i,1);
+  b.x+=g.bullet_velocity*b.verso;
+  if(b.x>g.WINDOW_WIDTH||b.x<-5)g.bullets.splice(i,1);
   else if(g.current_background===0&&g.snake_alive&&abs(b.x-g.snake.x)<60&&abs(b.y-g.snake.y)<60){
    g.snake_alive=false;g.bullets.splice(i,1)
   }
@@ -202,13 +202,15 @@ function drawPlayerAndFire(g){
  if(air)g.screen.blit(g.current_image,[x,y+Math.round(2*Math.sin(due/300))]);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y);
  if(fire){
-  const shot={x:x+(air?148:g.is_jumping?72:79),y:y+(air?56:36)};
+  // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
+  const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
+  const shot={x:x+(verso>0?canna:63-canna),y:y+(air?56:33),verso};
   g.bullets.push(shot);
   playShot();
  }
  for(const b of g.bullets){
   const c=g.screen.ctx;
-  c.fillStyle='#ffae27';c.fillRect(b.x-3,b.y+1,5,2);
+  c.fillStyle='#ffae27';c.fillRect(b.verso>0?b.x-3:b.x+3,b.y+1,5,2);
   g.screen.blit(g.bullet_image,[b.x,b.y]);
   c.fillStyle='#fff9ab';c.fillRect(b.x+1,b.y+1,3,2);
  }
