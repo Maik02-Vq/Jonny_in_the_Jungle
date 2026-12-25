@@ -27,8 +27,8 @@ def tinta(im, luce, freddo=1.):
     p[..., :3] *= (luce*(2-freddo) if freddo != 1 else luce, luce, luce*freddo)
     return Image.fromarray(np.clip(p, 0, 255).astype(np.uint8))
 
-def volo(foglio, posti, penne):
-    """foglio e posti: quelli di guerriero_pezzi.png."""
+def prepara(foglio, posti):
+    """Pezzi sciolti da guerriero_pezzi.png: foglie singole, gambe, braccio, lancia, testa, ala intera e a meta'."""
     def pezzo(nome):
         x, y, w, h, px, py = posti[nome][:6]
         return foglio.crop((x, y, x+w, y+h)), (px, py)
@@ -63,20 +63,28 @@ def volo(foglio, posti, penne):
     testa, collo = pezzo('testa')
     sx, dx = pezzo('ala_s')[0], pezzo('ala_d')[0]
     ala = Image.new('RGBA', (sx.width+dx.width-2, sx.height)); ala.paste(sx, (0, 0)); ala.paste(dx, (sx.width-2, 0), dx)
+    return dict(foglie=foglie, gambe=gambe, asta=asta, arto=arto, testa=testa, collo=collo, ala=ala, sx=sx, dx=dx, penne=pezzo('penne'))
+
+def tavolo(W, H, DX=0, DY=0):
+    t = Image.new('RGBA', (W, H))
+    def posa(im, perno, x, y, gradi, k=1., ky=None, luce=1., freddo=1.):
+        g, r = gira(im, gradi, perno, k, ky)
+        x, y = x+DX, y+DY
+        t.alpha_composite(tinta(g, luce, freddo) if luce != 1 else g, (max(0, round(x-r)), max(0, round(y-r))), (max(0, r-round(x)), max(0, r-round(y))))
+    def canna(x0, y0, x1, y1):
+        m = np.array(t)
+        for larga, c in ((6, (34, 20, 14, 255)), (3, (158, 108, 56, 255)), (1, (214, 164, 96, 255))):
+            cv2.line(m, (round(x0+DX), round(y0+DY)), (round(x1+DX), round(y1+DY)), c, larga)
+        t.paste(Image.fromarray(m))
+    return t, posa, canna
+
+def volo(p):
+    foglie, gambe, asta, arto, testa, collo, ala, penne = (p[k] for k in ('foglie', 'gambe', 'asta', 'arto', 'testa', 'collo', 'ala', 'penne'))
     fuori = []
     for f in range(FOTOGRAMMI):
         fase = f/FOTOGRAMMI*2*math.pi
-        t = Image.new('RGBA', (W, H))
-        def posa(im, perno, x, y, gradi, k=1., ky=None, luce=1., freddo=1.):
-            g, r = gira(im, gradi, perno, k, ky)
-            x, y = x+DX, y+DY
-            t.alpha_composite(tinta(g, luce, freddo) if luce != 1 else g, (max(0, round(x-r)), max(0, round(y-r))), (max(0, r-round(x)), max(0, r-round(y))))
+        t, posa, canna = tavolo(W, H, DX, DY)
         asse = lambda s: (96+s*112, 127+9*math.sin(s*2.6)-9*s)      # dalle spalle (0) ai fianchi (1)
-        def canna(x0, y0, x1, y1):
-            m = np.array(t)
-            for larga, c in ((6, (34, 20, 14, 255)), (3, (158, 108, 56, 255)), (1, (214, 164, 96, 255))):
-                cv2.line(m, (round(x0+DX), round(y0+DY)), (round(x1+DX), round(y1+DY)), c, larga)
-            t.paste(Image.fromarray(m))
         sbatte = 2*math.sin(fase)
         posa(ala, (0, 24), 30, 62, -15-sbatte, .86, .62, .5, 1.15)   # meta' lontana dell'ala, in ombra
         canna(118, 52, 100, 116); canna(172, 56, 182, 112)
@@ -97,4 +105,57 @@ def volo(foglio, posti, penne):
         posa(testa, collo, 98, 134, -12+1.5*math.sin(fase), 1.04)
         posa(ala, (0, 24), 20, 60, -4+sbatte, .98, .78)              # meta' vicina: dal muso alla coda
         fuori.append(t)
+    return fuori
+
+# ---- Schianto: piomba in verticale con la lancia a due mani fra le gambe, poi resta accovacciato a cavallo dell'asta ----
+WS, HS, PERNO_S = 280, 330, (140, 318)               # PERNO_S: punta in volo, foro nel legno a terra
+COLONNE_S = 3                                        # 0-1 cade, 2 urto, 3 stordito, 4-5 strattona
+
+def specchio(im, perno):
+    return im.transpose(Image.FLIP_LEFT_RIGHT), (im.width-1-perno[0], perno[1])
+
+def schianto(p):
+    foglie, gambe, asta, arto, testa, collo = (p[k] for k in ('foglie', 'gambe', 'asta', 'arto', 'testa', 'collo'))
+    braccio, gamba = (arto, (84, 4)), gambe[0]
+    braccio_d, gamba_d = specchio(*braccio), specchio(*gamba)
+    fuori = []
+    # anche, spalle e mani: altezze dal suolo; piede (x, y), ginocchio (x, y); ali: gradi verso l'alto; soffio: foglie rovesciate in su
+    pose = [
+        dict(anca=118, spalle=166, mani=112, piede=(50, 58), ginocchio=(38, 122), ali=66, soffio=1., testa=-7),
+        dict(anca=118, spalle=166, mani=112, piede=(52, 56), ginocchio=(38, 121), ali=61, soffio=.86, testa=-6),
+        dict(anca=44, spalle=86, mani=58, piede=(56, 0), ginocchio=(60, 52), ali=34, soffio=.75, testa=-13),
+        dict(anca=50, spalle=98, mani=64, piede=(50, 0), ginocchio=(54, 56), ali=-4, soffio=.06, testa=-9),
+        dict(anca=56, spalle=109, mani=68, piede=(50, 0), ginocchio=(51, 59), ali=8, soffio=.16, testa=-3),
+        dict(anca=47, spalle=94, mani=63, piede=(50, 0), ginocchio=(56, 54), ali=-2, soffio=.02, testa=-12)]
+    for n, q in enumerate(pose):
+        t, posa, canna = tavolo(WS, HS, *PERNO_S)
+        def tira(pezzo, da, a, lungo, grosso=1., luce=1.):               # stende un arto fra due punti
+            dx, dy = a[0]-da[0], a[1]-da[1]
+            posa(*pezzo, *da, math.degrees(math.atan2(-dx, dy)), grosso, math.hypot(dx, dy)/lungo, luce)
+        anca, spalle, mani = -q['anca'], -q['spalle'], -q['mani']
+        posa(p['sx'], (158, 40), -4, spalle-8, q['ali'], .82, .8, .8, 1.05)
+        posa(p['dx'], (1, 40), 4, spalle-8, -q['ali'], .86, .84, .92)
+        for lato, g, b in ((-1, gamba, braccio), (1, gamba_d, braccio_d)):
+            gx, gy = q['ginocchio']; px, py = q['piede']
+            tira(b, (lato*12, anca), (lato*gx, -gy+4), 41, 1.5, .7)      # coscia
+            tira(g, (lato*gx, -gy), (lato*px, -py), 64, 1., 1. if lato < 0 else .82)
+        posa(asta, (84, 45), 0, mani, -66, 1.2)
+        m = np.array(t)                                                  # busto scuro sotto alle foglie
+        cv2.fillPoly(m, [np.array([(PERNO_S[0]+x, PERNO_S[1]+y) for x, y in ((-26, spalle+4), (26, spalle+4), (22, anca+2), (8, anca+16), (-8, anca+16), (-22, anca+2))], np.int32)], (16, 30, 16, 255))
+        t.paste(Image.fromarray(m))
+        for riga, s in enumerate(np.linspace(0, 1, 7)):                  # manto: dalle anche alle spalle
+            y = anca+8+(spalle+6-anca-8)*s
+            largo = 17+11*math.sin(math.pi*min(1, .25+.6*s))
+            for u in (-1, 1, -.62, .62, -.25, .25):
+                im, perno = foglie[(riga+int(u*4)) % 4]
+                apri = 16+q['soffio']*(78+16*s)                          # 0 = pende, 90 = di lato, oltre = rovesciata in su
+                if abs(u) < .3 and s < .3: continue                      # davanti si vedono mani e lancia
+                posa(im, perno, u*largo, y-5*abs(u), -u*apri+3*math.sin(riga*2+n), 1.02+.16*(1-s), .82, .74+.46*(1-u)/2)
+        posa(asta, (84, 45), 0, mani, -66, 1.2)
+        tira(braccio_d, (22, spalle+10), (2, mani+3), 41, 1.05, .8)
+        tira(braccio, (-22, spalle+10), (-1, mani-10), 41, 1.05)
+        posa(testa, collo, 5, spalle+8, q['testa'], 1.04)
+        m = np.array(t)
+        if n > 1: m[PERNO_S[1]+1:, PERNO_S[0]-14:PERNO_S[0]+14] = 0      # la punta e' dentro il legno
+        fuori.append(Image.fromarray(m))
     return fuori

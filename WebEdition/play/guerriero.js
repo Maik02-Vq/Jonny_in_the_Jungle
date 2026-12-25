@@ -57,6 +57,51 @@ function disegnaVoloAlato(ctx,x,y,dir,muso,k=1,alfa=1){
  if(alfa===1){ctx.globalCompositeOperation='lighter';const l=.6+.35*Math.sin(due/60);alone(ctx,-83,4,10,'255,120,40',l);alone(ctx,-74,4,11,'255,120,40',l)}
  ctx.restore()
 }
+// Schianto: piomba in verticale con la lancia a due mani fra le gambe e resta a cavallo dell'asta,
+// prima stordito, poi la strattona. x,y = punta della lancia. n: 0-1 cade, 2 urto, 3 stordito, 4-5 tira.
+const OCCHI_S=[[-17,-182,-6,-181],[-17,-182,-6,-181],[-18,-105,-7,-101],[-17,-115,-6,-112],[-15,-126,-4,-124],[-18,-111,-7,-107]];
+const figuraSchianto=t=>t<150?2:t<750?3:Math.floor(t/130)%2?4:5;
+function disegnaSchianto(ctx,x,y,dir,t,n=figuraSchianto(t),alfa=1){
+ const [X,Y,w,h,px,py]=GUERRIERO.schianto,k=n===2?.9+.1*fascia01(t,0,150):n<2?1.04:1; // allungato in caduta, schiacciato nell'urto
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=alfa;
+ ctx.translate(int(x+(n===3&&t<520?2*Math.sin(t/14)*(1-t/520):0)),int(y));ctx.scale(-dir,k);
+ ctx.drawImage(images['guerriero_pezzi.png'].img,X+n%3*w,Y+int(n/3)*h,w,h,-px,-py,w,h);
+ if(alfa===1){
+  ctx.globalCompositeOperation='lighter';
+  const l=n===3?.25+.25*(Math.sin(t/37)>0):.6+.35*Math.sin(due/60),[a,b,e,f]=OCCHI_S[n]; // occhi che sfarfallano, poi si riaccendono
+  alone(ctx,a,b,10,'255,120,40',l);alone(ctx,e,f,11,'255,120,40',l)
+ }
+ ctx.restore()
+}
+function crepeSchianto(ctx,x,y,forza){ // assi spaccate attorno alla lancia
+ if(forza<=0)return;
+ ctx.save();ctx.globalAlpha=forza;
+ for(let i=0;i<9;i++){
+  const a=i/9*2*Math.PI+.5*caso(i),l=22+34*caso(i+4);let X=0,Y=0;
+  for(let j=1;j<=6;j++){
+   const u=j/6,nx=Math.cos(a+.7*(caso(i*7+j)-.5))*l*u,ny=Math.sin(a)*l*u*.3;
+   ctx.strokeStyle='#24110b';ctx.lineWidth=j<3?4:2;ctx.beginPath();ctx.moveTo(int(x+X),int(y+Y));ctx.lineTo(int(x+nx),int(y+ny));ctx.stroke();X=nx;Y=ny
+  }
+ }
+ ctx.fillStyle='#1c0d09';ctx.fillRect(int(x-11),int(y-3),22,7);
+ ctx.fillStyle='#e0ad6b';for(const [a,b,w,h]of[[-19,-9,5,9],[-13,-6,4,7],[11,-8,5,8],[17,-5,4,6]])ctx.fillRect(int(x+a),int(y+b),w,h); // schegge rizzate
+ ctx.restore()
+}
+function urtoSchianto(ctx,x,y,t){ // onda, polvere ai lati e foglie che ricadono
+ ctx.save();
+ if(t<340){const u=t/340;ctx.globalAlpha=1-u;ctx.strokeStyle='#fff3d0';ctx.lineWidth=7*(1-u)+1;ctx.beginPath();ctx.ellipse(x,y+3,30+150*u,(30+150*u)*.17,0,0,7);ctx.stroke()}
+ if(t<900)for(let i=0;i<34;i++){
+  const u=min(1,t/(420+480*caso(i))),v=i%2?1:-1,r=(5+9*caso(i+5))*(.6+.7*u);
+  const X=x+v*(10+(50+120*caso(i+9))*(1-(1-u)**2)),Y=y-3-(8+40*caso(i+2))*u;
+  ctx.globalAlpha=.8*(1-u);ctx.fillStyle=['#fff0cf','#e6cfa2','#c4a678'][i%3];
+  for(let q=-r;q<r;q+=3){const l=Math.sqrt(r*r-q*q);ctx.fillRect(int((X-l)/3)*3,int((Y+q)/3)*3,int(2*l/3)*3+3,3)}
+ }
+ if(t<1700)for(let i=0;i<26;i++){
+  const v=t/1000,X=x+(caso(i+11)-.5)*330*min(1,v*1.7)+10*Math.sin(t/130+i),Y=min(y+4,y-60-(180+170*caso(i+3))*v+250*v*v+60*caso(i));
+  ctx.globalAlpha=1-fascia01(t,1300,1700);ctx.fillStyle=['#7fc742','#4c9a3a','#a7d95a'][i%3];ctx.fillRect(int(X),int(Y),int(5+10*abs(Math.sin(t/90+i))),6)
+ }
+ ctx.restore()
+}
 
 // ---- Combattimento -----------------------------------------------------------------
 // Attacchi sempre annunciati: picchiata raso terra (si salta), tuffo in diagonale (ci si
@@ -75,12 +120,13 @@ function prossimoAlato(g,d){ // i primi tre attacchi insegnano, poi va a caso se
  if(!a){const altri=tutti.filter(n=>n!==d.scorsa);a=altri[random.randint(0,altri.length-1)]}
  d.giro++;d.scorsa=a;
  if(a==='picchiata'){d.passate=furiaAlato(d)?2:1;d.dir=g.jonny_x>400?1:-1;statoAlato(d,'avviso_picchiata');suono('pipistrello_picchia',.5)}
- else if(a==='tuffo'){d.dir=g.jonny_x+34>400?1:-1;statoAlato(d,'mira')}
+ else if(a==='tuffo'){d.dir=g.jonny_x+34>400?1:-1;d.mira=null;statoAlato(d,'mira')}
  else{d.dir=1;d.x=-150;d.y=330;statoAlato(d,'bufera');suono('voragine',.35)}
 }
 // Picchiata: parte dall'alto, precipita, rade il ponte a tutta velocita' e cabra dall'altra parte.
-const POSTO_G=d=>d.dir>0?52:748,percorso=d=>(d.x-POSTO_G(d))*d.dir;
-const quotaPicchiata=s=>s<200?186+194*fascia01(s,0,200):s<530?380:380-250*((s-530)/230)**2; // centro del corpo
+const POSTO_G=d=>d.dir>0?46:754,percorso=d=>(d.x-POSTO_G(d))*d.dir;
+const scivola=(u,a,b)=>tra(a,b,.5-.5*Math.cos(Math.PI*max(0,min(1,u))));
+const quotaPicchiata=s=>s<470?scivola(s/330,176,380):scivola((s-470)/520,380,60); // centro del corpo: un'unica curva, senza spigoli
 function mossaAlato(g,d,t){
  const jx=g.jonny_x+34,piedi=g.jonny_y+PIEDI,furia=furiaAlato(d);
  if(d.stato==='decolla'){
@@ -91,35 +137,36 @@ function mossaAlato(g,d,t){
   if(t>(furia?1300:1900))prossimoAlato(g,d)
  }else if(d.stato==='avviso_picchiata'){ // si affaccia in alto, si ferma, punta Jonny
   const durata=furia?760:1050,e=fascia01(t,0,380);
-  d.x=POSTO_G(d)-d.dir*170*(1-e);d.y=270-150*(1-e)+5*Math.sin(t/120)-14*fascia01(t,durata-260,durata);
-  if(t>durata){d.vx=5;d.ombre=[];statoAlato(d,'picchiata');g.mostro_volante_attack_sound.stop();g.mostro_volante_attack_sound.play();suono('fendente',.5)}
+  d.x=POSTO_G(d)-d.dir*170*(1-e);d.y=tra(120,254,e)+5*Math.sin(t/120);
+  if(t>durata){d.vx=3;d.muso=-6;d.ombre=[];statoAlato(d,'picchiata');g.mostro_volante_attack_sound.stop();g.mostro_volante_attack_sound.play();suono('fendente',.5)}
  }else if(d.stato==='picchiata'){
-  const s=percorso(d);d.vx=min(furia?16.5:13.5,d.vx+.75);d.x+=d.dir*d.vx;
-  const c=quotaPicchiata(s),m=Math.atan2(quotaPicchiata(s+14)-quotaPicchiata(s-6),20)/RAD;
-  d.y=c+78;d.muso=tra(d.muso??40,m*.85,.35);
+  const s=percorso(d);d.vx=min(furia?16.5:13.5,d.vx+.42);d.x+=d.dir*d.vx;
+  const c=quotaPicchiata(s),m=Math.atan2(quotaPicchiata(s+95)-quotaPicchiata(s+15),80)/RAD;
+  d.y=c+78;d.muso=tra(d.muso??0,m*.9,.2);
   d.ombre.push([d.x,c,d.muso]);if(d.ombre.length>7)d.ombre.shift();
   if(s>190&&s<540&&Math.floor(t/36)!==d.polvere){d.polvere=Math.floor(t/36);if(d.x>225&&d.x<590)schegge(g,d.x-d.dir*40,PIANO_G-2,2,['#e8d0a0','#b89b6c','#7fc742'],2.6)}
   if(!d.passo&&s>150){d.passo=true;scuoti(g,4,420,true);suono('voragine',.3)}
-  if(!d.fatto&&s>110&&abs(jx-d.x-d.dir*26)<72&&piedi>326){d.fatto=true;colpisciJonny(g,DANNO_G.picchiata);scuoti(g,9,260,true)}
-  if(s>880){
+  if(!d.fatto&&c>318&&abs(jx-d.x-d.dir*26)<72&&piedi>326){d.fatto=true;colpisciJonny(g,DANNO_G.picchiata);scuoti(g,9,260,true)}
+  if(s>960){
    d.muso=null;d.passo=false;
    if(--d.passate>0){d.dir=-d.dir;statoAlato(d,'avviso_picchiata')}else statoAlato(d,'giro')
   }
- }else if(d.stato==='mira'){ // l'ombra segue Jonny, poi si ferma: da li' in poi ci si puo' togliere
-  const attesa=furia?900:1150;
-  if(t<attesa-380)d.mira=max(250,min(545,jx));
-  if(t>attesa){d.ombre=[];d.x0=d.mira-d.dir*430;d.x=d.x0;d.y=-60;statoAlato(d,'tuffo');suono('pipistrello_picchia',.6)}
+ }else if(d.stato==='mira'){ // sta sospeso sopra Jonny e lo segue; quando si ferma ci si toglie da sotto
+  const attesa=furia?950:1250,scende=fascia01(t,0,520),carica=fascia01(t,attesa-360,attesa-60);
+  const punta=max(250,min(545,jx));d.mira=t<attesa-380?(d.mira==null||t<20?punta:tra(d.mira,punta,.2)):d.mira;
+  d.x=d.mira;d.y=tra(-20,236,scende)+5*Math.sin(t/90)*(1-carica)-26*carica;
+  if(t>attesa){d.y0=d.y;d.ombre=[];statoAlato(d,'tuffo');suono('pipistrello_picchia',.6);suono('fendente',.5)}
  }else if(d.stato==='tuffo'){
-  const u=min(1,t/380);d.x=tra(d.x0,d.mira-d.dir*52,u);d.y=tra(-60,PIANO_G+6,u*u);d.ombre.push([d.x,d.y-78,54]);if(d.ombre.length>5)d.ombre.shift();
+  const u=min(1,t/270);d.x=d.mira;d.y=tra(d.y0,PIANO_G+2,u*u);d.ombre.push(d.y);if(d.ombre.length>5)d.ombre.shift();
   if(u>=1){
-   statoAlato(d,'piantato');scuoti(g,7,320,true);suono('freccia_pianta',.8);suono('masso',.35);
+   statoAlato(d,'piantato');d.x=d.mira;d.y=PIANO_G;d.dir=jx<d.mira?-1:1;scuoti(g,12,420,true);suono('freccia_pianta',.8);suono('masso',.35);
    schegge(g,d.mira,PIANO_G,16,['#f0c98a','#b57a45','#6e4526','#7fc742'],5);
    if(abs(jx-d.mira)<56&&piedi>300)colpisciJonny(g,DANNO_G.tuffo)
   }
  }else if(d.stato==='piantato'){
   if(t>(furia?1350:1750)){statoAlato(d,'risale');suono('fendente',.4);schegge(g,d.mira,PIANO_G-4,8,['#f0c98a','#b57a45'],3)}
  }else if(d.stato==='risale'){
-  const u=t/850;d.x-=d.dir*(2+6*u);d.y=PIANO_G-560*u*u;if(u>=1)statoAlato(d,'giro')
+  const u=t/850;d.x-=d.dir*(1+7*u*u);d.y=PIANO_G-560*u*u;if(u>=1)statoAlato(d,'giro')
  }else if(d.stato==='bufera'){
   const entra=fascia01(t,0,700),esce=fascia01(t,3500,4200);
   d.x=tra(tra(-150,112,entra),-190,esce);d.y=tra(392,300,esce)+7*Math.sin(t/160);
@@ -132,11 +179,10 @@ function mossaAlato(g,d,t){
  }
 }
 function posaAlato(g,d,t){
- const f=Math.sin(due/190),respiro={busto:.8*Math.sin(due/700),lancia:1.5*Math.sin(due/520)};
+ const respiro={busto:.8*Math.sin(due/700),lancia:1.5*Math.sin(due/520)};
  if(d.stato==='attesa')return{...FERMO_G,...respiro,apre:58+2*Math.sin(due/600)};
  if(d.stato==='decolla')return t<520?miscelaG(FERMO_G,{...FERMO_G,giu:16,busto:-10,lancia:14,raccolte:-6,apre:20},fascia01(t,0,420)):miscelaG({...FERMO_G,giu:16,apre:20},{...SOSPESO,batte:16*Math.sin(t/70)},fascia01(t,520,760));
  if(d.stato==='avviso_picchiata'){const u=fascia01(t,420,900);return miscelaG({...SOSPESO,batte:20*Math.sin(t/62)},{ala:1,busto:20,testa:-16,lancia:52,raccolte:30,batte:-22+4*Math.sin(t/30)},u)}
- if(d.stato==='piantato'){const s=t>700?2.2*Math.sin(t/38):0;return{...PIANTATA,busto:PIANTATA.busto+s,lancia:PIANTATA.lancia+s*.6,batte:9*f}}
  if(d.stato==='risale')return miscelaG(PIANTATA,{...SOSPESO,batte:18*Math.sin(t/60)},fascia01(t,0,220));
  if(d.stato==='bufera')return{...SOSPESO,lancia:10,batte:24*Math.sin(t/(ventata>.2?52:90)),busto:-18+4*Math.sin(t/110)};
  return SOSPESO
@@ -221,15 +267,24 @@ function aggiornaAlato(g){
   const fermo=d.stato==='tuffo'||q>(furiaAlato(d)?520:770),r=fermo?44:52+6*Math.sin(q/70);
   ctx.save();ctx.globalAlpha=fermo?.75:.45;ctx.strokeStyle=ctx.fillStyle=fermo?'#ff3a14':'#1c0f14';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(d.mira??400,PIANO_G+2,r,r*.26,0,0,7);ctx.globalAlpha*=.55;ctx.fill();ctx.globalAlpha=.9;ctx.stroke();ctx.restore();
-  if(d.stato==='mira')avviso(g,'MOVE!',150,5)
+  if(d.stato==='mira')avviso(g,'MOVE!',282,5)
  }
- if(!['giro','mira'].includes(d.stato)){
+ if(d.stato!=='giro'){
   if(['picchiata','bufera'].includes(d.stato)){ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#160d10';ctx.beginPath();if(d.x>20&&d.x<585)ctx.ellipse(d.x,PIANO_G+4,70,9,0,0,7);ctx.fill();ctx.restore()}
-  if(d.stato==='picchiata'||d.stato==='tuffo'){ // sagome che restano indietro e scia dalle punte dell'ala
+  if(d.stato==='picchiata'){ // sagome che restano indietro e scia dalle punte dell'ala
    d.ombre.forEach(([x,y,m],i)=>{if(i%2===0&&i<d.ombre.length-1)disegnaVoloAlato(ctx,x,y,d.dir,m,1,.05+.035*i)});
-   ctx.save();ctx.fillStyle='#f2fff6';for(let i=0;i<12;i++){const l=40+90*caso(i+int(q/50)),m=(d.stato==='tuffo'?54:d.muso??0)*RAD;ctx.save();ctx.translate(int(d.x),int(d.y-78));ctx.scale(-d.dir,1);ctx.rotate(-m);ctx.globalAlpha=.55*caso(i+int(q/40));ctx.fillRect(int(60+caso(i+3)*120),int(-74+i*12),int(l),2);ctx.restore()}ctx.restore()
+   ctx.save();ctx.fillStyle='#f2fff6';for(let i=0;i<12;i++){const l=40+90*caso(i+int(q/50));ctx.save();ctx.translate(int(d.x),int(d.y-78));ctx.scale(-d.dir,1);ctx.rotate(-(d.muso??0)*RAD);ctx.globalAlpha=.55*caso(i+int(q/40))*fascia01(q,100,300);ctx.fillRect(int(60+caso(i+3)*120),int(-74+i*12),int(l),2);ctx.restore()}ctx.restore()
   }
-  lampeggia(ctx,due-d.colpito<80?.8:0,()=>d.stato==='picchiata'||d.stato==='tuffo'?disegnaVoloAlato(ctx,d.x,d.y-78,d.dir,d.stato==='tuffo'?54:d.muso??40):disegnaAlato(ctx,d.x,d.y,d.dir,{...p,furia:d.furia?1:0},d.k));
+  if(d.stato==='tuffo'){
+   d.ombre.forEach((y,i)=>{if(i<d.ombre.length-1)disegnaSchianto(ctx,d.x,y,d.dir,q,0,.08+.05*i)});
+   ctx.save();ctx.fillStyle='#f2fff6';for(let i=0;i<14;i++){ctx.globalAlpha=.6*caso(i+int(q/40));ctx.fillRect(int(d.x-84+i*13),int(d.y-330+110*caso(i+3)),2,int(60+110*caso(i+int(q/50))))}ctx.restore()
+  }
+  const giu=d.stato==='piantato'||d.stato==='risale'&&q<130;
+  if(d.stato==='piantato')crepeSchianto(ctx,d.mira,PIANO_G,1);else if(d.stato==='risale')crepeSchianto(ctx,d.mira,PIANO_G,1-fascia01(q,300,800));
+  if(giu){ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#160d10';ctx.beginPath();ctx.ellipse(d.x,PIANO_G+4,80,10,0,0,7);ctx.fill();ctx.restore()}
+  const lancio=d.stato==='avviso_picchiata'?fascia01(q,furiaAlato(d)?520:810,furiaAlato(d)?760:1050):0; // da dritto si butta in avanti
+  lampeggia(ctx,due-d.colpito<80?.8:0,()=>giu?disegnaSchianto(ctx,d.mira,PIANO_G+3,d.dir,d.stato==='risale'?800:q,d.stato==='risale'?4:undefined):d.stato==='mira'||d.stato==='tuffo'?disegnaSchianto(ctx,d.x,d.y,d.dir,q,Math.floor(q/60)%2):d.stato==='picchiata'||lancio>0?disegnaVoloAlato(ctx,d.x,d.y-78,d.dir,lancio?tra(-62,-6,lancio):d.muso??0):disegnaAlato(ctx,d.x,d.y,d.dir,{...p,furia:d.furia?1:0},d.k));
+  if(d.stato==='piantato')urtoSchianto(ctx,d.mira,PIANO_G,q);
  }
  ventoAlato(ctx,ventata);
  if(d.caduta?.fase==='tira'){ // la frusta tesa fino al palo

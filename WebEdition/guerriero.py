@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 from paesaggi import assets, qui
-from guerriero_volo import volo, CENTRO as CENTRO_V
+from guerriero_volo import prepara, volo, schianto, CENTRO, PERNO_S, COLONNE_S
 
 ALA = [(0, 50), (40, 42), (100, 34), (170, 28), (262, 28), (308, 38), (352, 50), (396, 66), (426, 76), (470, 104), (508, 134), (538, 158), (538, 180), (512, 174), (476, 166), (440, 172), (404, 170),
        (360, 172), (330, 168), (300, 158), (262, 150), (216, 146), (180, 140), (150, 132), (134, 122), (100, 102), (92, 98), (60, 82), (20, 64), (0, 58)]
@@ -58,9 +58,9 @@ if __name__ == '__main__':
         i = foglio10.crop((x, y, x+w, y+h)).resize((w//2, h//2), Image.NEAREST)
         pezzi[nome] = (i, px/2, py/2, (X-520)/2, (Y-530)/2)               # origine: fra i piedi
     a = ala()
-    CENTRO = 158                                                          # albero dell'ala, nel suo disegno
-    pezzi['ala_s'] = (a.crop((0, 0, CENTRO+1, a.height)), CENTRO, 40, 0, 0)
-    pezzi['ala_d'] = (a.crop((CENTRO-1, 0, a.width, a.height)), 1, 40, 0, 0)
+    ALBERO = 158                                                          # albero dell'ala, nel suo disegno
+    pezzi['ala_s'] = (a.crop((0, 0, ALBERO+1, a.height)), ALBERO, 40, 0, 0)
+    pezzi['ala_d'] = (a.crop((ALBERO-1, 0, a.width, a.height)), 1, 40, 0, 0)
     foglio, posti, x, y, alto = Image.new('RGBA', (420, 700)), {}, 0, 0, 0
     for nome, (i, px, py, X, Y) in pezzi.items():
         if x+i.width+2 > 420:
@@ -68,14 +68,16 @@ if __name__ == '__main__':
         foglio.paste(i, (x, y))
         posti[nome] = [x, y, i.width, i.height, px, py, X, Y]
         x, alto = x+i.width+2, max(alto, i.height)
-    x, y, w, h, px, py = posti['penne'][:6]
-    fotogrammi = volo(foglio, posti, (foglio.crop((x, y, x+w, y+h)), (px, py)))
+    sciolti = prepara(foglio, posti)                                      # figure intere: picchiata e schianto
     sotto = max(q[1]+q[3] for q in posti.values())+2
-    L, A = fotogrammi[0].size
-    tutto = Image.new('RGBA', (L*2, sotto+A*2))
+    tutto = Image.new('RGBA', (840, 1400))
     tutto.paste(foglio.crop((0, 0, 420, sotto)), (0, 0))
-    for i, f in enumerate(fotogrammi):
-        tutto.paste(f, (i % 2*L, sotto+i//2*A))
-    posti['volo'] = [0, sotto, L, A, *CENTRO_V, 0, 0]
+    for nome, figure, perno, colonne in (('volo', volo(sciolti), CENTRO, 2), ('schianto', schianto(sciolti), PERNO_S, COLONNE_S)):
+        L, A = figure[0].size
+        for i, f in enumerate(figure):
+            tutto.paste(f, (i % colonne*L, sotto+i//colonne*A))
+        posti[nome] = [0, sotto, L, A, *perno, 0, 0]
+        sotto += A*2
+    tutto = tutto.crop((0, 0, 840, sotto))
     tutto.save(assets/'guerriero_pezzi.png', optimize=False)
     (qui/'play'/'guerriero_dati.js').write_text('// Generato da guerriero.py. pezzo: [x, y, larghezza, altezza, perno nel pezzo, perno dai piedi].\nconst GUERRIERO='+json.dumps(posti)+';\n', encoding='utf8')
