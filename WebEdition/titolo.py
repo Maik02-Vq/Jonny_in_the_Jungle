@@ -13,6 +13,7 @@ from paesaggi import assets, poligono, qui
 from jonny_uguale import originale, scena3
 from scenette import SCENE, taglia
 
+SPOSTA = 32                                          # di quanto tutto scorre a sinistra per avere luna e titolo al centro
 P = lambda *punti: poligono([(x/2, y/2) for x, y in punti])     # contorni presi dall'ingrandimento a 1600x1200
 img = originale('Copertina.png')
 bgr = lambda i: cv2.cvtColor(i, cv2.COLOR_RGB2BGR)
@@ -92,6 +93,22 @@ for x in range(110, 380, 3):                         # muschio sul bordo
     y = int(np.nonzero(roccia[:, x])[0][0])
     for k in range(int(caso.integers(4, 13))):
         sfondo[min(599, y+k-2), x:x+3] = ((150, 214, 74), (74, 158, 52), (30, 92, 48))[min(2, k//3)]
+# luna e tempio vanno al centro, sotto il titolo; a destra chiude il tronco che esce da sinistra,
+# allo specchio, cucito dove i due disegni si somigliano di piu'
+SOPRA = 34                                           # larghezza della zona in comune
+largo = np.hstack([sfondo[:, SPOSTA:], np.zeros((600, SPOSTA, 3), np.uint8)])
+tronco = sfondo[:, :SPOSTA+SOPRA][:, ::-1]
+inizio = 800-SPOSTA-SOPRA
+costo = np.abs(largo[:, inizio:inizio+SOPRA].astype(float)-tronco[:, :SOPRA]).sum(2)
+for y in range(1, 600):
+    su = np.pad(costo[y-1], 1, constant_values=1e9)
+    costo[y] += np.minimum(np.minimum(su[:-2], su[1:-1]), su[2:])
+x = int(costo[-1].argmin())
+for y in range(599, -1, -1):
+    largo[y, inizio+x:] = tronco[y, x:]
+    if y:
+        x = max(0, x-1)+int(costo[y-1, max(0, x-1):x+2].argmin())
+sfondo = largo
 Image.fromarray(sfondo).save(assets/'titolo.webp', quality=92, method=5)
 
 # ---- Jonny: gli stessi pezzi della scenetta del Golem, rimpiccioliti e nella luce della notte
@@ -102,6 +119,7 @@ for nome in ('fascia', 'jonny', 'braccio', 'testa'):
     m, quota = taglia(bgr(corpo), cv2.dilate(poligono(punti), np.ones((7, 7), np.uint8)), dict(jonny=6, testa=6, braccio=6, fascia=4)[nome])
     if nome == 'braccio':                            # al posto della pistola la frusta, disegnata dal gioco
         m &= 1-poligono([(90+x/3, 60+y/3) for x, y in ((745, 90), (948, 90), (948, 326), (900, 322), (852, 338), (826, 380), (745, 380))])
+        m &= 1-poligono([(408, 160), (450, 160), (450, 210), (413, 210), (408, 199)])      # il calcio
     M = np.float32([[K, 0, X0-K*102], [0, K, Y0-K*84]])
     piccolo = cv2.warpAffine(cv2.GaussianBlur(corpo, (3, 3), .55), M, (800, 600), flags=cv2.INTER_LINEAR)
     m = (cv2.warpAffine(m.astype(np.float32), M, (800, 600), flags=cv2.INTER_LINEAR) > .5).astype(np.uint8)
@@ -118,6 +136,7 @@ for nome, (sorgente, m, (px, py)) in sorted(pezzi.items(), key=lambda v: -cv2.bo
     if x+bw+2 > 800:
         x, y, alto = 0, y+alto+2, 0
     foglio.paste(Image.fromarray(np.dstack([sorgente, m*255])[by:by+bh, bx:bx+bw]), (x, y))
+    px, bx = (px, bx) if nome == 'foglia2' else (px-SPOSTA, bx-SPOSTA)
     posti[nome] = [x, y, bw, bh, round(px-bx, 1), round(py-by, 1), round(px, 1), round(py, 1)]
     x, alto = x+bw+2, max(alto, bh)
 foglio.crop((0, 0, 800, y+alto)).save(assets/'titolo_pezzi.webp', lossless=True, method=5)
@@ -127,7 +146,7 @@ if len(sys.argv) > 1:
     for nome in ['titolo', 'becco', 'lanterna', *['orlo_'+n for n in ('fascia', 'jonny', 'braccio', 'testa')], 'fascia', 'jonny', 'braccio', 'testa', 'foglia1', 'fiore', 'foglia2']:
         a, c, w, h, qx, qy, px, py = posti[nome]
         t = foglio.crop((a, c, a+w, c+h))
-        prova.alpha_composite(t, (max(0, round(px-qx)-(31 if nome == 'titolo' else 0)), max(0, round(py-qy))))
+        prova.alpha_composite(t, (max(0, round(px-qx)), max(0, round(py-qy))))
     k = Image.new('RGB', (1600, 600))
     k.paste(Image.fromarray(sfondo), (0, 0)); k.paste(prova.convert('RGB'), (800, 0))
     k.save(sys.argv[1]+'/titolo.png')

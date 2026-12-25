@@ -16,7 +16,7 @@ from scenette import SCENE, taglia
 # Colori presi dallo sprite, dal piu' scuro al piu' chiaro
 CAPPELLO = [(38, 18, 44), (96, 50, 34), (164, 92, 34), (218, 140, 52), (250, 214, 140)]
 FASCIA = [(38, 18, 44), (70, 36, 40), (104, 58, 40)]
-CAPELLI = [(24, 12, 36), (48, 28, 62), (82, 54, 90)]
+CAPELLI = [(34, 16, 22), (72, 38, 30), (118, 70, 42), (160, 104, 60)]     # castani, come nell'illustrazione della scena 3
 FOULARD = [(86, 48, 20), (170, 116, 24), (226, 186, 36), (250, 232, 110)]
 GILET = [(38, 18, 44), (88, 44, 36), (150, 84, 44), (204, 128, 70)]
 PELLE = [(92, 34, 44), (182, 90, 66), (242, 164, 112), (255, 214, 158)]
@@ -57,11 +57,78 @@ def vesti_testa3(img):
     tinta(img, tesa, CAPPELLO, .08, 1, (g > r-4) & (g > 90))
     tinta(img, capelli, CAPELLI, tieni=pelle)
 
-def testa_unica(img, x, y, s, luce=(1, 1, 1), bocca=None, via=None, cielo=None, orlo=CAPPELLO[0]):
+def testa_girata(verso, bocca='sorriso'):
+    """La stessa testa vista di 'profilo' (guarda a destra) o di 'spalle': cappello della scena 3,
+    il resto disegnato a quadretti con gli stessi colori. Le misure sono quelle della scena 3."""
+    foto, _ = testa_jonny()
+    k = 3                                            # lato di un quadretto
+    t, m = np.zeros((600, 800, 3), np.uint8), np.zeros((600, 800), np.uint8)
+    caso = np.random.default_rng(3)
+    def riempi(punti, colore, bordo=None):
+        z = poligono(punti)[1::k, 1::k]
+        z = cv2.resize(z, None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)[:600, :800] > 0
+        if bordo is not None:
+            largo = cv2.dilate(z.astype(np.uint8), np.ones((2*k+1, 2*k+1), np.uint8)) > 0
+            t[largo], m[largo] = bordo, 1
+        t[z], m[z] = colore, 1
+        return z
+    def ciocche(z, cx):                              # capelli: strisce verticali, luce verso l'alto
+        ys, xs = np.nonzero(z)
+        riga = caso.uniform(-.16, .16, 300)
+        u = .56-np.abs(xs-cx)/110-(ys-130)/190+riga[(xs//k+(ys//(3*k))) % 300]
+        c = np.array(CAPELLI, float)
+        t[ys, xs] = np.stack([np.interp(np.clip(u, 0, 1)*3, range(4), c[:, i]) for i in range(3)], 1)
+    chiara, media, ombra, scuro = (255, 238, 184), (250, 206, 146), (226, 134, 98), (92, 28, 40)
+    def foulard(punti, luce, nodo=None):
+        riempi(punti, FOULARD[2], FOULARD[0])
+        riempi(luce, FOULARD[3])
+        if nodo:
+            riempi(nodo, FOULARD[1])
+    if verso == 'profilo':
+        riempi([(238, 168), (276, 174), (276, 190), (238, 190)], ombra, scuro)
+        foulard([(230, 180), (252, 184), (282, 184), (292, 190), (286, 204), (274, 212), (262, 203), (232, 197)], [(236, 184), (252, 188), (280, 188), (284, 191), (262, 194), (238, 190)], [(262, 198), (284, 196), (276, 206), (268, 203)])
+        riempi([(252, 128), (305, 128), (306, 146), (304, 151), (311, 160), (305, 164), (306, 172), (303, 180), (295, 185), (278, 184), (262, 176), (254, 166)], chiara, scuro)
+        riempi([(256, 168), (268, 176), (282, 181), (300, 180), (296, 185), (278, 185), (260, 176)], media)
+        riempi([(256, 170), (264, 177), (274, 182), (262, 178)], ombra)
+        ciocche(riempi([(218, 126), (308, 126), (310, 140), (304, 136), (300, 145), (293, 136), (286, 143), (279, 135), (272, 142), (268, 158), (262, 150), (256, 170), (250, 180), (240, 182), (228, 172), (219, 154)], CAPELLI[1], CAPELLI[0]), 246)
+        riempi([(250, 150), (258, 147), (263, 153), (261, 164), (254, 167), (249, 160)], media, scuro)
+        riempi([(254, 154), (259, 154), (258, 162), (254, 162)], ombra)
+        riempi([(284, 146), (303, 145), (303, 149), (284, 150)] if bocca != 'seria' else [(283, 143), (303, 147), (303, 151), (283, 147)], CAPELLI[0])      # sopracciglio
+        riempi([(287, 152), (299, 152), (299, 165), (287, 165)], (34, 20, 40))
+        riempi([(290, 158), (296, 158), (296, 164), (290, 164)], (30, 104, 104))
+        riempi([(287, 153), (291, 153), (291, 158), (287, 158)], (255, 255, 255))
+        riempi([(278, 166), (285, 166), (285, 171), (278, 171)], media)
+        riempi([(295, 174), (304, 174), (304, 176), (295, 176)] if bocca == 'seria' else [(292, 172), (296, 172), (298, 175), (305, 175), (305, 178), (296, 178)], (176, 58, 60))
+    else:
+        riempi([(244, 166), (282, 166), (284, 190), (242, 190)], ombra, scuro)
+        ciocche(riempi([(218, 126), (302, 126), (302, 146), (297, 162), (287, 175), (278, 179), (272, 175), (264, 181), (256, 175), (248, 179), (238, 174), (226, 162), (219, 146)], CAPELLI[1], CAPELLI[0]), 256)
+        riempi([(289, 146), (296, 143), (302, 148), (300, 160), (293, 164), (288, 157)], media, scuro)
+        riempi([(293, 150), (298, 150), (296, 159), (293, 159)], ombra)
+        foulard([(238, 180), (252, 184), (276, 184), (288, 180), (291, 190), (278, 197), (265, 208), (252, 198), (237, 190)], [(242, 184), (254, 188), (274, 188), (286, 184), (274, 192), (254, 192)], [(256, 197), (274, 196), (265, 205)])
+    zona = poligono([(150, 80), (300, 80), (350, 118), (346, 140), (322, 146), (300, 140), (262, 131), (236, 129), (216, 137), (200, 142), (196, 153), (150, 146)])
+    _, viva = testa_jonny()
+    c = (zona > 0) & (viva > 0) & ~(poligono([(296, 106), (322, 106), (322, 118), (300, 118)]) > 0)
+    c[128:] &= ~((foto.min(2) > 150) | ((foto[..., 0] > 190) & (foto[..., 1] < 190)))[128:]
+    ombra_tesa = poligono([(206, 126), (312, 128), (312, 138), (206, 138)]) > 0
+    t[ombra_tesa & (m > 0)] = (t[ombra_tesa & (m > 0)]*.62).astype(np.uint8)
+    t[c], m[c] = foto[c], 1
+    buio = (poligono([(192, 138), (222, 132), (216, 142), (205, 150), (190, 155)]) > 0) & (m == 0)       # sotto la tesa, dov'era l'orecchio
+    t[buio], m[buio] = (62, 28, 40), 1
+    return t, m
+
+def testa_unica(img, x, y, s, luce=(1, 1, 1), bocca=None, via=None, cielo=None, orlo=CAPPELLO[0], verso=None, gradi=0):
     """Mette la testa di Jonny col mento in (x, y). 'via' e' la testa vecchia: ai lati torna lo sfondo."""
-    t, m = testa_jonny()
-    t[(m > 0) & (t.min(2) > 225) & (poligono([(300, 145), (330, 145), (330, 165), (300, 165)]) > 0)] = CAPELLI[1]
-    m[:, 300:][:118] = np.where(poligono([(297, 109), (320, 109), (320, 117), (297, 117)])[:118, 300:] > 0, 0, m[:, 300:][:118])
+    if verso:
+        t, m = testa_girata(verso, bocca)
+        if gradi:                                    # alza lo sguardo
+            M = cv2.getRotationMatrix2D((262, 187), gradi, 1)
+            t, m = (cv2.warpAffine(q, M, (800, 600), flags=cv2.INTER_NEAREST) for q in (t, m))
+        bocca = None
+    else:
+        t, m = testa_jonny()
+    t[(m > 0) & (t.min(2) > 225) & (poligono([(300, 145), (330, 145), (330, 165), (300, 165)]) > 0) & (not verso)] = CAPELLI[1]
+    if not verso:
+        m[:, 300:][:118] = np.where(poligono([(297, 109), (320, 109), (320, 117), (297, 117)])[:118, 300:] > 0, 0, m[:, 300:][:118])
     if bocca:                                        # via il sorriso: seria o a bocca aperta
         zona = cv2.dilate(poligono([(239, 158), (247, 158), (256, 167), (276, 168), (279, 174), (252, 176), (240, 166)]), np.ones((3, 3), np.uint8))
         t[zona > 0] = (255, 240, 184)
@@ -252,8 +319,7 @@ def scena2():
     vuoto = cv2.dilate(via, np.ones((3, 3), np.uint8)) > 0
     for y, x in zip(*np.nonzero(vuoto)):             # dietro la vecchia testa si ripete il verde accanto
         img[y, x] = img[y, x+66 if y > 432 else x+70] if x > 410 else img[y+4, x-66]
-    nodo(img, 424, 458, 15)
-    print('testa 2', contorno(cv2.dilate(testa_unica(img, 424, 462, .56, (.95, .92, .88)), np.ones((3, 3), np.uint8))))
+    print('testa 2', contorno(cv2.dilate(testa_unica(img, 412, 458, .54, (.95, .92, .88), verso='spalle'), np.ones((3, 3), np.uint8))))
     return img
 
 def canoa():
@@ -261,9 +327,6 @@ def canoa():
     P = dove(310, 150, 4.5, 720)
     r, g, b = canali(img)
     fondo = (g > r-6) & (g > 60)
-    pelle = ((r > 185) & (g > 90) & (b < 190)) & (P((1045, 200), (1100, 200), (1180, 180), (1262, 185), (1262, 300), (1190, 330), (1050, 262)) > 0)
-    tinta(img, P((905, 205), (995, 160), (985, 105), (1040, 72), (1130, 45), (1205, 45), (1235, 85), (1392, 85), (1396, 142), (1345, 158), (1250, 128), (1150, 150), (1060, 195), (1025, 265), (905, 265)), CAPPELLO, .1, 1, fondo)
-    tinta(img, P((1030, 215), (1060, 190), (1150, 148), (1250, 130), (1345, 155), (1335, 200), (1275, 222), (1250, 175), (1180, 185), (1120, 240), (1090, 262), (1100, 295), (1050, 300), (1022, 262)), CAPELLI, 0, 1, fondo | pelle)
     collo = P((1020, 292), (1050, 294), (1120, 304), (1190, 322), (1222, 318), (1200, 352), (1120, 338), (1010, 332))
     tinta(img, collo, FOULARD, .45, 1)
     tinta(img, P((890, 385), (1010, 332), (1190, 345), (1250, 372), (1130, 385), (1110, 420), (1150, 560), (1195, 700), (915, 680), (912, 520)), GILET, .1, .95)
@@ -272,6 +335,7 @@ def canoa():
     tinta(img, P((1100, 1215), (1270, 1212), (1270, 1370), (1405, 1395), (1405, 1450), (1115, 1465)), SCARPONI, .1, 1)
     z, m = zaino()
     incolla(img, z, m, 344, 223, 1.42, (.94, .88, .84), CUOIO[0])
+    testa_unica(img, 398, 222, .58, (.98, .92, .84), 'sorriso', verso='profilo', via=P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275)))
     return img
 
 def scena3():
@@ -317,9 +381,8 @@ def scena10():
     tinta(img, P((275, 670), (420, 640), (600, 625), (600, 800), (440, 800), (425, 750), (405, 810), (240, 800)), PANTALONI, .1, 1, cielo)
     gamba(img, P((240, 785), (412, 790), (375, 870), (330, 950), (312, 1045), (212, 1045), (222, 930), (238, 850)), .3)
     gamba(img, P((438, 785), (602, 785), (592, 900), (588, 1045), (482, 1045), (474, 930), (470, 840)), .36)
-    nodo(img, 226, 331, 15)
     tinta(img, P((590, 550), (640, 545), (700, 650), (720, 720), (700, 760), (650, 770), (620, 700)), PELLE, .2, .9, cielo)
-    testa_unica(img, 226, 335, .56, (.9, .85, .8), via=P((185, 215), (300, 160), (290, 80), (480, 30), (550, 85), (690, 78), (685, 115), (640, 135), (635, 170), (590, 270), (560, 285), (470, 270), (440, 290), (370, 275), (330, 235)))
+    testa_unica(img, 224, 334, .55, (.94, .88, .82), 'seria', verso='profilo', gradi=11, via=P((185, 215), (300, 160), (290, 80), (480, 30), (550, 85), (690, 78), (685, 115), (640, 135), (635, 170), (590, 270), (560, 285), (470, 270), (440, 290), (370, 275), (330, 235)))
     return img
 
 def scena11():

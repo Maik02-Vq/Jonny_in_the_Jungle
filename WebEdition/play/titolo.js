@@ -2,7 +2,7 @@
 // ---- Schermata iniziale: Jonny sulla roccia, il tempio lontano e il menu di legno ---------------
 // Lo sfondo e i pezzi mobili sono in titolo.webp e titolo_pezzi.webp (titolo.py). Qui il gioco non
 // gira ancora, quindi il tempo e' quello vero e non quello della partita.
-const MENU=['play','comandi','suono'],MENU_X=672,MENU_Y=[373,440,508],MENU_L=220;
+const MENU=['play','comandi','suono'],MENU_X=640,MENU_Y=[391,458,525],MENU_L=220;
 const titolo={scelta:0,pannello:false,gira:false,da:0,salto:0,fine:null,polvere:[]};
 const RIGHE=[['ARROWS','MOVE'],['SPACE','JUMP'],['A','SHOOT'],['S','WHIP'],['ENTER','CONTINUE'],['P','PAUSE']];
 
@@ -56,11 +56,11 @@ function pezzoTitolo(ctx,nome,gradi=0,dx=0,dy=0){
 function disegnaTitolo(ctx,t,ora){
  ctx.drawImage(images['titolo.png'].img,0,0,800,600);
  ctx.save();ctx.globalCompositeOperation='lighter';
- alone(ctx,426,212,92+5*onda(t,.7),'150,225,255',.26+.05*onda(t,.7));                        // luna
- alone(ctx,432,212,26+3*onda(t,5),'255,190,80',.55+.12*onda(t,7.3));                         // porta del tempio
- for(const [x,y,r,c,v] of[[86,164,46,'90,170,255',1.3],[688,364,50,'90,210,255',1.1],[628,394,44,'255,170,60',1.9],[187,69,40,'255,190,90',1.6]])alone(ctx,x,y,r*(1+.07*onda(t,v,x)),c,.3+.16*onda(t,v,x));
+ alone(ctx,394,212,92+5*onda(t,.7),'150,225,255',.26+.05*onda(t,.7));                        // luna
+ alone(ctx,400,212,26+3*onda(t,5),'255,190,80',.55+.12*onda(t,7.3));                         // porta del tempio
+ for(const [x,y,r,c,v] of[[54,164,46,'90,170,255',1.3],[656,364,50,'90,210,255',1.1],[596,394,44,'255,170,60',1.9],[155,69,40,'255,190,90',1.6]])alone(ctx,x,y,r*(1+.07*onda(t,v,x)),c,.3+.16*onda(t,v,x));
  ctx.restore();
- const g=3.2*onda(t,1.05),a=g*RAD,lx=755+176*Math.sin(-a),ly=-6+176*Math.cos(a);             // lanterna appesa
+ const g=3.2*onda(t,1.05),a=g*RAD,lx=723+176*Math.sin(-a),ly=-6+176*Math.cos(a);             // lanterna appesa
  pezzoTitolo(ctx,'lanterna',g);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,lx,ly,56,'255,170,60',.42+.07*onda(t,6)+.05*onda(t,13));ctx.restore();
  const c=(t+2600)%7600,gira=c<1700?-9*Math.sin(min(1,c/260)*Math.PI/2)*(1-fascia01(c,1350,1700)):0; // ogni tanto il tucano gira la testa
  pezzoTitolo(ctx,'becco',gira);
@@ -84,11 +84,11 @@ function lucciolaTitolo(ctx,t,da,a){
 function jonnyTitolo(ctx,t,salto){
  const r=onda(t,1.7),su=1.2*r,k=salto>0?fascia01(salto,0,200):0,v=salto>200?(salto-200)/1000:0;
  if(v>1)return;
- ctx.save();ctx.translate(222,551);
+ ctx.save();ctx.translate(190,551);
  if(v){ctx.translate(150*v,-1180*v+420*v*v);ctx.rotate(10*v*RAD);ctx.scale(1-.12*min(1,v*5),1+.12*min(1,v*5))} // si allunga nel balzo
  else ctx.scale(1+.07*k,1-.13*k);
- ctx.translate(-222,-551);
- if(cambiato(titolo,'stacco',v>0)&&v>0)for(let i=0;i<18;i++)titolo.polvere.push([222+(caso(i)-.5)*150,548,(caso(i+4)-.5)*190,-70-caso(i+8)*150,i%3]);
+ ctx.translate(-190,-551);
+ if(cambiato(titolo,'stacco',v>0)&&v>0)for(let i=0;i<18;i++)titolo.polvere.push([190+(caso(i)-.5)*150,548,(caso(i+4)-.5)*190,-70-caso(i+8)*150,i%3]);
  fazzoletto(ctx,t);
  const braccio=1.6*onda(t,1.7,.6)-(v?20:0),testa=1.1*onda(t,1.1);
  for(const orlo of['orlo_','']){
@@ -103,18 +103,33 @@ function jonnyTitolo(ctx,t,salto){
 function fazzoletto(ctx,t){ // le punte del foulard nel vento, dietro il collo
  for(const [dy,l,f] of[[0,46,0],[7,36,1.3]])for(const [bordo,tinta] of[[2,'#4a2a10'],[0,dy?'#c9971f':'#e8c02c']]){
   ctx.fillStyle=tinta;
-  for(let i=0;i<l;i+=3){const u=i/l,y=301+dy+u*10+u*9*Math.sin(t/210-u*4.5+f),h=9-5*u;ctx.fillRect(int(196-i)-(bordo?1:0),int(y-h/2)-bordo,3+(bordo?2:0),int(h)+2*bordo)}
+  for(let i=0;i<l;i+=3){const u=i/l,y=301+dy+u*10+u*9*Math.sin(t/210-u*4.5+f),h=9-5*u;ctx.fillRect(int(164-i)-(bordo?1:0),int(y-h/2)-bordo,3+(bordo?2:0),int(h)+2*bordo)}
  }
 }
-function frusta(ctx,t,gradi,su){ // parte dal manico nel pugno, pende e si arriccia
- const [,,,,,,X,Y]=TITOLO.braccio,a=gradi*RAD,dx=348-X,dy=280-Y,x0=X+dx*Math.cos(a)-dy*Math.sin(a),y0=Y+dx*Math.sin(a)+dy*Math.cos(a)-su,punti=[];
- let x=x0,y=y0,dir=-.15;
- for(let i=0;i<58;i++){const u=i/57;punti.push([x,y]);dir+=u<.22?.105:u<.62?.012+.012*Math.sin(t/520-u*5):-.15-.05*u;x+=4.1*Math.cos(dir);y+=4.1*Math.sin(dir)}
- for(const [piu,tinta,sopra] of[[5,'#c4ffe8',0],[2.6,'#26122c',0],[0,'#8a4a22',0],[-2,'#d98c4a',-1]]){
-  ctx.fillStyle=tinta;
-  punti.forEach(([px,py],i)=>{const l=6.4*(1-i/57*.62)+piu;if(l>0&&(piu>=0||i%4<2))ctx.fillRect(Math.round(px-l/2),Math.round(py-l/2)+sopra,Math.round(l),Math.round(l))})
+function frusta(ctx,t,gradi,su){ // arrotolata nel pugno: manico in alto, giri che pendono e punta libera
+ const [,,,,,,X,Y]=TITOLO.braccio,a=gradi*RAD,dx=PUGNO[0]-X,dy=PUGNO[1]-Y,vento=(1.7*onda(t,.8)+.8*onda(t,1.7,1))*RAD,giri=[];
+ for(let i=2;i>=0;i--){ // dal giro piu' lontano al piu' vicino
+  const rx=17+4*i,ry=33+6*i,q=[];
+  for(let k=0;k<=46;k++){const u=k/46*Math.PI*2-Math.PI/2;q.push([-3+3*i+rx*Math.cos(u)*(1+.12*Math.sin(u)),8+ry+ry*Math.sin(u)])}
+  giri.push(q)
  }
+ const coda=[];for(let k=0;k<=34;k++){const u=k/34;coda.push([12+30*u+9*Math.sin(u*3.1+t/900),30+118*u-16*u*u*u+6*Math.sin(u*5-t/700)*u])}
+ const fine=coda[34];for(let k=1;k<=16;k++){const u=k/16*4.4;coda.push([fine[0]+9*Math.sin(u)*(1-k/40),fine[1]+9-9*Math.cos(u)*(1-k/40)])}
+ giri.unshift(coda);
+ ctx.save();ctx.translate(X,Y-su);ctx.rotate(a);ctx.translate(dx,dy);
+ const manico=(piu,tinta)=>{ctx.fillStyle=tinta;for(let i=-9;i<=17;i++)quadro(ctx,i*1.1,-i*2.1,9+piu)};
+ manico(9,'#c4ffe8');manico(4,'#26122c');manico(0,'#7a3a20');
+ for(let i=-8;i<=17;i+=3){ctx.fillStyle='#c98a4a';ctx.fillRect(Math.round(i*1.1-4),Math.round(-i*2.1-1),8,2)} // fasciatura
+ for(const [i,l] of[[18,13],[-9,11]]){ctx.fillStyle='#26122c';quadro(ctx,i*1.1,-i*2.1,l+3);ctx.fillStyle='#e8b040';quadro(ctx,i*1.1,-i*2.1,l-2);ctx.fillStyle='#fff0a0';ctx.fillRect(Math.round(i*1.1-4),Math.round(-i*2.1-4),4,3)}
+ ctx.rotate(-a+vento);
+ for(const q of giri)tratto(ctx,q,q===coda,5,'#c4ffe8');
+ for(const q of giri){tratto(ctx,q,q===coda,2.4,'#26122c');tratto(ctx,q,q===coda,-1.6,'#96502a');treccia(ctx,q,q===coda)}
+ ctx.restore()
 }
+const PUGNO=[287,288];
+function quadro(ctx,x,y,l){ctx.fillRect(Math.round(x-l/2),Math.round(y-l/2),Math.round(l),Math.round(l))}
+function tratto(ctx,q,coda,piu,tinta){ctx.fillStyle=tinta;q.forEach(([x,y],i)=>quadro(ctx,x,y,max(1.6,(coda?7.4*(1-i/q.length*.72):7.6)+piu)))}
+function treccia(ctx,q,coda){ctx.fillStyle='#dc9a56';for(let i=1;i<q.length;i+=3)if(!coda||i<q.length*.8)ctx.fillRect(Math.round(q[i][0]-2),Math.round(q[i][1]-2),3,2)}
 let lucido;
 function scrittaTitolo(ctx,t){
  const u=fascia01(t,150,750),dy=-190*(1-u)*(1-u)+(u>=1?-7*Math.exp(-(t-750)/160)*Math.sin((t-750)/55):0),[x,y,w,h,px,py]=TITOLO.titolo,img=images['titolo_pezzi.png'].img;
@@ -141,8 +156,8 @@ function asse(l,h,scelta){ // cartello di legno, disegnato una volta sola
 function menuTitolo(ctx,t){
  const u=fascia01(t,500,1050),scende=-26*(1-u)*(1-u);if(u<=0)return;
  ctx.globalAlpha=u;
- ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34*u;ctx.drawImage(ombraMenu(),540,320,260,280);ctx.restore();
- for(const x of[MENU_X-78,MENU_X+78])for(const [l,c] of[[6,'#26122c'],[2,'#d8b070']]){ctx.fillStyle=c;ctx.fillRect(x-l/2,312,l,MENU_Y[2]-312+scende)} // corde al ramo del tucano
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34*u;ctx.drawImage(ombraMenu(),500,330,300,270);ctx.restore();
+ for(const x of[MENU_X-62,MENU_X+66])for(const [l,c] of[[6,'#26122c'],[2,'#d8b070']]){ctx.fillStyle=c;ctx.fillRect(x-l/2,312,l,MENU_Y[2]-312+scende)} // corde al ramo del tucano
  const nomi=[loading?null:'NEW GAME','CONTROLS','SOUND '+(muted?'OFF':'ON')];
  MENU_Y.forEach((y,i)=>{
   const scelta=titolo.scelta===i&&!(loading&&i),h=52,Y=int(y+scende)+(scelta?Math.round(1.4*onda(t,4)):0),c=asse(MENU_L,h,scelta);

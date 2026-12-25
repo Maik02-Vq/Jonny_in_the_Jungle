@@ -19,8 +19,8 @@ canvas{display:block;width:100%;height:100%;background:black;image-rendering:pix
 #cover,#paused{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;background:linear-gradient(transparent 62%,#020b0be6),url(assets/titolo.webp) center/cover;padding-bottom:7%}
 /* Schermata iniziale: il disegno sta nel canvas, i pulsanti veri sono sopra, trasparenti */
 .pronto #cover{background:none}
-.pronto #cover .voce{position:absolute;left:69.75%;width:27.5%;height:9.4%;padding:0;opacity:0;transform:none}
-.pronto #play{top:57.4%}.pronto #comandi{top:68.7%}.pronto #suono{top:80%}
+.pronto #cover .voce{position:absolute;left:66.25%;width:27.5%;height:9.4%;padding:0;opacity:0;transform:none}
+.pronto #play{top:60.5%}.pronto #comandi{top:71.6%}.pronto #suono{top:82.8%}
 .pronto.pannello #cover .voce{visibility:hidden}
 .pronto.pannello #cover #comandi{visibility:visible;inset:0;width:100%;height:100%}
 .pronto #cover progress,.carica #cover output{display:none}
