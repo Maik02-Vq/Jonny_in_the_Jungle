@@ -1,5 +1,5 @@
 'use strict';
-// ---- Scene 11, 12 e 13: il padre salvo, il ritorno al villaggio, i piranha -----------
+// ---- Scene 11 e 12: il padre salvo e il ritorno al villaggio (scene 13-16: fiume.js) ----
 // I pezzi delle figure (ritorno_dati.js) vengono da ritorno.py.
 function pezzoRitorno(ctx,nome,a=0,dx=0,dy=0,sx=1,sy=1){
  const [x,y,w,h,px,py,X,Y]=RITORNO[nome];
@@ -163,7 +163,7 @@ function* ascesaLuce(g){
 const CITTA_Y=345,JANA_X=450,ABBRACCIO_X=378;
 const JANA_DICE=['Jonny, you saved my father!','Our people will never\nforget your bravery.','To help you on your journey\u2026','we will grant you safe passage\nacross the river!'];
 const VERSI_JANA=['With courage bright, Jonny stood tall,','Saving Akamu from fate\u2019s cruel call.','Now the path of light shines ever true,','A journey awaits in golden hue.'];
-const VERSI_CANOA=['The path leads down to waters blue,','There Jonny finds a wooden canoe!','The river calls to see him through.'];
+const VERSI_CANOA=['The path leads down to waters blue,','An old canoe, its hull split through!','Five missing parts will make it new.'];
 // umore 'grazie': mani giunte davanti al petto e inchino, poi si rialza.
 function disegnaPadrePiedi(ctx,x,y,t,umore){
  const r=Math.sin(t/430),su=-.9*r-.9;
@@ -260,31 +260,6 @@ function aggiornaCitta(g){
  return false
 }
 
-// ---- Scena 13: piranha sotto il ponte --------------------------------------------------
-const PIRANHA_X=[345,440,535],PELO_Y=520,PONTE13=290;
-function disegnaPiranha(g){ // davanti a Jonny: saltano fra lui e chi guarda
- if(g.current_background!==13){g.piranha=null;return}
- const ctx=g.screen.ctx;
- const v=g.piranha??=PIRANHA_X.map((x,i)=>({x,da:due+900+i*700,stato:'giu'}));
- for(const p of v){
-  const t=due-p.da;
-  if(p.stato==='giu'){
-   if(t>-750){ // bolle: sta per saltare
-    const u=1+t/750;for(let i=0;i<9;i++){const q=(due/360+caso(i))%1;ctx.globalAlpha=u*(1-q);ctx.fillStyle='#eafffb';ctx.fillRect(int(p.x-24+caso(i+3)*48),int(PELO_Y+6-q*13),4,4)}
-    ctx.globalAlpha=1;ctx.strokeStyle='rgba(230,255,250,'+.7*u+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,PELO_Y+4,14+22*u,4+5*u,0,0,7);ctx.stroke()
-   }
-   if(t>=0){p.stato='su';p.da=due;p.preso=false;suono('pirana_salto',.5);suono('acqua_tuffo',.35);schegge(g,p.x,PELO_Y-4,16,['#eafffb','#8fdcf0','#ffffff'],4.4)}
-   continue
-  }
-  const u=t/1250;
-  if(u>=1){p.stato='giu';p.da=due+random.randint(1500,3000);suono('acqua_tuffo',.4);schegge(g,p.x,PELO_Y-4,14,['#eafffb','#8fdcf0','#ffffff'],4);continue}
-  const y=PELO_Y+34-262*4*u*(1-u),a=180*fascia01(u,.4,.62),morde=.5+.5*Math.sin(t/55);
-  ctx.save();ctx.beginPath();ctx.rect(0,0,800,PELO_Y+4);ctx.clip();ctx.imageSmoothingEnabled=false;
-  ctx.translate(p.x+4*Math.sin(t/90),y);ctx.rotate(a*RAD);ctx.scale(.78,.78*(1+.05*morde));ctx.translate(-40,-50);pezzoRitorno(ctx,'piranha',4*Math.sin(t/60));ctx.restore();
-  ctx.fillStyle='#d8fbff';for(let i=0;i<7;i++){const q=(t/500+caso(i))%1;ctx.globalAlpha=(1-q)*.8;ctx.fillRect(int(p.x-18+caso(i+5)*36),int(y+22+q*46),3,4)}ctx.globalAlpha=1;
-  if(!p.preso&&!invulnerabile(g)&&abs(g.jonny_x+34-p.x)<38&&abs(g.jonny_y+52-y)<56){p.preso=true;g.life-=20;suono('pirana_morso',.6)}
- }
-}
 const jonnyInScena=g=>g.current_background===12&&(g.citta?.fase==='arrivo'||g.citta?.fase==='abbraccio'); // qui lo disegna questo file
 function pulisciRitorno(g){
  if(g.current_background!==11)g.tempioSole=null;

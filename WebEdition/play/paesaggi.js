@@ -36,6 +36,8 @@ function disegnaVento(g,id){
    ctx.transform(1,0,-k,1,k*p.base,0)
   }else if(p.t==='chioma'){
    ctx.translate(p.px+p.a*v,p.py);ctx.rotate((p.a*.45*v+.5*raffica(p.px+300))*Math.PI/180);ctx.translate(-p.px,-p.py)
+  }else if(p.t==='farfalla'){ // vola in tondo e batte le ali
+   const t=due/1000,f=p.px;ctx.translate(p.px+46*Math.sin(t*.55+f)+16*Math.sin(t*1.7+f),p.py+26*Math.sin(t*.8+f)+5*Math.sin(t*5));ctx.rotate(.25*Math.sin(t*.9+f));ctx.scale(.25+.75*abs(Math.cos(t*8+f)),1);ctx.translate(-p.px,-p.py)
   }else{
    ctx.translate(p.px,p.py);ctx.rotate(p.a*v*(p.t==='liana'?-1:1)*Math.PI/180);ctx.translate(-p.px,-p.py)
   }

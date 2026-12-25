@@ -187,6 +187,22 @@ S['acqua_tuffo'] = metti(.7, (0, passa(rumore(.6), 900)*np.exp(-T(.6)*9), 1.6), 
 S['quadro'] = stanza(metti(1., (0, banda(rumore(.4), 250, 1500)*curva(.4, (0, 0), (.08, 1), (.3, .7), (.4, 0))*(.6+.4*np.sin(2*np.pi*31*T(.4))), 1), (.42, sasso(520, .1), 1), (.44, tonfo(120, .2), 1), (.62, sasso(860, .07), .7)), .4, .14)
 S['carrucola'] = stanza(metti(1.7, *[(i*.075, sasso(rng.uniform(640, 760), .05), .55) for i in range(19)], (0, banda(rumore(1.5), 180, 700)*curva(1.5, (0, 0), (.2, .7), (1.3, .6), (1.5, 0)), .8), *[(.9+i*.22, nota(f, .9, 4), .4) for i, f in enumerate((1174.7, 1480, 1760))]), .5, .18)
 S['crepa'] = stanza(metti(.7, *[(t, banda(rumore(.05), 900, 4600)*np.exp(-T(.05)*60), .9-i*.1) for i, t in enumerate((0, .035, .09, .17, .2, .31))], (0, sasso(170, .2), 1.1), (.02, tonfo(64, .3), 1), (.34, sasso(420, .06), .35), (.45, sasso(560, .05), .25)), .5, .2)
+# Canoa: raccolta, montaggio e discesa del fiume.
+S['pezzo'] = stanza(metti(.9, *[(i*.07, nota(f, .7, 5, (1, 2, 3)), .5) for i, f in enumerate((659.3, 880, 1318.5))], (0, sasso(620, .07), .5)), .3, .14)
+S['pagaiata'] = metti(.55, (0, passa(rumore(.35), 1100)*curva(.35, (0, 0), (.05, 1), (.35, 0)), 1.2), (.05, banda(rumore(.45), 700, 2600)*curva(.45, (0, 0), (.12, 1), (.45, 0))**2, .5), *[(.25+i*.06, np.sin(2*np.pi*curva(.05, (0, 620+80*i), (.05, 1000+90*i)).cumsum()/SR)*np.sin(np.pi*T(.05)/.05), .1) for i in range(4)])
+S['fendente'] = metti(.35, (0, fischio(.3, 380, 1500), 1))
+S['pagaiata_colpo'] = stanza(metti(.4, (0, sasso(360, .12), 1.2), (.005, sasso(690, .07), .7), (0, tonfo(110, .2), 1), (.02, passa(rumore(.2), 1800)*np.exp(-T(.2)*22), .8)), .3, .15)
+S['legno_prendi'] = metti(.2, (0, sasso(540, .06), .8), (.05, sasso(720, .05), .5))
+S['legno_gira'] = metti(.18, (0, sasso(820, .05), .8), (.06, sasso(980, .04), .4))
+S['legno_incastro'] = stanza(metti(.75, (0, sasso(300, .16), 1.2), (0, tonfo(120, .2), 1), *[(.2+i*.15, metti(.12, (0, sasso(1050, .05), 1), (0, sasso(420, .08), .7)), .8) for i in range(3)]), .3, .14)
+S['legno_no'] = metti(.34, (0, sasso(210, .12), 1), (.13, sasso(170, .14), 1), (0, tonfo(90, .15), .6))
+S['legno_spezza'] = stanza(metti(.6, *[(t, banda(rumore(.06), 500, 3200)*np.exp(-T(.06)*45), v) for t, v in ((0, 1.1), (.04, .7), (.09, .9), (.17, .4), (.26, .3))], (0, sasso(260, .16), 1), (.02, tonfo(105, .2), .8)), .3, .15)
+S['ramo'] = stanza(metti(.9, *[(t, banda(rumore(.04), 700, 3800)*np.exp(-T(.04)*70), .8) for t in (0, .09, .15, .3, .34, .52)], (.1, banda(rumore(.7), 1500, 5000)*curva(.7, (0, 0), (.2, .5), (.7, 0)), .5)), .4, .18)
+S['resina'] = metti(.35, (0, passa(rumore(.3), 700)*curva(.3, (0, 0), (.06, 1), (.3, 0)), 1.2), (.03, np.sin(2*np.pi*curva(.16, (0, 210), (.16, 420)).cumsum()/SR)*np.sin(np.pi*T(.16)/.16), .4), (.16, np.sin(2*np.pi*curva(.12, (0, 300), (.12, 520)).cumsum()/SR)*np.sin(np.pi*T(.12)/.12), .3))
+S['urto_scafo'] = stanza(metti(.7, (0, tonfo(74, .35), 1.3), (0, sasso(180, .2), .8), (.06, passa(rumore(.5), 900)*np.exp(-T(.5)*8), .8)), .4, .18)
+S['croc_ringhio'] = stanza(ruggito(.8, curva(.8, (0, 52), (.5, 66), (.8, 48)), .8)*curva(.8, (0, 0), (.2, .8), (.6, 1), (.8, 0)), .5, .2, 2200)
+S['croc_ruggito'] = stanza(metti(1.2, (0, mostro(1.05, (0, 88), (.2, 128), (.6, 112), (1.05, 60), k=.8)*curva(1.05, (0, 0), (.06, 1), (.6, .8), (1.05, 0)), 1), (0, passa(rumore(.7), 900)*np.exp(-T(.7)*6), .8)), .6, .22)
+S['croc_morso'] = stanza(metti(.45, (0, sasso(520, .09), 1.2), (.01, sasso(300, .14), 1), (.02, tonfo(92, .25), 1.1), (.09, sasso(700, .06), .4)), .35, .16)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

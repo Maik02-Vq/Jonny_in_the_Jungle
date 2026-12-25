@@ -1,10 +1,13 @@
 'use strict';
-// ---- Acqua delle scene 1 e 13 -----------------------------------------------------
+// ---- Acqua delle scene 1 e 13-16 -----------------------------------------------------
 // acqua.py ha tolto le righe dipinte: qui i riflessi ondeggiano a strisce sottili,
 // piu' ampi in primo piano, con luccichii, cerchi attorno ai pali e un pesce che salta.
 const ACQUE={
  1:{y:370,h:230,pali:[[506,531,15],[576,498,11],[635,534,15],[756,534,15]],pesce:true,chiaro:[150,290]},
- 13:{y:430,h:170,pali:[[352,502,12],[408,505,12],[462,505,12],[516,502,12]],pesce:false,chiaro:[380,560]}
+ 13:{y:430,h:170,pali:[[352,502,12],[408,505,12],[462,505,12],[516,502,12]],pesce:false,chiaro:[380,560]},
+ 14:{y:392,h:208,pali:[[65,499,8],[123,499,8],[174,499,8],[263,499,8],[318,499,8],[380,499,8],[418,480,8]],pesce:false,chiaro:[440,560]},
+ 15:{y:238,h:362,pali:[],pesce:false,chiaro:[330,460]},
+ 16:{y:352,h:248,pali:[],pesce:true,chiaro:[440,540]}
 };
 const tele={};
 function anello(ctx,x,y,r,alfa,tinta='#e9fff6'){

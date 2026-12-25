@@ -169,6 +169,7 @@ function advanceBullets(g){
  tastiTrappola(g);
  tastiPonte(g);
  tastiRitorno(g);
+ tastiCanoa(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
@@ -210,11 +211,13 @@ function drawPlayerAndFire(g){
  }
  else if(id===2)disegnaSentiero(g);
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
- else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
+ else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaDavantiEnigma(g);
  disegnaDavantiPonte(g);
+ raccogliCanoa(g);
  disegnaPiranha(g);
+ disegnaFiume(g);
  pulisciTrappola(g);
  pulisciRitorno(g);
  if(fire){

@@ -108,6 +108,24 @@ def taglia(img, zona, cuore=5):
             out[et == k] = 1
     return out & zona, out.sum()/max(1, zona.sum())
 
+def rompi_canoa(img):
+    """La canoa e' da riparare: due falle, il bordo spezzato e assi scheggiate. Colori BGR."""
+    def falla(punti, dentro):
+        p = np.array(punti, np.int32)
+        cv2.fillPoly(img, [p], (18, 12, 34))
+        cx, cy = p.mean(0)
+        q = ((p-(cx, cy))*(.8, .7)+(cx, cy+1)).astype(np.int32)
+        cv2.fillPoly(img, [q], dentro)
+        for k in range(0, len(p), 2):                # schegge chiare lungo il bordo
+            a, b = p[k], p[(k+1) % len(p)]
+            m = (a+b)//2
+            cv2.fillPoly(img, [np.array([a, b, (m*.62+np.array((cx, cy))*.38)], np.int32)], (92, 168, 232) if k % 4 else (58, 112, 190))
+    falla([(566, 446), (576, 440), (588, 443), (598, 437), (610, 441), (620, 447), (634, 449), (640, 457), (628, 463), (614, 461), (604, 466), (590, 462), (578, 461), (572, 454)], (120, 92, 36))
+    falla([(616, 488), (628, 481), (642, 484), (654, 480), (664, 488), (679, 490), (684, 499), (670, 508), (656, 504), (645, 509), (632, 503), (622, 498)], (112, 84, 34))
+    falla([(606, 531), (616, 522), (625, 527), (636, 524), (644, 532), (659, 531), (668, 541), (683, 543), (688, 553), (676, 562), (662, 557), (650, 562), (634, 553), (622, 551), (614, 541)], (74, 50, 26))
+    for x, y, l in ((584, 450, 18), (600, 455, 20), (636, 493, 16), (656, 491, 12), (646, 499, 18), (632, 541, 14), (654, 545, 16)):   # acqua che luccica dentro
+        cv2.line(img, (x, y), (x+l, y), (214, 200, 150), 1)
+
 def scena(voce):
     numero, (nome, pezzi) = voce
     cv2.setRNGSeed(1)
@@ -118,6 +136,7 @@ def scena(voce):
         b, g, rosso = (img[..., k].astype(int) for k in range(3))
         scritta = ((rosso > g+75) & (rosso > b+75)).astype(np.uint8) & poligono([(394, 80), (668, 80), (668, 152), (394, 152)])
         img = cv2.inpaint(img, cv2.dilate(scritta, np.ones((7, 7), np.uint8)), 4, cv2.INPAINT_TELEA)
+        rompi_canoa(img)
     maschere, tutte, note = {}, np.zeros((600, 800), np.uint8), []
     for chi, (punti, perno, modo) in pezzi.items():
         zona = poligono(punti)

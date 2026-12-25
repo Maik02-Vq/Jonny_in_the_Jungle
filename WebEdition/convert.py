@@ -253,4 +253,8 @@ rimpiazza('      [g.indiano_x,g.indiano_y] = [600,350]; // 2509','    } // 2508'
 rimpiazza('      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2561','    } // 2560','      if (aggiornaCitta(g)) (yield* scenetta(g,8,VERSI_JANA));\n')
 cambia('                                    g.current_background = mod((g.current_background+1)','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    g.current_background = mod((g.current_background+1)')
 rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')
+# Scene 14-16: canoa da riparare e discesa del fiume (fiume.js, cantiere.js).
+rimpiazza('      g.jonny_y = min(g.jonny_y,350); // 2728','    } // 2727','      if (g.fiume?.pronta && due-g.fiume.pronta>260) (yield* cantiere(g));\n      if ((g.life<=0)) (yield* g.game_over());\n')
+rimpiazza('      g.screen.blit(g.background_images[15],[0,0]); // 2746','    } // 2745','      if ((g.life<=0)) (yield* g.game_over());\n')
+rimpiazza('      g.screen.blit(g.background_images[16],[0,0]); // 2827','      if (((g.current_background===16) &&','      if ((g.life<=0)) (yield* g.game_over());\n')
 (out/'game.js').write_text(source,encoding='utf8')

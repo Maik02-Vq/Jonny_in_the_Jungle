@@ -746,6 +746,60 @@ def salva(fogli, colonne, nome, variabile):
         n += len(v)
     print(nome, len(tutti), foglio.size, (assets/nome).stat().st_size)
     return f'const {variabile}={json.dumps(dict(foglio=nome, w=W, h=H, ox=OX, oy=OY, colonne=colonne, serie=indice))};\n'
+# ---- Jonny nella canoa: pagaia a destra e a sinistra, colpo di pagaia, esultanza ----
+# Le gambe non servono: le copre lo scafo. "rema_d" e' la parte che passa davanti alla canoa.
+REMO, PALA = [(240, 196, 128), (196, 122, 62), (126, 70, 42)], [(232, 116, 78), (190, 62, 46), (122, 36, 40)]
+def remo(t, centro, gradi):
+    """gradi: 0 = pala in basso, 90 = in avanti, 180 = in alto. Restituisce i punti dell'asta."""
+    r = math.radians(gradi)
+    p = lambda u: (centro[0]+u*math.sin(r), centro[1]+u*math.cos(r))
+    t.arto([p(-24), p(24)], [1.3, 1.3], REMO)
+    t.arto([p(-25), p(-23)], [2.2, 2.2], REMO)
+    t.arto([p(24), p(29), p(38)], [1.8, 3.8, 3.4], PALA)
+    return p
+def in_canoa(centro, gradi, davanti, busto=(0, 0), testa=(0, 0), alta=-20, bassa=-1, sbatte=False):
+    """davanti: la pagaia sta fra Jonny e chi guarda."""
+    f, d = Tela(), Tela()
+    bx, by = busto
+    r = d if davanti else f
+    p = remo(r, (centro[0]+bx*.6, centro[1]+by), gradi) if not davanti else (lambda u: (centro[0]+bx*.6+u*math.sin(math.radians(gradi)), centro[1]+by+u*math.cos(math.radians(gradi))))
+    lontana, vicina = (p(alta), p(bassa)) if davanti else (p(bassa), p(alta))
+    def piega(sp, ma, giu):                          # il gomito scende verso il basso
+        return (sp[0]+ma[0])/2+(1 if ma[0] > sp[0] else -1), (sp[1]+ma[1])/2+giu
+    sl, sv = (39+bx, 50+by), (18+bx, 54+by)
+    braccio(f, sl, piega(sl, lontana, 4), lontana)
+    f.incolla(BUSTO, bx, by)
+    hx, hy = bx+testa[0], by+testa[1]
+    f.incolla(TESTA, hx, hy)
+    if sbatte:
+        for x in range(37, 44):
+            for y in range(32, 38):
+                c = TESTA.getpixel((x, y))
+                if c[2] > c[0]-12:
+                    f.punto(x+hx, y+hy, CONTORNO if y == 35 else (240, 164, 114))
+    if davanti:
+        remo(d, (centro[0]+bx*.6, centro[1]+by), gradi)
+        d.arto([lontana, (lontana[0]+.6, lontana[1]+.6)], [3.1, 3.1], PELLE)
+    g = piega(sv, vicina, 5)
+    d.arto([g, vicina], [2.7, 2.4], PELLE); d.arto([vicina, (vicina[0]+.6, vicina[1]+.6)], [3.1, 3.1], PELLE)
+    return f.im, d.im
+fogli['rema'], fogli['rema_d'] = [], []
+for i in range(16):
+    lato, k = i < 8, i % 8
+    if k < 6:                                        # la pala entra davanti e viene tirata indietro
+        q = k/5
+        gradi, cx, cy, avanti = 40-84*q, 47-13*q, 63-1.5*math.sin(q*math.pi), 4-7*q
+    else:                                            # la pala esce e passa dall'altra parte
+        q = (k-5)/3
+        gradi, cx, cy, avanti = -44+84*q, 34+13*q, 63-15*math.sin(q*math.pi), -3+7*q
+    a, b = in_canoa((cx+(0 if lato else 7), cy-(0 if lato else 3)), gradi, lato, (avanti, abs(avanti)*.25), (avanti*.25, 0))
+    fogli['rema'].append(a); fogli['rema_d'].append(b)
+def unito(*a, **k):
+    f, d = in_canoa(*a, **k); f.alpha_composite(d); return f
+fogli['rema_fermo'] = [unito((45, 61), 78, True, (0, su), (0, 1 if i in (4, 5, 6) and not su else 0), -16, 6, i == 2) for i, su in enumerate((0, 0, 0, 1, 1, 1, 1, 0))]
+fogli['rema_colpo'] = [unito((c, y), g, True, (b, 0), (b*.3, 0), -18, -4) for c, y, g, b in ((28, 34, 212, -4), (36, 30, 176, -2), (48, 38, 128, 3), (54, 50, 92, 5), (52, 58, 62, 4))]
+fogli['rema_festa'] = [unito((35, y), 90, True, (0, s), (0, -1), -11, 11) for y, s in ((8, 0), (5, -1), (3, -2), (5, -1))]
+
 righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
 
 # ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra
