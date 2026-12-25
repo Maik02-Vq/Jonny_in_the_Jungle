@@ -14,11 +14,13 @@ function tastiCapanna(g){
   c.su=g.keys.ArrowUp?1:g.keys.ArrowDown?-1:0;
   if(g.jonny_y<TERRA_Y-6)g.keys.ArrowLeft=g.keys.ArrowRight=false
  }
+ if(vicinoAlQuadro(g)&&g.keys.KeyS){delete g.keys.KeyS;g.quadro={da:due};suono('quadro',.7)} // qui S sposta il quadro
  if(c.piano==='scala'||c.piano==='soppalco'||c.piano==='aria'&&g.jonny_y<TERRA_Y-100&&!g.is_jumping)g.keys.Space=false
 }
 // Dopo il movimento e il salto.
 function muoviCapanna(g){
  if(g.current_background!==3){g.casa=null;return}
+ disegnaQuadro(g);
  const k=g.keys;
  let c=g.casa;
  if(!c){
@@ -54,6 +56,44 @@ function muoviCapanna(g){
  if(g.jonny_y>TAVOLO_Y+2&&g.jonny_x<FIANCO_X)g.jonny_x=g.jonny_x>TAVOLO_X-10&&c.piano==='aria'?min(FIANCO_X,g.jonny_x+7):FIANCO_X;
  c.prima=g.jonny_y
 }
+// Le gemme pendono dal soffitto, fuori portata: il quadro nasconde l'argano che le cala.
+const QUADRO=[645,147,73,62],GEMMA_SU=62,GEMMA_GIU=150,CALA_DA=750,CALA_MS=1700;
+const vicinoAlQuadro=g=>sulSoppalco(g)&&!g.quadro&&g.jonny_x>598&&g.treasures1.some(t=>!t.collected);
+const gemmeGiu=g=>!!g.quadro&&due-g.quadro.da>CALA_DA+CALA_MS;
+function disegnaQuadro(g){
+ const ctx=g.screen.ctx,casa=images['casa.png'].img,k=casa.width/800,[x,y,w,h]=QUADRO,q=g.quadro,t=q?due-q.da:0;
+ if(!q){ // un riflesso ogni tanto: quel quadro non e' come gli altri
+  const u=(due%3200)/900;
+  if(u<1){ctx.save();ctx.beginPath();ctx.rect(x+5,y+5,w-10,h-10);ctx.clip();ctx.globalAlpha=.5;ctx.fillStyle='#fff6d0';const a=x-40+u*(w+60);ctx.beginPath();ctx.moveTo(a,y);ctx.lineTo(a+15,y);ctx.lineTo(a-8,y+h);ctx.lineTo(a-23,y+h);ctx.fill();ctx.restore()}
+  return
+ }
+ const u=min(1,t/420),v=1-Math.exp(-t/90)*Math.cos(t/60),gira=t<CALA_DA?0:min(t-CALA_DA,CALA_MS)/170;
+ ctx.fillStyle='#1c0d14';ctx.fillRect(x,y,w,h);ctx.fillStyle='#3a2018';ctx.fillRect(x+3,y+3,w-6,3);ctx.fillRect(x+w-6,y+3,3,h-6); // la nicchia
+ ctx.save();ctx.translate(x+w-24,y+h/2);ctx.rotate(gira);
+ ctx.fillStyle='#8a5a1e';for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.fillRect(-3,-19,6,7)}
+ ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#d99a34';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#4a2a12';ctx.fillRect(-2,-10,4,20);ctx.fillRect(-10,-2,20,4);ctx.restore();
+ ctx.save();ctx.translate(x+10-24*dolce(u),y+4);ctx.rotate((8*v+(t>420?1.2*Math.sin(t/210)*Math.exp(-(t-420)/900):0))*RAD);ctx.fillStyle='rgba(20,8,10,.45)';ctx.fillRect(-6,3,w,h);
+ ctx.drawImage(casa,x*k,y*k,w*k,h*k,-10,-4,w,h);ctx.restore()
+}
+function disegnaGemma(g,t){
+ const ctx=g.screen.ctx,i=g.treasures1.indexOf(t);
+ if(g.quadro&&!g.quadro.cala&&due-g.quadro.da>CALA_DA){g.quadro.cala=true;suono('carrucola',.6)}
+ const u=g.quadro?fascia01(due-g.quadro.da,CALA_DA+i*130,CALA_DA+CALA_MS-260+i*130):0,oscilla=(u>0&&u<1?5:2.2)*Math.sin(due/420+i*1.7);
+ t.y=tra(GEMMA_SU,GEMMA_GIU,u);
+ const x=t.x+25+oscilla,alto=t.y+8;
+ ctx.strokeStyle='#26122c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(t.x+25,0);ctx.lineTo(x,alto);ctx.stroke();ctx.strokeStyle='#c98a4e';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.fillStyle='#6d3d24';for(let y=4;y<alto;y+=8)ctx.fillRect(int(tra(t.x+25,x,y/alto))-1,y,3,2);
+ if(u<=0){ // in ombra sotto il tetto: si vedono ma non si raggiungono
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(gemmaInOmbra(g),int(x-25),int(t.y),50,50);ctx.restore();
+  const v=(due/1700+i/3)%1;if(v<.35)stella(ctx,x-9+i*7,t.y+17,Math.round(5*Math.sin(v/.35*Math.PI)));return
+ }
+ const vero=t.x;t.x=vero+oscilla;disegnaTesoro(g,t,g.tesoro1_image);t.x=vero
+}
+let ombraGemma;
+function gemmaInOmbra(g){
+ if(ombraGemma)return ombraGemma;
+ ombraGemma=blank(50,50);const c=ombraGemma.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(g.tesoro1_image.img,0,0,50,50);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(24,10,30,.28)';c.fillRect(0,0,50,50);return ombraGemma
+}
 function atterraCapanna(g){if(g.animazione)sollevaPolvere(g.animazione,g.jonny_x+32,g.jonny_y+94,6,1.2)}
 function disegnaSullaScala(g,x,y){
  const n=ANIM.serie.scala[1];
@@ -65,6 +105,9 @@ function disegnaDavantiCapanna(g){
  const c=g.casa,ctx=g.screen.ctx;
  if(!c)return;
  if(c.piano==='soppalco')ctx.drawImage(images['ringhiera.png'].img,0,160);
+ if(c.piano==='soppalco'&&!g.quadro&&g.treasures1.some(t=>!t.collected)){
+  if(vicinoAlQuadro(g)){tastoLettera(ctx,'S',748,124,due%700<200);const s=scritta('MOVE THE PAINTING',2);ctx.drawImage(s,int(790-s.width),74)}
+ }
  if(!g.nemico.alive&&c.piano!=='scala'&&c.piano!=='soppalco'&&g.treasures1.some(t=>!t.collected)){
   const y=335+Math.round(Math.sin(due/220)*5),x=694;
   ctx.fillStyle='#26122c';ctx.beginPath();ctx.moveTo(x-17,y+17);ctx.lineTo(x+17,y+17);ctx.lineTo(x,y-4);ctx.fill();ctx.fillRect(x-8,y+15,16,17);

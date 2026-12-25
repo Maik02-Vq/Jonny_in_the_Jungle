@@ -87,14 +87,16 @@ def build():
             shutil.copyfile(file, assets/name)
             manifest[name]=name
     for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
-    for n in [0,1,2,4,5,6,8]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
+    for n in [0,1,2,4,5,6,8,12,13]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
     for n in [1,2,3,4,5]: # creati da scenette.py
         manifest[f'scenetta_{n}.png']=f'scenetta_{n}.webp';manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}_sfondo.webp'
-    manifest['acqua_1.png']='acqua_1.webp' # creata da acqua.py
+    for n in [1,13]:manifest[f'acqua_{n}.png']=f'acqua_{n}.webp' # create da acqua.py
     manifest['portone.png']='portone.webp' # creata da portone.py
     manifest['duskar_pezzi.png']='duskar_pezzi.png' # questa e le due sotto: duskar.py
     manifest['pozzo.png']='pozzo.webp'
-    for n in ('scenetta_6','scenetta_6_sfondo'):manifest[n+'.png']=n+'.webp'
+    for n in [6,7,8,9]:manifest[f'scenetta_{n}.png'],manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}.webp',f'scenetta_{n}_sfondo.webp'
+    manifest['ritorno_pezzi.png']='ritorno_pezzi.png' # questa e la prossima: ritorno.py
+    manifest['jana_city.png']='jana_city_vuota.webp'
     manifest['ringhiera.png']='ringhiera.png' # creata da paesaggi.py
     manifest.pop('indie_1.mp3',None);manifest['tema_giungla.mp3']='tema_giungla.mp3' # creata da musica.py
     for f in sorted(assets.glob('s_*.mp3')):manifest[f.name]=f.name # creati da suoni.py

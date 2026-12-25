@@ -159,6 +159,34 @@ S['voragine'] = stanza(metti(2.4, (0, frana(2.2, 40), 1), (0, tonfo(36, .9), 1.5
 grido = voce(curva(2.1, (0, 330), (.2, 420), (1.2, 330), (2.1, 170)), scala(A, 1.05), .12, .1, .012)*curva(2.1, (0, 0), (.06, 1), (1.1, .55), (2.1, 0))
 S['caduta'] = stanza(metti(3.4, (0, banda(rumore(3.4), 180, 900)*curva(3.4, (0, 0), (.5, .6), (3.2, 1.4), (3.4, 0)), 2.2), (0, fischio(3.3, 300, 1300), .5), (.1, grido, .5), (1.4, fuoco(1.9, [(0, 0), (1.7, 1), (1.9, 0)]), .7)), .6, .25, 2800)
 S['duskar_morte'] = stanza(metti(3.5, (0, demone(2.3, curva(2.3, (0, 90), (.3, 124), (1.2, 96), (2.3, 38)))*curva(2.3, (0, 0), (.08, 1), (1.3, .85), (2.3, 0)), 1.1), *[(.15+i*.15, tonfo(rng.uniform(50, 85), .22), .5) for i in range(14)], (2.3, tonfo(34, 1.), 2.2), (2.3, passa(rumore(1.1), 700)*np.exp(-T(1.1)*4), 2.2), (2.35, fuoco(1.1, [(0, 1), (1.1, 0)]), .8)), 1.1, .3, 2600)
+# ---- Dopo Duskar: eruzione, vittoria, il padre, la citta' di Jana e i piranha (scene 10-13)
+def uomo(sillabe, f0, k=1.08, soffio=.08):           # come parlato, ma con una gola umana e senza gorgoglio
+    pezzi, a = [], .0
+    for d, v, n in sillabe:
+        pezzi.append((a, voce(curva(d, (0, f0*n*1.05), (d*.35, f0*n*1.1), (d, f0*n*.9)), scala(v, k), soffio)*curva(d, (0, 0), (min(.04, d*.25), 1), (d*.65, .8), (d, 0)), 1)); a += d*.93
+    return metti(a+.1, *pezzi)
+S['eruzione'] = stanza(metti(3.4, (0, tonfo(36, 1.1), 1.9), (0, passa(rumore(1.6), 480)*np.exp(-T(1.6)*3), 2.6), (.05, frana(2.8, 34), .8), (.1, fuoco(3., [(0, 0), (.15, 1), (1.4, .7), (3., 0)], 60, 1100), 1), (.9, tonfo(44, .6), 1.1), (1.7, tonfo(40, .6), .8)), 1., .3, 2300)
+S['lava'] = metti(1.1, (0, passa(rumore(.5), 700)*np.exp(-T(.5)*10), 1.4), (.03, sibilo(1., [(0, 0), (.06, 1), (.3, .5), (1., 0)]), .9), (.05, fuoco(.9, [(0, 1), (.9, 0)]), .7))
+def tromba(f, s): return sum(np.sin(2*np.pi*f*k*T(s)+.12*np.sin(2*np.pi*5.5*T(s))*k)*g for k, g in ((1, 1), (2, .7), (3, .5), (4, .28), (5, .15)))*curva(s, (0, 0), (.03, 1), (s*.7, .75), (s, 0))
+S['vittoria'] = stanza(metti(3.2, *[(a, sum(tromba(f*q, d) for q in ((1, 1.26, 1.5) if lungo else (1, .5))), v) for a, f, d, v, lungo in ((0, 392, .2, .5, 0), (.2, 392, .16, .5, 0), (.37, 392, .16, .5, 0), (.55, 523.3, .5, .55, 0), (1., 466.2, .3, .5, 0), (1.3, 523.3, 1.7, .6, 1))], *[(a, tonfo(70, .35), 1.6) for a in (0, .37, .55, 1., 1.3, 1.5, 1.7)]), .8, .25, 4200)
+S['reliquia_appare'] = stanza(metti(3., (0, fischio(1.3, 300, 1900), .4), (0, coro(2.9, (220, 330, 440, 554.4), [(0, 0), (1.2, .9), (1.7, 1), (2.9, 0)]), .9), *[(.12*i, nota(f, 1.2, 3.4), .25+.02*i) for i, f in enumerate((440, 554.4, 659.3, 880, 1108.7, 1318.5, 1760, 2217.5, 2637))], (1.25, tonfo(60, .5), 1.1), (1.25, nota(880, 1.7, 1.9), .7)), .9, .28)
+S['teletrasporto'] = stanza(metti(4.2, (0, fischio(3.8, 180, 1700), .6), (0, passa(rumore(4.), 500)*curva(4., (0, 0), (2.6, 1), (3.4, 1.2), (4., 0)), 1.6), (0, coro(4.1, (146.8, 220, 293.7, 440, 587.3), [(0, 0), (1., .5), (3.2, 1), (4.1, 0)]), 1.1), *[(.14*i, nota(f, 1.1, 3.2), .28) for i, f in enumerate((293.7, 370, 440, 587.3, 740, 880, 1174.7, 1480, 1760, 2349.3)*2)]), 1., .3)
+S['arrivo_luce'] = stanza(metti(1.8, (0, tonfo(58, .6), 1.4), (0, passa(rumore(.7), 1400)*np.exp(-T(.7)*7), 1), *[(i*.05, nota(f, 1.5, 2.6), .4) for i, f in enumerate((1174.7, 880, 740, 587.3))]), .8, .28)
+S['padre_ride'] = stanza(uomo([(.2, A, 1.15), (.18, A, 1.25), (.17, A, 1.18), (.17, A, 1.1), (.2, A, 1.02), (.3, A, .92)], 138, 1.1, .16), .4, .14)
+for i, frase in enumerate(([(.2, A, 1), (.32, A, 1.1), (.5, U, .95), (.2, E, 1.05), (.45, E, .9)], [(.16, A, 1), (.16, A, 1.05), (.3, U, 1.1), (.2, A, .95), (.3, O, 1), (.4, A, .85)], [(.2, U, 1), (.3, E, 1.12), (.2, A, 1), (.34, E, 1.1), (.42, A, .86)], [(.18, A, 1.05), (.36, U, 1.15), (.2, E, 1), (.2, A, 1), (.5, A, .84)]), 1):
+    S[f'padre_voce_{i}'] = stanza(uomo(frase, 122), .4, .14)
+S['jana_gioia'] = stanza(uomo([(.16, A, 1), (.2, E, 1.25), (.3, E, 1.4), (.22, A, 1.15)], 330, 1.22, .1), .4, .15)
+for i, frase in enumerate(([(.18, O, 1.1), (.22, E, 1.2), (.16, U, 1), (.4, A, 1.05)], [(.2, A, 1), (.24, E, 1.1), (.18, O, 1), (.34, E, .92)], [(.16, U, 1), (.26, E, 1.12), (.36, A, .95)], [(.2, E, 1), (.2, A, 1.12), (.26, E, 1.2), (.42, A, .95)]), 1):
+    S[f'jana_voce_{i}'] = stanza(uomo(frase, 265, 1.2, .09), .4, .14)
+S['abbraccio'] = stanza(coro(2.8, (261.6, 329.6, 392, 493.9), [(0, 0), (.5, 1), (1.6, .8), (2.8, 0)])*.8+metti(2.8, *[(i*.16, nota(f, 1.5, 2.6, (1, 2, 3)), .35) for i, f in enumerate((523.3, 659.3, 784, 987.8, 1046.5))]), .8, .25)
+S['scimmietta'] = stanza(metti(.8, (0, ha(640, .13), .7), (.15, ha(760, .13), .9), (.3, ha(820, .14), 1), (.48, hu(700, .22), .8)), .3, .14)
+S['guerriero_festa'] = stanza(uomo([(.22, O, 1), (.5, A, 1.35), (.3, A, 1.1)], 165, 1.05, .12), .5, .2)
+S['pirana_salto'] = metti(.8, (0, passa(rumore(.5), 1700)*np.exp(-T(.5)*9), 1.2), (.02, banda(rumore(.6), 900, 4200)*curva(.6, (0, 0), (.06, 1), (.6, 0))**2, .8), (0, tonfo(120, .15), .5), *[(.2+i*.07, np.sin(2*np.pi*curva(.06, (0, 500+90*i), (.06, 900+120*i)).cumsum()/SR)*np.sin(np.pi*T(.06)/.06), .16) for i in range(6)])
+S['pirana_morso'] = metti(.3, (0, sasso(980, .06), .8), (.05, sasso(700, .08), 1), (.04, tonfo(150, .12), .7))
+S['acqua_tuffo'] = metti(.7, (0, passa(rumore(.6), 900)*np.exp(-T(.6)*9), 1.6), (.04, banda(rumore(.5), 700, 3000)*np.exp(-T(.5)*8), .6))
+S['sasso_legno'] = metti(.22, (0, tonfo(150, .12), .9), (0, sasso(330, .08), .5))
+S['quadro'] = stanza(metti(1., (0, banda(rumore(.4), 250, 1500)*curva(.4, (0, 0), (.08, 1), (.3, .7), (.4, 0))*(.6+.4*np.sin(2*np.pi*31*T(.4))), 1), (.42, sasso(520, .1), 1), (.44, tonfo(120, .2), 1), (.62, sasso(860, .07), .7)), .4, .14)
+S['carrucola'] = stanza(metti(1.7, *[(i*.075, sasso(rng.uniform(640, 760), .05), .55) for i in range(19)], (0, banda(rumore(1.5), 180, 700)*curva(1.5, (0, 0), (.2, .7), (1.3, .6), (1.5, 0)), .8), *[(.9+i*.22, nota(f, .9, 4), .4) for i, f in enumerate((1174.7, 1480, 1760))]), .5, .18)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

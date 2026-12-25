@@ -767,6 +767,7 @@ function* adventure(g,skipIntro){
                                   if ((g.current_background===17)) {
                                     g.jonny_x = (g.WINDOW_WIDTH-80); // 1574
                                   } else {
+                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));
                                     g.current_background = mod((g.current_background+1),len(g.background_images)); // 1576
                                     g.jonny_x = 100; // 1577
                                   } // 1573
@@ -1163,14 +1164,14 @@ function* adventure(g,skipIntro){
     } // 2134
     if ((g.current_background===3)) {
       for (g.treasure1 of g.treasures1) {
-        if (((!g.treasure1["collected"]) && sulSoppalco(g) && (abs((g.jonny_x-g.treasure1["x"]))<50) && (abs((g.jonny_y-g.treasure1["y"]))<50))) {
+        if (((!g.treasure1["collected"]) && sulSoppalco(g) && gemmeGiu(g) && (abs((g.jonny_x-g.treasure1["x"]))<50) && (abs((g.jonny_y-g.treasure1["y"]))<50))) {
           g.treasure1["collected"] = true; // 2144
           g.score += 50; // 2145
           g.jonny_treasure_sound.stop(); // 2146
           g.jonny_treasure_sound.play(); // 2147
         } else {
           if ((!g.treasure1["collected"])) {
-            disegnaTesoro(g,g.treasure1,g.tesoro1_image);
+            disegnaGemma(g,g.treasure1);
           } // 2148
         } // 2143
       } // 2142
@@ -1206,7 +1207,7 @@ function* adventure(g,skipIntro){
     } // 2195
     if ((g.current_background===10)) {
       g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2307
-      aggiornaDuskar(g);
+      if (g.ponte) aggiornaPonte(g); else aggiornaDuskar(g);
       if ((g.life<=0)) {
         (yield* g.game_over()); // 2422
       } // 2421
@@ -1215,257 +1216,22 @@ function* adventure(g,skipIntro){
         g.boss_fermo_x = (-500); // 2426
         g.boss_fermo_y = (-500); // 2427
         g.life = 100; // 2428
-        titolone(g,"MISSION COMPLETED");
-        pygame.display.update(); // 2441
-        (yield 2000); // 2442
-        g.scena7_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena7.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2444
-        g.screen.blit(g.scena7_image,[0,0]); // 2445
-        pygame.display.update(); // 2446
-        (yield 1000); // 2447
-        g.narrative_text = ["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]; // 2450
-        g.font = pygame.font.Font(null,36); // 2456
-        g.text_color = [255,255,102]; // 2457
-        g.border_color = [0,0,0]; // 2458
-        [g.start_x,g.start_y] = [50,(Math.floor(g.WINDOW_HEIGHT/2)-100)]; // 2459
-        g.line_spacing = 50; // 2460
-        (yield 200); // 2463
-        g.skip = false; // 2464
-        for ([g.line_index,g.line] of enumerate(g.narrative_text)) {
-          g.y = (g.start_y+(g.line_index*g.line_spacing)); // 2466
-          for (g.i of range(1,(len(g.line)+1))) {
-            for (g.event of pygame.event.get()) {
-              if ((g.event.type===pygame.QUIT)) {
-                g.quit_game(); // 2470
-              } // 2469
-              if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-                g.skip = true; // 2472
-                break; // 2473
-              } // 2471
-            } // 2468
-            if (g.skip) {
-              break; // 2475
-            } // 2474
-            g.screen.blit(g.scena7_image,[0,0]); // 2477
-            for (g.prev_line_index of range(g.line_index)) {
-              g.prev_line = g.narrative_text[g.prev_line_index]; // 2479
-              g.text_surface = g.font.render(g.prev_line,true,g.text_color); // 2480
-              g.text_rect = g.text_surface.get_rect("topleft",[g.start_x,(g.start_y+(g.prev_line_index*g.line_spacing))]); // 2481
-              for ([g.offset_x,g.offset_y] of [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]) {
-                g.border_surface = g.font.render(g.prev_line,true,g.border_color); // 2483
-                g.screen.blit(g.border_surface,[(g.text_rect.x+g.offset_x),(g.text_rect.y+g.offset_y)]); // 2484
-              } // 2482
-              g.screen.blit(g.text_surface,g.text_rect.topleft); // 2485
-            } // 2478
-            g.current_text = g.line.slice(0,g.i); // 2488
-            g.text_surface = g.font.render(g.current_text,true,g.text_color); // 2489
-            g.text_rect = g.text_surface.get_rect("topleft",[g.start_x,g.y]); // 2490
-            for ([g.offset_x,g.offset_y] of [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]) {
-              g.border_surface = g.font.render(g.current_text,true,g.border_color); // 2492
-              g.screen.blit(g.border_surface,[(g.text_rect.x+g.offset_x),(g.text_rect.y+g.offset_y)]); // 2493
-            } // 2491
-            g.screen.blit(g.text_surface,g.text_rect.topleft); // 2494
-            pygame.display.update(); // 2496
-            (yield 50); // 2497
-          } // 2467
-          if (g.skip) {
-            break; // 2500
-          } // 2499
-        } // 2465
-        if ((!g.skip)) {
-          (yield 3000); // 2503
-        } // 2502
-        [g.jonny_x,g.jonny_y] = [100,400]; // 2505
-        g.current_background = 10; // 2506
+        yield* vittoriaDuskar(g);
+        yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
+        iniziaPonte(g);
       } // 2424
     } // 2306
     if ((g.current_background===11)) {
-      [g.indiano_x,g.indiano_y] = [600,350]; // 2509
-      g.screen.blit(g.indiano1_legato_image,[g.indiano_x,g.indiano_y]); // 2510
-      g.indiano_messages = ["My child... you saved me!","I am Akamu, father of Jana. Duskar trapped me in darkness...","You have freed me, and now the light shall guide our way.","The Sun Relic will open the path... let us return to my daughter."]; // 2513
-      if ((!contains(g,"indiano_message_index"))) {
-        [g.indiano_message_index,g.waiting_for_input] = [0,false]; // 2522
-        [g.indiano_interacted,g.show_dialog,g.tesoro5_visible] = [false,false,false]; // 2523
-        [g.teletrasporto_attivo,g.teletrasporto_timer] = [false,0]; // 2524
-      } // 2521
-      if (((abs((g.jonny_x-g.indiano_x))<100) && (abs((g.jonny_y-g.indiano_y))<100) && (!g.indiano_interacted))) {
-        g.show_dialog = true; // 2527
-      } // 2526
-      if (g.show_dialog) {
-        g.draw_speech_bubble(g.indiano_messages[g.indiano_message_index],(g.indiano_x-150),(g.indiano_y-50),pygame.font.Font(null,28),600); // 2530
-      } // 2529
-      g.keys = pygame.key.get_pressed(); // 2532
-      if ((g.keys[pygame.K_RETURN] && (!g.waiting_for_input))) {
-        if ((g.indiano_message_index<(len(g.indiano_messages)-1))) {
-          g.indiano_message_index += 1; // 2535
-        } else {
-          [g.indiano_interacted,g.show_dialog,g.tesoro5_visible] = [true,false,true]; // 2537
-        } // 2534
-        g.waiting_for_input = true; // 2538
-      } else {
-        if ((!g.keys[pygame.K_RETURN])) {
-          g.waiting_for_input = false; // 2540
-        } // 2539
-      } // 2533
-      if (g.tesoro5_visible) {
-        [g.tesoro5_x,g.tesoro5_y] = [(Math.floor(g.WINDOW_WIDTH/2)-25),(Math.floor(g.WINDOW_HEIGHT/2)-150)]; // 2543
-        g.screen.blit(g.tesoro5_image,[g.tesoro5_x,g.tesoro5_y]); // 2544
-        if (((abs((g.jonny_x-g.tesoro5_x))<50) && (abs((g.jonny_y-g.tesoro5_y))<50))) {
-          [g.tesoro5_visible,g.teletrasporto_attivo] = [false,true]; // 2546
-          g.teletrasporto_timer = pygame.time.get_ticks(); // 2547
-        } // 2545
-      } // 2542
-      if (g.teletrasporto_attivo) {
-        g.elapsed_time = (pygame.time.get_ticks()-g.teletrasporto_timer); // 2550
-        g.light_surface = pygame.Surface([g.WINDOW_WIDTH,g.WINDOW_HEIGHT],pygame.SRCALPHA); // 2551
-        g.alpha_value = min(255,int((g.elapsed_time/5))); // 2552
-        g.light_surface.fill([255,255,150,g.alpha_value]); // 2553
-        g.screen.blit(g.light_surface,[0,0]); // 2554
-        if ((g.elapsed_time>2000)) {
-          [g.current_background,g.teletrasporto_attivo] = [12,false]; // 2557
-          g.jonny_y -= 55; // 2558
-        } // 2556
-      } // 2549
+      if (aggiornaTempio(g)) (yield* ascesaLuce(g));
     } // 2508
     if ((g.current_background===12)) {
-      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2561
-      g.jana_x = (Math.floor(g.WINDOW_WIDTH/2)+50); // 2563
-      g.jana_y = (Math.floor(g.WINDOW_HEIGHT/2)+50); // 2564
-      g.screen.blit(g.jana_profilo2_image,[g.jana_x,g.jana_y]); // 2565
-      g.amico_indiano2_x = (Math.floor(g.WINDOW_WIDTH/2)-150); // 2567
-      g.amico_indiano2_y = Math.floor(g.WINDOW_HEIGHT/2); // 2568
-      g.screen.blit(g.amico_indiano2_image,[g.amico_indiano2_x,g.amico_indiano2_y]); // 2569
-      g.amako_padre_x = (Math.floor(g.WINDOW_WIDTH/2)+110); // 2571
-      g.amako_padre_y = (Math.floor(g.WINDOW_HEIGHT/2)+20); // 2572
-      g.screen.blit(g.amako_padre_image,[g.amako_padre_x,g.amako_padre_y]); // 2573
-      g.Jana_messages = ["Jonny, you saved my father!","Our people will never forget your bravery","To help you on your journey","We will grant you safe passage across the river"]; // 2576
-      if ((!contains(g,"jana_message_index"))) {
-        g.jana_message_index = 0; // 2585
-        g.jana_interacted = false; // 2586
-        g.jana_show_dialog = false; // 2587
-        g.jana_waiting_for_input = false; // 2588
-      } // 2584
-      if (((abs((g.jonny_x-g.jana_x))<100) && (abs((g.jonny_y-g.jana_y))<100))) {
-        if ((!g.jana_interacted)) {
-          g.jana_show_dialog = true; // 2593
-        } // 2592
-      } // 2591
-      if ((g.jana_show_dialog && (!g.jana_interacted))) {
-        g.font = pygame.font.Font(null,28); // 2597
-        g.draw_speech_bubble(g.Jana_messages[g.jana_message_index],(g.jana_x-100),(g.jana_y-70),g.font,500); // 2598
-      } // 2596
-      g.keys = pygame.key.get_pressed(); // 2601
-      if (g.keys[pygame.K_RETURN]) {
-        if ((!g.jana_waiting_for_input)) {
-          if ((g.jana_message_index<(len(g.Jana_messages)-1))) {
-            g.jana_message_index += 1; // 2605
-          } else {
-            g.jana_interacted = true; // 2607
-            g.jana_show_dialog = false; // 2608
-            g.scena8_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena8.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2611
-            g.screen.blit(g.scena8_image,[0,0]); // 2612
-            pygame.display.update(); // 2613
-            (yield 1000); // 2614
-            g.narrative_text = ["With courage bright, Jonny stood tall,","Saving Amako from fate\u2019s cruel call.","Now the path of light shines ever true,","A journey awaits in golden hue."]; // 2617
-            g.font = pygame.font.Font(null,36); // 2624
-            g.text_color = [255,255,102]; // 2625
-            g.border_color = [0,0,0]; // 2626
-            [g.start_x,g.start_y] = [50,(Math.floor(g.WINDOW_HEIGHT/2)-100)]; // 2627
-            g.line_spacing = 50; // 2628
-            g.skip = false; // 2631
-            for ([g.line_index,g.line] of enumerate(g.narrative_text)) {
-              g.y = (g.start_y+(g.line_index*g.line_spacing)); // 2633
-              g.displayed_text = ""; // 2634
-              for (g.char of g.line) {
-                for (g.event of pygame.event.get()) {
-                  if ((g.event.type===pygame.QUIT)) {
-                    g.quit_game(); // 2638
-                  } // 2637
-                  if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
-                    g.skip = true; // 2640
-                    break; // 2641
-                  } // 2639
-                } // 2636
-                if (g.skip) {
-                  break; // 2643
-                } // 2642
-                g.displayed_text += g.char; // 2644
-                g.screen.blit(g.scena8_image,[0,0]); // 2645
-                for (g.prev_line_index of range(g.line_index)) {
-                  g.prev_line = g.narrative_text[g.prev_line_index]; // 2647
-                  g.text_surface = g.font.render(g.prev_line,true,g.border_color); // 2648
-                  g.screen.blit(g.text_surface,[(g.start_x-2),((g.start_y+(g.prev_line_index*g.line_spacing))-2)]); // 2649
-                  g.screen.blit(g.text_surface,[(g.start_x+2),((g.start_y+(g.prev_line_index*g.line_spacing))+2)]); // 2650
-                  g.text_surface = g.font.render(g.prev_line,true,g.text_color); // 2651
-                  g.screen.blit(g.text_surface,[g.start_x,(g.start_y+(g.prev_line_index*g.line_spacing))]); // 2652
-                } // 2646
-                g.text_surface = g.font.render(g.displayed_text,true,g.border_color); // 2653
-                g.screen.blit(g.text_surface,[(g.start_x-2),(g.y-2)]); // 2654
-                g.screen.blit(g.text_surface,[(g.start_x+2),(g.y+2)]); // 2655
-                g.text_surface = g.font.render(g.displayed_text,true,g.text_color); // 2656
-                g.screen.blit(g.text_surface,[g.start_x,g.y]); // 2657
-                pygame.display.update(); // 2658
-                (yield 50); // 2659
-              } // 2635
-              if (g.skip) {
-                break; // 2661
-              } // 2660
-            } // 2632
-            if (g.skip) {
-              g.screen.blit(g.scena8_image,[0,0]); // 2665
-              for ([g.line_index,g.line] of enumerate(g.narrative_text)) {
-                g.y = (g.start_y+(g.line_index*g.line_spacing)); // 2667
-                g.text_surface = g.font.render(g.line,true,g.border_color); // 2668
-                g.screen.blit(g.text_surface,[(g.start_x-2),(g.y-2)]); // 2669
-                g.screen.blit(g.text_surface,[(g.start_x+2),(g.y+2)]); // 2670
-                g.text_surface = g.font.render(g.line,true,g.text_color); // 2671
-                g.screen.blit(g.text_surface,[g.start_x,g.y]); // 2672
-              } // 2666
-              pygame.display.update(); // 2673
-            } // 2663
-            (yield 3000); // 2675
-            g.vignetta_fuoco = load_image(os.path.join(g.BACKGROUND_PATH,"Vignetta_Jonny_Fuoco.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2678
-            g.screen.blit(g.vignetta_fuoco,[0,0]); // 2679
-            pygame.display.update(); // 2680
-            (yield 3000); // 2681
-            g.screen.blit(g.background_images[12],[0,0]); // 2684
-            g.screen.blit(g.jana_profilo2_image,[g.jana_x,g.jana_y]); // 2685
-            g.screen.blit(g.amico_indiano2_image,[g.amico_indiano2_x,g.amico_indiano2_y]); // 2686
-            g.screen.blit(g.amako_padre_image,[g.amako_padre_x,g.amako_padre_y]); // 2687
-            g.screen.blit(g.jonny_fermo,[g.jonny_x,g.jonny_y]); // 2688
-            pygame.display.update(); // 2689
-          } // 2604
-          g.jana_waiting_for_input = true; // 2691
-        } // 2603
-      } else {
-        g.jana_waiting_for_input = false; // 2693
-      } // 2602
+      if (aggiornaCitta(g)) (yield* scenetta(g,8,VERSI_JANA));
     } // 2560
     if ((g.current_background===13)) {
       g.jonny_y = min(g.jonny_y,290); // 2697
       g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2698
       g.current_time = pygame.time.get_ticks(); // 2700
-      for (g.pirana of g.pirana_list) {
-        if (((!g.pirana["jumping"]) && (g.current_time>=g.pirana["jump_timer"]))) {
-          g.pirana["jumping"] = true; // 2704
-          g.pirana["jump_timer"] = (g.current_time+random.randint(2000,4000)); // 2705
-        } // 2703
-        g.pirana["y"] += (g.pirana["jumping"]?(-10):10); // 2707
-        if ((g.pirana["jumping"] && (g.pirana["y"]<=(650-g.pirana["jump_height"])))) {
-          g.pirana["jumping"] = false; // 2709
-        } else {
-          if (((!g.pirana["jumping"]) && (g.pirana["y"]>=650))) {
-            g.pirana["y"] = 650; // 2711
-          } // 2710
-        } // 2708
-        g.screen.blit(g.mostro_pirana_image,[g.pirana["x"],g.pirana["y"]]); // 2713
-        g.pirana_rect = pygame.Rect(g.pirana["x"],g.pirana["y"],60,60); // 2715
-        if (g.jonny_rect.colliderect(g.pirana_rect)) {
-          g.life -= 20; // 2717
-          if ((g.life<=0)) {
-            (yield* g.game_over()); // 2719
-          } // 2718
-        } // 2716
-      } // 2702
+      if ((g.life<=0)) (yield* g.game_over()); // 2719
     } // 2696
     if (((g.current_background===14) && (g.previous_background===13))) {
       [g.jonny_x,g.jonny_y] = [100,350]; // 2722

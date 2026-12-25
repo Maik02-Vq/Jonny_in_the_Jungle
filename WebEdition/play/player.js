@@ -167,6 +167,8 @@ function advanceBullets(g){
  tastiCapanna(g);
  tastiEnigma(g);
  tastiTrappola(g);
+ tastiPonte(g);
+ tastiRitorno(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
@@ -185,8 +187,9 @@ function advanceBullets(g){
 function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
  muoviCapanna(g);
+ muoviPonte(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||jonnyInScena(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -201,20 +204,27 @@ function drawPlayerAndFire(g){
  if(g.arrivo)disegnaArrivo(g);
  else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
- else if(g.trappola?.jonny); // lo disegna trappola.js, fra Duskar e il fuoco
+ else if(g.trappola?.jonny||jonnyInScena(g)); // lo disegnano trappola.js e ritorno.js
+ else if(g.ponte&&id===10){ // piu' piccolo sul ponte, che e' piu' lontano
+  const c=g.screen.ctx,k=scalaPonte(g);c.save();c.translate(x+34,y+PIEDI);c.scale(k,k);c.translate(-x-34,-y-PIEDI);disegnaJonny(g,x,y);c.restore()
+ }
  else if(id===2)disegnaSentiero(g);
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaDavantiEnigma(g);
+ disegnaDavantiPonte(g);
+ disegnaPiranha(g);
  pulisciTrappola(g);
+ pulisciRitorno(g);
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
   let shot;
   if(id===2)shot=boccaSentiero(g);
   else{
    const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
-   shot={x:x+(verso>0?canna:63-canna),y:y+(air?56:37),verso};
+   const k=scalaPonte(g),avanti=verso>0?canna:63-canna;
+   shot={x:x+34+(avanti-34)*k,y:y+PIEDI-(PIEDI-(air?56:37))*k,verso};
   }
   g.bullets.push(shot);
   playShot();

@@ -661,6 +661,78 @@ def profilo(testa, vento, gomito, mano, bocca):
     return t.im
 _g = [((10, 40), (2, 36)), ((10, 38), (1, 31)), ((11, 36), (3, 26)), ((11, 36), (2, 25)), ((11, 37), (2, 28)), ((10, 40), (2, 36)), ((11, 43), (3, 44)), ((11, 42), (3, 42))]
 fogli['jana_parla'] = [profilo(1 if i in (2, 3, 6) else 0, 5*math.sin(i/8*2*math.pi), *_g[i], i % 3 != 1) for i in range(8)]
+# ---- Scene 6-12: mani ai fianchi, esultanza, Jana in citta' e l'abbraccio ----------------------
+fogli['fianchi'] = [figura(anca=(0, -5+s), davanti=(12, TERRA, 0), dietro=(-10, TERRA, 0), testa=(0, h), vicino=((11, 56), (23, 65)), lontano=((54, 54), (43, 65)), sbatte=i == 5)
+                    for i, (s, h) in enumerate(((0, 0), (0, -1), (0, -1), (1, 0), (1, 0), (1, 0), (0, 0), (0, 0)))]
+fogli['esulta'] = [figura(anca=(0, -5+s), davanti=(9+k, TERRA-p, 0), dietro=(-9-k, TERRA-p, 0), testa=(0, -1), vicino=((12, 46), (8, 30+b)), lontano=((55, 43), (62, 27+b)), sbatte=i == 1)
+                   for i, (s, k, p, b) in enumerate(((4, 0, 0, 6), (1, 0, 0, 2), (-2, 1, 0, -2), (-1, 0, 0, -1), (1, 0, 0, 2), (3, 0, 0, 5)))]
+citta = carica('jana_profilo2.png')                  # guarda a sinistra
+C_PIUME = ritaglia(citta, [(34, 0), (54, 0), (54, 27), (45, 25), (37, 18), (34, 8)])
+C_BRACCIO = ritaglia(citta, [(27, 33), (36, 33), (37, 42), (43, 44), (43, 57), (27, 58), (28, 44)])
+C_TESTA = ritaglia(pezzo(citta, lambda x, y: not C_PIUME.getpixel((x, y))[3]), [(0, 0), (38, 0), (38, 18), (28, 22), (22, 22), (8, 22), (0, 18)])
+_tolti = (C_PIUME, C_BRACCIO, C_TESTA)
+C_RESTO = pezzo(citta, lambda x, y: not any(p.getpixel((x, y))[3] for p in _tolti))
+C_BUSTO, C_GAMBE = pezzo(C_RESTO, lambda x, y: y < 58), pezzo(C_RESTO, lambda x, y: y >= 52)
+PELLE_C = [(232, 140, 84), (196, 104, 62), (120, 54, 46)]
+def cittadina(testa=0, vento=0, su=0, braccio_=None, bocca=False, gambe=None):
+    """Jana nel costume della citta'; braccio_ = gomito e mano, gambe = fase della corsa."""
+    t = Tela()
+    if gambe is None:
+        t.incolla(C_GAMBE, 0, 5)
+    else:                                            # si corre verso sinistra: gambe disegnate e poi specchiate
+        g = Tela()
+        for d in (.5, 0):
+            x, y, a = misto(PASSO, (gambe+d) % 1)
+            gamba_nuda(g, (28+d*3, 62+su), (30+x*1.15, y+1, a), d > 0)
+        t.im.alpha_composite(g.im.transpose(Image.FLIP_LEFT_RIGHT).crop((W-1-55-2*OX, 0, W, H)))
+    y = 5+su
+    t.incolla(C_BUSTO, 0, y)
+    t.incolla(ruota(C_PIUME, vento, (35, 11)), 0, y+testa)
+    t.incolla(C_TESTA, 0, y+testa)
+    if bocca:
+        for x in (12, 13, 14):
+            t.punto(x, 18+y+testa, (110, 24, 40)); t.punto(x, 19+y+testa, (196, 84, 70))
+    if braccio_ is None:
+        t.incolla(C_BRACCIO, 0, y)
+    else:
+        go, ma = [(a, b+su) for a, b in braccio_]
+        t.arto([(31, 38+su), go, ma], [3.3, 2.8, 2.2], PELLE_C)
+        t.arto([(go[0]*.3+ma[0]*.7, go[1]*.3+ma[1]*.7), ma], [2.7, 2.4], [(240, 250, 230), (96, 200, 170), (40, 110, 100)])
+        t.arto([ma, (ma[0]-1, ma[1]-1)], [2.6, 2.2], PELLE_C)
+    return t.im
+def _onda(i, n=8, f=0.):
+    return math.sin((i/n+f)*2*math.pi)
+fogli['citta'] = [cittadina(1 if i in (4, 5, 6) else 0, 5*_onda(i)) for i in range(8)]
+_c = [((19, 47), (9, 42)), ((18, 45), (8, 36)), ((19, 43), (10, 30)), ((19, 44), (9, 33)), ((20, 47), (11, 45)), ((21, 48), (14, 48)), ((20, 47), (10, 44)), ((19, 45), (8, 38))]
+fogli['citta_parla'] = [cittadina(1 if i in (2, 3, 6) else 0, 5*_onda(i), 0, _c[i], i % 3 != 1) for i in range(8)]
+fogli['citta_festa'] = [cittadina(-1, 9*_onda(i, 6), s, ((39, 28), (34+3*(i % 2), 10+2*(i % 2))), True) for i, s in enumerate((0, -1, -2, -2, -1, 0))]
+fogli['citta_corre'] = [cittadina(0, 8+6*_onda(i, 12), round(-2-1.6*math.cos((i/12-.42)*4*math.pi)), ((16, 38), (4, 34+2*(i % 3))), True, i/12) for i in range(12)]
+def abbraccio(i):
+    """Jana appoggia la testa sulla spalla di Jonny, che la stringe."""
+    s = [0, 0, 1, 1, 1, 0][i]
+    t = Tela()
+    t.im = figura(anca=(0, -5+s), davanti=(9, TERRA, 0), dietro=(-9, TERRA, 0), testa=(-2, 0), vicino=((24, 54), (36, 56)), lontano=((52, 52), (62, 52)), sbatte=True)
+    j = Tela()
+    for im, a, p in ((C_GAMBE, 0, (0, 0)), (C_BUSTO, 0, (0, 0)), (C_PIUME, 4*_onda(i, 6), (35, 11)), (C_TESTA, 0, (0, 0))):
+        j.incolla(ruota(im, a, p) if a else im, 0, 0)
+    for x in range(8, 14):                           # occhi chiusi
+        if C_TESTA.getpixel((x, 14))[3]:
+            j.punto(x, 13, PELLE_C[0]); j.punto(x, 14, CONTORNO)
+    t.im.alpha_composite(inclina(j.im, -4), (33, 5))
+    y = -5+s
+    t.incolla(TESTA, -4, y)
+    for x in range(37, 44):                          # anche lui chiude gli occhi
+        for v in range(32, 38):
+            c = TESTA.getpixel((x, v))
+            if c[2] > c[0]-12:
+                t.punto(x-4, v+y, CONTORNO if v == 35 else (240, 164, 114))
+    t.arto([(60, 44+s), (45, 46+s), (29, 50+s)], [3.3, 2.8, 2.3], PELLE_C)          # il braccio di lei sulle spalle
+    t.arto([(34, 48+s), (30, 50+s)], [2.7, 2.4], [(240, 250, 230), (96, 200, 170), (40, 110, 100)])
+    t.arto([(20, 52+s), (38, 60+s), (61, 57+s)], [3.6, 2.8, 2.4], PELLE)             # quello di lui sulla schiena
+    t.arto([(20, 51+s), (32, 57+s)], [4, 3.6], CAMICIA)
+    t.arto([(61, 57+s), (63, 56+s)], [3, 2.8], PELLE)
+    return t.im
+fogli['abbraccio'] = [abbraccio(i) for i in range(6)]
 def salva(fogli, colonne, nome, variabile):
     """Scrive il foglio PNG e restituisce la riga JavaScript con l'indice."""
     tutti = [im for k in fogli.values() for im in k]

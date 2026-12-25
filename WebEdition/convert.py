@@ -240,4 +240,17 @@ rimpiazza('      g.screen.blit(g.indiano_legato_image,[400,350]); // 2196','    
 rimpiazza('      if (((!contains(g,"boss_fermo_x")) ||','      if ((g.life<=0)) {\n        (yield* g.game_over()); // 2422','      aggiornaDuskar(g);\n')
 cambia('if (((g.boss_life<=0) && (g.boss_state!=="completed"))) {','if ((duskarMorto(g) && (g.boss_state!=="completed"))) {')
 rimpiazza('        (yield 1000); // 2430','        pygame.display.update(); // 2441','        titolone(g,"MISSION COMPLETED");\n')
+# Scena 3: gemme appese al soffitto, il quadro le cala (capanna.js).
+cambia('&& sulSoppalco(g) &&','&& sulSoppalco(g) && gemmeGiu(g) &&')
+cambia('disegnaTesoro(g,g.treasure1,g.tesoro1_image);','disegnaGemma(g,g.treasure1);')
+# Scena 10: vittoria e fuga sul ponte (vulcano.js). Scene 11-13: ritorno al villaggio (ritorno.js).
+cambia('      aggiornaDuskar(g);\n','      if (g.ponte) aggiornaPonte(g); else aggiornaDuskar(g);\n')
+rimpiazza('        titolone(g,"MISSION COMPLETED");\n        pygame.display.update(); // 2441','      } // 2424','''        yield* vittoriaDuskar(g);
+        yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
+        iniziaPonte(g);
+''')
+rimpiazza('      [g.indiano_x,g.indiano_y] = [600,350]; // 2509','    } // 2508','      if (aggiornaTempio(g)) (yield* ascesaLuce(g));\n')
+rimpiazza('      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2561','    } // 2560','      if (aggiornaCitta(g)) (yield* scenetta(g,8,VERSI_JANA));\n')
+cambia('                                    g.current_background = mod((g.current_background+1)','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    g.current_background = mod((g.current_background+1)')
+rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')
 (out/'game.js').write_text(source,encoding='utf8')

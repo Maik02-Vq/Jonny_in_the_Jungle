@@ -106,14 +106,15 @@ const paesaggi={
   });
   for(let i=0;i<7;i++){const u=(due/1500+caso(i))%1,k=(caso(i+9)-.5)*150;ctx.globalAlpha=1-u;ctx.fillStyle='#ffc24a';ctx.fillRect(int(413+k*u),int(62-150*u*(1-u)-10+70*u*u),3,3)}
   for(let i=0;i<20;i++){const u=(due/1000*(.07+.07*caso(i))+caso(i+5))%1;ctx.globalAlpha=.9*(1-u);ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(int(caso(i+8)*800+24*Math.sin(u*10+i)),int(600-u*560),3,3)}
-  ctx.globalAlpha=1
+  ctx.globalAlpha=1;
+  if(!game.ponte)pavimentoInferi(ctx)
  }
 };
 function disegnaPaesaggio(g){
  const id=g.current_background;
  if(!paesaggi[id])return;
  if(id===5)ondaTerra(g);
- if(id===1)disegnaAcqua(g);
+ if(ACQUE[id])disegnaAcqua(g);
  disegnaVento(g,id);
  paesaggi[id](g.screen.ctx)
 }

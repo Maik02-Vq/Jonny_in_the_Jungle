@@ -3,6 +3,7 @@
 // Illustrazioni divise in pezzi da scenette.py: qui si muovono Jonny, i personaggi
 // e le piante. Il testo compare una frase alla volta; Invio salta la scenetta.
 const FRASE_MS=38,PAUSA_MS=1500;
+const IN_ALTO=[2,6]; // scenette con il testo in alto
 const fascia01=(t,a,b)=>dolce((t-a)/(b-a)),onda=(t,v,f=0)=>Math.sin(t/1000*v+f);
 
 function spezza(frase,largo){
@@ -37,8 +38,8 @@ function* scenetta(g,numero,frasi){
   SCENETTA[numero](ctx,t,stato,frasi,tempi);
   ctx.restore();ctx.imageSmoothingEnabled=false;
   const i=tempi.findLastIndex(v=>t>=v);
-  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),numero===2||numero===6);
-  if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),numero===2||numero===6?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
+  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),IN_ALTO.includes(numero));
+  if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),IN_ALTO.includes(numero)?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
   const buio=max(1-t/700,(t-fine+600)/600);
   if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
   yield 1000/60
@@ -317,16 +318,15 @@ SCENETTA[6]=(ctx,t,stato)=>{
  for(let i=0;i<12;i++)fuochino(ctx,t+i*130,i*74,598,1.5+.6*caso(i),i*12);
  for(let i=0;i<30;i++){const u=(t/1000*(.12+.12*caso(i))+caso(i+5))%1;ctx.globalAlpha=1-u;ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(caso(i+8)*800+26*Math.sin(u*9+i),600-u*560,3,3)}
  ctx.globalAlpha=1;
- if(t>7700){ // Jonny, controluce, avanza sul ciglio e fa schioccare la frusta
+ if(t>7700){ // Jonny, controluce, avanza sul ciglio e si pianta con le mani ai fianchi
   const k=(t-7700)/2700,x=tra(-120,178,min(1,k)),fermo=k>=1,q=t-10400;
   ctx.fillStyle='#0c060e';ctx.beginPath();ctx.moveTo(-60,640);ctx.lineTo(-60,508);for(let i=0;i<=9;i++)ctx.lineTo(-20+i*34,508+(i%2?3:0)+(i>7?(i-7)*22:0));ctx.lineTo(330,640);ctx.fill();
   for(let i=0;i<34;i++){ctx.fillStyle=i%3?'#1d0f1c':'#2c1422';ctx.fillRect(int(caso(i)*270-20),int(518+caso(i+50)*70),10+int(caso(i+9)*26),5)}
   ctx.fillStyle='#e8622a';for(let i=0;i<8;i++)ctx.fillRect(-20+i*34,507+(i%2?3:0),30,2);
   ctx.save();ctx.translate(x,372);ctx.scale(1.42,1.42);
   const passi=ANIM.serie.corsa[1];
-  if(!fermo)fotogramma('corsa',Math.floor(t/75)%passi,ctx,0,0);else if(q>500&&q<930)fotogramma('frusta',min(5,Math.floor((q-500)/72)),ctx,0,0);else fotogramma('fermo',Math.floor(t/160)%8,ctx,0,0);
+  if(!fermo)fotogramma('corsa',Math.floor(t/75)%passi,ctx,0,0);else if(q<170)fotogramma('atterra',1,ctx,0,0);else fotogramma('fianchi',Math.floor(q/210)%8,ctx,0,0); // mani ai fianchi: ora ti sfido
   ctx.restore();
-  if(q>640&&!stato.schiocco){stato.schiocco=true;suono('freccia_pianta',.5)}
  }
  if(!stato.risata&&t>1700){stato.risata=true;suono('duskar_risata',.8)}
  if(!stato.sole&&t>4300){stato.sole=true;suono('voragine',.4)}

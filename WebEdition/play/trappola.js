@@ -2,7 +2,7 @@
 // ---- Scena 9: il padre di Jana e la trappola di Duskar -----------------------------
 // Finche' Jonny non libera il padre (S vicino a lui) non succede nulla. Poi Duskar
 // scende nel fuoco, parla, afferra Jonny e lo trascina nel suo regno.
-const PADRE=[400,350],VICINO_X=290,TAGLIA_X=374,DUSKAR_X=500,DIETRO_X=150;
+const PADRE=[400,350],VICINO_X=290,TAGLIA_X=374,DUSKAR_X=500,DIETRO_X=150,PADRE_X=478; // PADRE_X: dove atterra, tutto sulle lastre
 const TEMPI_TAGLIO=[620,1120,1620],FASI_T=['legato','taglio','libero','discesa','arrivo','parla','presa','voragine'];
 const DICE=[['I am Duskar.\nThe sun dies behind me.',3000],['You freed the bait...\nNow you are MINE!',2700]];
 
@@ -127,18 +127,18 @@ function aggiornaTrappola(g){
   // Salta giu' dal masso, e subito la terra comincia a tremare.
   const u=min(1,t/480);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(...PADRE);pezzoDuskar(ctx,'sasso');ctx.restore();
-  disegnaPadreLibero(g,ctx,tra(470,512,u)+(t>900?1.5*Math.sin(t/20):0),tra(452,TERRA_D,u)-54*Math.sin(u*Math.PI),min(1,t/120),u<1?1:1-.06*max(0,1-(t-480)/160));
+  disegnaPadreLibero(g,ctx,tra(470,PADRE_X,u)+(t>900?1.5*Math.sin(t/20):0),tra(452,TERRA_D,u)-54*Math.sin(u*Math.PI),min(1,t/120),u<1?1:1-.06*max(0,1-(t-480)/160));
   fotogramma('fermo',Math.floor(t/160)%8,ctx,TAGLIA_X,400);
   if(volta(e,'trema',t>700)){suono('terremoto',.7);scuoti(g,4,3200,true)}
-  if(t>520)nuvoletta(ctx,'No\u2026 he felt it.\nHe is HERE!',520,306,(t-520)/30,[516,392]);
+  if(t>520)nuvoletta(ctx,'No\u2026 he felt it.\nHe is HERE!',500,306,(t-520)/30,[PADRE_X+4,392]);
   if(t>=2100){faseTrappola(e,'discesa');suono('duskar_discesa',.85)}
  }else if(e.fase==='discesa'){
   // Una colonna di fuoco inghiotte il padre; dentro scende Duskar, lento, poi piomba a terra.
   const larga=tra(20,230,fascia01(t,0,650)),ruba=fascia01(t,350,1000);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(...PADRE);pezzoDuskar(ctx,'sasso');ctx.restore();
   colonnaFuoco(ctx,DUSKAR_X,larga,.9);
-  if(ruba<1)disegnaPadreLibero(g,ctx,512+3*Math.sin(t/17),TERRA_D-26*ruba,1-ruba,1+.25*ruba);
-  if(ruba>0&&ruba<1)for(let i=0;i<4;i++)fuochino(ctx,due+i*90,DUSKAR_X-24+i*22,TERRA_D,1.5,i*11);
+  if(ruba<1)disegnaPadreLibero(g,ctx,PADRE_X+3*Math.sin(t/17),TERRA_D-26*ruba,1-ruba,1+.25*ruba);
+  if(ruba>0&&ruba<1)for(let i=0;i<4;i++)fuochino(ctx,due+i*90,PADRE_X-34+i*22,TERRA_D,1.5,i*11);
   const giu=t<2500?tra(-420,20,fascia01(t,700,2500)):tra(20,DUSKAR_ALTO,min(1,(t-2500)/110)**2);
   if(t>650)disegnaDuskar(ctx,DUSKAR_X,giu+4*Math.sin(t/160),-1,{busto:4,testa:10,bs:46,bd:-38,gs:16,gd:-12,fuoco:1.7});
   fotogramma('fermo',Math.floor(t/160)%8,ctx,TAGLIA_X,400);
