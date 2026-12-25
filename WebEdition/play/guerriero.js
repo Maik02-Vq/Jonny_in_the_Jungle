@@ -47,11 +47,22 @@ function disegnaAlato(ctx,x,y,dir,posa={},k=1){
  ctx.restore()
 }
 
+// In picchiata: figura a parte (guerriero_volo.py), quattro fotogrammi con foglie e ala che fremono.
+// x,y = centro del corpo; muso = gradi sotto l'orizzonte.
+function disegnaVoloAlato(ctx,x,y,dir,muso,k=1,alfa=1){
+ const [X,Y,w,h,px,py]=GUERRIERO.volo,f=Math.floor(due/48)%4;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=alfa;
+ ctx.translate(int(x),int(y));ctx.scale(-dir*k,k);ctx.rotate(-muso*RAD);
+ ctx.drawImage(images['guerriero_pezzi.png'].img,X+f%2*w,Y+(f>>1)*h,w,h,-px,-py,w,h);
+ if(alfa===1){ctx.globalCompositeOperation='lighter';const l=.6+.35*Math.sin(due/60);alone(ctx,-83,4,10,'255,120,40',l);alone(ctx,-74,4,11,'255,120,40',l)}
+ ctx.restore()
+}
+
 // ---- Combattimento -----------------------------------------------------------------
 // Attacchi sempre annunciati: picchiata raso terra (si salta), tuffo in diagonale (ci si
 // sposta, poi resta scoperto con la lancia piantata), bufera verso il vuoto (si corre contro vento).
 const DANNO_G={picchiata:15,tuffo:18,vuoto:12},COLPO_G={aria:3,scoperto:5},ORLO_G=562;
-const FERMO_G={ala:.8,apre:58},PRONA={ala:1,busto:-64,testa:50,lancia:96,raccolte:-8},SOSPESO={ala:1,busto:-12,testa:8,lancia:24,raccolte:14},PIANTATA={ala:.9,busto:-24,testa:14,lancia:-34,apre:24,raccolte:10};
+const FERMO_G={ala:.8,apre:58},SOSPESO={ala:1,busto:-12,testa:8,lancia:24,raccolte:14},PIANTATA={ala:.9,busto:-24,testa:14,lancia:-34,apre:24,raccolte:10};
 function preparaAlato(g){
  g.guerriero={da:due,x:500,y:PIANO_G,dir:-1,stato:'attesa',statoDa:due,life:100,colpito:-1e9,giro:0,passate:0,fumi:[],strisce:0,scorsa:null,k:1};
  g.mostro_volante_attack_sound?.stop?.()
@@ -67,7 +78,9 @@ function prossimoAlato(g,d){ // i primi tre attacchi insegnano, poi va a caso se
  else if(a==='tuffo'){d.dir=g.jonny_x+34>400?1:-1;statoAlato(d,'mira')}
  else{d.dir=1;d.x=-150;d.y=330;statoAlato(d,'bufera');suono('voragine',.35)}
 }
-const quotaPicchiata=x=>454-215*Math.min(1.6,abs(x-400)/430)**2.4; // scende, rade il ponte, risale
+// Picchiata: parte dall'alto, precipita, rade il ponte a tutta velocita' e cabra dall'altra parte.
+const POSTO_G=d=>d.dir>0?52:748,percorso=d=>(d.x-POSTO_G(d))*d.dir;
+const quotaPicchiata=s=>s<200?186+194*fascia01(s,0,200):s<530?380:380-250*((s-530)/230)**2; // centro del corpo
 function mossaAlato(g,d,t){
  const jx=g.jonny_x+34,piedi=g.jonny_y+PIEDI,furia=furiaAlato(d);
  if(d.stato==='decolla'){
@@ -76,20 +89,28 @@ function mossaAlato(g,d,t){
   if(t>1500)statoAlato(d,'giro')
  }else if(d.stato==='giro'){ // passa lontano, dietro agli alberi
   if(t>(furia?1300:1900))prossimoAlato(g,d)
- }else if(d.stato==='avviso_picchiata'){
-  if(t>(furia?620:900)){d.x=d.dir>0?-170:970;statoAlato(d,'picchiata');g.mostro_volante_attack_sound.stop();g.mostro_volante_attack_sound.play()}
+ }else if(d.stato==='avviso_picchiata'){ // si affaccia in alto, si ferma, punta Jonny
+  const durata=furia?760:1050,e=fascia01(t,0,380);
+  d.x=POSTO_G(d)-d.dir*170*(1-e);d.y=270-150*(1-e)+5*Math.sin(t/120)-14*fascia01(t,durata-260,durata);
+  if(t>durata){d.vx=5;d.ombre=[];statoAlato(d,'picchiata');g.mostro_volante_attack_sound.stop();g.mostro_volante_attack_sound.play();suono('fendente',.5)}
  }else if(d.stato==='picchiata'){
-  d.x+=d.dir*(furia?15.5:12.5);d.y=quotaPicchiata(d.x);
-  if(!d.fatto&&abs(jx-d.x-d.dir*18)<66&&piedi>326){d.fatto=true;colpisciJonny(g,DANNO_G.picchiata)}
-  if(abs(d.x-400)>570){
+  const s=percorso(d);d.vx=min(furia?16.5:13.5,d.vx+.75);d.x+=d.dir*d.vx;
+  const c=quotaPicchiata(s),m=Math.atan2(quotaPicchiata(s+14)-quotaPicchiata(s-6),20)/RAD;
+  d.y=c+78;d.muso=tra(d.muso??40,m*.85,.35);
+  d.ombre.push([d.x,c,d.muso]);if(d.ombre.length>7)d.ombre.shift();
+  if(s>190&&s<540&&Math.floor(t/36)!==d.polvere){d.polvere=Math.floor(t/36);if(d.x>225&&d.x<590)schegge(g,d.x-d.dir*40,PIANO_G-2,2,['#e8d0a0','#b89b6c','#7fc742'],2.6)}
+  if(!d.passo&&s>150){d.passo=true;scuoti(g,4,420,true);suono('voragine',.3)}
+  if(!d.fatto&&s>110&&abs(jx-d.x-d.dir*26)<72&&piedi>326){d.fatto=true;colpisciJonny(g,DANNO_G.picchiata);scuoti(g,9,260,true)}
+  if(s>880){
+   d.muso=null;d.passo=false;
    if(--d.passate>0){d.dir=-d.dir;statoAlato(d,'avviso_picchiata')}else statoAlato(d,'giro')
   }
  }else if(d.stato==='mira'){ // l'ombra segue Jonny, poi si ferma: da li' in poi ci si puo' togliere
   const attesa=furia?900:1150;
   if(t<attesa-380)d.mira=max(250,min(545,jx));
-  if(t>attesa){d.x0=d.mira-d.dir*430;d.x=d.x0;d.y=-60;statoAlato(d,'tuffo');suono('pipistrello_picchia',.6)}
+  if(t>attesa){d.ombre=[];d.x0=d.mira-d.dir*430;d.x=d.x0;d.y=-60;statoAlato(d,'tuffo');suono('pipistrello_picchia',.6)}
  }else if(d.stato==='tuffo'){
-  const u=min(1,t/380);d.x=tra(d.x0,d.mira-d.dir*52,u);d.y=tra(-60,PIANO_G+6,u*u);
+  const u=min(1,t/380);d.x=tra(d.x0,d.mira-d.dir*52,u);d.y=tra(-60,PIANO_G+6,u*u);d.ombre.push([d.x,d.y-78,54]);if(d.ombre.length>5)d.ombre.shift();
   if(u>=1){
    statoAlato(d,'piantato');scuoti(g,7,320,true);suono('freccia_pianta',.8);suono('masso',.35);
    schegge(g,d.mira,PIANO_G,16,['#f0c98a','#b57a45','#6e4526','#7fc742'],5);
@@ -114,8 +135,7 @@ function posaAlato(g,d,t){
  const f=Math.sin(due/190),respiro={busto:.8*Math.sin(due/700),lancia:1.5*Math.sin(due/520)};
  if(d.stato==='attesa')return{...FERMO_G,...respiro,apre:58+2*Math.sin(due/600)};
  if(d.stato==='decolla')return t<520?miscelaG(FERMO_G,{...FERMO_G,giu:16,busto:-10,lancia:14,raccolte:-6,apre:20},fascia01(t,0,420)):miscelaG({...FERMO_G,giu:16,apre:20},{...SOSPESO,batte:16*Math.sin(t/70)},fascia01(t,520,760));
- if(d.stato==='picchiata')return{...PRONA,batte:3*Math.sin(due/45),busto:PRONA.busto+clampG((d.x-400)*d.dir*.05,-14,14)};
- if(d.stato==='tuffo')return{...PRONA,busto:-96,testa:58,lancia:92,batte:-10};
+ if(d.stato==='avviso_picchiata'){const u=fascia01(t,420,900);return miscelaG({...SOSPESO,batte:20*Math.sin(t/62)},{ala:1,busto:20,testa:-16,lancia:52,raccolte:30,batte:-22+4*Math.sin(t/30)},u)}
  if(d.stato==='piantato'){const s=t>700?2.2*Math.sin(t/38):0;return{...PIANTATA,busto:PIANTATA.busto+s,lancia:PIANTATA.lancia+s*.6,batte:9*f}}
  if(d.stato==='risale')return miscelaG(PIANTATA,{...SOSPESO,batte:18*Math.sin(t/60)},fascia01(t,0,220));
  if(d.stato==='bufera')return{...SOSPESO,lancia:10,batte:24*Math.sin(t/(ventata>.2?52:90)),busto:-18+4*Math.sin(t/110)};
@@ -146,7 +166,7 @@ function tastiAlato(g){ // mentre cade o ripara non si comanda
 }
 function pallottoleAlato(g,d){
  const scoperto=d.stato==='piantato',vola=['picchiata','bufera','risale'].includes(d.stato);
- const hx=d.x+(d.stato==='picchiata'?d.dir*10:0),cima=d.stato==='picchiata'?d.y-150:d.y-190,fondo=d.stato==='picchiata'?d.y-30:d.y;
+ const hx=d.x+(d.stato==='picchiata'?d.dir*10:0),cima=d.stato==='picchiata'?d.y-140:d.y-190,fondo=d.stato==='picchiata'?d.y-30:d.y;
  [g.mostro_volante_x,g.mostro_volante_y]=scoperto||vola?[hx-80,cima]:[2000,2000]; // li legge la frusta (combattimento.js)
  if(!scoperto&&!vola)return;
  for(const b of g.bullets.slice())if(abs(b.x-hx)<(d.stato==='picchiata'?92:54)&&b.y>cima&&b.y<fondo){
@@ -169,7 +189,7 @@ function ventoAlato(ctx,forza){ // strisce d'aria e foglie strappate che corrono
 function lontanoAlato(ctx,d,t){ // sagoma che attraversa il cielo tra un attacco e l'altro
  const u=t/1700;if(u<0||u>1)return;
  const x=tra(880,-80,u),y=150-46*Math.sin(u*Math.PI)+8*Math.sin(t/200);
- ctx.save();ctx.globalAlpha=.85;disegnaAlato(ctx,x,y+70,-1,{...PRONA,batte:12*Math.sin(t/110)},.3);
+ ctx.save();disegnaVoloAlato(ctx,x,y,-1,8*Math.sin(t/260),.34,.86);
  ctx.restore()
 }
 // Vero quando la vittoria e' stata mostrata e a terra resta solo il deltaplano.
@@ -192,21 +212,24 @@ function aggiornaAlato(g){
  const q=due-d.statoDa,p=posaAlato(g,d,q);
  if(d.stato==='giro')lontanoAlato(ctx,d,q-100);
  if(d.stato==='avviso_picchiata'){ // foglie e luce dal lato da cui arriva
-  const x=d.dir>0?0:800,b=.5+.5*Math.sin(q/45);
-  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,370,150+30*b,'255,80,30',.55+.35*b);ctx.restore();
-  for(let i=0;i<12;i++){const u=(q/500+caso(i))%1;ctx.fillStyle=i%2?'#7fc742':'#d9b24a';ctx.fillRect(int(x+d.dir*(u*210)),int(320+caso(i+4)*110),6,3)}
-  avviso(g,'JUMP!',150,5)
+  const b=.5+.5*Math.sin(q/45);
+  if(q>380){ctx.save();ctx.globalAlpha=.16+.14*b;ctx.fillStyle='#ff3a14';ctx.fillRect(235,PIANO_G-4,350,8);ctx.globalAlpha=.8;for(let i=0;i<5;i++){const u=(q/420+i/5)%1,x=d.dir>0?245+330*u:575-330*u;ctx.globalAlpha=.8*Math.sin(u*Math.PI);ctx.beginPath();ctx.moveTo(x+d.dir*12,PIANO_G);ctx.lineTo(x-d.dir*6,PIANO_G-9);ctx.lineTo(x-d.dir*6,PIANO_G+9);ctx.fill()}ctx.restore()}
+  avviso(g,'WATCH OUT!',150,4)
  }
+ if(d.stato==='picchiata'&&percorso(d)<420)avviso(g,'JUMP!',150,5);
  if(d.stato==='mira'||d.stato==='tuffo'){ // dove cadra' la lancia
   const fermo=d.stato==='tuffo'||q>(furiaAlato(d)?520:770),r=fermo?44:52+6*Math.sin(q/70);
   ctx.save();ctx.globalAlpha=fermo?.75:.45;ctx.strokeStyle=ctx.fillStyle=fermo?'#ff3a14':'#1c0f14';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(d.mira??400,PIANO_G+2,r,r*.26,0,0,7);ctx.globalAlpha*=.55;ctx.fill();ctx.globalAlpha=.9;ctx.stroke();ctx.restore();
   if(d.stato==='mira')avviso(g,'MOVE!',150,5)
  }
- if(!['giro','avviso_picchiata','mira'].includes(d.stato)){
+ if(!['giro','mira'].includes(d.stato)){
   if(['picchiata','bufera'].includes(d.stato)){ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#160d10';ctx.beginPath();if(d.x>20&&d.x<585)ctx.ellipse(d.x,PIANO_G+4,70,9,0,0,7);ctx.fill();ctx.restore()}
-  if(d.stato==='picchiata'){ctx.save();ctx.fillStyle='#eafff2';for(let i=0;i<9;i++){ctx.globalAlpha=.5*caso(i+int(q/60));ctx.fillRect(int(d.x-d.dir*(60+caso(i)*150)-40),int(d.y-150+i*16),70,2)}ctx.restore()}
-  lampeggia(ctx,due-d.colpito<80?.8:0,()=>disegnaAlato(ctx,d.x,d.y,d.dir,{...p,furia:d.furia?1:0},d.k));
+  if(d.stato==='picchiata'||d.stato==='tuffo'){ // sagome che restano indietro e scia dalle punte dell'ala
+   d.ombre.forEach(([x,y,m],i)=>{if(i%2===0&&i<d.ombre.length-1)disegnaVoloAlato(ctx,x,y,d.dir,m,1,.05+.035*i)});
+   ctx.save();ctx.fillStyle='#f2fff6';for(let i=0;i<12;i++){const l=40+90*caso(i+int(q/50)),m=(d.stato==='tuffo'?54:d.muso??0)*RAD;ctx.save();ctx.translate(int(d.x),int(d.y-78));ctx.scale(-d.dir,1);ctx.rotate(-m);ctx.globalAlpha=.55*caso(i+int(q/40));ctx.fillRect(int(60+caso(i+3)*120),int(-74+i*12),int(l),2);ctx.restore()}ctx.restore()
+  }
+  lampeggia(ctx,due-d.colpito<80?.8:0,()=>d.stato==='picchiata'||d.stato==='tuffo'?disegnaVoloAlato(ctx,d.x,d.y-78,d.dir,d.stato==='tuffo'?54:d.muso??40):disegnaAlato(ctx,d.x,d.y,d.dir,{...p,furia:d.furia?1:0},d.k));
  }
  ventoAlato(ctx,ventata);
  if(d.caduta?.fase==='tira'){ // la frusta tesa fino al palo

@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 from paesaggi import assets, qui
+from guerriero_volo import volo, CENTRO as CENTRO_V
 
 ALA = [(0, 50), (40, 42), (100, 34), (170, 28), (262, 28), (308, 38), (352, 50), (396, 66), (426, 76), (470, 104), (508, 134), (538, 158), (538, 180), (512, 174), (476, 166), (440, 172), (404, 170),
        (360, 172), (330, 168), (300, 158), (262, 150), (216, 146), (180, 140), (150, 132), (134, 122), (100, 102), (92, 98), (60, 82), (20, 64), (0, 58)]
@@ -67,5 +68,14 @@ if __name__ == '__main__':
         foglio.paste(i, (x, y))
         posti[nome] = [x, y, i.width, i.height, px, py, X, Y]
         x, alto = x+i.width+2, max(alto, i.height)
-    foglio.crop((0, 0, 420, y+alto)).save(assets/'guerriero_pezzi.png', optimize=False)
+    x, y, w, h, px, py = posti['penne'][:6]
+    fotogrammi = volo(foglio, posti, (foglio.crop((x, y, x+w, y+h)), (px, py)))
+    sotto = max(q[1]+q[3] for q in posti.values())+2
+    L, A = fotogrammi[0].size
+    tutto = Image.new('RGBA', (L*2, sotto+A*2))
+    tutto.paste(foglio.crop((0, 0, 420, sotto)), (0, 0))
+    for i, f in enumerate(fotogrammi):
+        tutto.paste(f, (i % 2*L, sotto+i//2*A))
+    posti['volo'] = [0, sotto, L, A, *CENTRO_V, 0, 0]
+    tutto.save(assets/'guerriero_pezzi.png', optimize=False)
     (qui/'play'/'guerriero_dati.js').write_text('// Generato da guerriero.py. pezzo: [x, y, larghezza, altezza, perno nel pezzo, perno dai piedi].\nconst GUERRIERO='+json.dumps(posti)+';\n', encoding='utf8')

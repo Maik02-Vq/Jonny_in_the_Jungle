@@ -802,6 +802,10 @@ fogli['rema_festa'] = [unito((35, y), 90, True, (0, s), (0, -1), -11, 11) for y,
 
 fogli['rema_para'] = [unito((c, y), g, True, (b, 0), (b*.4, 0), -17, 9) for c, y, g, b in ((44, 50, 130, 0), (50, 40, 166, 2), (45, 41, 160, -2))]
 
+# ---- Tirato su dalla frusta (torre.js): braccio disteso in alto, gambe nel vuoto. La mano sta in 55,17 ----
+fogli['tira'] = [figura(anca=(0, -3), davanti=(a, b, c), dietro=(d, e, f), testa=(0, -1), vicino=((15, 58), (9, 66+k)), lontano=((49, 34), (55, 17)))
+                 for a, b, c, d, e, f, k in ((8, 90, -10, -8, 94, 30, 0), (11, 86, -4, -10, 92, 44, -2), (6, 93, 6, -6, 97, 34, 1), (1, 97, 14, -9, 95, 40, 2))]
+
 righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
 
 # ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra
