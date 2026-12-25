@@ -4,8 +4,8 @@
 // della vita perdono piu' energia a colpo di quando sparava a raffica.
 const CADENZA=220; // ms minimi tra due colpi
 const DANNI={
- colpo:{guerriero:10,golem:6,duskar:3,volante:6,karu:6,condor:6},
- frusta:{guerriero:25,golem:15,duskar:8,volante:15} // Karu si affronta sull'aliante, senza frusta
+ colpo:{guerriero:10,golem:6,duskar:2,volante:6,karu:6,condor:6},
+ frusta:{guerriero:25,golem:15,duskar:7,volante:15} // Karu si affronta sull'aliante, senza frusta
 };
 function schegge(g,x,y,quante,tinte,forza=3){
  g.schegge??=[];
@@ -46,7 +46,7 @@ function frustataColpisce(g){
  if(id===7)for(const p of g.pipistrelli)if(p.alive&&colpita(p,p.x,p.y,80,80)){
   p.alive=false;schegge(g,p.x+40,p.y+40,16,['#3a2145','#6b3f7d','#1d1026'])
  }
- if(id===10&&g.boss_life>0&&colpita('duskar',g.boss_fermo_x+40,g.boss_fermo_y,220,350))g.boss_life-=d.duskar;
+ if(id===10&&g.boss_life>0&&g.duskar?.stato!=='ritorna'&&colpita('duskar',g.boss_fermo_x+70,g.boss_fermo_y+40,160,310))g.boss_life-=d.duskar;
  if(g.mostro_volante_attivo&&g.mostro_volante_vita>0&&(id===11||id===17)&&colpita('volante',g.mostro_volante_x,g.mostro_volante_y,205,200))g.mostro_volante_vita-=d.volante;
 }
 // Lampo bianco di chi viene colpito: lo stesso disegno sommato a se stesso (piu' leggero di un filtro).

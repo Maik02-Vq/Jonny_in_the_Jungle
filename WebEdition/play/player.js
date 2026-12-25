@@ -166,6 +166,7 @@ function advanceBullets(g){
  if(g.arrivo)g.keys={};
  tastiCapanna(g);
  tastiEnigma(g);
+ tastiTrappola(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
@@ -185,7 +186,7 @@ function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
  muoviCapanna(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -200,11 +201,13 @@ function drawPlayerAndFire(g){
  if(g.arrivo)disegnaArrivo(g);
  else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
+ else if(g.trappola?.jonny); // lo disegna trappola.js, fra Duskar e il fuoco
  else if(id===2)disegnaSentiero(g);
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaDavantiEnigma(g);
+ pulisciTrappola(g);
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
   let shot;

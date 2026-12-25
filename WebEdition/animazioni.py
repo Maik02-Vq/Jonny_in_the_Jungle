@@ -599,6 +599,17 @@ def scatto(i):
     return inclina(figura(**p), 11)
 fogli['scatto'] = [scatto(i) for i in range(PASSI)]
 
+# Scena 9: chino sul padre di Jana taglia le corde col coltello, avanti e indietro
+def taglia_corde(k):
+    a = 5*math.sin(k/6*2*math.pi)
+    p = figura(anca=(3, 7), davanti=(15, TERRA, 0), dietro=(-9, TERRA, 0), busto=(3, 1), testa=(2, 1), vicino=((25, 53), (38+a, 50)), lontano=((48, 50), (60+a, 46)), sbatte=k == 4)
+    t = Tela(); t.im = p
+    x, y = 63+a, 53
+    t.arto([(x, y), (x+3, y-2)], [2.2, 2], CUOIO+[CUOIO[1]] if len(CUOIO) < 3 else CUOIO)
+    t.arto([(x+5, y-3), (x+17, y-9)], [1.9, .8], [(250, 252, 255), (196, 206, 222), (120, 130, 156)])
+    return t.im
+fogli['taglia'] = [taglia_corde(k) for k in range(6)]
+
 # ---- La principessa Jana (scena 6): di fronte e di profilo verso sinistra --------
 jana, jana_p = carica('jana.png'), carica('jana_profilo.png')
 PELLE_J = [(255, 170, 116), (232, 124, 84), (148, 58, 58)]

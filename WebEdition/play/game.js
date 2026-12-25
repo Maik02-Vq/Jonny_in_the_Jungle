@@ -599,9 +599,6 @@ function* adventure(g,skipIntro){
         g.jonny_y = 400; // 1325
         g.is_jumping = false; // 1326
         g.jump_count = 15; // 1327
-        if ((contains(g,"materializing_phase"))) g.materializing_phase = 0; // 1330
-        if ((contains(g,"materialization_start_time"))) g.materialization_start_time = 0; // 1332
-        if ((contains(g,"speech_start_time"))) g.speech_start_time = 0; // 1334
       }
     } // 1228
     if ((g.current_background===2)) {
@@ -710,8 +707,8 @@ function* adventure(g,skipIntro){
     } // 1427
     if (g.keys[pygame.K_RIGHT]) {
       g.jonny_x += g.velocity; // 1499
-      if (((g.current_background===9) && (g.jonny_x>Math.floor(g.WINDOW_WIDTH/2.5)))) {
-        g.jonny_x = Math.floor(g.WINDOW_WIDTH/2.5); // 1503
+      if (((g.current_background===9) && (g.jonny_x>370))) {
+        g.jonny_x = 370; // 1503
       } else {
         if ((g.current_background===17)) {
           g.max_bridge_x = int((g.WINDOW_WIDTH*0.65)); // 1507
@@ -1199,231 +1196,26 @@ function* adventure(g,skipIntro){
       } // 2186
     } // 2185
     if ((g.current_background===9)) {
-      g.screen.blit(g.indiano_legato_image,[400,350]); // 2196
-      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2198
-      g.indiano_proximity = pygame.Rect(300,300,200,200); // 2199
-      if ((!contains(g,"materializing_phase"))) {
-        g.materializing_phase = 0; // 2203
-        g.materialization_start_time = 0; // 2204
-        g.speech_start_time = 0; // 2205
-      } // 2202
-      if (((g.materializing_phase===0) && ((!hasattr(g.indiano_legato_image,"get_alpha")) || (contains([null,255],g.indiano_legato_image.get_alpha()))))) {
-        g.font = pygame.font.Font(null,28); // 2209
-        g.draw_speech_bubble("Do not free me\u2026 It\u2019s a trap. He wants this to happen",350,300,g.font,520); // 2210
-        if ((g.speech_start_time===0)) {
-          g.speech_start_time = pygame.time.get_ticks(); // 2213
-        } // 2212
-        if (((pygame.time.get_ticks()-g.speech_start_time)>5000)) {
-          g.materializing_phase = 1; // 2216
-        } // 2215
-      } // 2208
-      if ((g.materializing_phase===1)) {
-        g.elapsed_speech_time = (pygame.time.get_ticks()-g.speech_start_time); // 2220
-        if ((g.elapsed_speech_time>5000)) {
-          if ((g.materialization_start_time===0)) {
-            g.materialization_start_time = pygame.time.get_ticks(); // 2224
-          } // 2223
-          g.elapsed_time = (pygame.time.get_ticks()-g.materialization_start_time); // 2225
-          if ((g.elapsed_time<2000)) {
-            g.alpha = max(0,(255-int((255*(g.elapsed_time/2000))))); // 2229
-            g.indiano_legato_image.set_alpha(g.alpha); // 2230
-            g.screen.blit(g.indiano_legato_image,[400,350]); // 2231
-          } else {
-            if ((g.elapsed_time<8000)) {
-              g.alpha = min(255,int((255*((g.elapsed_time-2000)/2000)))); // 2234
-              g.boss_posa_image.set_alpha(g.alpha); // 2235
-              g.screen.blit(g.boss_posa_image,[330,170]); // 2236
-              if ((g.elapsed_time>6000)) {
-                g.font = pygame.font.Font(null,28); // 2239
-                g.draw_speech_bubble("I am Duskar. The sun dies behind me",450,200,g.font,450); // 2240
-              } // 2238
-            } else {
-              g.materializing_phase = 2; // 2247
-              g.materialization_start_time = pygame.time.get_ticks(); // 2248
-            } // 2233
-          } // 2228
-        } // 2222
-      } // 2219
-      if ((g.materializing_phase===2)) {
-        g.elapsed_time = (pygame.time.get_ticks()-g.materialization_start_time); // 2252
-        if ((!contains(g,"scene6_image"))) {
-          g.scena6_path = os.path.join(g.BACKGROUND_PATH,"Scena6.png"); // 2256
-          if (os.path.exists(g.scena6_path)) {
-            g.scene6_image = load_image(g.scena6_path,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2258
-          } // 2257
-        } else {
-          g.scena6_image = null; // 2260
-        } // 2255
-        if ((g.elapsed_time<6000)) {
-          g.cycle_time = mod(g.elapsed_time,1000); // 2263
-          if ((g.cycle_time<150)) {
-            g.screen.fill([255,0,0]); // 2266
-          } else {
-            if ((g.cycle_time<300)) {
-              g.screen.fill([0,0,0]); // 2268
-            } else {
-              if ((g.cycle_time<700)) {
-                if (g.scene6_image) {
-                  g.screen.blit(g.scene6_image,[0,0]); // 2271
-                } // 2270
-                g.font = pygame.font.Font(null,36); // 2273
-                g.text_color = [255,0,0]; // 2274
-                g.border_color = [0,0,0]; // 2275
-                g.narration_lines = ["Duskar stands tall, where sunlight dies,","The fading glow drowns in crimson skies,","Yet Jonny walks, defying fate's cries..."]; // 2277
-                g.y_position = (Math.floor(g.WINDOW_HEIGHT/3)+150); // 2283
-                for (g.line of g.narration_lines) {
-                  g.text_surface = g.font.render(g.line,true,[255,223,0]); // 2285
-                  g.x_position = ((Math.floor(g.WINDOW_WIDTH/2)-Math.floor(g.text_surface.get_width()/2))-30); // 2286
-                  g.border_color = [0,0,0]; // 2287
-                  for ([g.offset_x,g.offset_y] of [[(-2),0],[2,0],[0,(-2)],[0,2]]) {
-                    g.text_border = g.font.render(g.line,true,g.border_color); // 2289
-                    g.screen.blit(g.text_border,[(g.x_position+g.offset_x),(g.y_position+g.offset_y)]); // 2290
-                  } // 2288
-                  g.screen.blit(g.text_surface,[g.x_position,g.y_position]); // 2292
-                  g.y_position += 40; // 2293
-                } // 2284
-              } else {
-                g.screen.fill([0,0,0]); // 2296
-              } // 2269
-            } // 2267
-          } // 2265
-        } else {
-          pygame.display.update(); // 2299
-          (yield 50); // 2300
-          g.current_background = 10; // 2302
-          g.screen.blit(g.background_images[10],[0,0]); // 2303
-          g.screen.blit(g.current_image,[g.jonny_x,g.jonny_y]); // 2304
-        } // 2262
-      } // 2251
+      if (aggiornaTrappola(g)) {
+        yield* cadutaInferi(g);
+        yield* scenetta(g,6,["Duskar stands tall, where sunlight dies,","The fading glow drowns in crimson skies,","Yet Jonny walks, defying fate's cries..."]);
+        g.current_background = 10; // 2302
+        [g.jonny_x,g.jonny_y] = [100,400];
+        [g.is_jumping,g.jump_count] = [false,15];
+      }
     } // 2195
     if ((g.current_background===10)) {
       g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2307
-      if (((!contains(g,"boss_fermo_x")) || (g.previous_background!==10))) {
-        [g.boss_fermo_x,g.boss_fermo_y] = [400,150]; // 2311
-        g.boss_timer = pygame.time.get_ticks(); // 2312
-        g.boss_direction = 1; // 2313
-        g.boss_walk_index = 0; // 2314
-        g.boss_walk_frames = [g.boss_cammina1,g.boss_cammina2]; // 2315
-        g.boss_state = "idle"; // 2316
-        [g.attack_target_x,g.attack_target_y] = [0,0]; // 2317
-        g.boss_life = 100; // 2318
-        g.punch_timer = 0; // 2319
-        g.boss_image = g.boss_fermo; // 2320
-        if (hasattr(g.restart_game,"_has_reset")) {
-          g.attack_timer = (pygame.time.get_ticks()+2000); // 2325
-        } else {
-          g.attack_timer = (pygame.time.get_ticks()+500); // 2328
-          g.restart_game._has_reset = true; // 2329
-        } // 2323
-      } // 2310
-      g.boss_rect = pygame.Rect(g.boss_fermo_x,g.boss_fermo_y,300,350); // 2331
-      if ((g.boss_state==="punching")) {
-        g.duskar_attack_sound.stop(); // 2335
-        g.duskar_attack_sound.play(); // 2336
-        g.boss_image = g.boss_pugno; // 2337
-        g.adjusted_y = (g.boss_fermo_y-120); // 2338
-        if (g.boss_rect.colliderect(g.jonny_rect)) {
-          g.life -= 10; // 2340
-        } // 2339
-        if (((pygame.time.get_ticks()-g.punch_timer)>500)) {
-          g.boss_state = "idle"; // 2342
-          g.boss_image = g.boss_fermo; // 2343
-        } // 2341
-      } else {
-        if ((g.jonny_rect.colliderect(g.boss_rect) && ((pygame.time.get_ticks()-g.attack_timer)>2000))) {
-          g.boss_state = "punching"; // 2346
-          g.boss_image = g.boss_pugno; // 2347
-          g.attack_timer = pygame.time.get_ticks(); // 2348
-          g.punch_timer = pygame.time.get_ticks(); // 2349
-        } else {
-          if (((g.boss_state==="idle") && ((pygame.time.get_ticks()-g.attack_timer)>5000))) {
-            g.boss_state = "attack"; // 2352
-            g.attack_target_x = g.jonny_x; // 2353
-            g.attack_timer = pygame.time.get_ticks(); // 2354
-            g.duskar_attack_sound.stop(); // 2355
-            g.duskar_attack_sound.play(); // 2356
-          } // 2351
-        } // 2345
-      } // 2334
-      if ((g.boss_state==="idle")) {
-        if (((pygame.time.get_ticks()-g.boss_timer)>200)) {
-          g.boss_walk_index = mod((g.boss_walk_index+1),2); // 2360
-          g.boss_timer = pygame.time.get_ticks(); // 2361
-        } // 2359
-        g.boss_fermo_x += (g.boss_direction*2); // 2362
-        if ((g.boss_fermo_x>600)) {
-          g.boss_direction = (-1); // 2365
-        } else {
-          if ((g.boss_fermo_x<200)) {
-            g.boss_direction = 1; // 2367
-          } // 2366
-        } // 2364
-        g.boss_image = g.boss_walk_frames[g.boss_walk_index]; // 2369
-      } else {
-        if ((g.boss_state==="attack")) {
-          g.boss_fermo_x -= 10; // 2372
-          g.boss_image = g.boss_scatto; // 2373
-          g.boss_rect = pygame.Rect(g.boss_fermo_x,(g.boss_fermo_y+200),80,70); // 2375
-          if (g.boss_rect.colliderect(g.jonny_rect)) {
-            if ((!g.is_jumping)) {
-              g.life -= 7; // 2378
-            } else {
-              if ((g.jonny_y>300)) {
-                g.life -= 4; // 2380
-              } // 2379
-            } // 2377
-          } // 2376
-          g.screen.blit(g.boss_scatto,[g.boss_fermo_x,g.boss_fermo_y]); // 2383
-          g.boss_rect = pygame.Rect(g.boss_fermo_x,(g.boss_fermo_y+200),80,70); // 2386
-          if (g.boss_rect.colliderect(g.jonny_rect)) {
-            if ((!g.is_jumping)) {
-              g.life -= 7; // 2389
-            } else {
-              if ((g.jonny_y>300)) {
-                g.life -= 4; // 2391
-              } // 2390
-            } // 2388
-          } // 2387
-          if ((g.boss_fermo_x<(-100))) {
-            g.boss_fermo_x = 700; // 2395
-            g.boss_state = "idle"; // 2396
-            g.attack_timer = pygame.time.get_ticks(); // 2397
-          } // 2394
-        } // 2371
-      } // 2358
-      for (g.bullet of g.bullets.slice(0)) {
-        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 2400
-        if (g.bullet_rect.colliderect(g.boss_rect)) {
-          g.boss_life -= DANNI.colpo.duskar;
-          py_remove(g.bullets,g.bullet); // 2403
-        } // 2401
-      } // 2399
-      g.screen.blit(g.boss_image,[g.boss_fermo_x,g.boss_fermo_y]); // 2405
-      if ((g.boss_state!=="defeated")) {
-        g.health_bar_width = 300; // 2409
-        g.health_bar_height = 20; // 2410
-        g.health_percentage = (g.boss_life/100); // 2411
-        pygame.draw.rect(g.screen,[255,0,0],[((g.WINDOW_WIDTH-g.health_bar_width)-10),10,g.health_bar_width,g.health_bar_height],0); // 2412
-        pygame.draw.rect(g.screen,[0,255,0],[((g.WINDOW_WIDTH-g.health_bar_width)-10),10,(g.health_bar_width*g.health_percentage),g.health_bar_height],0); // 2413
-        g.font = pygame.font.Font(null,36); // 2415
-        g.draw_text("Duskar",g.font,[255,255,255],((((g.WINDOW_WIDTH-g.health_bar_width)-10)+Math.floor(g.health_bar_width/2))-40),5); // 2416
-        g.screen.blit(g.boss_image,[g.boss_fermo_x,g.boss_fermo_y]); // 2418
-      } // 2408
+      aggiornaDuskar(g);
       if ((g.life<=0)) {
         (yield* g.game_over()); // 2422
       } // 2421
-      if (((g.boss_life<=0) && (g.boss_state!=="completed"))) {
+      if ((duskarMorto(g) && (g.boss_state!=="completed"))) {
         g.boss_state = "completed"; // 2425
         g.boss_fermo_x = (-500); // 2426
         g.boss_fermo_y = (-500); // 2427
         g.life = 100; // 2428
-        (yield 1000); // 2430
-        g.font = pygame.font.Font(null,100); // 2433
-        g.draw_text("MISSION COMPLETED",g.font,[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-375),(Math.floor(g.WINDOW_HEIGHT/2)-100)); // 2435
-        g.draw_text("MISSION COMPLETED",g.font,[0,0,0],((Math.floor(g.WINDOW_WIDTH/2)-375)+4),(Math.floor(g.WINDOW_HEIGHT/2)-100)); // 2436
-        g.draw_text("MISSION COMPLETED",g.font,[0,0,0],((Math.floor(g.WINDOW_WIDTH/2)-375)+2),(Math.floor(g.WINDOW_HEIGHT/2)-102)); // 2437
-        g.draw_text("MISSION COMPLETED",g.font,[0,0,0],((Math.floor(g.WINDOW_WIDTH/2)-375)+2),(Math.floor(g.WINDOW_HEIGHT/2)-98)); // 2438
-        g.draw_text("MISSION COMPLETED",g.font,[255,255,0],((Math.floor(g.WINDOW_WIDTH/2)-375)+2),(Math.floor(g.WINDOW_HEIGHT/2)-100)); // 2439
+        titolone(g,"MISSION COMPLETED");
         pygame.display.update(); // 2441
         (yield 2000); // 2442
         g.scena7_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena7.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 2444

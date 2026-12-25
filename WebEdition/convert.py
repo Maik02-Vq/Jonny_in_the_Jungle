@@ -212,9 +212,6 @@ rimpiazza('      if ((!contains(g,"letters"))) {','    if ((g.current_background
         g.jonny_y = 400; // 1325
         g.is_jumping = false; // 1326
         g.jump_count = 15; // 1327
-        if ((contains(g,"materializing_phase"))) g.materializing_phase = 0; // 1330
-        if ((contains(g,"materialization_start_time"))) g.materialization_start_time = 0; // 1332
-        if ((contains(g,"speech_start_time"))) g.speech_start_time = 0; // 1334
       }
     } // 1228
 ''')
@@ -228,4 +225,19 @@ i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["
 source=source[:i]+'        barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);\n'+source[j:]
 i=source.index('    pygame.draw.rect(g.screen,[255,0,0],[10,10,200,20],0); // 2152');j=source.index('\n',source.index('// 2170',i))+1
 source=source[:i]+'    disegnaHud(g);\n    g.font = pygame.font.Font(null,36);\n    g.text_color = [0,255,0];\n    g.border_color = [0,0,0];\n'+source[j:]
+# Scena 9: il padre legato e l'arrivo di Duskar (trappola.js). Scena 10: il combattimento (duskar.js).
+cambia('(g.jonny_x>Math.floor(g.WINDOW_WIDTH/2.5))','(g.jonny_x>370)')
+cambia('g.jonny_x = Math.floor(g.WINDOW_WIDTH/2.5); // 1503','g.jonny_x = 370; // 1503')
+rimpiazza('      g.screen.blit(g.indiano_legato_image,[400,350]); // 2196','    if ((g.current_background===10)) {','''      if (aggiornaTrappola(g)) {
+        yield* cadutaInferi(g);
+        yield* scenetta(g,6,["Duskar stands tall, where sunlight dies,","The fading glow drowns in crimson skies,","Yet Jonny walks, defying fate's cries..."]);
+        g.current_background = 10; // 2302
+        [g.jonny_x,g.jonny_y] = [100,400];
+        [g.is_jumping,g.jump_count] = [false,15];
+      }
+    } // 2195
+''')
+rimpiazza('      if (((!contains(g,"boss_fermo_x")) ||','      if ((g.life<=0)) {\n        (yield* g.game_over()); // 2422','      aggiornaDuskar(g);\n')
+cambia('if (((g.boss_life<=0) && (g.boss_state!=="completed"))) {','if ((duskarMorto(g) && (g.boss_state!=="completed"))) {')
+rimpiazza('        (yield 1000); // 2430','        pygame.display.update(); // 2441','        titolone(g,"MISSION COMPLETED");\n')
 (out/'game.js').write_text(source,encoding='utf8')

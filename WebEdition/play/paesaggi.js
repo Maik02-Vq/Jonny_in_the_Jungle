@@ -87,7 +87,27 @@ const paesaggi={
   ctx.restore();ctx.globalAlpha=1;foglieCadenti(ctx,2,470)
  },
  5(ctx){foglieCadenti(ctx,3,470)},
- 6(ctx){foglieCadenti(ctx,3,485);farfalle(ctx)}
+ 6(ctx){foglieCadenti(ctx,3,485);farfalle(ctx)},
+ 9(ctx){ // bracieri, torce, cascata e cristalli del tempio sotterraneo
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  [[151,322,58],[702,322,58],[668,186,34],[712,186,34]].forEach(([x,y,r],i)=>alone(ctx,x,y,r+4*Math.sin(due/110+i*2),'255,150,50',.38+.1*Math.sin(due/83+i*3)));
+  [[92,412,'80,200,255'],[120,262,'80,200,255'],[525,385,'255,150,90'],[613,450,'80,200,255'],[565,535,'80,200,255'],[708,520,'80,200,255']].forEach(([x,y,c],i)=>alone(ctx,x,y,46,c,.2+.16*Math.sin(due/900+i*1.9)));
+  ctx.restore();
+  fiamma(ctx,due,151,328,.5,3);fiamma(ctx,due,702,328,.5,20);fiamma(ctx,due,668,190,.26,40);fiamma(ctx,due,712,190,.26,60);
+  for(let i=0;i<34;i++){ // acqua che cade, piu' svelta in basso
+   const u=(due/1000*(.6+caso(i)*.35)+caso(i+20))%1;ctx.globalAlpha=.3+.45*caso(i+60);ctx.fillStyle=i%3?'#f0ffff':'#8fdcf0';ctx.fillRect(int(431+caso(i+40)*18),int(254+132*u*(.6+.4*u)),2,int(7+13*u))
+  }
+  ctx.globalAlpha=1;foglieCadenti(ctx,2,455)
+ },
+ 10(ctx){ // vulcano, colate di lava e braci
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,413,62,70+9*Math.sin(due/170),'255,140,40',.5+.15*Math.sin(due/90));ctx.restore();
+  [[43,58,0,262],[128,134,112,205],[653,660,112,200],[740,760,0,348],[176,192,244,338],[566,584,268,344],[210,232,362,490],[446,470,362,484]].forEach(([a,b,y0,y1],n)=>{
+   for(let i=0;i<9;i++){const s=n*9+i,u=(due/1000*(.35+caso(s)*.25)+caso(s+20))%1;ctx.globalAlpha=(.35+.5*caso(s+60))*Math.sin(u*Math.PI)**.4;ctx.fillStyle=i%3?'#fff3b8':'#ff9a3a';ctx.fillRect(int(a+caso(s+40)*(b-a-2)),int(y0+(y1-y0)*u),2,8+int((y1-y0)*.07))}
+  });
+  for(let i=0;i<7;i++){const u=(due/1500+caso(i))%1,k=(caso(i+9)-.5)*150;ctx.globalAlpha=1-u;ctx.fillStyle='#ffc24a';ctx.fillRect(int(413+k*u),int(62-150*u*(1-u)-10+70*u*u),3,3)}
+  for(let i=0;i<20;i++){const u=(due/1000*(.07+.07*caso(i))+caso(i+5))%1;ctx.globalAlpha=.9*(1-u);ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(int(caso(i+8)*800+24*Math.sin(u*10+i)),int(600-u*560),3,3)}
+  ctx.globalAlpha=1
+ }
 };
 function disegnaPaesaggio(g){
  const id=g.current_background;

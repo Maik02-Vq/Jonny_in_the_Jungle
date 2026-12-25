@@ -129,6 +129,36 @@ S['freccia_pianta'] = stanza(metti(.45, (0, tonfo(140, .14), .9), (0, sasso(820,
 S['lettere_crollo'] = stanza(metti(2., *[(.08+i*.13, metti(.9, (0, tonfo(62+i*5, .3), 1), (0, passa(rumore(.5), 1100)*np.exp(-T(.5)*12), 1.4), *[(rng.uniform(.02, .6), sasso(rng.uniform(260, 900), .14), rng.uniform(.25, .7)) for _ in range(12)]), .8) for i in range(5)]), .8, .25, 3000)
 S['raggio'] = stanza(metti(3., (0, tonfo(48, .7), 1.3), (0, passa(rumore(1.2), 900)*np.exp(-T(1.2)*5), 1), (0, coro(3., (146.8, 220, 293.7, 370, 587.3), [(0, 0), (.25, 1), (1.6, .8), (3, 0)]), 1.1), *[(.15+i*.09, nota(f, 1.6, 2.6), .22) for i, f in enumerate((587.3, 740, 880, 1174.7))]), .9, .28)
 S['ascesa'] = stanza(coro(3., (293.7, 440, 587.3), [(0, 0), (.8, .6), (2.4, 1), (3, 0)])*.7+metti(3., (0, fischio(2.9, 350, 1500), .35), *[(i*.19, nota(f, 1.4, 3), .4) for i, f in enumerate((293.7, 370, 440, 587.3, 740, 880, 1174.7, 1480, 1760))]), .9, .3)
+# ---- La trappola di Duskar (scene 9 e 10)
+def fuoco(s, forma, basso=90, alto=1400):             # soffio di fiamma con scoppiettii
+    x = banda(rumore(s), basso, alto)*(.75+.25*passa(rumore(s), 9)/.01*.004)
+    schiocchi = metti(s, *[(rng.random()*max(.05, s-.05), banda(rumore(.03), 900, 5200)*np.exp(-T(.03)*160), rng.uniform(.1, .5)) for _ in range(int(s*26))])
+    return (x/abs(x).max()+.5*schiocchi/(abs(schiocchi).max()+1e-9))*curva(s, *forma)
+def demone(s, f, k=.74, vocale=A, ruvido=.75):        # gola enorme: la nota, una sotto e una quinta appena storta
+    return voce(f, scala(vocale, k), .12, ruvido)+.8*voce(f*.5, scala(O, k*.95), .1, ruvido)+.3*voce(f*1.49, scala(vocale, k), .1, ruvido, .02)
+def parlato(sillabe, f0):                             # (durata, vocale, nota): frase senza parole, da mostro
+    pezzi, a = [], .0
+    for d, v, n in sillabe:
+        pezzi.append((a, demone(d, curva(d, (0, f0*n*1.08), (d*.3, f0*n*1.14), (d, f0*n*.9)), vocale=v)*curva(d, (0, 0), (min(.05, d*.2), 1), (d*.7, .8), (d, 0)), 1)); a += d*.94
+    return metti(a+.1, *pezzi)
+S['padre_sforzo'] = stanza(voce(curva(.7, (0, 118), (.25, 150), (.7, 104)), scala(U, 1.15), .3, .4)*curva(.7, (0, 0), (.12, 1), (.45, .7), (.7, 0)), .3, .15)
+S['coltello'] = metti(.5, (0, sum(np.sin(2*np.pi*f*T(.45))*np.exp(-T(.45)*(9+i*3))/(1+i) for i, f in enumerate((2350, 3710, 5230))), .5), (0, banda(rumore(.12), 3000, 8000)*np.exp(-T(.12)*30), .6))
+S['corda'] = stanza(metti(.4, *[(i*.045, banda(rumore(.035), 1200, 4200)*np.exp(-T(.035)*70), .5) for i in range(3)], (.15, sasso(240, .1), .8), (.15, np.sin(2*np.pi*190*T(.2)*(1+.4*np.exp(-T(.2)*30)))*np.exp(-T(.2)*22), .8)), .2, .1)
+S['duskar_discesa'] = stanza(metti(2.7, (0, fuoco(2.6, [(0, 0), (.25, .7), (1.6, .8), (2.5, 1), (2.6, 0)], 70, 900), 1), (0, coro(2.6, (55, 58.3, 82.4, 110), [(0, 0), (1.6, .8), (2.5, 1), (2.6, 0)]), 1.1), (0, fischio(2.6, 240, 900), .4)), .6, .25, 2400)
+S['duskar_impatto'] = stanza(metti(1.7, (0, tonfo(38, .9), 1.9), (0, passa(rumore(1.1), 520)*np.exp(-T(1.1)*5), 2.6), (.03, frana(1.5, 26), .8), (.05, fuoco(1.5, [(0, 1), (.5, .5), (1.5, 0)]), .9)), 1., .3, 2400)
+risata = lambda f0, colpi: metti(sum(d for d, _ in colpi)+.2, *[(sum(q for q, _ in colpi[:i]), demone(d*.92, curva(d*.92, (0, f0*n*1.25), (d*.3, f0*n), (d*.92, f0*n*.82)))*curva(d*.92, (0, 0), (.03, 1), (d*.5, .6), (d*.92, 0)), 1-.04*i) for i, (d, n) in enumerate(colpi)])
+S['duskar_risata'] = stanza(risata(76, [(.34, 1.12), (.27, 1.2), (.25, 1.12), (.25, 1.05), (.28, .98), (.46, .86)]), 1.1, .32, 2600)
+S['duskar_voce_1'] = stanza(parlato([(.24, A, 1), (.2, E, 1.05), (.3, U, 1.12), (.5, A, .86), (.18, A, 1), (.32, O, 1.1), (.24, A, .95), (.2, E, 1), (.22, A, .9), (.55, A, .74)], 72), .8, .28, 2600)
+S['duskar_voce_2'] = stanza(parlato([(.2, U, 1), (.3, E, 1.15), (.2, A, 1), (.5, E, .85), (.34, A, 1), (.22, U, 1), (.2, A, 1.1), (.75, A, .72)], 74), .8, .28, 2600)
+S['duskar_carica'] = stanza(metti(1.25, (0, demone(1.1, curva(1.1, (0, 62), (.35, 112), (.8, 100), (1.1, 58)))*curva(1.1, (0, 0), (.15, .8), (.5, 1), (1.1, 0)), 1), (0, fuoco(1.2, [(0, 0), (.6, .8), (1.2, 0)]), .5)), .8, .28, 2800)
+S['corsa_fuoco'] = metti(1.5, (0, fuoco(1.45, [(0, 0), (.12, 1), (1., .8), (1.45, 0)], 80, 1800), 1), (0, fischio(1.4, 260, 1150), .7), *[(.05+i*.17, tonfo(54, .2), .7) for i in range(8)])
+S['duskar_pugno'] = stanza(metti(.95, (0, demone(.4, curva(.4, (0, 82), (.4, 104)))*curva(.4, (0, 0), (.1, .7), (.4, 0)), .7), (.28, fischio(.25, 400, 1700), .8), (.46, tonfo(48, .4), 1.5), (.46, fuoco(.45, [(0, 1), (.45, 0)]), .9)), .5, .2, 2600)
+S['duskar_emerge'] = stanza(metti(1., (0, fuoco(.95, [(0, 0), (.3, 1), (.95, 0)], 70, 1100), 1), (0, frana(.95, 9), .5)), .5, .2)
+S['presa'] = stanza(metti(.7, (0, fischio(.24, 500, 1800), .7), (.14, tonfo(85, .25), 1.2), (.15, sasso(210, .16), .6), (.17, voce(curva(.4, (0, 250), (.08, 330), (.4, 210)), scala(A, 1.05), .15, .15)*curva(.4, (0, 0), (.02, 1), (.4, 0)), .8)), .5, .2)
+S['voragine'] = stanza(metti(2.4, (0, frana(2.2, 40), 1), (0, tonfo(36, .9), 1.5), (.3, fuoco(2., [(0, 0), (.5, 1), (1.6, .8), (2., 0)], 60, 800), 1)), .8, .26, 2300)
+grido = voce(curva(2.1, (0, 330), (.2, 420), (1.2, 330), (2.1, 170)), scala(A, 1.05), .12, .1, .012)*curva(2.1, (0, 0), (.06, 1), (1.1, .55), (2.1, 0))
+S['caduta'] = stanza(metti(3.4, (0, banda(rumore(3.4), 180, 900)*curva(3.4, (0, 0), (.5, .6), (3.2, 1.4), (3.4, 0)), 2.2), (0, fischio(3.3, 300, 1300), .5), (.1, grido, .5), (1.4, fuoco(1.9, [(0, 0), (1.7, 1), (1.9, 0)]), .7)), .6, .25, 2800)
+S['duskar_morte'] = stanza(metti(3.5, (0, demone(2.3, curva(2.3, (0, 90), (.3, 124), (1.2, 96), (2.3, 38)))*curva(2.3, (0, 0), (.08, 1), (1.3, .85), (2.3, 0)), 1.1), *[(.15+i*.15, tonfo(rng.uniform(50, 85), .22), .5) for i in range(14)], (2.3, tonfo(34, 1.), 2.2), (2.3, passa(rumore(1.1), 700)*np.exp(-T(1.1)*4), 2.2), (2.35, fuoco(1.1, [(0, 1), (1.1, 0)]), .8)), 1.1, .3, 2600)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

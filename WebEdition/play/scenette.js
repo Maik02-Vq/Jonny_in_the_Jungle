@@ -37,8 +37,8 @@ function* scenetta(g,numero,frasi){
   SCENETTA[numero](ctx,t,stato,frasi,tempi);
   ctx.restore();ctx.imageSmoothingEnabled=false;
   const i=tempi.findLastIndex(v=>t>=v);
-  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),numero===2);
-  if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),numero===2?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
+  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),numero===2||numero===6);
+  if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),numero===2||numero===6?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
   const buio=max(1-t/700,(t-fine+600)/600);
   if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
   yield 1000/60
@@ -116,7 +116,7 @@ function versoInciso(ctx,riga,cx,y,quante,acceso){
  }
  ctx.imageSmoothingEnabled=true
 }
-const DURATA={1:12500,2:12500,3:12500,4:12500,5:14800};
+const DURATA={1:12500,2:12500,3:12500,4:12500,5:14800,6:13800};
 const SCENETTA={
  1(ctx,t){ // Jonny si lancia dall'aereo
   const k=fascia01(t,1900,4600);
@@ -289,3 +289,54 @@ const SCENETTA={
   pezzoScena(ctx,5,'testa',onda(t,.9)*1.8+7*fascia01(t,900,1400)-3*acceso,X,Y-su-2*acceso)
  }
 };
+// Duskar si risveglia dal buio, spegne il sole nel suo vortice, ride; Jonny gli cammina incontro.
+SCENETTA[6]=(ctx,t,stato)=>{
+ const largo=fascia01(t,700,3300),fine=fascia01(t,8600,11500),ride=t>1700&&t<4200||t>10300,riso=ride?max(0,Math.sin(t/62))*9:1.5+1.5*Math.sin(t/500);
+ inquadra(ctx,372+6*onda(t,.7),tra(tra(240,300,largo),330,fine),tra(tra(3.1,1.03,largo),1.12,fine));
+ sfondoScena(ctx,6);
+ // Il vortice gira: braci in orbita sull'ellisse, dietro di lui.
+ for(let i=0;i<70;i++){
+  const giro=i%2,a=t/1000*(giro?1.5:.95)+caso(i)*6.283,r=(giro?.55:1)*(.93+.14*caso(i+9)),x=372+Math.cos(a)*355*r,y=112+Math.sin(a)*86*r,l=3+caso(i+4)*5;
+  ctx.globalAlpha=.45+.55*caso(i+20);ctx.fillStyle=i%3?'#ff7a2a':'#ffd27a';ctx.fillRect(x-l,y-l/2,l*2.4,l)
+ }
+ ctx.globalAlpha=1;
+ const sole=1-fascia01(t,4300,7300); // l'ultimo sole, risucchiato
+ if(sole>.02){
+  const a=(1-sole)*9,r=120*(1-sole),x=372+Math.cos(a)*r*1.6*sole,y=66+Math.sin(a)*r*.5*sole;
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y,150*sole,'255,190,70',.7);alone(ctx,x,y,60*sole,'255,250,220',1);ctx.restore()
+ }
+ for(let i=1;i<6;i++)pezzoScena(ctx,6,'f'+i,9*onda(t,1.6,i*2),7*onda(t,.8,i),11*onda(t,1.15,i*1.7),1,1+.07*onda(t,6,i));
+ pezzoScena(ctx,6,'corpo',0,0,0,1+.006*onda(t,1.9),1+.014*onda(t,1.9));
+ chiomaDuskar(ctx,t,.9);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22+.12*onda(t,9);chiomaDuskar(ctx,t+400,1.3);ctx.restore();
+ const su=1.6*onda(t,1.9)-(ride?2*Math.sin(t/62):0);
+ ctx.fillStyle='#4a0610';ctx.beginPath();ctx.moveTo(322,252+su);ctx.lineTo(422,252+su);ctx.lineTo(400,292+su+riso);ctx.lineTo(346,292+su+riso);ctx.fill();
+ pezzoScena(ctx,6,'mascella',0,0,su+riso);pezzoScena(ctx,6,'viso',0,0,su);
+ const acceso=fascia01(t,350,1100)*(.55+.2*onda(t,5)+(ride?.3:0));
+ ctx.save();ctx.globalCompositeOperation='lighter';for(const x of[342,400]){alone(ctx,x,223+su,30,'255,60,20',acceso);alone(ctx,x,223+su,12,'255,240,200',acceso)}ctx.restore();
+ for(let i=0;i<12;i++)fuochino(ctx,t+i*130,i*74,598,1.5+.6*caso(i),i*12);
+ for(let i=0;i<30;i++){const u=(t/1000*(.12+.12*caso(i))+caso(i+5))%1;ctx.globalAlpha=1-u;ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(caso(i+8)*800+26*Math.sin(u*9+i),600-u*560,3,3)}
+ ctx.globalAlpha=1;
+ if(t>7700){ // Jonny, controluce, avanza sul ciglio e fa schioccare la frusta
+  const k=(t-7700)/2700,x=tra(-120,178,min(1,k)),fermo=k>=1,q=t-10400;
+  ctx.fillStyle='#0c060e';ctx.beginPath();ctx.moveTo(-60,640);ctx.lineTo(-60,508);for(let i=0;i<=9;i++)ctx.lineTo(-20+i*34,508+(i%2?3:0)+(i>7?(i-7)*22:0));ctx.lineTo(330,640);ctx.fill();
+  for(let i=0;i<34;i++){ctx.fillStyle=i%3?'#1d0f1c':'#2c1422';ctx.fillRect(int(caso(i)*270-20),int(518+caso(i+50)*70),10+int(caso(i+9)*26),5)}
+  ctx.fillStyle='#e8622a';for(let i=0;i<8;i++)ctx.fillRect(-20+i*34,507+(i%2?3:0),30,2);
+  ctx.save();ctx.translate(x,372);ctx.scale(1.42,1.42);
+  const passi=ANIM.serie.corsa[1];
+  if(!fermo)fotogramma('corsa',Math.floor(t/75)%passi,ctx,0,0);else if(q>500&&q<930)fotogramma('frusta',min(5,Math.floor((q-500)/72)),ctx,0,0);else fotogramma('fermo',Math.floor(t/160)%8,ctx,0,0);
+  ctx.restore();
+  if(q>640&&!stato.schiocco){stato.schiocco=true;suono('freccia_pianta',.5)}
+ }
+ if(!stato.risata&&t>1700){stato.risata=true;suono('duskar_risata',.8)}
+ if(!stato.sole&&t>4300){stato.sole=true;suono('voragine',.4)}
+ if(!stato.risata2&&t>10900){stato.risata2=true;suono('duskar_risata',.7)}
+ if(t<1300){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,'+.75*(1-fascia01(t,500,1300))+')';ctx.fillRect(0,0,800,600)}
+};
+function chiomaDuskar(ctx,t,forza){ // a strisce: piu' lontano dal viso, piu' ondeggia
+ const [x,y,w,h,px,py,X,Y]=SCENETTE[6].chioma,sx=X-px,alto=Y-py,img=images['scenetta_6.png'].img;
+ for(let r=0;r<h;r+=5){
+  const l=min(5,h-r),k=min(1,abs(alto+r-240)/170+.12)*forza;
+  ctx.drawImage(img,x,y+r,w,l,sx+Math.sin(t/210+r/21)*6*k,alto+r+Math.sin(t/160+r/30)*2*k,w,l+.6)
+ }
+}
