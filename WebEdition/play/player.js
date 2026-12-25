@@ -104,12 +104,18 @@ function playShot(){
 // La musica, e gli effetti dove WebAudio manca, usano l'elemento audio normale.
 const effetti={};
 let effettiBus;
+// Tiene i picchi lontani dal massimo quando piu' effetti suonano insieme alla musica.
+function limitatore(contesto,ingresso){
+ const l=contesto.createDynamicsCompressor(),g=contesto.createGain();
+ l.threshold.value=-9;l.knee.value=6;l.ratio.value=12;l.attack.value=.003;l.release.value=.2;g.gain.value=.9;
+ ingresso.connect(l);l.connect(g);return g
+}
 async function preparaEffetto(key,url){
  if(!audioContext||effetti[key])return;
  try{
   const dati=url.startsWith('data:')?Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0)).buffer:await(await fetch(url)).arrayBuffer();
   effetti[key]=await audioContext.decodeAudioData(dati);
-  if(!effettiBus){effettiBus=audioContext.createGain();effettiBus.gain.value=muted?0:1;effettiBus.connect(audioContext.destination)}
+  if(!effettiBus){effettiBus=audioContext.createGain();effettiBus.gain.value=muted?0:1;limitatore(audioContext,effettiBus).connect(audioContext.destination)}
  }catch(err){console.warn('Using standard audio for '+key,err)}
 }
 const voci=new Set(),fermaVoci=()=>{for(const v of voci)v.stop();voci.clear()};

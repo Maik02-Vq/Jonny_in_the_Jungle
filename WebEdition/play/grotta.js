@@ -132,15 +132,16 @@ function drawTemple(g){
   return
  }
  // Vinti i pipistrelli la grotta si spegne: qualcosa non va in quella reliquia.
- const u=min(1,(due-s.liberi)/1600),vicino=max(0,1-abs(g.jonny_x-idolo.x)/220),respiro=.5+.5*Math.sin(due/(420-200*vicino));
+ const u=min(1,(due-s.liberi)/900),vicino=max(0,1-abs(g.jonny_x-idolo.x)/220),respiro=.5+.5*Math.sin(due/(420-200*vicino));
  buio(ctx,420,290,u*(.82+.1*respiro*vicino));
  disegnaReliquia(g,ctx,idolo.x,idolo.y,true);
+ // Si puo' prendere subito, appena le due figure si toccano.
+ if(g.jonny_x+58>idolo.x+8&&g.jonny_x+12<idolo.x+72&&g.jonny_y+8<idolo.y+72&&g.jonny_y+94>idolo.y+8){iniziaFuga(g);return}
  if(u<1)return;
  const n=3+Math.round(vicino*9); // polvere che cola dal soffitto sopra il tesoro
  for(let i=0;i<n;i++){const v=(due/900+caso(i+70))%1;ctx.globalAlpha=.7*(1-v);ctx.fillStyle='#c9b48a';ctx.fillRect(int(345+caso(i+80)*150),int(40+v*v*420),2,3+int(v*4))}
  ctx.globalAlpha=1;
  if(vicino>.35&&Math.floor(due/700)!==s.tremito){s.tremito=Math.floor(due/700);scuoti(g,1.4,260,true)}
- if(abs(g.jonny_x-idolo.x)<50&&abs(g.jonny_y-idolo.y)<50)iniziaFuga(g)
 }
 
 // ---- Pipistrelli ----------------------------------------------------------------
