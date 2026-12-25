@@ -124,7 +124,7 @@ function* ascesaLuce(g){
    colonnaLuce(ctx,gx+34,492,190,f);colonnaLuce(ctx,656,488,190,f);
    const inPiedi=fascia01(t,550,850);
    if(inPiedi<1){ctx.globalAlpha=1-inPiedi;disegnaPadreSeduto(ctx,due,'ride');ctx.globalAlpha=1}
-   if(inPiedi>0){ctx.save();ctx.globalAlpha=inPiedi;disegnaPadrePiedi(ctx,626,350-su+6*Math.sin(t/230),due,'esulta');ctx.restore()}
+   if(inPiedi>0){ctx.save();ctx.globalAlpha=inPiedi;disegnaPadrePiedi(ctx,626,350-su+6*Math.sin(t/230),due,'grazie');ctx.restore()}
    ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,656,425,130,'255,240,180',Math.sin(Math.PI*fascia01(t,400,1000)));ctx.restore();
    ctx.save();ctx.translate(0,-su);fotogramma('esulta',Math.floor(t/140)%6,ctx,int(gx),int(gy+6*Math.sin(t/200)));
    const k=1-fascia01(t,500,1100);if(k>0){ctx.globalAlpha=k;ctx.drawImage(g.tesoro5_image.img,gx+34-40,gy-74,80,80);ctx.globalAlpha=1}
@@ -145,7 +145,7 @@ function* ascesaLuce(g){
     const px=x+22*Math.sin(t/520+chi*2),py=y+16*Math.sin(t/330+chi)+420*entra-560*esce;
     ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,px,py,105,'255,235,150',.7);ctx.restore();
     ctx.save();ctx.translate(px,py);ctx.rotate((8*Math.sin(t/400+chi*2))*RAD);
-    if(chi)disegnaPadrePiedi(ctx,-30,-60,t,'esulta');else fotogramma('esulta',Math.floor(t/140)%6,ctx,-34,-50);
+    if(chi)disegnaPadrePiedi(ctx,-30,-60,t,'grazie');else fotogramma('esulta',Math.floor(t/140)%6,ctx,-34,-50);
     ctx.restore();
     for(let i=0;i<12;i++){const z=(t/600+caso(i+chi*20))%1;ctx.globalAlpha=1-z;ctx.fillStyle=i%2?'#fff3b0':'#ffb52e';ctx.fillRect(int(px-26+caso(i+3)*52),int(py+46+z*120),3,5)}
     ctx.globalAlpha=1
@@ -164,13 +164,22 @@ const CITTA_Y=345,JANA_X=450,ABBRACCIO_X=378;
 const JANA_DICE=['Jonny, you saved my father!','Our people will never\nforget your bravery.','To help you on your journey\u2026','we will grant you safe passage\nacross the river!'];
 const VERSI_JANA=['With courage bright, Jonny stood tall,','Saving Akamu from fate\u2019s cruel call.','Now the path of light shines ever true,','A journey awaits in golden hue.'];
 const VERSI_CANOA=['The path leads down to waters blue,','There Jonny finds a wooden canoe!','The river calls to see him through.'];
+// umore 'grazie': mani giunte davanti al petto e inchino, poi si rialza.
 function disegnaPadrePiedi(ctx,x,y,t,umore){
- const r=Math.sin(t/430),salto=umore==='esulta'?abs(Math.sin(t/170))*9:0;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y-salto);
- const su=-.9*r-.9,a=umore==='esulta'?[128+16*Math.sin(t/110),-128-16*Math.sin(t/110)]:umore==='batte'?[-30+16*Math.sin(t/75),30-16*Math.sin(t/75)]:[4*r,-4*r];
- pezzoRitorno(ctx,'padre_corpo',0,0,0,1,1+.012*r);
- pezzoRitorno(ctx,'padre_sin',a[0],0,su);pezzoRitorno(ctx,'padre_des',a[1],0,su);
- pezzoRitorno(ctx,'padre_testa',umore==='calmo'?2*Math.sin(t/700):5*Math.sin(t/180),0,su);
+ const r=Math.sin(t/430),su=-.9*r-.9;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y);
+ if(umore==='grazie'){
+  const c=t%3600,giu=fascia01(c,500,1050)*(1-fascia01(c,2000,2700));
+  pezzoRitorno(ctx,'padre_giu');
+  ctx.translate(30,62);ctx.rotate(-17*giu*RAD);ctx.translate(-30,-62+su*(1-giu));
+  pezzoRitorno(ctx,'padre_su');
+  pezzoRitorno(ctx,'padre_testa',-4*giu+1.2*Math.sin(t/700));
+  pezzoRitorno(ctx,'padre_grazie')
+ }else{
+  pezzoRitorno(ctx,'padre_corpo',0,0,0,1,1+.012*r);
+  pezzoRitorno(ctx,'padre_sin',4*r,0,su);pezzoRitorno(ctx,'padre_des',-4*r,0,su);
+  pezzoRitorno(ctx,'padre_testa',2*Math.sin(t/700),0,su)
+ }
  ctx.restore()
 }
 function disegnaGuerrieroFesta(ctx,x,y,t,festa){
@@ -215,15 +224,14 @@ function aggiornaCitta(g){
  if(c.fase==='arrivo'){
   const f=Math.sin(Math.PI*min(1,t/1500)),giu=1-fascia01(t,0,800);
   colonnaLuce(ctx,g.jonny_x+34,439,170,f);colonnaLuce(ctx,562,439,150,f);
-  disegnaPadrePiedi(ctx,532,320-130*giu,due,'esulta');fotogramma(t<800?'salto':'esulta',t<800?3:Math.floor(t/140)%6,ctx,int(g.jonny_x),int(CITTA_Y-130*giu));
+  disegnaPadrePiedi(ctx,532,320-130*giu,due-c.da,'grazie');fotogramma(t<800?'salto':'esulta',t<800?3:Math.floor(t/140)%6,ctx,int(g.jonny_x),int(CITTA_Y-130*giu));
   fotogramma('citta_festa',Math.floor(t/130)%6,ctx,JANA_X,CITTA_Y);
   if(volta(c,'gioia',t>900)){suono('jana_gioia',.45);suono('guerriero_festa',.35)}
   if(t<500){ctx.fillStyle='rgba(255,248,214,'+(1-t/500)+')';ctx.fillRect(0,0,800,600)}
   if(t>1700)fase('attesa');
   return false
  }
- const umore=festa?'esulta':c.fase==='parla'?'batte':'calmo';
- disegnaPadrePiedi(ctx,532,320,due,c.fase==='dopo'?(Math.floor(due/2400)%2?'esulta':'batte'):umore);
+  disegnaPadrePiedi(ctx,532,320,due-c.da,c.fase==='attesa'?'calmo':'grazie');
  if(c.fase==='attesa'){
   g.jonny_x=min(g.jonny_x,ABBRACCIO_X-20);
   fotogramma('citta',Math.floor(due/150)%8,ctx,JANA_X,CITTA_Y);

@@ -184,7 +184,6 @@ S['guerriero_festa'] = stanza(uomo([(.22, O, 1), (.5, A, 1.35), (.3, A, 1.1)], 1
 S['pirana_salto'] = metti(.8, (0, passa(rumore(.5), 1700)*np.exp(-T(.5)*9), 1.2), (.02, banda(rumore(.6), 900, 4200)*curva(.6, (0, 0), (.06, 1), (.6, 0))**2, .8), (0, tonfo(120, .15), .5), *[(.2+i*.07, np.sin(2*np.pi*curva(.06, (0, 500+90*i), (.06, 900+120*i)).cumsum()/SR)*np.sin(np.pi*T(.06)/.06), .16) for i in range(6)])
 S['pirana_morso'] = metti(.3, (0, sasso(980, .06), .8), (.05, sasso(700, .08), 1), (.04, tonfo(150, .12), .7))
 S['acqua_tuffo'] = metti(.7, (0, passa(rumore(.6), 900)*np.exp(-T(.6)*9), 1.6), (.04, banda(rumore(.5), 700, 3000)*np.exp(-T(.5)*8), .6))
-S['sasso_legno'] = metti(.22, (0, tonfo(150, .12), .9), (0, sasso(330, .08), .5))
 S['quadro'] = stanza(metti(1., (0, banda(rumore(.4), 250, 1500)*curva(.4, (0, 0), (.08, 1), (.3, .7), (.4, 0))*(.6+.4*np.sin(2*np.pi*31*T(.4))), 1), (.42, sasso(520, .1), 1), (.44, tonfo(120, .2), 1), (.62, sasso(860, .07), .7)), .4, .14)
 S['carrucola'] = stanza(metti(1.7, *[(i*.075, sasso(rng.uniform(640, 760), .05), .55) for i in range(19)], (0, banda(rumore(1.5), 180, 700)*curva(1.5, (0, 0), (.2, .7), (1.3, .6), (1.5, 0)), .8), *[(.9+i*.22, nota(f, .9, 4), .4) for i, f in enumerate((1174.7, 1480, 1760))]), .5, .18)
 def salva(voce_):

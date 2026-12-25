@@ -51,6 +51,26 @@ p_testa = ritaglia(padre, [(8, 0), (69, 0), (69, 56), (54, 40), (50, 32), (42, 3
 p_sin = ritaglia(padre, [(5, 31), (14, 31), (15, 44), (13, 60), (13, 76), (2, 76), (3, 64), (6, 52)])
 p_des = ritaglia(togli(padre, p_testa), [(43, 31), (54, 31), (61, 44), (61, 76), (45, 76), (47, 64), (50, 55), (44, 46)])
 p_corpo = sotto(togli(padre, p_testa, p_sin, p_des), (46, 38, 3.4, PELLE), (14, 36, 2.6, PELLE), (28, 33, 7, OMBRA))
+# Mani giunte: braccia di sopra ritagliate, avambracci e palmi disegnati con i suoi colori. Per l'inchino il corpo e' diviso alla cintura.
+def mani_giunte():
+    im = Image.new('RGBA', padre.size)
+    im.alpha_composite(ritaglia(p_sin, [(0, 28), (16, 28), (16, 49), (0, 49)]))
+    im.alpha_composite(ritaglia(p_des, [(42, 28), (64, 28), (64, 53), (42, 53)]))
+    d = ImageDraw.Draw(im)
+    def braccio(punti, tinte):
+        for largo, tinta in zip((9, 7, 3), tinte):
+            d.line(punti, fill=tinta, width=largo, joint='curve')
+            x, y = punti[0]; r = largo/2-.5; d.ellipse((x-r, y-r, x+r, y+r), fill=tinta)
+    braccio([(11, 49), (23, 45)], ((40, 18, 22, 255), (122, 54, 38, 255), (156, 78, 52, 255)))
+    braccio([(56, 51), (45, 51), (32, 46)], ((58, 24, 22, 255), (190, 96, 54, 255), (232, 142, 84, 255)))
+    d.line([(38, 44), (36, 52)], fill=(58, 24, 22, 255), width=4); d.line([(18, 43), (19, 51)], fill=(40, 18, 22, 255), width=3)  # polsini
+    d.polygon([(23, 48), (22, 41), (25, 33), (28, 31), (31, 33), (33, 41), (32, 48), (28, 50)], fill=(58, 24, 22, 255))   # palmi uniti, dita in su
+    d.polygon([(24, 47), (23, 41), (26, 34), (27, 33), (27, 48)], fill=(196, 104, 62, 255))
+    d.polygon([(29, 48), (29, 33), (30, 34), (32, 41), (31, 47)], fill=(240, 158, 98, 255))
+    d.line([(28, 33), (28, 48)], fill=(96, 42, 30, 255), width=1)
+    return im
+p_grazie = mani_giunte()
+p_su, p_giu = ritaglia(p_corpo, [(0, 0), (70, 0), (70, 64), (0, 64)]), ritaglia(p_corpo, [(0, 57), (70, 57), (70, 120), (0, 120)])
 # ---- Il guerriero con la lancia (amico_indiano2.png, 110x140) ---------------------------------------
 guerriero = carica('amico_indiano2.png')
 g_lancia = ritaglia(guerriero, [(78, 0), (109, 0), (109, 60), (94, 66), (92, 139), (80, 139), (84, 74), (76, 72), (66, 62), (66, 50), (74, 50), (80, 58), (78, 50)])
@@ -81,6 +101,7 @@ piranha = carica('mostro_pirana.png')
 PEZZI = dict(
     seduto_testa=(pulisci(s_testa), (56, 40)), seduto_mano=(pulisci(s_mano), (39, 48)), seduto_busto=(sotto(s_busto, (41, 50, 3.4, PELLE), (56, 38, 7, OMBRA)), (57, 80)), seduto_base=(pulisci(s_base), (57, 100)),
     padre_testa=(pulisci(p_testa), (29, 32)), padre_sin=(p_sin, (11, 36)), padre_des=(pulisci(p_des), (47, 37)), padre_corpo=(pulisci(p_corpo), (30, 119)),
+    padre_su=(sotto(pulisci(p_su), (47, 33, 6, OMBRA)), (30, 62)), padre_giu=(pulisci(p_giu), (30, 119)), padre_grazie=(p_grazie, (30, 62)),
     guerriero_testa=(pulisci(g_testa), (54, 44)), guerriero_mano=(pulisci(g_mano), (36, 54)), guerriero_lancia=(pulisci(g_lancia), (69, 56)), guerriero_corpo=(pulisci(g_corpo), (52, 138)),
     scimmia=(scimmia, (33, 72)), zampa_su=(zampa(True), (9, 26)), zampa_giu=(zampa(False), (9, 26)), piranha=(piranha, (40, 50)))
 foglio, posti, x, y, alto = Image.new('RGBA', (400, 700)), {}, 0, 0, 0

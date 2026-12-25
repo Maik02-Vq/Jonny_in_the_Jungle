@@ -1,7 +1,7 @@
 'use strict';
 // ---- Scenette 7, 8 e 9: Duskar sconfitto, Jana col padre, la canoa -----------------
 // Stessi pezzi e stessa regia di scenette.js (ritagli in scenette.py).
-Object.assign(DURATA,{7:12800,8:15600,9:13600});
+Object.assign(DURATA,{7:12800,8:15600,9:12600});
 
 // Pezzo a strisce ancorato in alto: piu' scende, piu' ondeggia (capelli, frange).
 function pezzoAlVento(ctx,n,nome,t,forza,fase=0){
@@ -126,44 +126,27 @@ function sorriso(ctx,x,y,k){ // gli angoli della bocca salgono
  ctx.strokeStyle='rgba(70,24,18,'+.85*k+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x-17,y-5*k);ctx.quadraticCurveTo(x,y+5,x+19,y-6*k);ctx.stroke()
 }
 
-// Jonny scopre la canoa: arriva in fondo al molo, la sente scricchiolare, si volta.
+// La canoa: Jonny, intero, guarda il fiume; la camera si allarga piano mentre la canoa dondola.
 SCENETTA[9]=(ctx,t,st)=>{
- const giu=fascia01(t,1500,3300),canoa=fascia01(t,4700,6000),largo=fascia01(t,7800,10200);
- const X=tra(tra(tra(190,400,giu),620,canoa),400,largo),Y=tra(tra(tra(230,290,giu),440,canoa),300,largo),Z=tra(tra(tra(2,1.7,giu),1.85,canoa),1,largo);
- inquadra(ctx,X,Y,Z);sfondoScena(ctx,9);
+ const largo=fascia01(t,2600,9000);
+ inquadra(ctx,tra(520,400,largo),tra(330,300,largo),tra(1.5,1,largo));sfondoScena(ctx,9);
+ if(t%3300<130){ctx.fillStyle='#c4714a';ctx.fillRect(409,195,12,6);ctx.fillStyle='#3a1a16';ctx.fillRect(409,200,12,2)} // batte le ciglia
  ctx.save();ctx.globalCompositeOperation='lighter';
  alone(ctx,620,150,230+10*onda(t,.9),'255,226,140',.24+.05*onda(t,1.4)); // luce tra gli alberi
- for(let i=0;i<5;i++){ctx.globalAlpha=.055+.025*onda(t,.7,i*1.3);ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.moveTo(560+i*26,60);ctx.lineTo(580+i*26,60);ctx.lineTo(420+i*70,470);ctx.lineTo(360+i*70,470);ctx.fill()}
- for(let i=0;i<120;i++){ // luccichii: fitti nella scia del sole, radi ai lati
+ for(let i=0;i<120;i++){ // luccichii: fitti nella scia del sole, radi ai lati; mai addosso a Jonny
   const v=onda(t,1.5+2.2*caso(i),i*2.3);if(v<=0)continue;
   const sole=i<74,y=sole?288+caso(i+9)**1.2*170:316+caso(i+9)*140,x=sole?470+(caso(i)-.5)*(60+(y-288)*1.5):60+caso(i)*180;
-  if(!sole&&y<356&&x<300)continue;
+  if(!sole&&y<356&&x<300||x<468&&x>300||y>370&&x>455&&x<505)continue;
   ctx.globalAlpha=(sole?.85:.45)*v;ctx.fillStyle=sole?'#fff6cf':'#dff6ff';ctx.fillRect(int(x),int(y),4+14*caso(i+4)*(y/400),2)
  }
  ctx.restore();
  pezzoScena(ctx,9,'palma',onda(t,1.1)*2.6);pezzoScena(ctx,9,'fronda',onda(t,1,1)*2.2);
- // La canoa dondola; quando Jonny si volta le passa addosso un lampo.
- const dy=2.4*onda(t,1.5),scatto2=t>4200&&t<5200?2*Math.sin((t-4200)/70)*(1-(t-4200)/1000):0;
- ctx.save();ctx.globalAlpha=.32;ctx.fillStyle='#08262c';ctx.beginPath();ctx.ellipse(668,556+dy*.3,118,20,.32,0,7);ctx.fill();ctx.restore();
- pezzoScena(ctx,9,'canoa',1.15*onda(t,1.2,.8)+scatto2*.5,1.5*onda(t,.8),dy);
+ pezzoScena(ctx,9,'canoa',1.1*onda(t,1.2,.8),1.4*onda(t,.8),2.2*onda(t,1.5));
  ctx.strokeStyle='rgba(225,250,255,.55)';ctx.lineWidth=2;for(let i=0;i<3;i++){const u=(t/2600+i/3)%1;ctx.globalAlpha=.6*(1-u)*min(1,u*6);ctx.beginPath();ctx.ellipse(676,548,96+46*u,16+12*u,.3,.1,Math.PI*.62);ctx.stroke()}ctx.globalAlpha=1;
- const lampo=(t-5300)/900;if(lampo>0&&lampo<1)for(let i=0;i<7;i++){const k=lampo*1.5-i*.08;if(k>0&&k<1)stella(ctx,560+i*32,372+i*22,Math.round(9*Math.sin(k*Math.PI)))}
- // Jonny: ultimi passi, si ferma, guarda a sinistra, poi verso la canoa.
- const p=min(1,t/2600),passi=p<1?1:0,f=t/170,lontano=1+.1*(1-p),y0=30*(1-p),s=Math.sin(f)*passi,volta1=t>4500;
- ctx.save();ctx.translate(400,468+y0);ctx.scale(lontano,lontano);ctx.translate(-400,-468);
- ctx.fillStyle='rgba(30,12,8,.35)';ctx.beginPath();ctx.ellipse(400,470,64,9,0,0,7);ctx.fill();
- const su=(1-passi)*(1.4*onda(t,1.8)+1.4)+passi*abs(Math.cos(f))*3;
- pezzoScena(ctx,9,'gamba1',0,0,0,1,1-.075*max(0,s));pezzoScena(ctx,9,'gamba2',0,0,0,1,1-.075*max(0,-s));
- pezzoScena(ctx,9,'corpo',s*1.2,0,-su,1,1+.004*onda(t,1.8));
- const sussulto=t>4500&&t<4760?-2.5*Math.sin((t-4500)/260*Math.PI):0;
- pezzoScena(ctx,9,'testa',onda(t,1)*1.2+(volta1?2.5:0)+(t>9200&&t<10400?7*Math.sin((t-9200)/1200*Math.PI):0),volta1?0:4,-su*1.25+sussulto,volta1?1:-1,1);
- ctx.restore();
- if(t>4500&&t<6100){const k=min(1,(t-4500)/130),s2=scritta('!',6,'#fff3b0','#ff8a2a');ctx.drawImage(s2,512-s2.width*k/2,190-s2.height*k,s2.width*k,s2.height*k)}
- // Farfalla che gli gira attorno.
- const fx=300+150*onda(t,.6),fy=250+50*onda(t,1.3),l=abs(onda(t,13))*8+2;ctx.fillStyle='#26122c';ctx.fillRect(fx-1,fy-5,2,10);ctx.fillStyle='#ffb52e';ctx.fillRect(fx-l-1,fy-6,l,7);ctx.fillRect(fx+1,fy-6,l,7);ctx.fillStyle='#ff7a2a';ctx.fillRect(fx-l*.7-1,fy+1,l*.7,5);ctx.fillRect(fx+1,fy+1,l*.7,5);
+ const lampo=(t-4300)/1000;if(lampo>0&&lampo<1)for(let i=0;i<7;i++){const k=lampo*1.5-i*.08;if(k>0&&k<1)stella(ctx,560+i*32,372+i*22,Math.round(9*Math.sin(k*Math.PI)))}
+ const fx=250+70*onda(t,.6),fy=250+40*onda(t,1.3),l=abs(onda(t,13))*7+2;ctx.fillStyle='#26122c';ctx.fillRect(fx-1,fy-5,2,10);ctx.fillStyle='#ffb52e';ctx.fillRect(fx-l-1,fy-6,l,7);ctx.fillRect(fx+1,fy-6,l,7);ctx.fillStyle='#ff7a2a';ctx.fillRect(fx-l*.7-1,fy+1,l*.7,5);ctx.fillRect(fx+1,fy+1,l*.7,5);
  pezzoScena(ctx,9,'foglia1',onda(t,1.05,1)*1.7);pezzoScena(ctx,9,'foglia2',onda(t,1.1,2)*2);
- foglieCadenti(ctx,5,560);
- if(p<1&&Math.floor(f/Math.PI)!==st.passo){st.passo=Math.floor(f/Math.PI);suono('sasso_legno',.3)}
- if(volta2(st,'acqua',t>4150))suono('acqua_tuffo',.5);
- if(volta2(st,'trovata',t>5200))suono('reliquia_appare',.4)
+ foglieCadenti(ctx,4,560);
+ if(volta2(st,'acqua',t>900))suono('acqua_tuffo',.35);
+ if(volta2(st,'trovata',t>4200))suono('reliquia_appare',.35)
 };

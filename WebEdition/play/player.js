@@ -240,11 +240,12 @@ function drawPlayerAndFire(g){
 let game,run,due=0,last=0,playing=false,loading=false;
 function reset(skip){
  game={restart_game:skip?{_has_reset:true}:{}};run=adventure(game,skip);now=0;due=0;events.length=0;
- for(const a of active)a.pause();active.clear();fermaVoci();spostaTela(0,0)
+ for(const a of active)a.pause();active.clear();fermaVoci();riavviaMusica();spostaTela(0,0)
 }
 function step(){
  try{
   const result=run.next();
+  aggiornaMusica(game);
   for(const key in tap)delete tap[key];
   events.length=0;
   if(result.done)throw finished;
@@ -282,7 +283,7 @@ async function preload(){
    const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
    if(key.endsWith('.mp3')){
     if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
-    if(key!=='tema_giungla.mp3')await preparaEffetto(key,url)
+    if(!key.startsWith('tema_'))await preparaEffetto(key,url)
    }else if(!images[key]){
     const img=new Image();
     for(let attempt=0;;attempt++){
