@@ -192,6 +192,7 @@ function drawTemple(g){
  }
 }
 function advanceBullets(g){
+ if(g.arrivo)g.keys={};
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
   g.bullets.length=0;g.shotScene=g.current_background;
@@ -208,7 +209,8 @@ function advanceBullets(g){
 }
 function drawPlayerAndFire(g){
  const id=g.current_background,air=id>=18&&id<=22;
- const locked=g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ controllaColpi(g);
+ const locked=!!g.arrivo||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -220,7 +222,8 @@ function drawPlayerAndFire(g){
   g.pendingShot=-1;
  }
  const x=int(g.jonny_x),y=int(g.jonny_y);
- if(air)g.screen.blit(g.current_image,[x,y+Math.round(2*Math.sin(due/300))]);
+ if(g.arrivo)disegnaArrivo(g);
+ else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
  else if(id===2)disegnaSentiero(g);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  if(fire){

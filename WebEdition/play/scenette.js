@@ -65,6 +65,10 @@ function cascata(ctx,t,x1,x2,y1,y2,storta=0,n=26){
  ctx.globalAlpha=1
 }
 const CORDE=[[222,322],[240,311],[262,301],[285,293],[312,286],[345,279],[372,277],[400,277],[424,281],[450,287],[472,295],[500,307],[525,322],[542,333]];
+function cordeVela(ctx,v=1){
+ ctx.strokeStyle='rgba(244,248,255,.88)';ctx.lineWidth=1.3;ctx.beginPath();
+ CORDE.forEach(([x,y],i)=>{ctx.moveTo(390+(x-390)*v,300+(y-300)*v);ctx.lineTo(i<7?375:421,414)});ctx.stroke()
+}
 const LUCI=[[430,345],[402,384],[470,372],[430,420],[330,440],[352,478],[446,470],[330,548],[380,575],[438,545],[468,508],[520,568],[590,578],[640,590],[300,430],[418,396]];
 const DURATA={1:12500,2:12500,3:12500};
 const SCENETTA={
@@ -85,12 +89,23 @@ const SCENETTA={
   if(t>=2050)aereo();
   if(t>1500){
    // cade, apre il paracadute e scende dondolando
-   const u=fascia01(t,1500,5200),v=t<3000?0:min(1,1-Math.exp(-(t-3000)/170)*Math.cos((t-3000)/95)),x0=430+250-1500*.062,s=tra(.13,1,u);
-   const calma=fascia01(t,4300,6000),X=tra(x0,388,fascia01(t,1500,4800))+onda(t,.8)*16*calma,Y=tra(78,256,fascia01(t,1500,4100))+onda(t,.55)*9*calma+max(0,t-6000)*.0018,a=onda(t,1.25,.6)*(3.6+5*(1-calma)*v);
+   const u=fascia01(t,1500,5200),v=t<3000?0:min(1,1-Math.exp(-(t-3000)/170)*Math.cos((t-3000)/95)),x0=430+250-1500*.062,s=tra(.13,1,u),w=max(0,t-3000);
+   const calma=fascia01(t,4300,6000),cade=min(1,(t-1500)/1500);
+   // Lo strappo: la vela lo tira indietro e in su, il corpo continua in avanti.
+   const X=tra(tra(x0,405,cade),510,1-Math.exp(-w/330))-122*fascia01(t,4300,6600)+onda(t,.8)*16*calma;
+   const Y=78+150*cade*cade-62*fascia01(t,2990,3700)+90*fascia01(t,3900,6600)+onda(t,.55)*9*calma+max(0,t-9500)*.02;
+   const a=(w?44*Math.exp(-w/800)*Math.sin(w/330+.35):0)+onda(t,1.25,.6)*3.6*calma;
    ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.rotate(a*RAD);ctx.translate(-388,-250);
+   if(!v&&t>2450){ // la vela esce dallo zaino e si allunga dietro di lui
+    const k=(t-2450)/550;ctx.save();ctx.translate(400,425);ctx.rotate((38+6*onda(t,17))*RAD);
+    for(let i=0;i<22;i++){ // stoffa che sbatte nel vento, piu' larga in fondo
+     const u=i/21,x=Math.sin(u*7-t/45)*15*u*k,l=(5+17*u)*k;
+     ctx.fillStyle='#33262e';ctx.fillRect(x-l/2-2,-(u*135+8)*k,l+4,9*k);ctx.fillStyle=i%4<2?'#9c8576':'#6f5a56';ctx.fillRect(x-l/2,-(u*135+8)*k,l,9*k)
+    }
+    ctx.restore()
+   }
    if(v>.03){
-    ctx.strokeStyle='rgba(244,248,255,.88)';ctx.lineWidth=1.3;ctx.beginPath();
-    CORDE.forEach(([x,y],i)=>{ctx.moveTo(390+(x-390)*v,300+(y-300)*v);ctx.lineTo(i<7?375:421,414)});ctx.stroke();
+    cordeVela(ctx,v);
     ctx.strokeStyle='#221420';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(375,412);ctx.lineTo(383,435);ctx.moveTo(421,412);ctx.lineTo(415,435);ctx.stroke();
     pezzoScena(ctx,1,'vela',0,0,0,v,.45+.55*v+.015*onda(t,5))
    }

@@ -568,6 +568,19 @@ fogli['amico_parla'] = [saggio(1 if i % 6 in (2, 3) else 0, (-1 if i in (1, 2, 3
                                g, vento=math.sin(i/12*2*math.pi)) for i, g in enumerate(GESTI)]
 fogli['amico_esulta'] = [saggio(s, (0, -1 if s < 1 else 0), s < 1, ((7, 38+s*3), (3, 24+s*6)), (68, y), -90, v)
                          for s, y, v in ((1, 46, 0), (0, 34, -1), (-1, 24, -1), (0, 32, 1), (1, 42, 1), (0, 38, 0))]
+# ---- Jonny colpito e appeso al paracadute ------------------------------------
+def inclina(im, gradi):                              # tutta la figura attorno ai piedi
+    return ruota(im, gradi, (31+OX, TERRA+OY))
+fogli['colpito'] = [
+    inclina(figura(anca=(-3, -4), davanti=(12, 88, -26), dietro=(-6, TERRA, 0), busto=(-2, 0), testa=(-3, 0), vicino=((22, 50), (31, 42)), lontano=((49, 47), (58, 40)), sbatte=True), -15),
+    inclina(figura(anca=(-3, -2), davanti=(12, 92, -14), dietro=(-9, TERRA, 0), busto=(-1, 0), testa=(-1, 1), vicino=((21, 54), (29, 51)), lontano=((48, 52), (56, 50)), sbatte=True), -9),
+    figura(anca=(-1, 1), davanti=(9, TERRA, 0), dietro=(-10, TERRA, 0), testa=(1, 3), vicino=((17, 56), (17, 65)), lontano=((45, 57), (48, 64)), sbatte=True)]
+fogli['colpito_aria'] = [
+    inclina(figura(anca=(-1, -3), davanti=(16, 82, -34), dietro=(5, 88, -14), busto=(-2, 0), testa=(-3, 0), vicino=((22, 49), (31, 40)), lontano=((49, 46), (57, 37)), sbatte=True), -20)]
+SU = dict(vicino=((17, 40), (19, 28)), lontano=((47, 39), (51, 27)))   # mani alle cinghie
+fogli['paracadute'] = [figura(anca=(0, -4), davanti=(5+3*k, 97-abs(k), 12-10*k), dietro=(-5+3*k, 99, 26-10*k), testa=(0, -1), **SU) for k in (-1, 0, 1, 0)]
+fogli['trascinato'] = [inclina(figura(anca=(-2, 2+k), davanti=(15+k, 91, -24), dietro=(6-k, 92, -18), testa=(1, 1), sbatte=k == 1,
+                                      vicino=((17, 41), (15, 30)), lontano=((46, 41), (45, 29))), -20) for k in (0, 1)]
 def salva(fogli, colonne, nome, variabile):
     """Scrive il foglio PNG e restituisce la riga JavaScript con l'indice."""
     tutti = [im for k in fogli.values() for im in k]

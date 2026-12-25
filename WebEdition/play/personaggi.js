@@ -160,6 +160,8 @@ function fineFotogramma(g){
  if(g.scenaDisegnata!==g.current_background){for(const k in tap)delete tap[k];return true}
  festeggiaTesori(g);
  disegnaSchegge(g);
+ disegnaDanni(g);
+ if(g.velaVia)disegnaVelaVia(g);
  applicaScossa(g);
  const a=g.nemiciAnimati;
  if(g.current_background===3&&a&&due-a.entrata<450){

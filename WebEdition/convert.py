@@ -189,6 +189,7 @@ def rimpiazza(inizio,fine,nuovo): # dall'inizio della riga "inizio" fino a "fine
     source=source[:i]+nuovo+source[j:]
 cambia('g.screen.blit(g.background_images[g.current_background],[0,0]); // 1022','disegnaSfondo(g);')
 rimpiazza('    (yield* g.fade_in_image(g.scena1_image,g.screen,g.clock,3)); // 921','  }; // 912','    yield* scenetta(g,1,$story);\n')
+cambia('if (!skipIntro) (yield* g.show_intro_scene()); // 961','if (!skipIntro) { (yield* g.show_intro_scene()); iniziaArrivo(g); } // 961')
 cambia('(yield* g.fade_in_image(g.scena2_image,g.screen,g.clock,3)); // 1393','yield* scenetta(g,2,g.story.split("\\n"));')
 rimpiazza('        g.skip = false; // 1405','      } // 1384','')
 cambia('g.draw_text_with_border("MISSION COMPLETED",g.font,[0,255,0],[0,0,0],(Math.floor(g.WINDOW_WIDTH/2)-250),(Math.floor(g.WINDOW_HEIGHT/2)-50)); // 1801','titolone(g,"MISSION COMPLETED");')

@@ -507,7 +507,7 @@ function* adventure(g,skipIntro){
     yield* scenetta(g,1,$story);
   }; // 912
   g.phase="intro";
-  if (!skipIntro) (yield* g.show_intro_scene()); // 961
+  if (!skipIntro) { (yield* g.show_intro_scene()); iniziaArrivo(g); } // 961
   g.smooth_transition_to_background=function*($image,$screen,$clock,$duration=2){
     let $alpha,$alpha_step,$event,$fade_surface;
     $fade_surface = pygame.Surface([$screen.get_width(),$screen.get_height()]); // 965

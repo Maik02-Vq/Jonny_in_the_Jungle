@@ -54,6 +54,9 @@ function disegnaJonny(g,x,y){
   if(Math.floor(a.fase*2/passi)!==prima)sollevaPolvere(a,x+32-a.verso*8,y+92,2,.6)
  }
  disegnaPolvere(a,ctx);
+ const h=g.colpito,th=h?due-h.da:1e9;
+ if(th<COLPITO_MS){disegnaColpito(g,h,th,x,y,aria);return}
+ if(invulnerabile(g)&&Math.floor(due/50)%2)return; // lampeggia finche' non puo' essere ferito di nuovo
 
  let base='fermo',i=0;
  if(aria){
