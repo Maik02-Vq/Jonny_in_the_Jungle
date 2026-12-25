@@ -228,13 +228,14 @@ function drawPlayerAndFire(g){
   else{
    const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
    const k=scalaPonte(g),avanti=verso>0?canna:63-canna;
-   shot={x:x+34+(avanti-34)*k,y:y+PIEDI-(PIEDI-(air?56:37))*k,verso};
+   shot={x:x+34+(avanti-34)*k,y:air?y+92:y+PIEDI-(PIEDI-37)*k,verso};
   }
   g.bullets.push(shot);
-  playShot();
+  if(air){suono('fendente',.4);suono('legno_gira',.25)}else playShot(); // in volo la balestra, a terra la pistola
  }
  for(const b of g.bullets){
   const c=g.screen.ctx;
+  if(air){c.globalAlpha=.4;c.fillStyle='#ff8a2a';c.fillRect(int(b.x-46),int(b.y),28,3);c.globalAlpha=1;pezzoVolo(c,'freccia',b.x,b.y+2,0,1.35,1.35);continue}
   c.fillStyle='#ffae27';c.fillRect(b.verso>0?b.x-3:b.x+3,b.y+1,5,2);
   g.screen.blit(g.bullet_image,[b.x,b.y]);
   c.fillStyle='#fff9ab';c.fillRect(b.x+1,b.y+1,3,2);

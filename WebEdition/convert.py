@@ -279,5 +279,7 @@ rimpiazza('        g.scena12_image = load_image(','        g.current_background 
 rimpiazza('      g.scena13_image = load_image(','      g.current_background = 22; // 3626','      yield* scenetta(g,14,["In jungle deep where silence grew,","Jonny meets Karu, fierce and true.","He speaks of feathers lost in flight,","And arrows drawn by sacred light."]);\n')
 rimpiazza('          g.scena14_image = load_image(','          g.showing_light_portal = true; // 3734','          yield* scenetta(g,15,["With Karu fallen, silence grows,","The jungle breathes as sunlight glows.","If all the feathers Jonny claimed,","A gift awaits in lands unnamed..."]);\n')
 source=source.replace('int((g.WINDOW_WIDTH*0.65))','int((g.WINDOW_WIDTH*(ventata>.2?.9:.65)))') # la bufera puo' spingerlo oltre l'orlo
-cambia('    if (((g.current_background===18) && g.falco_data["alive"])) {','    if (g.current_background===18) yield* volo(g); // il volo che scorre, al posto della schermata ferma\n    if (((g.current_background===18) && g.falco_data["alive"])) {')
+# Il volo che scorre (volo.js, volo_tratti.js) al posto delle schermate ferme 18-21; poi la vignetta e Karu
+rimpiazza('    if (((g.current_background===18) && g.falco_data["alive"])) {','    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','')
+cambia('    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','    if (((g.current_background>=18) && (g.current_background<=21))) {\n      yield* volo(g);\n      g.life = g.vita = 100;')
 (out/'game.js').write_text(source,encoding='utf8')

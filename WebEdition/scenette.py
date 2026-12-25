@@ -179,7 +179,8 @@ PIENI = {(9, 'jonny'): [[(358, 251), (376, 254), (376, 280), (362, 283), (354, 2
 
 PIENI.update({(11, 'testa'): [[(329, 212), (340, 204), (362, 206), (374, 216), (376, 238), (366, 246), (350, 248), (338, 246), (330, 240)]],
               (11, 'braccio'): [[(278, 186), (290, 188), (298, 206), (308, 214), (316, 224), (328, 240), (318, 250), (308, 262), (292, 244), (278, 226)]]})
-VUOTI = {(11, 'scala'): [[(130, 90), (168, 102), (168, 166), (130, 154)]]}      # la roccia che si vede dentro la scala
+VUOTI = {(1, 'corpo'): [[(439, 314), (457, 314), (457, 327), (439, 327)]],
+         (11, 'scala'): [[(130, 90), (168, 102), (168, 166), (130, 154)]]}      # la roccia che si vede dentro la scala
 A_QUADRETTI = (1, 2, 7, 9, 10, 11, 12, 13, 14, 15)                             # vignette intere: pezzi e bordi sulla griglia da 2 punti
 JONNY = ('nodo', 'mano', 'jonny', 'testa_jonny')
 
@@ -382,6 +383,8 @@ def scena(voce):
         if numero == 1 and chi in ('vela', 'corpo', 'gamba1', 'gamba2'):      # fra braccia e bretelle si vede il paesaggio: niente verdi ne' azzurri
             b, g, rosso = (img[..., k].astype(int) for k in range(3))
             m &= ((g <= rosso+12) & (b <= rosso+18)).astype(np.uint8)
+        for p in INTERI.get((numero, chi), ()):
+            m = m | poligono(p)
         for p in VUOTI.get((numero, chi), ()):
             m = m & (1-poligono(p))
         if numero in A_QUADRETTI:                        # bordi sulla griglia dei quadretti
@@ -471,6 +474,8 @@ def scena(voce):
             k[m > 0] = (k[m > 0]*.45+np.array([(255, 0, 255), (0, 255, 255), (255, 80, 0)][i % 3])*.55).astype(np.uint8)
         cv2.imwrite(f'{sys.argv[1]}/t{numero}.png', np.hstack([k, dietro]))
     return numero, posti, note
+INTERI = {(1, 'corpo'): [[(388, 276), (420, 276), (420, 300), (392, 300)], [(402, 394), (424, 394), (422, 406), (406, 408)]],      # gli occhi verdi non sono paesaggio
+          (2, 'busto'): [[(386, 460), (430, 460), (430, 474), (414, 480), (402, 480), (386, 472)]]}      # il cavallo dei pantaloni: le gambe non si staccano
 VIA = {8: [[(72, 146), (86, 146), (94, 172), (120, 188), (152, 224), (154, 250), (194, 290), (182, 302), (138, 260), (112, 254), (96, 224), (96, 206), (86, 192), (82, 200), (72, 200)]],     # la freccia che spuntava dietro a Jana
        14: [[(436, 120), (500, 92), (560, 92), (572, 190), (566, 262), (520, 290), (450, 280), (436, 200)]], 15: [[(420, 392), (440, 364), (470, 348), (496, 340), (496, 392), (486, 424), (452, 466), (428, 466)]]}   # aloni da togliere
 ZONE = {n: [(0, 0, 800, 600, True)] for n in (7, 12, 13, 14, 15)}

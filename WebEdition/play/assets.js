@@ -310,5 +310,7 @@ const files = {
   "s_teletrasporto.mp3": "s_teletrasporto.mp3",
   "s_vittoria.mp3": "s_vittoria.mp3",
   "s_carrucola.mp3": "s_carrucola.mp3",
-  "s_quadro.mp3": "s_quadro.mp3"
+  "s_quadro.mp3": "s_quadro.mp3",
+  "volo_fondo2.png": "volo_fondo2.webp",
+  "volo_fondo3.png": "volo_fondo3.webp"
 };

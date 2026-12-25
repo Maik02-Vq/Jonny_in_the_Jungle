@@ -34,7 +34,11 @@ def scala(tinte, luce):
     tinte = np.array(tinte); return tinte[np.clip((luce*len(tinte)).astype(int), 0, len(tinte)-1)]
 
 pezzi = {}
+def intero(im):                                        # solo il pezzo piu' grande: via le briciole del ritaglio
+    a = np.array(im); _, zone, dati_, _ = cv2.connectedComponentsWithStats((a[..., 3] > 0).astype(np.uint8), connectivity=4)
+    a[zone != 1+int(np.argmax(dati_[1:, 4]))] = 0; return Image.fromarray(a)
 def aggiungi(nome, im, px=0, py=0):                   # px,py = perno, nelle misure dell'immagine di partenza
+    if nome.startswith(('condor', 'corvo', 'tuono')): im = intero(im)
     x0, y0, x1, y1 = im.getbbox(); pezzi[nome] = (im.crop((x0, y0, x1, y1)), px-x0, py-y0)
 
 # ---- Deltaplano (160x120): ala, telaio, manubrio, cesta. Perni sullo stesso punto: il centro (85, 62)
@@ -100,6 +104,25 @@ def corvo(im):                                         # il corvo: piu' piccolo,
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); im = im.resize((im.width*6//10, im.height*6//10), Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); return Image.fromarray(a)
 aggiungi('corvo_corpo', corvo(corpo), 41, 52); aggiungi('corvo_ala', corvo(w), 40, 50)
 
+# ---- Il condor dei fulmini: corpo, testa a becco chiuso e aperto, due ali, zampa. Le saette dipinte vanno via: nel gioco si muovono
+def senza_saette(nome):
+    a = np.array(apri(nome)); r, g, b, op = (a[..., k].astype(int) for k in range(4)); Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    giallo = (op > 0) & (r > 120) & (g > 108) & (g > r*.78) & (b < 125) & ~maschera((180, 182), TESTA_T) & (Y < 152) & ~((X < 100) & (Y > 90) & (b > 100))
+    m = cv2.dilate(giallo.astype(np.uint8), np.ones((3, 3), np.uint8)); pieno = ((op > 0) & (m == 0)).astype(np.float32)
+    dentro = cv2.morphologyEx(pieno, cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8)) > 0; rgb = cv2.inpaint(a[..., :3].copy(), (m | (op == 0)).astype(np.uint8), 3, cv2.INPAINT_TELEA)
+    q = m > 0; a[q, :3] = rgb[q]; a[q, 3] = np.where(dentro[q], 255, 0); return Image.fromarray(a)
+TESTA_T = [(17, 112), (30, 103), (44, 98), (52, 98), (62, 90), (78, 92), (85, 110), (83, 130), (72, 143), (57, 143), (50, 134), (40, 141), (22, 143), (17, 132)]
+TESTA_T2 = [(8, 112), (17, 106), (24, 98), (42, 95), (50, 88), (64, 86), (76, 98), (78, 122), (68, 136), (58, 141), (50, 134), (44, 130), (34, 141), (10, 141)]
+t1 = senza_saette('mostro_condor1.png'); T = t1.size; Y, X = np.mgrid[0:T[1], 0:T[0]]
+testa = maschera(T, TESTA_T); vicina = maschera(T, [(97, 106), (97, 92), (103, 70), (105, 48), (118, 37), (155, 6), (178, 22), (179, 44), (174, 64), (164, 84), (151, 92), (140, 106), (124, 124), (110, 124), (101, 116)])
+lontana = maschera(T, [(8, 14), (45, 14), (60, 50), (77, 65), (85, 90), (87, 106), (70, 98), (50, 98), (44, 87), (26, 82), (8, 40)]) & ~testa; piedi = Y > 156
+corpo = np.array(tieni(t1, (Y > 100) & ~testa & ~vicina & ~lontana & ~piedi)); toppa = maschera(T, [(66, 104), (88, 98), (112, 104), (118, 126), (100, 142), (74, 140), (64, 124)]) & (corpo[..., 3] == 0)
+corpo[toppa] = (12, 54, 84, 255); aggiungi('tuono_corpo', Image.fromarray(corpo), 92, 116)
+aggiungi('tuono_ala', tieni(t1, vicina), 102, 108); aggiungi('tuono_ala2', tieni(t1, lontana), 78, 98)
+aggiungi('tuono_testa', tieni(t1, testa), 78, 118)
+aggiungi('tuono_testa2', tieni(apri('mostro_condor4.png'), maschera(T, TESTA_T2)), 70, 114)
+aggiungi('tuono_zampa', tieni(t1, piedi & (X > 88) & (X < 122)), 107, 157)
+
 # ---- Freccia, nuvole chiare, piuma che si stacca
 im, d = tela(40, 11)
 d.rectangle((5, 5, 33, 6), fill=(196, 134, 66, 255)); d.line((5, 5, 33, 5), fill=(240, 196, 120, 255))
@@ -140,8 +163,18 @@ def cuci(a, b):                                        # attacca b dopo a lungo 
 def anello(a):                                         # a, poi a specchiata, poi di nuovo a: si ripete senza stacchi
     L = cuci(cuci(a, a[:, ::-1]), a); inizio = a.shape[1]//2; giro = 2*(a.shape[1]-OLTRE)
     return L[:, inizio:inizio+giro]
-def paesaggio(nome, uscita, x0=130, x1=734, orizzonte=388):
-    s = np.array(apri(nome).resize((800, 600), Image.NEAREST)); L = 2*(x1-x0-OLTRE); strati = [anello(s[:orizzonte, x0:x1])]
+def tramonto(a, cielo):                                # ora dorata: cielo dal viola al giallo, foreste calde
+    return rampa(a, [(70, 52, 112), (168, 78, 108), (236, 122, 84), (255, 184, 100), (255, 238, 178)], .86) if cielo else a*np.array([1.32, .84, .52])+np.array([16, 0, 0])
+def tempesta(a, cielo):                                # nubi di piombo, foreste quasi spente
+    return rampa(a, [(20, 20, 44), (42, 46, 82), (74, 80, 118), (118, 126, 158), (176, 184, 204)], .9) if cielo else a*np.array([.38, .44, .62])+np.array([4, 6, 16])
+def rampa(a, tinte, quanto):
+    l = a @ np.array([.3, .59, .11]); basso, alto = np.percentile(l, (2, 99)); t = np.clip((l-basso)/(alto-basso), 0, 1)*(len(tinte)-1); r = np.array(tinte, float)
+    return a*(1-quanto)+np.stack([np.interp(t, range(len(r)), r[:, k]) for k in range(3)], -1)*quanto
+def paesaggio(nome, uscita, x0=130, x1=734, orizzonte=388, luce=None):
+    s = np.array(apri(nome).resize((800, 600), Image.NEAREST))
+    if luce:
+        s[:orizzonte, :, :3] = np.clip(luce(s[:orizzonte, :, :3].astype(float), True), 0, 255); s[orizzonte:, :, :3] = np.clip(luce(s[orizzonte:, :, :3].astype(float), False), 0, 255)
+    L = 2*(x1-x0-OLTRE); strati = [anello(s[:orizzonte, x0:x1])]
     for k, (a, b) in enumerate(FASCE):
         f = s[a:b, x0:x1].copy()
         if k < 3:                                      # via le punte delle palme nere: al loro posto altre chiome
@@ -161,5 +194,7 @@ def paesaggio(nome, uscita, x0=130, x1=734, orizzonte=388):
     for s_ in strati: righe.append(righe[-1]+s_.shape[0])
     return a.shape[1], righe
 largo, righe = paesaggio('cielo.webp', 'volo_fondo1.webp')
+paesaggio('cielo2.webp', 'volo_fondo2.webp', luce=tramonto)
+paesaggio('cielo1.webp', 'volo_fondo3.webp', luce=tempesta)
 (qui/'play'/'volo_dati.js').write_text('// Generato da volo.py. pezzo: [x, y, larghezza, altezza, perno]; FONDO_V: larghezza e righe di cielo e fasce.\nconst VOLO='+json.dumps(posti)+';\nconst FONDO_V='+json.dumps({'largo': largo, 'righe': righe, 'fasce': FASCE})+';\n', encoding='utf8')
 print(foglio.size, posti, largo, righe)
