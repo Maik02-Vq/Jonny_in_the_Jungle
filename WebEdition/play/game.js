@@ -873,6 +873,7 @@ function* adventure(g,skipIntro){
           $text_surface = $font.render($text,true,$color); // 1798
           g.screen.blit($text_surface,[$x,$y]); // 1799
         }; // 1793
+        yield* cuorePietra(g);
         titolone(g,"MISSION COMPLETED");
         pygame.display.update(); // 1802
         (yield 2000); // 1803
@@ -1157,7 +1158,7 @@ function* adventure(g,skipIntro){
       } // 2128
     } // 2127
     g.current_time = pygame.time.get_ticks(); // 2133
-    if ((g.keys[pygame.K_s] && ((g.current_time-g.last_whip_time)>g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)))) {
+    if ((g.keys[pygame.K_s] && ((g.current_time-g.last_whip_time)>g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && puoFrustare(g))) {
       g.last_whip_time = g.current_time; // 2135
       g.jonny_whip_sound.stop(); // 2136
       g.jonny_whip_sound.play(); // 2137
@@ -1217,6 +1218,7 @@ function* adventure(g,skipIntro){
         g.boss_fermo_y = (-500); // 2427
         g.life = 100; // 2428
         yield* vittoriaDuskar(g);
+        yield* braceDuskar(g);
         yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
         iniziaPonte(g);
       } // 2424

@@ -286,6 +286,7 @@ function aggiornaAlato(g){
   const lancio=d.stato==='avviso_picchiata'?fascia01(q,furiaAlato(d)?520:810,furiaAlato(d)?760:1050):0; // da dritto si butta in avanti
   lampeggia(ctx,due-d.colpito<80?.8:0,()=>giu?disegnaSchianto(ctx,d.mira,PIANO_G+3,d.dir,d.stato==='risale'?800:q,d.stato==='risale'?4:undefined):d.stato==='mira'||d.stato==='tuffo'?disegnaSchianto(ctx,d.x,d.y,d.dir,q,Math.floor(q/60)%2):d.stato==='picchiata'||lancio>0?disegnaVoloAlato(ctx,d.x,d.y-78,d.dir,lancio?tra(-62,-6,lancio):d.muso??0):disegnaAlato(ctx,d.x,d.y,d.dir,{...p,furia:d.furia?1:0},d.k));
   if(d.stato==='piantato')urtoSchianto(ctx,d.mira,PIANO_G,q);
+  disegnaArde(g,ctx,d);
  }
  ventoAlato(ctx,ventata);
  if(d.caduta?.fase==='tira'){ // la frusta tesa fino al palo

@@ -171,6 +171,7 @@ function aggiornaDuskar(g){
   if(d.life<=50&&!d.furia){d.furia=true;if(d.life)suono('duskar_risata',.6)}
   if(g.boss_life<=0){g.boss_life=0;d.scoppi=[];statoDuskar(d,'morte')}
  }
+ if(d.spinta){const u=(due-d.spinta.da)/260;if(u>=1||!['cammina','pugno','prepara'].includes(d.stato))d.spinta=null;else d.x=max(130,min(670,d.x+d.spinta.v*(1-u)))} // respinto dallo schianto
  mossaDuskar(g,d,due-d.statoDa);
  const t=due-d.statoDa,p=posaDuskar(g,d,t),trema=d.stato==='prepara'?2*Math.sin(t/14):d.stato==='morte'?4*Math.sin(t/19):0;
  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,d.x,DUSKAR_ALTO+190+p.giu*.6,(210+12*Math.sin(due/120))*min(1.4,p.fuoco),'255,90,20',d.stato==='morte'&&d.fatto?0:.4);ctx.restore();

@@ -202,9 +202,9 @@ function disegnaPipistrello(g,ctx,p){
  if(p.morto!==null){ // cade avvitandosi e svanisce a terra
   const t=due-p.morto;
   if(t>1100)return;
-  const giu=min(t*t*.0011,max(0,428-p.y));
+  const v=p.spinta??[0,0],giu=min(t*t*(p.spinta?.0021:.0011)-v[1]*t,max(0,428-p.y)); // la pietra lo sbalza via
   ctx.save();ctx.globalAlpha=t<700?1:max(0,1-(t-700)/400);
-  ctx.translate(x+40,y+36+giu);ctx.rotate(p.giro*min(t,650)/170);
+  ctx.translate(x+40+v[0]*t,y+36+giu);ctx.rotate(p.giro*min(t,650)/170);
   lampeggia(ctx,t<90?1:0,()=>fotogramma('pipistrello_morto',Math.floor(t/110)%2,ctx,-40,-36,1,40));ctx.restore();return
  }
  if(p.stato==='dorme'){fotogramma('pipistrello_dorme',Math.floor(due/600+p.i*.5)%2,ctx,x,y,1,40);return}

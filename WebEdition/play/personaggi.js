@@ -112,7 +112,7 @@ function disegnaNemici(g){
  disegnaPaesaggio(g);
  if(!a||a.scena!==id)a=g.nemiciAnimati={scena:id,entrata:due,fase:0,vita:null,colpito:-1e9,visto:false,morte:null};
  animaliSconfitti(g,a);
- frustataColpisce(g);
+ frustataColpisce(g);aggiornaFrusta(g);
  if(id===3){
   const s=g.nemico;
   if(s.alive){
@@ -163,7 +163,7 @@ function fineFotogramma(g){
  suoniNemici(g);
  festeggiaTesori(g);
  disegnaSchegge(g);
- disegnaDanni(g);
+ disegnaDanni(g);disegnaNumeriFrusta(g);
  if(g.velaVia)disegnaVelaVia(g);
  applicaScossa(g);
  const a=g.nemiciAnimati;

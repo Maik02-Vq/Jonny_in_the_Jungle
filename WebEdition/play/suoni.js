@@ -79,6 +79,6 @@ function suoniNemici(g){
   if(calato(u,'boss',g.boss_life))if(g.boss_life>0)suono('mostro_colpito',.4,320);else suono('duskar_morte',.95)
  }
  if((id===11||id===17)&&g.mostro_volante_attivo){
-  if(calato(u,'volante',g.mostro_volante_vita))suono(g.mostro_volante_vita>0?'mostro_colpito':'mostro_morte',.5,220)
+  if(calato(u,'volante',g.mostro_volante_vita))if(!(g.arde&&due-g.arde.tic<40))suono(g.mostro_volante_vita>0?'mostro_colpito':'mostro_morte',.5,220)
  }
 }

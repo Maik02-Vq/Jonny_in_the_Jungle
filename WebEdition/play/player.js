@@ -171,6 +171,7 @@ function advanceBullets(g){
  tastiRitorno(g);
  tastiCanoa(g);
  tastiAlato(g);
+ tastiFrusta(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
@@ -191,7 +192,7 @@ function drawPlayerAndFire(g){
  muoviCapanna(g);
  muoviPonte(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;

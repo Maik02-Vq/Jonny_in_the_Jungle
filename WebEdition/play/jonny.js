@@ -63,10 +63,12 @@ function disegnaJonny(g,x,y){
   const j=g.jump_count;base='salto';
   i=!g.is_jumping?3:j>11?0:j>4?1:j>-4?2:j>-11?3:4
  }else if(corre){base=g.scatto&&!spara&&!frusta?'scatto':'corsa';i=Math.floor(a.fase)}
+ if(pietraInMano(g,ctx,x,y,a.verso,base,i))return; // frusta.js
  if(spara||frusta){
   const n=spara?passo(TEMPI_COLPO,colpo):passo(TEMPI_FRUSTA,frustata),azione=spara?'spara':'frusta';
   if(base==='fermo')fotogramma(azione,n,ctx,x,y,a.verso);
   else fotogramma(base+'_'+azione+n,i,ctx,x,y,a.verso);
+  if(frusta&&g.pietra)pietraInPunta(g,ctx,x,y,a.verso,base==='fermo'?azione:base+'_'+azione+n,base==='fermo'?n:i);
   return
  }
  if(base==='fermo'){

@@ -216,7 +216,8 @@ def figura(anca=(0, 0), davanti=(4, TERRA, 0), dietro=(-4, TERRA, 0), testa=(0, 
     base = (30+ax, 67+ay)
     gamba(t, (base[0]-1.5, base[1]), (31+dietro[0], dietro[1], dietro[2]), True)
     if sferza:
-        frusta(t, [(x+bx, y+by) for x, y in sferza[2]])
+        if sferza[2]:                                # senza punti: la frusta la disegna il gioco (frusta.js)
+            frusta(t, [(x+bx, y+by) for x, y in sferza[2]])
         braccio(t, (39+bx, 50+by), (sferza[0][0]+bx, sferza[0][1]+by), (sferza[1][0]+bx, sferza[1][1]+by))
     elif mira is None:
         braccio(t, (38+bx, 50+by), (lontano[0][0]+bx, lontano[0][1]+by), (lontano[1][0]+bx, lontano[1][1]+by))
@@ -824,7 +825,34 @@ fogli['rema_para'] = [unito((c, y), g, True, (b, 0), (b*.4, 0), -17, 9) for c, y
 fogli['tira'] = [figura(anca=(0, -3), davanti=(a, b, c), dietro=(d, e, f), testa=(0, -1), vicino=((15, 58), (9, 66+k)), lontano=((49, 34), (55, 17)))
                  for a, b, c, d, e, f, k in ((8, 90, -10, -8, 94, 30, 0), (11, 86, -4, -10, 92, 44, -2), (6, 93, 6, -6, 97, 34, 1), (1, 97, 14, -9, 95, 40, 2))]
 
+# ---- Frusta con la pietra (frusta.js): S tenuto la fa girare sopra la testa, poi la schianta a terra ----
+GIRA = [((49, 36), (53, 14), []), ((50, 36), (58, 16), []), ((49, 37), (55, 19), []), ((48, 36), (50, 16), [])]
+IN_GUARDIA = dict(anca=(0, -4), davanti=(13, TERRA, 0), dietro=(-12, TERRA, 0), vicino=((15, 55), (8, 61)))
+SCHIANTA = [
+    dict(anca=(-1, -4), davanti=(11, TERRA-3, -10), dietro=(-13, TERRA, 0), busto=(-4, 0), testa=(0, -1), vicino=((17, 57), (13, 66)), sferza=((41, 33), (31, 15), [])),
+    dict(anca=(0, -3), davanti=(14, TERRA, 0), dietro=(-13, TERRA, 6), busto=(1, 0), testa=(1, 0), vicino=((14, 54), (6, 58)), sferza=((51, 40), (61, 22), [])),
+    dict(anca=(2, 5), davanti=(17, TERRA, 0), dietro=(-15, TERRA, 16), busto=(5, 1), testa=(2, 2), vicino=((14, 52), (5, 48)), sferza=((50, 56), (60, 65), [])),
+    dict(anca=(1, 3), davanti=(16, TERRA, 0), dietro=(-14, TERRA, 8), busto=(3, 0), testa=(1, 1), vicino=((15, 54), (7, 54)), sferza=((49, 56), (58, 62), [])),
+]
+pose = {'gira': [dict(**IN_GUARDIA, sferza=s) for s in GIRA],
+        'corsa_gira': [dict(**corsa(i), sferza=GIRA[i % 4]) for i in range(PASSI)],
+        'salto_gira': [dict(**p, sferza=GIRA[n % 4]) for n, p in enumerate(SALTO)],
+        'schianta': SCHIANTA,
+        'salto_schianta': [dict(**p, sferza=((51, 55), (60, 63), [])) for p in SALTO]}
+for k, v in pose.items():
+    fogli[k] = [figura(**p) for p in v]
+def spostato(p, punto):                              # segue anca e busto, come in figura()
+    (ax, ay), (bx, by) = p['anca'], p.get('busto', (0, 0))
+    return [round(ax+bx+punto[0]), round(ay+by+punto[1])]
+# Dove sta la mano nelle pose nuove, e dove finisce la frusta in quelle di prima (li' va la pietra).
+mani = {k: [spostato(p, p['sferza'][1]) for p in v] for k, v in pose.items()}
+punte = {'frusta': [spostato({**MIRA, 'busto': ([-2, -2, 0, 2, 2, 0][n], 0)}, f[2][-1]) for n, f in enumerate(FRUSTA)]}
+for n, f in enumerate(FRUSTA):
+    punte[f'corsa_frusta{n}'] = [spostato(corsa(i), f[2][-1]) for i in range(PASSI)]
+    punte[f'salto_frusta{n}'] = [spostato(p, f[2][-1]) for p in SALTO]
+
 righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
+righe += f'const MANI={json.dumps(mani)},PUNTE={json.dumps(punte)};\n'
 
 # ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra
 W, H, OX, OY = 200, 176, 45, 48
