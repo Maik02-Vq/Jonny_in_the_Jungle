@@ -86,6 +86,7 @@ def build():
         elif name.endswith('.mp3'):
             shutil.copyfile(file, assets/name)
             manifest[name]=name
+    manifest['jonny_animazioni.png']='jonny_animazioni.png' # creato da animazioni.py
     (out/'assets.js').write_text('const files = '+json.dumps(manifest,indent=2)+';\n')
     print(len(manifest),sum(p.stat().st_size for p in assets.iterdir()))
 if __name__=='__main__':build()

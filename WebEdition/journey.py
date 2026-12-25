@@ -17,7 +17,7 @@ class Handler(BaseHTTPRequestHandler):
   self.send_header('Content-Type',mimetypes.guess_type(name)[0] or 'application/octet-stream')
   self.send_header('Content-Length',str(len(data[name])))
   self.end_headers();self.wfile.write(data[name])
-with zipfile.ZipFile(root/'Jonny-Web-v3.zip') as archive:data={k:archive.read(k) for k in archive.namelist()}
+with zipfile.ZipFile(root/'Jonny-Web-v4.zip') as archive:data={k:archive.read(k) for k in archive.namelist()}
 data['host.html']=b'<link rel="icon" href="data:,"><iframe src="index.html" width="840" height="730" allowfullscreen></iframe>'
 with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
  threading.Thread(target=server.serve_forever,daemon=True).start()

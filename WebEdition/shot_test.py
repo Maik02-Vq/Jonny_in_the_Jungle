@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     for touch in (False,True):
         page=browser.new_page(has_touch=touch, viewport={'width':844,'height':390} if touch else {'width':1000,'height':800})
         page.on('pageerror',lambda e: print(e.stack))
-        page.goto((root/'Jonny-Web-v3.html').resolve().as_uri())
+        page.goto((root/'Jonny-Web-v4.html').resolve().as_uri())
         page.click('#play')
         page.wait_for_function('playing&&game.phase==="intro"')
         page.keyboard.press('Enter')

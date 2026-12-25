@@ -148,5 +148,6 @@ const files = {
   "jonny_whip.mp3": "jonny_whip.mp3",
   "jump_sound.mp3": "jump_sound.mp3",
   "karu_attack_sound.mp3": "karu_attack_sound.mp3",
-  "mostrovoltante_attack_sound.mp3": "mostrovoltante_attack_sound.mp3"
+  "mostrovoltante_attack_sound.mp3": "mostrovoltante_attack_sound.mp3",
+  "jonny_animazioni.png": "jonny_animazioni.png"
 };

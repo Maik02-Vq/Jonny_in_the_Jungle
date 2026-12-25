@@ -4,7 +4,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',headless=True)
  p=b.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True)
  p.on('pageerror',lambda e: print(e.stack))
- p.goto((root/'Jonny-Web-v3.html').resolve().as_uri())
+ p.goto((root/'Jonny-Web-v4.html').resolve().as_uri())
  p.screenshot(path=root/'landscape.png')
  p.tap('#play')
  p.wait_for_function('playing')

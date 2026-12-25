@@ -173,7 +173,7 @@ function drawTemple(g){
 function advanceBullets(g){
  if(g.shotScene!==g.current_background){
   g.bullets.length=0;g.shotScene=g.current_background;
-  g.nextShot=0;g.flashUntil=0;g.pendingShot=-1;
+  g.nextShot=0;g.ultimoColpo=-1e9;g.pendingShot=-1;
  }
  for(let i=g.bullets.length-1;i>=0;i--){
   const b=g.bullets[i];
@@ -195,12 +195,12 @@ function drawPlayerAndFire(g){
  const fire=!locked&&(g.keys.KeyA||g.pendingShot>=due)&&due+.01>=g.nextShot;
  if(fire){
   g.nextShot=due+100;
-  g.flashUntil=due+50;
+  g.ultimoColpo=due;
   g.pendingShot=-1;
  }
- const pose=!air&&!locked&&due<g.flashUntil?(g.is_jumping?g.jonny_salta_spara:g.jonny_spara):g.current_image;
  const x=int(g.jonny_x),y=int(g.jonny_y);
- if(!g.is_on_canoa&&id!==15&&id!==16)g.screen.blit(pose,[x,y]);
+ if(air)g.screen.blit(g.current_image,[x,y+Math.round(2*Math.sin(due/300))]);
+ else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y);
  if(fire){
   const shot={x:x+(air?148:g.is_jumping?72:79),y:y+(air?56:36)};
   g.bullets.push(shot);
@@ -276,7 +276,8 @@ async function preload(){
   }
  }
  const results=await Promise.allSettled(range(6).map(worker));
- for(const result of results)if(result.status==='rejected')throw result.reason
+ for(const result of results)if(result.status==='rejected')throw result.reason;
+ preparaJonny()
 }
 async function start(){
  if(playing||loading)return;
