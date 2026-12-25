@@ -75,6 +75,7 @@ function tastiPonte(g){
  p.salta=g.keys.Space;delete g.keys.Space; // salto con le misure del ponte, qui sotto
  if(p.volo)delete g.keys.ArrowLeft,delete g.keys.ArrowRight
 }
+const arrivoPonte=g=>max(20,min(700,puntoSicuro(g.jonny_x+34)-34)); // dove lo porta il salto dalle lastre
 function voloPonte(g,p,x1,durata,alto,forte){p.volo={x0:g.jonny_x,y0:p.piedi,x1,k0:p.k,da:due,durata,alto,forte}}
 function bruciaPonte(g,p,x1){
  g.life-=10;suono('lava',.7);scuoti(g,5,260);
@@ -96,7 +97,7 @@ function muoviPonte(g){
   const fine=[...Array(8).keys()].filter(i=>t<cedeLastra(i)).length*LASTRA_L;
   g.jonny_x=max(0,min(g.jonny_x,max(20,fine-62)));
   if(fine===0||t>cedeLastra(0)-60)bruciaPonte(g,p,110);
-  else if(p.salta){g.jump_sound.stop();g.jump_sound.play();voloPonte(g,p,max(20,min(700,puntoSicuro(g.jonny_x+34)-34)),640,70)}
+  else if(p.salta){g.jump_sound.stop();g.jump_sound.play();voloPonte(g,p,arrivoPonte(g),640,70)}
  }else{
   const c=g.jonny_x+34,sotto=sopraPonte(c);
   if(p.salta&&p.piedi>=PONTE_Y&&sotto){p.vy=-8.6;g.jump_sound.stop();g.jump_sound.play()}
@@ -134,8 +135,6 @@ function eruzione(ctx,t,forza){
 }
 function aggiornaPonte(g){
  const p=g.ponte,ctx=g.screen.ctx,t=due-p.da;
- eruzione(ctx,due,1+.3*Math.max(0,onda(t,.9)));
- pavimentoInferi(ctx,p);
  if(t>(p.scoppio??0)){p.scoppio=t+random.randint(3600,5200);suono('eruzione',.75);scuoti(g,5,900,true)}
  for(let i=0;i<8;i++)if(volta(p,'cede'+i,t>cedeLastra(i))){suono('masso',.35);schegge(g,i*100+50,490,10,['#8d8a76','#4a4460','#ff8a2a'],3.6);for(let n=0;n<3;n++)p.tuffi.push({x:i*100+20+n*30,y:512,da:due+500,seme:n*9})}
  // Lapilli: l'ombra sul ponte dice dove cadono.
@@ -181,8 +180,9 @@ function disegnaDavantiPonte(g){
  p.tuffi=p.tuffi.filter(f=>due-f.da<650);for(const f of p.tuffi)if(due>f.da){ctx.save();ctx.globalAlpha=1-(due-f.da)/650;fuochino(ctx,due,f.x,min(f.y,y+6),1.1,f.seme);ctx.restore()}
  // Aiuti.
  if(p.fase==='lastre'&&!p.volo){
-  const x=int(max(110,min(690,g.jonny_x+34))),q=PONTE_Y+36+Math.round(4*Math.sin(due/170));
-  ctx.fillStyle='#26122c';ctx.beginPath();ctx.moveTo(x-17,q+2);ctx.lineTo(x+17,q+2);ctx.lineTo(x,q-19);ctx.fill();ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.moveTo(x-12,q-1);ctx.lineTo(x+12,q-1);ctx.lineTo(x,q-15);ctx.fill();
+  const x=int(arrivoPonte(g))+34,q=PONTE_Y-26+Math.round(4*Math.sin(due/170)),r=24+4*Math.sin(due/170); // freccia e cerchio dove atterrera'
+  ctx.strokeStyle='#26122c';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,PONTE_Y,r,r*.28,0,0,7);ctx.stroke();ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#26122c';ctx.beginPath();ctx.moveTo(x-17,q-19);ctx.lineTo(x+17,q-19);ctx.lineTo(x,q+3);ctx.fill();ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.moveTo(x-12,q-16);ctx.lineTo(x+12,q-16);ctx.lineTo(x,q-1);ctx.fill();
   consiglio(g,'THE FLOOR IS FALLING! JUMP: SPACE')
  }else if(p.fase==='ponte'&&g.jonny_x<470&&t<16000)consiglio(g,'RUN! MIND THE GAPS')
 }

@@ -112,7 +112,8 @@ const paesaggi={
   for(let i=0;i<7;i++){const u=(due/1500+caso(i))%1,k=(caso(i+9)-.5)*150;ctx.globalAlpha=1-u;ctx.fillStyle='#ffc24a';ctx.fillRect(int(413+k*u),int(62-150*u*(1-u)-10+70*u*u),3,3)}
   for(let i=0;i<20;i++){const u=(due/1000*(.07+.07*caso(i))+caso(i+5))%1;ctx.globalAlpha=.9*(1-u);ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.fillRect(int(caso(i+8)*800+24*Math.sin(u*10+i)),int(600-u*560),3,3)}
   ctx.globalAlpha=1;
-  if(!game.ponte)pavimentoInferi(ctx)
+  if(game.ponte)eruzione(ctx,due,1+.3*Math.max(0,onda(due-game.ponte.da,.9))); // prima di Jonny: ci deve stare sopra
+  pavimentoInferi(ctx,game.ponte)
  },
  17(ctx){ // ponte fra gli alberi: nebbia che sale dalla valle, uccelli, raggi, foglie; con la bufera tutto corre
   ctx.save();ctx.globalCompositeOperation='lighter';
