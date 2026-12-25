@@ -2,7 +2,7 @@
 // ---- Duskar: marionetta di fuoco e combattimento della scena 10 ------------------
 // I pezzi (duskar_dati.js) vengono da boss_fermo.png: ogni posa e' un elenco di angoli.
 const DUSKAR_ALTO=150,TERRA_D=494,CENTRO_D=165,VITA_D=[175,215];
-const POSA={busto:0,testa:0,bs:0,bd:0,gs:0,gd:0,su:0,giu:0,fuoco:1};
+const POSA={busto:0,testa:0,bs:0,bd:0,gs:0,gd:0,su:0,giu:0,acc:0,fuoco:1}; // acc: si accovaccia, coi piedi fermi
 const miscela=(a,b,u)=>{const c={};for(const k in POSA)c[k]=tra(a[k]??POSA[k],b[k]??POSA[k],u);return c};
 
 let foglioCaldo=null,rovente=false; // rovente: la stessa posa tutta arancio, per colpi e morte
@@ -34,13 +34,13 @@ function fuochino(ctx,t,x,y,k=1,seme=0){
 // cx = centro del corpo, y = cima della figura (i piedi stanno 344 punti sotto), dir = -1 guarda a sinistra.
 // inMano(x,y) disegna quello che Duskar stringe, fra il corpo e le dita.
 function disegnaDuskar(ctx,cx,y,dir,posa={},inMano=null){
- const p={...POSA,...posa},base=ctx.getTransform(),t=due,f=p.fuoco;
+ const p={...POSA,...posa},base=ctx.getTransform(),t=due,f=p.fuoco,corte=1-p.acc/120;
  ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.translate(cx,y+p.giu);ctx.scale(-dir,1);ctx.translate(-CENTRO_D,0);
- pezzoDuskar(ctx,'gamba_d',p.gd,1,1,.02*Math.sin(t/170));
- pezzoDuskar(ctx,'gamba_s',p.gs,1,1,.02*Math.sin(t/150+2));
+ ctx.translate(cx,y+p.giu+p.acc);ctx.scale(-dir,1);ctx.translate(-CENTRO_D,0);
+ pezzoDuskar(ctx,'gamba_d',p.gd,1,corte,.02*Math.sin(t/170));
+ pezzoDuskar(ctx,'gamba_s',p.gs,1,corte,.02*Math.sin(t/150+2));
  for(const [x,X,a,i] of[[108,150,p.gs,3],[252,214,p.gd,23]]){ // il fuoco segue i piedi
-  const c=Math.cos(a*RAD),s=Math.sin(a*RAD),px=X+(x-X)*c-116*s,py=224+(x-X)*s+116*c;
+  const c=Math.cos(a*RAD),s=Math.sin(a*RAD),px=X+(x-X)*c-116*corte*s,py=224+(x-X)*s+116*corte*c;
   fuochino(ctx,t,px-22*c,py-22*s,1.05*f,i);fuochino(ctx,t+200,px+22*c,py+22*s,1.05*f,i+9)
  }
  ctx.save();ctx.translate(...VITA_D);ctx.rotate(p.busto*RAD);ctx.translate(-VITA_D[0],-VITA_D[1]-p.su);

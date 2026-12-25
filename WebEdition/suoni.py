@@ -186,6 +186,7 @@ S['pirana_morso'] = metti(.3, (0, sasso(980, .06), .8), (.05, sasso(700, .08), 1
 S['acqua_tuffo'] = metti(.7, (0, passa(rumore(.6), 900)*np.exp(-T(.6)*9), 1.6), (.04, banda(rumore(.5), 700, 3000)*np.exp(-T(.5)*8), .6))
 S['quadro'] = stanza(metti(1., (0, banda(rumore(.4), 250, 1500)*curva(.4, (0, 0), (.08, 1), (.3, .7), (.4, 0))*(.6+.4*np.sin(2*np.pi*31*T(.4))), 1), (.42, sasso(520, .1), 1), (.44, tonfo(120, .2), 1), (.62, sasso(860, .07), .7)), .4, .14)
 S['carrucola'] = stanza(metti(1.7, *[(i*.075, sasso(rng.uniform(640, 760), .05), .55) for i in range(19)], (0, banda(rumore(1.5), 180, 700)*curva(1.5, (0, 0), (.2, .7), (1.3, .6), (1.5, 0)), .8), *[(.9+i*.22, nota(f, .9, 4), .4) for i, f in enumerate((1174.7, 1480, 1760))]), .5, .18)
+S['crepa'] = stanza(metti(.7, *[(t, banda(rumore(.05), 900, 4600)*np.exp(-T(.05)*60), .9-i*.1) for i, t in enumerate((0, .035, .09, .17, .2, .31))], (0, sasso(170, .2), 1.1), (.02, tonfo(64, .3), 1), (.34, sasso(420, .06), .35), (.45, sasso(560, .05), .25)), .5, .2)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

@@ -228,6 +228,7 @@ const files = {
   "s_duskar_emerge.mp3": "s_duskar_emerge.mp3",
   "s_presa.mp3": "s_presa.mp3",
   "s_voragine.mp3": "s_voragine.mp3",
+  "s_crepa.mp3": "s_crepa.mp3",
   "s_caduta.mp3": "s_caduta.mp3",
   "s_duskar_morte.mp3": "s_duskar_morte.mp3",
   "vento_12.png": "vento_12.webp",

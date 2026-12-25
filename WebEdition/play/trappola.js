@@ -3,7 +3,7 @@
 // Finche' Jonny non libera il padre (S vicino a lui) non succede nulla. Poi Duskar
 // scende nel fuoco, parla, afferra Jonny e lo trascina nel suo regno.
 const PADRE=[400,350],VICINO_X=290,TAGLIA_X=374,DUSKAR_X=500,DIETRO_X=150,PADRE_X=478; // PADRE_X: dove atterra, tutto sulle lastre
-const TEMPI_TAGLIO=[620,1120,1620],FASI_T=['legato','taglio','libero','discesa','arrivo','parla','presa','voragine'];
+const TEMPI_TAGLIO=[620,1120,1620],FASI_T=['legato','taglio','libero','discesa','arrivo','parla','presa','pugno','voragine'];
 const DICE=[['I am Duskar.\nThe sun dies behind me.',3000],['You freed the bait...\nNow you are MINE!',2700]];
 
 function faseTrappola(e,fase){e.fase=fase;e.faseDa=due}
@@ -79,15 +79,7 @@ function colonnaFuoco(ctx,x,larga,alfa){ // dal soffitto al suolo
  ctx.fillStyle='#ffe9a8';for(let i=0;i<22;i++){const u=(due/430+caso(i))%1;ctx.globalAlpha=alfa*.8*(1-u*.5);ctx.fillRect(int(x+(caso(i+9)-.5)*w*.7),int(u*TERRA_D),3,10+18*caso(i+3))}
  ctx.restore()
 }
-function disegnaVoragine(ctx,x,k){ // buco di lava aperto nel pavimento
- const rx=205*k,ry=30*k;if(k<=0)return;
- ctx.save();
- ctx.fillStyle='#170a14';ctx.beginPath();for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,r=1.09+.07*caso(i%28);ctx.lineTo(x+Math.cos(a)*rx*r,TERRA_D+Math.sin(a)*ry*r)}ctx.fill();
- ctx.beginPath();ctx.ellipse(x,TERRA_D,rx,ry,0,0,7);ctx.clip();
- const l=ctx.createLinearGradient(0,TERRA_D-ry,0,TERRA_D+ry);l.addColorStop(0,'#3a0d10');l.addColorStop(.35,'#d8421a');l.addColorStop(1,'#ffd76a');
- ctx.fillStyle=l;ctx.fillRect(x-rx,TERRA_D-ry,2*rx,2*ry);ctx.restore();
- ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,TERRA_D,rx*1.4,'255,110,30',.55*k);ctx.restore()
-}
+const ALZATO={busto:6,testa:-6,bs:26,bd:-22,fuoco:1.8},PUGNO_SU={busto:14,testa:-10,bs:20,bd:-120,su:4,fuoco:2},PUGNO_TERRA={busto:32,testa:-24,bs:8,bd:2,gs:8,gd:-10,acc:62,fuoco:2.2};
 const JONNY_PRESO=(ctx,x,y,a)=>{ // stretto nel pugno: spuntano busto e braccia
  ctx.save();ctx.translate(x,y);ctx.rotate(a*RAD);fotogramma('colpito_aria',0,ctx,-36,-76,1);ctx.restore()
 };
@@ -108,6 +100,7 @@ function aggiornaTrappola(g){
  const buio=e.fase==='libero'?fascia01(t,700,1700):indice>2?1:0;
  ombraRossa(ctx,buio);
  if(buio)polvereDalSoffitto(ctx,due,buio);
+ if(e.raggio>0&&e.fase!=='voragine')disegnaCrepe(ctx,e,e.raggio,1);
  if(e.fase==='legato'){
   disegnaPadre(ctx,e,due-e.da);
   if(due-e.da>700)nuvoletta(ctx,'Do not free me\u2026 It\u2019s a trap.\nHe wants this to happen!',430,226,(due-e.da-700)/32,[466,386]);
@@ -150,6 +143,7 @@ function aggiornaTrappola(g){
  }else if(e.fase==='arrivo'){
   // Impatto: onda di fuoco, Jonny balza indietro, Duskar si rialza e ruggisce.
   if(t<900){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-t/900);ctx.strokeStyle='#ffb24a';ctx.lineWidth=16*(1-t/900)+2;ctx.beginPath();ctx.ellipse(DUSKAR_X,TERRA_D-6,60+t*.75,10+t*.07,0,0,7);ctx.stroke();ctx.restore()}
+  avanzaCrepe(g,e,170);
   colonnaFuoco(ctx,DUSKAR_X,230*(1-min(1,t/500)),.9*(1-min(1,t/500)));
   const alza=fascia01(t,250,800),urla=Math.sin(Math.PI*fascia01(t,700,2000));
   disegnaDuskar(ctx,DUSKAR_X+(urla>.3?2*Math.sin(t/16):0),DUSKAR_ALTO,-1,miscela(miscela({busto:-26,testa:18,bs:-30,bd:-24,gs:12,gd:-10,giu:26,fuoco:2},{fuoco:1.3},alza),RUGGITO,urla));
@@ -164,6 +158,7 @@ function aggiornaTrappola(g){
   if(t>=2200)faseTrappola(e,'parla')
  }else if(e.fase==='parla'){
   let q=t,i=0;while(i<DICE.length&&q>=DICE[i][1])q-=DICE[i++][1];
+  avanzaCrepe(g,e,t<900?170:t<2300?235:t<3700?300:t<4900?365:420); // verso Jonny, un pezzo alla volta
   const detto=min(1,q/1500),parla=i<DICE.length&&q<1500;
   disegnaDuskar(ctx,DUSKAR_X,DUSKAR_ALTO,-1,{su:1.5*Math.sin(t/420),busto:i?-4:0,testa:(parla?4*Math.sin(q/75):0)-2,bs:(i?22:10)*Math.sin(Math.PI*detto)+2*Math.sin(t/400),bd:-3*Math.sin(t/430),fuoco:1.2+.2*Math.sin(t/200)});
   fotogramma('fermo',Math.floor(t/160)%8,ctx,DIETRO_X,400);
@@ -173,22 +168,39 @@ function aggiornaTrappola(g){
   // Si avventa, lo afferra e lo solleva.
   const va=fascia01(t,0,380),su=fascia01(t,560,1150),preso=t>=380;
   e.cx=tra(DUSKAR_X,302,va);
-  const posa=miscela(miscela({fuoco:1.3},{busto:-24,testa:12,bs:-34,bd:20,gs:16,gd:-12,fuoco:1.7},va),{busto:6,testa:-6,bs:26,bd:-22,fuoco:1.8},su);
+  const posa=miscela(miscela({fuoco:1.3},{busto:-24,testa:12,bs:-34,bd:20,gs:16,gd:-12,fuoco:1.7},va),ALZATO,su);
+  avanzaCrepe(g,e,420);
   if(!preso)fotogramma('fermo',0,ctx,DIETRO_X,400);
   disegnaDuskar(ctx,e.cx,DUSKAR_ALTO,-1,posa,preso?(x,y)=>JONNY_PRESO(ctx,x,y,14*Math.sin(t/70)):null);
   if(volta(e,'afferra',preso)){suono('presa',.8);scuoti(g,7,300);schegge(g,DIETRO_X+34,440,16,['#ffffff','#ffe45c','#ff6a2a'],4)}
-  if(t>=1500){faseTrappola(e,'voragine');suono('voragine',.95);scuoti(g,7,2300,true)}
+  if(t>=1300)faseTrappola(e,'pugno')
+ }else if(e.fase==='pugno'){
+  // Con Jonny in alto nella sinistra, carica il destro e lo pianta nel pavimento.
+  const carica=fascia01(t,0,420),giu=min(1,max(0,t-520)/90),botto=t>=610;
+  if(botto)avanzaCrepe(g,e,900);
+  disegnaDuskar(ctx,e.cx+(botto?0:carica*2*Math.sin(t/14)),DUSKAR_ALTO,-1,miscela(miscela(ALZATO,PUGNO_SU,carica),PUGNO_TERRA,giu),(x,y)=>JONNY_PRESO(ctx,x,y,18*Math.sin(t/60)));
+  if(volta(e,'urlo',t>120))suono('duskar_pugno',.6);
+  if(volta(e,'pugno',botto)){
+   suono('duskar_impatto',.95);scuoti(g,14,700,true);
+   for(let i=0;i<4;i++)schegge(g,PUGNO_X-30+i*20,478,9,['#ffe9a8','#ff9a35','#c99a6a','#6b4038'],7);
+   for(let i=-2;i<3;i++)vampata(e,PUGNO_X+i*30,1.4-.2*abs(i),420)
+  }
+  if(botto&&t<760){ctx.fillStyle='rgba(255,236,190,'+.55*(1-(t-610)/150)+')';ctx.fillRect(0,0,800,600)}
+  if(t>=860){faseTrappola(e,'voragine');suono('voragine',.95);scuoti(g,8,1900,true)}
  }else{
-  // Il pavimento si apre e lui affonda ridendo, con Jonny in pugno.
-  const k=fascia01(t,0,650),v=max(0,t-750)/1350,giu=430*v*v;
-  disegnaVoragine(ctx,e.cx,k);
-  ctx.save();ctx.beginPath();ctx.rect(-50,-300,900,300+TERRA_D);ctx.ellipse(e.cx,TERRA_D,205*k+1,30*k+1,0,0,7);ctx.clip();
-  disegnaDuskar(ctx,e.cx+2*Math.sin(t/18),DUSKAR_ALTO+giu,-1,{busto:6+4*Math.sin(t/160),testa:-8+5*Math.sin(t/90),bs:26+10*v,bd:-22,fuoco:2},(x,y)=>JONNY_PRESO(ctx,x,y,22*Math.sin(t/62)));
+  // Le lastre si staccano una dopo l'altra; quelle sotto i suoi piedi per ultime, e lui va giu' con loro.
+  const v=max(0,t-CEDE_MS)/1000,giu=v>0?20*v+500*v*v:0,su=fascia01(t,60,600);
+  disegnaCrepe(ctx,e,900,1);
+  const orlo=disegnaBuco(ctx,e,t),k=min(1,t/700);
+  ctx.save();ctx.clip(orlo);
+  lastreCheCadono(ctx,t);
+  disegnaDuskar(ctx,e.cx+2*Math.sin(t/18),DUSKAR_ALTO+giu,-1,miscela(miscela(PUGNO_TERRA,{busto:4,testa:-10,bs:30,bd:-30,fuoco:2},su),{busto:-6,testa:-14,bs:48,bd:-60,gs:12,gd:-12,fuoco:2},min(1,v*2)),(x,y)=>JONNY_PRESO(ctx,x,y,22*Math.sin(t/62)));
+  sassiInAria(ctx,t+250);
   ctx.restore();
-  for(let i=0;i<7;i++){const a=(i+.5)/7*Math.PI;fuochino(ctx,due+i*80,e.cx-Math.cos(a)*195*k,TERRA_D+Math.sin(a)*24*k,1.25*k,i*13)}
+  for(let i=0;i<8;i++)fuochino(ctx,due+i*80,130+i*52,536+4*caso(i),1.1*fascia01(t,200+abs(i-5)*70,600+abs(i-5)*70),i*13);
   if(volta(e,'ride',t>500))suono('duskar_risata',.8);
-  const buio2=fascia01(t,1650,2200);if(buio2){ctx.fillStyle='rgba(0,0,0,'+buio2+')';ctx.fillRect(0,0,800,600)}
-  if(t>=2250)return true
+  const buio2=fascia01(t,1550,1950);if(buio2){ctx.fillStyle='rgba(0,0,0,'+buio2+')';ctx.fillRect(0,0,800,600)}
+  if(t>=2000)return true
  }
  disegnaCorde(ctx,e);disegnaVampe(ctx,e);
  return false
@@ -224,9 +236,11 @@ function disegnaPozzo(ctx,t,strada,pozzo){
  parete(.72,.45,.5);parete(1,.9,1);ctx.globalAlpha=1;
  ctx.fillStyle='#ffcf7a';for(let i=0;i<34;i++){const v=(strada*(.0022+caso(i)*.0016)+caso(i+7))%1;ctx.globalAlpha=.25+.5*caso(i+3);ctx.fillRect(int(190+caso(i+11)*420),int(640-v*700),2,14+34*caso(i+5))}
  ctx.globalAlpha=1;
+ pietreNelPozzo(ctx,t,false);
  ctx.save();ctx.translate(410+38*Math.sin(t/520),320+16*Math.sin(t/300)+tra(-420,0,fascia01(t,0,700)));ctx.rotate((-16+9*Math.sin(t/430))*RAD);ctx.scale(.9,.9);
  disegnaDuskar(ctx,0,-190,-1,{busto:-12,testa:16,bs:-22+8*Math.sin(t/210),bd:-46+10*Math.sin(t/150),gs:14+7*Math.sin(t/140),gd:-12-7*Math.sin(t/160),fuoco:2},(x,y)=>JONNY_PRESO(ctx,x,y,-20+26*Math.sin(t/95)));
  ctx.restore();
+ pietreNelPozzo(ctx,t,true);
  ctx.save();ctx.globalAlpha=.9;parete(1.5,1.7,.95);ctx.restore();
  const lampo=fascia01(t,POZZO_MS-420,POZZO_MS);if(lampo){ctx.fillStyle='rgba(255,226,160,'+lampo+')';ctx.fillRect(0,0,800,600)}
  if(t<350){ctx.fillStyle='rgba(0,0,0,'+(1-t/350)+')';ctx.fillRect(0,0,800,600)}
