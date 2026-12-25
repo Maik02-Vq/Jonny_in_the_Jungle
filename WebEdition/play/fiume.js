@@ -112,6 +112,7 @@ function tastiCanoa(g){
  if(id===13&&g.canoa&&!g.canoa.riparata&&g.canoa.presi.length<LISTA_CANOA.length)g.jonny_x=min(g.jonny_x,700);
  if(id<14||id>16||!f)return;
  g.scatto=null;
+ if(id===14&&g.is_on_canoa)g.keys={ArrowRight:g.canoa_x>770}; // si parte con Spazio; si cambia scena quando la canoa e' uscita
  if(id===14&&!g.is_on_canoa){
   if(f.sale||f.pronta){g.keys={};return}
   if(g.canoa?.riparata)return;
@@ -335,7 +336,7 @@ function disegnaFiume(g){ // chiamata da player.js prima della barra della vita
    disegnaCerchi(g);disegnaCanoa(g,f);ramiFiume(g,f);
    for(const p of f.piranha??[])if(p.stato!=='via'&&!(p.y<492&&sottacqua(p)))disegnaPiranhaFiume(ctx,p)
   }else{disegnaCerchi(g);disegnaCanoa(g,f);coccodrillo(g,f)}
-  if(t<3600)consiglio(g,(id===15&&qualita(g)<.8?'IT LEAKS!   ':'')+'S: HIT   A: BLOCK');
+  if(t<3600)consiglio(g,(id===15?qualita(g)<.8?'IT LEAKS!   ':'ARROWS: ROW   ':'')+'S: HIT   A: BLOCK');
   if(f.finito){if(due-f.finito<2200)avviso(g,id===15?'RIVER CLEAR!':f.croc.vita<=0?'CROC DEFEATED!':'IT GAVE UP!',150,4);frecciaDestra(ctx,745,400)}
  }
  const minaccia=(f.piranha??[]).some(p=>p.stato==='mira'||p.stato==='salta'&&p.u<.35)||f.croc&&(f.croc.stato==='mira'||f.croc.stato==='esce'&&!f.croc.morso);
@@ -365,10 +366,32 @@ function moloCanoa(g,f){
   }else{frecciaDestra(ctx,cx-20,cy-80);if(g.jonny_x>=MOLO_FINE-12&&!g.is_jumping){f.sale=due;f.x0=g.jonny_x;suono('presa',.25);g.jump_sound.stop();g.jump_sound.play()}}
   disegnaCanoaVuota(g,cx,cy)
  }else{
-  muoviCanoa(g,f,900);if(g.canoa_x<470){g.canoa_x=470;f.v=max(0,f.v)}
-  disegnaCanoa(g,f);if(due-f.sale<5200)consiglio(g,'ARROWS: ROW   S: HIT   A: BLOCK');frecciaDestra(ctx,745,400)
+  if(!f.salpa){ // a bordo, ancora legati al molo: si parte con Spazio
+   f.v=0;[g.jonny_x,g.jonny_y]=[g.canoa_x+65,g.canoa_y-20];disegnaCanoa(g,f);
+   cima(ctx,396,cy-8,cx-86,cy+4+2.4*Math.sin(t*1.9));
+   if(due-f.sale>850){
+    const nome=TOCCO?'JUMP':'SPACE',s=scritta('CAST OFF!',4);
+    ctx.drawImage(s,int(cx-s.width/2),int(cy-196));tastoLargo(ctx,nome,int(cx),int(cy-128),Math.floor(due/350)%2);
+    if(tap.Space){f.salpa=due;f.colpo=due;f.verso=-1;suono('pagaiata_colpo',.5);suono('acqua_tuffo',.4);tuffo(g,cx-80,cy+27,6);schegge(g,cx-74,cy+20,16,SPRUZZI,4)}
+   }
+  }else{ // spinta contro il molo, poi rema da solo fuori dall'inquadratura
+   const u=due-f.salpa,via=fascia01(g.canoa_x,640,770);g.keys={ArrowRight:u>330};if(u<330)f.v=max(f.v,2.6);
+   muoviCanoa(g,f,900);disegnaCanoa(g,f);
+   if(u<700){ctx.globalAlpha=1-u/700;cima(ctx,396,cy-8,tra(cx-86,408,min(1,u/300)),cy+26);ctx.globalAlpha=1}
+   if(via){ctx.fillStyle='rgba(0,0,0,'+via+')';ctx.fillRect(0,0,800,600)}
+  }
  }
+ if(f.torna&&due-f.torna<450){ctx.fillStyle='rgba(0,0,0,'+(1-(due-f.torna)/450)+')';ctx.fillRect(0,0,800,600)}
 }
+function cima(ctx,x0,y0,x1,y1){ // corda d'ormeggio
+ for(const [l,c] of[[6,'#26122c'],[3,'#d8b070']]){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,max(y0,y1)+14,x1,y1);ctx.stroke()}
+}
+function tastoLargo(ctx,nome,x,y,giu){ // come tastoLettera, ma per i tasti con un nome intero
+ const s=scritta(nome,3,'#5a2a12','#26122c','#fff3b0'),l=int(s.width/2)+16,d=giu?4:0;
+ ctx.fillStyle='#26122c';ctx.fillRect(x-l-3,y-23,2*l+6,46);ctx.fillStyle='#8a5a1e';ctx.fillRect(x-l,y+12,2*l,8);
+ ctx.fillStyle=giu?'#ffe45c':'#fff3b0';ctx.fillRect(x-l,y-20+d,2*l,33);ctx.drawImage(s,int(x-s.width/2)+1,int(y-16+d))
+}
+const TOCCO=matchMedia('(pointer:coarse)').matches;
 function disegnaCanoaVuota(g,cx,cy){
  const ctx=g.screen.ctx,t=due/1000;ctx.save();ctx.translate(cx,cy+2*Math.sin(t*1.9));ctx.rotate(1.2*Math.sin(t*1.4)*RAD);
  pezzoCanoa(ctx,'dietro',0,0);pezzoCanoa(ctx,'pagaia',10,-4,-14,.55);pezzoCanoa(ctx,'davanti',0,0);ctx.restore();

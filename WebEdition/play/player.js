@@ -273,10 +273,10 @@ function tick(t){
 }
 const message=document.querySelector('output'),bar=document.querySelector('progress');
 function stop(msg=''){
- playing=false;loading=false;paused=false;last=0;
+ playing=false;loading=false;paused=false;last=0;$('stage').classList.remove('gioca','carica');
  for(const a of active)a.pause();active.clear();fermaVoci();clearKeys();
  $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
- bar.hidden=true;$('play').hidden=false;message.textContent=msg
+ bar.hidden=true;$('play').hidden=false;message.textContent=msg;apriTitolo()
 }
 async function preload(){
  const entries=Object.entries(files);
@@ -309,9 +309,9 @@ async function preload(){
  for(const result of results)if(result.status==='rejected')throw result.reason;
  preparaJonny()
 }
-async function start(){
+async function start(dalMenu){
  if(playing||loading)return;
- loading=true;$('play').hidden=true;bar.hidden=false;bar.value=0;
+ loading=true;$('stage').classList.add('carica');$('play').hidden=true;bar.hidden=false;bar.value=0;
  // Start media during the user gesture on browsers that restrict autoplay.
  for(const [name,file] of Object.entries(files)){
   if(!name.endsWith('.mp3'))continue;
@@ -319,7 +319,9 @@ async function start(){
   a.muted=true;a.play().catch(noop);a.pause();
  }
  try{
-  await preparePistol();await preload();reset(false);
+  await preparePistol();await preload();
+  if(dalMenu===true)await saltoTitolo();
+  reset(false);$('stage').classList.add('gioca');$('stage').classList.remove('carica');
   $('cover').hidden=true;$('pause').disabled=false;
   playing=true;loading=false;requestAnimationFrame(tick);
   if(document.hidden)pause(true)
@@ -356,13 +358,14 @@ function input(key,down){
  if(down&&!keys[key]){toccoFreccia(game,key);events.push({type:1,key});tap[key]=true}
  keys[key]=down
 }
-$('play').onclick=start;$('resume').onclick=()=>pause(false);
+$('play').onclick=()=>start(true);$('resume').onclick=()=>pause(false);
 $('pause').onclick=()=>pause(!paused);$('sound').onclick=toggleSound;$('full').onclick=full;
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape')$('stage').classList.remove('expand');
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  const key=e.code==='NumpadEnter'?'Enter':e.code;
  if(!['KeyF','KeyM','KeyP','Enter','Space','KeyA','KeyS','KeyK','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(key))return;
+ if(!playing&&tastoTitolo(key,e)){e.preventDefault();return}
  if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(key)&&e.target.matches(':focus-visible'))return;
  e.preventDefault();if(e.repeat)return;
  if(key==='KeyF')full();
@@ -381,3 +384,4 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 });
 window.addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+preparaTitolo();

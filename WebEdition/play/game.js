@@ -881,7 +881,7 @@ function* adventure(g,skipIntro){
         g.life = 100; // 1844
       } // 1780
     } // 1698
-    if (((!g.golem_data["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+    if (((g.current_background===5) && (!g.golem_data["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
       (yield* g.smooth_transition_to_background(g.background_images[6],g.screen,g.clock,2)); // 1847
       g.current_background = 6; // 1848
       [g.jonny_x,g.jonny_y] = [50,400]; // 1849

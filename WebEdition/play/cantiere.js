@@ -232,7 +232,7 @@ function* cantiere(g){
   applicaScossa(g);yield 1000/60
  }
  g.cantiere=null;g.scossa=null;spostaTela(0,0);clearKeys();g.keys={};
- g.canoa.qualita=c.voto;g.canoa.riparata=true;if(g.fiume){g.fiume.pronta=0;g.fiume.sale=0}
+ g.canoa.qualita=c.voto;g.canoa.riparata=true;if(g.fiume){g.fiume.pronta=0;g.fiume.sale=0;g.fiume.torna=due}
  g.jonny_x=300;yield 60
 }
 function stellona(ctx,x,y,r,piena){

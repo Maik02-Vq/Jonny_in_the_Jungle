@@ -12,14 +12,14 @@ html=(out/'index.html').read_text(encoding='utf8')
 css=(out/'screen.css').read_text(encoding='utf8')
 html=html.replace('<link rel="stylesheet" href="screen.css">','<style>'+css+'</style>')
 html=html.replace('assets/tesoro.png',data('tesoro.png'))
-for k in ['copertina','giungla']:
+for k in ['titolo','giungla']:
     html=html.replace('url(assets/'+k+'.webp)','var(--'+k+')')
 html=html.replace('<script src="assets.js"></script>','<script>const files='+json.dumps({k:data(v) for k,v in manifest.items()})+''';
-for(const id of ['copertina','giungla'])document.documentElement.style.setProperty('--'+id,'url("'+files[id+'.png']+'")');
+for(const id of ['titolo','giungla'])document.documentElement.style.setProperty('--'+id,'url("'+files[id+'.png']+'")');
 </script>''')
-for name in ['game.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','scenette_finali.js','duskar_dati.js','duskar.js','crollo.js','trappola.js','vulcano.js','colpi.js','grotta.js','acqua.js','capanna.js','suoni.js','musica.js','enigma.js','ritorno_dati.js','ritorno.js','canoa_dati.js','fiume.js','cantiere.js','player.js']:
+for name in ['game.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','scenette_finali.js','duskar_dati.js','duskar.js','crollo.js','trappola.js','vulcano.js','colpi.js','grotta.js','acqua.js','capanna.js','suoni.js','musica.js','enigma.js','ritorno_dati.js','ritorno.js','canoa_dati.js','fiume.js','cantiere.js','titolo_dati.js','titolo.js','player.js']:
     html=html.replace('<script src="'+name+'"></script>','<script>\n'+(out/name).read_text(encoding='utf8')+'\n</script>')
 (root/'Jonny-Web-v4.html').write_text(html,encoding='utf8')
 with zipfile.ZipFile(root/'Jonny-Web-v4.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for name in ['index.html','screen.css','game.js','assets.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','scenette_finali.js','duskar_dati.js','duskar.js','crollo.js','trappola.js','vulcano.js','colpi.js','grotta.js','acqua.js','capanna.js','suoni.js','musica.js','enigma.js','ritorno_dati.js','ritorno.js','canoa_dati.js','fiume.js','cantiere.js','player.js',*['assets/'+f for f in manifest.values() if not f.startswith('data:')]]:
+    for name in ['index.html','screen.css','game.js','assets.js','animazioni.js','jonny.js','personaggi.js','combattimento.js','golem.js','vento.js','paesaggi.js','hud.js','scenette_dati.js','scenette.js','scenette_finali.js','duskar_dati.js','duskar.js','crollo.js','trappola.js','vulcano.js','colpi.js','grotta.js','acqua.js','capanna.js','suoni.js','musica.js','enigma.js','ritorno_dati.js','ritorno.js','canoa_dati.js','fiume.js','cantiere.js','titolo_dati.js','titolo.js','player.js',*['assets/'+f for f in manifest.values() if not f.startswith('data:')]]:
         z.write(out/name,name)

@@ -170,6 +170,8 @@ const files = {
   "scenetta_5.png": "scenetta_5.webp",
   "scenetta_5_sfondo.png": "scenetta_5_sfondo.webp",
   "acqua_1.png": "acqua_1.webp",
+  "titolo.png": "titolo.webp",
+  "titolo_pezzi.png": "titolo_pezzi.webp",
   "ringhiera.png": "ringhiera.png",
   "s_golem_colpito.mp3": "s_golem_colpito.mp3",
   "s_golem_crollo.mp3": "s_golem_crollo.mp3",
