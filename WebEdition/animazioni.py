@@ -1,6 +1,7 @@
 """Crea il foglio delle animazioni di Jonny (play/assets/jonny_animazioni.png).
 
-Testa, busto, braccio con revolver e stivali vengono ritagliati dagli sprite
+Contiene anche il soldato della casa e il guerriero con la lancia, ricomposti
+allo stesso modo. Testa, busto, braccio con revolver e stivali vengono ritagliati dagli sprite
 originali Jonny_Spara e Jonny_Fermo; gambe e braccia sono disegnate con la stessa
 tavolozza. Cosi' Jonny resta lo stesso personaggio in tutte le pose.
 Richiede: pip install pillow. Uso: python animazioni.py
@@ -204,7 +205,7 @@ def figura(anca=(0, 0), davanti=(4, TERRA, 0), dietro=(-4, TERRA, 0), testa=(0, 
     gamba(t, (base[0]+2.5, base[1]), (31+davanti[0], davanti[1], davanti[2]))
     t.incolla(BUSTO, bx, by)
     if mira is not None:
-        dx, dy, g = [(-5, 0, -13), (-3, -1, -8), (-1, 0, -3), (0, 0, 0)][mira]
+        dx, dy, g = [(-5, 9, -8), (-3, 8, -5), (-1, 9, -2), (0, 9, 0)][mira]
         t.incolla(ruota(PISTOLA, g, (43, 50)), bx+dx, by+dy)
         if mira < 3:
             r = math.radians(g)
@@ -279,6 +280,259 @@ for m in range(4):
 for n, f in enumerate(FRUSTA):
     fogli[f'corsa_frusta{n}'] = [figura(**corsa(i), sferza=f) for i in range(PASSI)]
     fogli[f'salto_frusta{n}'] = [figura(**p, sferza=f) for p in SALTO]
+
+# ---- Jonny di spalle e di fronte (sentiero della scena 2) --------------------
+CAPPELLO = Image.new('RGBA', TESTA.size)          # simmetrico, senza la piuma di lato
+for _y in range(11, 28):
+    for _x in range(39, 60):
+        _c = TESTA.getpixel((_x, _y))
+        if _c[3] and not (_y > 24 and _c[2] > _c[0]):
+            CAPPELLO.putpixel((_x, _y), _c)
+            CAPPELLO.putpixel((78-_x, _y), _c)
+CAPPELLO = scurisci(CAPPELLO, .84)
+_pieni = [(x, y) for y in range(1, 99) for x in range(1, 79) if CAPPELLO.getpixel((x, y))[3]]
+for _x, _y in _pieni:                 # contorno completo, si stacca dal sentiero chiaro
+    for _v in ((_x+1, _y), (_x-1, _y), (_x, _y+1), (_x, _y-1)):
+        if _v not in _pieni:
+            CAPPELLO.putpixel(_v, CONTORNO)
+CAPELLI = [(104, 84, 118), (72, 54, 88), (46, 32, 62)]
+def rettangolo(t, x0, y0, x1, y1, tinte, angolo=2):
+    for y in range(round(y0)-1, round(y1)+2):
+        for x in range(round(x0)-1, round(x1)+2):
+            dx, dy = max(x0-x, x-x1, 0), max(y0-y, y-y1, 0)
+            bordo = min(x-x0, x1-x)+min(y-y0, y1-y) < angolo
+            if dx or dy or bordo:
+                if dx+dy <= 1 and min(x-x0, x1-x)+min(y-y0, y1-y) >= angolo-2:
+                    t.punto(x, y, CONTORNO)
+            else:
+                k = (x-x0)/(x1-x0)
+                t.punto(x, y, tinte[0 if .5 < k < .85 and y < y1-2 else 2 if k < .14 or y > y1-2 else 1])
+
+def dritto(f, spalle, cammina=True):
+    """Jonny visto lungo il sentiero; f e' la fase del passo (0-1)."""
+    t = Tela()
+    s = math.sin(f*2*math.pi) if cammina else 0
+    c = math.cos(f*2*math.pi) if cammina else 0
+    su = -4-(abs(c)*1.6 if cammina else f*2)
+    lato = 1.2*s                                     # il peso va sulla gamba d'appoggio
+    cx = 34+lato
+    for segno, k, q in sorted(((-1, s, c), (1, -s, -c)), key=lambda v: v[1] < 0):
+        alza = max(0, k)*8                           # k > 0: gamba sollevata
+        px, py = 34+segno*5.2-lato*.3, TERRA-alza+(q*1.5 if spalle else -q*1.5)-1
+        anca = (cx+segno*5, 67+su)
+        gin = ((anca[0]+px)/2+segno*.8, (anca[1]+py-6)/2+1)
+        t.arto([anca, gin, (px, py-7)], [5, 4.3, 3.5], CALZONI if k <= .3 else CALZONI_DIETRO)
+        rettangolo(t, px-4, py-7, px+4, py, CUOIO if k <= .3 else [CUOIO[1], CUOIO[2], CUOIO[2]], 1)
+        if not spalle:
+            t.punto(px-2, py-2, CUOIO[0]); t.punto(px+1, py-2, CUOIO[0])
+        else:
+            for x in range(-3, 4):
+                t.punto(px+x, py, CUOIO[2])
+    for segno, k in ((-1, -s), (1, s)):              # braccia opposte alle gambe
+        sp, go = (cx+segno*12, 48+su), (cx+segno*15.5, 56+su-max(0, k)*1.5)
+        ma = (cx+segno*(15-max(0, k)*3), 64+su-k*4)
+        t.arto([go, ma], [2.6, 2.4], PELLE)
+        t.arto([sp, go], [4, 3.4], CAMICIA)
+        t.arto([ma, (ma[0], ma[1]+1)], [3, 3], PELLE)
+    y = su
+    if spalle:
+        rettangolo(t, cx-11, 43+y, cx+11, 68+y, CUOIO, 3)
+        rettangolo(t, cx-9, 47+y, cx+9, 63+y, [(196, 134, 74), (158, 96, 52), (110, 62, 40)], 3)
+        for x in range(-8, 9):
+            t.punto(cx+x, 54+y, CONTORNO if abs(x) > 1 else (232, 186, 74))
+            t.punto(cx+x, 67+y, CUOIO[2])
+        for x in (-6, -5, 5, 6):
+            for v in range(47, 63):
+                t.punto(cx+x, v+y, (232, 186, 74) if v in (56, 57) else CUOIO[2])
+        t.arto([(cx-9, 44+y), (cx+9, 44+y)], [3.8, 3.8], [(206, 152, 92), (166, 106, 62), (112, 64, 46)])
+        for x in (-6, 6):
+            for v in range(41, 48):
+                t.punto(cx+x, v+y, CUOIO[2])
+        t.arto([(cx, 31+y), (cx, 34+y)], [9, 8], CAPELLI)
+        for x, v in ((-8, 40), (-5, 42), (-1, 43), (3, 42), (7, 40)):   # ciocche sulla nuca
+            t.arto([(cx+x, 36+y), (cx+x*.9, v-1+y)], [2, .7], CAPELLI)
+        t.incolla(CAPPELLO.transpose(Image.FLIP_LEFT_RIGHT), cx-40, y+1)
+    else:
+        rettangolo(t, cx-11, 43+y, cx+11, 68+y, CUOIO, 3)
+        for v in range(44, 65):                      # camicia aperta sotto il gilet
+            for x in range(-4, 5):
+                t.punto(cx+x, v+y, CAMICIA[0] if x > -2 else CAMICIA[1])
+        for v in range(44, 65):                      # tracolla
+            x = -9+(v-44)*.85
+            for i in range(3):
+                t.punto(cx+x+i, v+y, CUOIO[2] if i != 1 else (150, 90, 50))
+        for x in range(-10, 11):
+            for v in (65, 66, 67):
+                t.punto(cx+x, v+y, (232, 186, 74) if abs(x) < 3 else CUOIO[2])
+        for v in range(42, 50):                      # fazzoletto giallo
+            for x in range(-(50-v), 51-v):
+                t.punto(cx+x, v+y, (250, 214, 70) if x > -2 else (204, 150, 44))
+        t.arto([(cx-5, 31+y), (cx+5, 31+y)], [6.5, 6.5], CAPELLI)
+        t.arto([(cx, 31+y), (cx, 35+y)], [8, 6.6], PELLE)
+        for x in range(-9, 10):                      # frangia
+            for v in range(26, 30+(x*7 % 5)//2):
+                t.punto(cx+x, v+y, CAPELLI[1 if x % 3 else 2])
+        for x in (-4, 4):
+            for v in range(32, 36):
+                t.punto(cx+x-1, v+y, (250, 250, 250)); t.punto(cx+x, v+y, (44, 52, 110)); t.punto(cx+x+1, v+y, (44, 52, 110))
+            t.punto(cx+x, 32+y, (250, 250, 250))
+        for x in (-1, 0, 1):
+            t.punto(cx+x, 39+y, PELLE[2])
+        t.incolla(CAPPELLO, cx-39, y+1)
+    return t.im
+for nome, spalle in (('spalle', True), ('fronte', False)):
+    fogli[nome] = [dritto(i/12, spalle) for i in range(12)]
+    fogli[nome+'_fermo'] = [dritto(k, spalle, False) for k in (0, .5)]
+
+# ---- Soldato della casa (guarda a sinistra, come l'originale) ----------------
+def pezzo(im, dentro):
+    out = im.copy()
+    for y in range(im.height):
+        for x in range(im.width):
+            if not dentro(x, y):
+                out.putpixel((x, y), (0, 0, 0, 0))
+    return out
+soldato = carica('nemico_spara.png')
+S_BRACCIO = senza_briciole(ritaglia(soldato, [(0, 29), (25, 29), (32, 37), (44, 43), (45, 50), (33, 50), (12, 46), (9, 37), (0, 36)]))
+S_TESTA = senza_briciole(ritaglia(soldato, [(25, 10), (66, 9), (66, 24), (58, 24), (57, 28), (51, 32), (38, 32), (37, 24), (25, 23)]))
+_gambe = pezzo(soldato, lambda x, y: y >= 58 and not (x < 19 and y > 91) and not (y > 96 and 24 < x < 70) and not (41 <= x <= 53 and 71 <= y <= 81))
+S_GAMBE = senza_briciole(_gambe, 25)
+S_BUSTO = senza_briciole(pezzo(soldato, lambda x, y: y < 63 and not S_BRACCIO.getpixel((x, y))[3] and not S_TESTA.getpixel((x, y))[3] and not (y >= 58 and x < 40)), 25)
+def guardia(angolo, su=0, testa=0, vampa=None, sbatte=False, indietro=0):
+    t = Tela()
+    t.incolla(S_GAMBE)
+    t.incolla(S_BUSTO, indietro, su)
+    t.incolla(S_TESTA, indietro, su+testa)
+    if sbatte:
+        for x in range(42, 48):
+            for y in (24, 25, 26):
+                t.punto(x+indietro, y+su+testa, (240, 150, 100) if y < 26 else CONTORNO)
+    t.incolla(ruota(S_BRACCIO, angolo, (46, 45)), indietro*1.6, su)
+    if vampa is not None:
+        r = math.radians(angolo)
+        dx, dy = 2-46, 33-45
+        mx, my = 46+dx*math.cos(r)-dy*math.sin(r)+indietro*1.6, 45+dx*math.sin(r)+dy*math.cos(r)+su
+        v = Tela()
+        fiammata(v, 20, 40, vampa)
+        f = v.im.transpose(Image.FLIP_LEFT_RIGHT)    # la bocca finisce in (W-1-20-OX, 40+OY)
+        strato = Image.new('RGBA', (W, H))
+        strato.paste(f, (round(mx)+OX-(W-1-20-OX), round(my)-40))
+        t.im.alpha_composite(strato)
+    return t.im
+fogli['soldato_riposo'] = [guardia(-34+su*2, su, sbatte=n == 3) for n, su in enumerate((0, 0, 1, 1))]
+fogli['soldato_alza'] = [guardia(a, 0) for a in (-22, -9, 3)]
+fogli['soldato_mira'] = [guardia(0, 0), guardia(-1, 1)]
+fogli['soldato_colpo'] = [guardia(11, 0, 0, 0, True, 2), guardia(7, 0, 0, 1, False, 1), guardia(3, 0, 0, 2)]
+
+# ---- Guerriero con la lancia (costruito verso destra) ------------------------
+BRONZO = [(250, 162, 94), (206, 98, 50), (134, 48, 32)]
+BRONZO_DIETRO = [(172, 84, 48), (128, 52, 36), (84, 32, 34)]
+FOGLIE = [(120, 226, 62), (36, 154, 48), (10, 82, 52)]
+guerriero = carica('duello_cammina3.png').transpose(Image.FLIP_LEFT_RIGHT)
+def spec(punti):                                     # coordinate dell'originale, non specchiato
+    return [(79-x, y) for x, y in punti]
+G_TESTA = senza_briciole(ritaglia(guerriero, spec([(32, 0), (54, 0), (68, 8), (68, 36), (60, 36), (50, 29), (46, 31), (45, 38), (39, 38), (33, 37), (32, 22)])))
+G_BUSTO = senza_briciole(ritaglia(guerriero, spec([(34, 34), (47, 30), (52, 34), (52, 40), (47, 48), (47, 62), (33, 62), (34, 45)])))
+def foglia(t, x, y, lung, ang, tinta):
+    for k in range(int(lung)):
+        px, py = x+k*math.sin(ang), y+k*math.cos(ang)
+        for i in range(-1, 2):
+            if k < lung-3 or i == 0:
+                t.punto(px+i, py, FOGLIE[max(0, min(2, tinta+(i < 0)))])
+def ciuffo(t, x, y, n, largo, lung, vento):
+    for strato, d in ((CONTORNO, 1), (None, 0)):
+        for i in range(n):
+            u = i/(n-1)*2-1
+            l, a = lung*(1-.25*abs(u))+(i*5 % 3), u*.35+vento
+            if strato:
+                for k in range(int(l)+1):
+                    for j in (-2, 2):
+                        t.punto(x+u*largo+k*math.sin(a)+j*(k < l-3), y+k*math.cos(a)+(k > l-1), CONTORNO)
+            else:
+                foglia(t, x+u*largo, y, l, a, i % 3 if i % 3 < 2 else 1)
+def gamba_nuda(t, anca, piede, dietro):
+    x, y, g = piede
+    r = math.radians(g)
+    cav = (x-3+5*math.sin(r), y-5*math.cos(r))
+    tinte = BRONZO_DIETRO if dietro else BRONZO
+    gin = ginocchio(anca, cav, 16.5, 15.5)
+    punta = (cav[0]+8*math.cos(r)-2.5*math.sin(r), cav[1]+8*math.sin(r)+2.5*math.cos(r))
+    t.arto([(cav[0]-1, cav[1]+1.5), punta], [2.8, 1.8], tinte)
+    t.arto([anca, gin, cav], [5.4, 3.9, 2.6], tinte)
+    k = .8
+    ciuffo(t, gin[0]*(1-k)+cav[0]*k, gin[1]*(1-k)+cav[1]*k-5, 5, 3.6, 8, (gin[0]-cav[0])*.02)
+def lancia(t, centro, gradi, vento=0):
+    r = math.radians(gradi)
+    c, s = math.cos(r), math.sin(r)
+    p = lambda u, v=0: (centro[0]+u*c-v*s, centro[1]+u*s+v*c)
+    for u in range(-68, 71):
+        for v in (-2, 2):
+            t.punto(*p(u/2, v), CONTORNO)
+    for u in range(-68, 71):
+        for v in (-1, 0, 1):
+            t.punto(*p(u/2, v), CUOIO[1] if v < 1 else CUOIO[2])
+    for u2 in range(0, 28):                          # punta di pietra
+        u, largo = 34+u2/2, 4.4*(1-u2/28) if u2 > 5 else 2+u2*.45
+        for v2 in range(-12, 13):
+            v = v2/2
+            if abs(v) <= largo+1:
+                q = p(u, v)
+                if abs(v) > largo:
+                    t.punto(*q, CONTORNO)
+    for u2 in range(0, 26):
+        u, largo = 34+u2/2, 4.4*(1-u2/28) if u2 > 5 else 2+u2*.45
+        for v2 in range(-12, 13):
+            if abs(v2/2) <= largo:
+                t.punto(*p(u, v2/2), (240, 244, 240) if v2 < 0 else (120, 146, 168))
+    for u, tinte in ((31, FOGLIE), (27, [(255, 206, 80), (240, 112, 36), (176, 40, 28)])):
+        x, y = p(u, 1)                               # piume appese
+        for k in range(10):
+            for i in (-1, 0, 1):
+                t.punto(x+i-vento*k*.35, y+k, tinte[0 if i == 0 else 1] if k < 8 else tinte[2])
+def bracciale(t, a, b):
+    ciuffo(t, (a[0]+b[0]*2)/3, (a[1]+b[1]*2)/3-2, 4, 2.6, 6, 0)
+def guerra(f, attacco):
+    t = Tela()
+    seno, cose = math.sin(f*2*math.pi), math.cos(f*2*math.pi)
+    su = round(-1-1.6*math.cos((f-.42)*4*math.pi))
+    av = 5 if attacco else 2                         # inclinazione in avanti nella carica
+    base = (31, 62+su)
+    def piede(u):
+        x, y, g = misto(PASSO, u % 1)
+        return 31+x*1.35, y+2-(TERRA-y)*.15, g
+    spinta = 11*max(-.7, math.sin(f*2*math.pi)) if attacco else 0
+    if attacco:
+        ly = 44+su
+        mano1, mano2 = (50+av+spinta, ly+1), (24+av+spinta*.8, ly+3)
+        g1 = ((42+av+mano1[0])/2-1, ly+6)
+    else:
+        mano1 = (51+av+2*cose, 42+su-1.5*cose)
+        g1 = (47+av+cose, 52+su)
+    t.arto([(43+av, 41+su), g1], [3.6, 3], BRONZO_DIETRO)
+    gamba_nuda(t, (base[0]-1, base[1]+3), piede(f+.5), True)
+    if not attacco:
+        lancia(t, mano1, -48+4*seno, cose)
+    t.arto([g1, mano1], [3, 2.5], BRONZO_DIETRO)
+    bracciale(t, g1, mano1)
+    if not attacco:
+        t.arto([mano1, (mano1[0]+.6, mano1[1])], [3.2, 3.2], BRONZO)
+    gamba_nuda(t, (base[0]+2, base[1]+3), piede(f), False)
+    ciuffo(t, base[0]+1, base[1]-2, 8, 8, 13, -.12*cose-(.15 if attacco else 0))
+    t.incolla(G_BUSTO, -8, su)
+    t.incolla(G_TESTA, -8+av*.6, su+(1 if abs(cose) < .3 else 0))
+    if attacco:
+        lancia(t, (30+av+spinta, ly), 0, 1.5)
+        t.arto([mano1, (mano1[0]+.6, mano1[1])], [3.2, 3.2], BRONZO)
+        g2 = (17+av+spinta*.5, 50+su)
+    else:
+        mano2 = (22-9*cose, 62+su-3*abs(cose))
+        g2 = (19-4*cose, 52+su)
+    t.arto([(24+av*.5, 41+su), g2, mano2], [4.2, 3.4, 2.6], BRONZO)
+    bracciale(t, g2, mano2)
+    t.arto([mano2, (mano2[0]+.6, mano2[1])], [3.2, 3.2], BRONZO)
+    return t.im
+fogli['guerriero'] = [guerra(i/12, False) for i in range(12)]
+fogli['guerriero_attacca'] = [guerra(i/12, True) for i in range(12)]
 
 COLONNE = 12
 tutti = [im for k in fogli.values() for im in k]

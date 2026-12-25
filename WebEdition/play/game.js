@@ -567,8 +567,8 @@ function* adventure(g,skipIntro){
     g.keys = pygame.key.get_pressed(); // 987
     advanceBullets(g);
     g.screen.blit(g.background_images[g.current_background],[0,0]); // 1022
+    disegnaNemici(g);
     if (((g.current_background===3) && g.nemico["alive"])) {
-      g.screen.blit(g.nemico_spara,[g.nemico["x"],g.nemico["y"]]); // 1025
       g.draw_speech_bubble("These diamonds are mine!",g.nemico["x"],g.nemico["y"],pygame.font.Font(null,27)); // 1026
       if (((!contains(g.nemico,"nemico_last_shot")) || ((pygame.time.get_ticks()-py_get(g.nemico,"nemico_last_shot",0))>2000))) {
         py_append(g.nemico["bullets"],{["x"]:g.nemico["x"],["y"]:(g.nemico["y"]+30)}); // 1031
@@ -802,50 +802,12 @@ function* adventure(g,skipIntro){
       } // 1303
     } // 1228
     if ((g.current_background===2)) {
-      g.frame_counter += 1; // 1338
-      if ((g.frame_counter>=g.frame_delay)) {
-        g.frame_counter = 0; // 1340
-        g.frame_index = mod((g.frame_index+1),len(g.jonny_sentiero_frames)); // 1341
-      } // 1339
-      if (g.keys[pygame.K_LEFT]) {
-        if ((g.jonny_x>0)) {
-          g.jonny_x = max(0,(g.jonny_x-g.velocity)); // 1346
-        } // 1345
-        g.current_image = g.jonny_cammina_frames[g.frame_index]; // 1347
-      } else {
-        if (g.keys[pygame.K_RIGHT]) {
-          g.jonny_x = min((g.WINDOW_WIDTH-80),(g.jonny_x+g.velocity)); // 1349
-          g.current_image = g.jonny_cammina_frames[g.frame_index]; // 1350
-        } else {
-          g.current_image = g.jonny_fermo; // 1352
-        } // 1348
-      } // 1344
-      g.upper_limit = Math.floor(g.WINDOW_HEIGHT/2); // 1356
-      if (g.keys[pygame.K_UP]) {
-        if ((g.jonny_y>g.upper_limit)) {
-          g.jonny_y = max(g.upper_limit,(g.jonny_y-3)); // 1359
-          g.current_image = g.jonny_sentiero_frames[g.frame_index]; // 1360
-        } // 1358
-      } // 1357
-      if (g.keys[pygame.K_DOWN]) {
-        g.jonny_y = min((480-100),(g.jonny_y+3)); // 1362
-        g.current_image = g.jonny_sentiero_frames[g.frame_index]; // 1363
-      } // 1361
-      if (g.is_jumping) {
-        g.current_image = g.jonny_salta; // 1367
-      } // 1366
-      if (g.keys[pygame.K_a]) {
-        g.current_image = g.jonny_spara; // 1371
-      } // 1370
-      if (g.keys[pygame.K_s]) {
-        g.current_image = g.jonny_frusta; // 1374
-      } // 1373
-      g.jonny_y = max(g.upper_limit,min((480-100),g.jonny_y)); // 1377
+      g.sentiero_arrivo = camminaSentiero(g);
       g.house_center_x = Math.floor(g.WINDOW_WIDTH/2); // 1380
       g.house_width = 150; // 1381
       g.house_top_y = 250; // 1382
       g.house_bottom_y = 450; // 1383
-      if ((((g.house_center_x-Math.floor(g.house_width/2))<=g.jonny_x && g.jonny_x<=(g.house_center_x+Math.floor(g.house_width/2))) && (g.house_top_y<=g.jonny_y && g.jonny_y<=g.house_bottom_y))) {
+      if (g.sentiero_arrivo) {
         g.current_background = 3; // 1389
         [g.jonny_x,g.jonny_y] = [100,400]; // 1390
         g.font = pygame.font.Font(null,36); // 1391
@@ -1329,7 +1291,7 @@ function* adventure(g,skipIntro){
       } // 1872
       if (g.duello_indiano1["alive"]) {
         if (g.duello_indiano1["attacking"]) {
-          g.screen.blit(g.duello_indiano2_image,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1878
+          disegnaGuerriero(g,true);
           g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1879
           g.duello_indiano1_rect = pygame.Rect(g.duello_indiano1["x"],g.duello_indiano1["y"],80,100); // 1880
           if (g.jonny_rect.colliderect(g.duello_indiano1_rect)) {
@@ -1345,7 +1307,7 @@ function* adventure(g,skipIntro){
             g.duello_indiano1["frame_index"] = mod((g.duello_indiano1["frame_index"]+1),len(g.duello_cammina_frames)); // 1889
           } // 1887
           g.current_frame = g.duello_cammina_frames[g.duello_indiano1["frame_index"]]; // 1890
-          g.screen.blit(g.current_frame,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1891
+          disegnaGuerriero(g,false);
         } // 1877
         pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"],(g.duello_indiano1["y"]-20),100,10],0); // 1892
         pygame.draw.rect(g.screen,[0,255,0],[g.duello_indiano1["x"],(g.duello_indiano1["y"]-20),g.duello_indiano1["life"],10],0); // 1893
@@ -3141,6 +3103,7 @@ function* adventure(g,skipIntro){
       g.jonny_text_rect = g.jonny_text.get_rect("center",[(10+Math.floor(g.life_bar_max_width/2)),(10+10)]); // 3865
       g.screen.blit(g.jonny_text,g.jonny_text_rect); // 3866
     } // 3793
+    if (fineFotogramma(g)) continue;
     pygame.display.update(); // 3868
     (yield 1000/g.FPS); // 3869
   } // 982

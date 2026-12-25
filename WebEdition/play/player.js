@@ -171,6 +171,7 @@ function drawTemple(g){
  }
 }
 function advanceBullets(g){
+ g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){
   g.bullets.length=0;g.shotScene=g.current_background;
   g.nextShot=0;g.ultimoColpo=-1e9;g.pendingShot=-1;
@@ -200,11 +201,16 @@ function drawPlayerAndFire(g){
  }
  const x=int(g.jonny_x),y=int(g.jonny_y);
  if(air)g.screen.blit(g.current_image,[x,y+Math.round(2*Math.sin(due/300))]);
+ else if(id===2)disegnaSentiero(g);
  else if(!g.is_on_canoa&&id!==15&&id!==16)disegnaJonny(g,x,y);
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
-  const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
-  const shot={x:x+(verso>0?canna:63-canna),y:y+(air?56:33),verso};
+  let shot;
+  if(id===2)shot=boccaSentiero(g);
+  else{
+   const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
+   shot={x:x+(verso>0?canna:63-canna),y:y+(air?56:37),verso};
+  }
   g.bullets.push(shot);
   playShot();
  }

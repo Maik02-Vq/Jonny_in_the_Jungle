@@ -137,4 +137,22 @@ def block(seq,d=1,method=False):
     return '\n'.join(lines)+'\n'
 source='// Generated from '+src.name+'. Comments reference Python line numbers.\nfunction* adventure(g,skipIntro){\n'+block(tree.body)+'}\n'
 source=source.replace('  (yield* g.show_intro_scene()); // 961','  if (!skipIntro) (yield* g.show_intro_scene()); // 961')
+def cambia(vecchio,nuovo):
+    global source
+    if source.count(vecchio)!=1:raise ValueError(vecchio)
+    source=source.replace(vecchio,nuovo)
+# Scena 2: camminata in prospettiva (personaggi.js) al posto dei due fotogrammi di spalle.
+i=source.index('      g.frame_counter += 1; // 1338')
+j=source.index('\n',source.index('// 1377',i))+1
+source=source[:i]+'      g.sentiero_arrivo = camminaSentiero(g);\n'+source[j:]
+i=source.index('      if ((((g.house_center_x')
+source=source[:i]+'      if (g.sentiero_arrivo) {'+source[source.index('\n',i):]
+# Soldato (scena 3) e guerriero (scena 4) animati.
+cambia('      g.screen.blit(g.nemico_spara,[g.nemico["x"],g.nemico["y"]]); // 1025\n','')
+cambia('g.screen.blit(g.duello_indiano2_image,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1878','disegnaGuerriero(g,true);')
+cambia('g.screen.blit(g.current_frame,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1891','disegnaGuerriero(g,false);')
+i=source.index('\n',source.index('// 1022'))+1
+source=source[:i]+'    disegnaNemici(g);\n'+source[i:]
+# Se la scena cambia a meta' fotogramma, gli oggetti nuovi non vanno mostrati sul vecchio sfondo.
+cambia('    pygame.display.update(); // 3868','    if (fineFotogramma(g)) continue;\n    pygame.display.update(); // 3868')
 (out/'game.js').write_text(source,encoding='utf8')
