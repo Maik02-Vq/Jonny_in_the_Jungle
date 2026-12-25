@@ -1313,7 +1313,7 @@ function* adventure(g,skipIntro){
         [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];
       }
       if (g.guerriero.preso) {
-        yield* scenetta(g,13,["Broken wings of leaf and wood,","Jonny mends them as he should.","The engine coughs, the blades now fly,","The jungle opens to the sky."]);
+        yield* dopoIlPonte(g);
         g.current_background = 18; // 3198
         [g.jonny_x,g.jonny_y] = [100,400]; // 3199
         g.life = 100; // 3200

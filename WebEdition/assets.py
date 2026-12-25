@@ -98,6 +98,7 @@ def build():
     manifest['guerriero_pezzi.png']='guerriero_pezzi.png' # creata da guerriero.py
     manifest['ritorno_pezzi.png']='ritorno_pezzi.png' # questa e la prossima: ritorno.py
     manifest['jana_city.png']='jana_city_vuota.webp'
+    manifest['aliante_pezzi.png'],manifest['aliante_fondo.png']='aliante_pezzi.png','aliante_fondo.webp' # create da aliante.py
     manifest['canoa_pezzi.png'],manifest['canoa_alto.png']='canoa_pezzi.png','canoa_alto.webp' # create da canoa.py
     manifest['titolo.png'],manifest['titolo_pezzi.png']='titolo.webp','titolo_pezzi.webp' # creata da titolo.py
     manifest|={'torre.png':'torre.webp','torre_cielo.png':'torre_cielo.webp','torre_pezzi.png':'torre_pezzi.png'} # create da torre.py

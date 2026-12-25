@@ -5,11 +5,11 @@
 // Mouse o dito, oppure frecce e Spazio (prendi/lascia).
 const CANTIERE_MS=55000,SCAFO=[400,212],BANCO_Y=472;
 const FASI_CANOA=[['PLANKS','LAY A PLANK ON A HOLE'],['ROPE','PULL THE ROPE THROUGH THE GLOWING PEGS'],['RESIN','BRUSH RESIN OVER EVERY LEAK'],['PADDLE','LAY THE PADDLE ON THE CANOE']];
-const puntatore={x:400,y:420,giu:false};
+const puntatore={x:400,y:420,giu:false},manoLibera=()=>game?.cantiere||game?.officina; // i giochini dove si usa anche il dito
 { // coordinate del gioco anche quando la tela e' ingrandita
  const tela=document.getElementById('canvas'),dove=e=>{const r=tela.getBoundingClientRect();puntatore.x=(e.clientX-r.left)/r.width*800;puntatore.y=(e.clientY-r.top)/r.height*600;puntatore.mosso=true};
- tela.addEventListener('pointerdown',e=>{if(!playing||paused||!game?.cantiere)return;e.preventDefault();dove(e);puntatore.giu=true;puntatore.premuto=true;try{tela.setPointerCapture(e.pointerId)}catch{}});
- tela.addEventListener('pointermove',e=>{if(game?.cantiere)dove(e)});
+ tela.addEventListener('pointerdown',e=>{if(!playing||paused||!manoLibera())return;e.preventDefault();dove(e);puntatore.giu=true;puntatore.premuto=true;try{tela.setPointerCapture(e.pointerId)}catch{}});
+ tela.addEventListener('pointermove',e=>{if(manoLibera())dove(e)});
  for(const n of['pointerup','pointercancel'])tela.addEventListener(n,e=>{if(!puntatore.giu)return;dove(e);puntatore.giu=false;puntatore.lasciato=true})
 }
 const gira2=(x,y,a)=>[x*Math.cos(a*RAD)-y*Math.sin(a*RAD),x*Math.sin(a*RAD)+y*Math.cos(a*RAD)];

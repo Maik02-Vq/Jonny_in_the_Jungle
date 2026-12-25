@@ -76,8 +76,8 @@ SCENETTA[12]=(ctx,t,st)=>{
 // Il deltaplano: Jonny stringe l'ultimo bullone, il motore tossisce tre volte, poi l'elica parte davvero.
 const COLPI_M=[3900,5000,6000],PARTE_M=7000;
 function angoloElica(t){
- let a=0;
- for(const c of COLPI_M)if(t>c){const u=min(1,(t-c)/620);a+=62*(1-(1-u)**3)-26*fascia01(t,c+520,c+900)} // scatta e torna indietro
+ let a=t*.42; // gira gia' al minimo: l'ha accesa Jonny con la frusta
+ for(const c of COLPI_M)if(t>c){const u=min(1,(t-c)/620);a+=170*(1-(1-u)**3)} // a ogni colpo di tosse prende un po' di spinta
  if(t>PARTE_M){const s=(t-PARTE_M)/1000;a+=s<2?260*s*s:1040+1040*(s-2)}
  return a
 }
