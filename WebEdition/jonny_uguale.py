@@ -388,6 +388,55 @@ def scena2():
     print('testa 2', contorno(cv2.dilate(testa_unica(img, 412, 458, .54, (.95, .92, .88), verso='spalle'), np.ones((3, 3), np.uint8))))
     return img
 
+def testa_molo():
+    """Il volto dell'illustrazione originale, rivolto alla canoa, con i colori e l'occhio grande di Jonny."""
+    t=np.array(Image.open(qui.parent/'Background'/'Vignetta_Jonny_Fuoco.png').convert('RGB'))[250:400,440:620].copy()
+    def Z(*p):
+        z=np.zeros(t.shape[:2],np.uint8);cv2.fillPoly(z,[np.round(np.array(p)/8).astype(np.int32)],1);return z
+    def riga(p,c,s=1):cv2.polylines(t,[np.round(np.array(p)/8).astype(np.int32)],False,c,s)
+    m=Z((82,720),(180,610),(290,548),(300,500),(268,430),(275,350),(330,308),(430,262),(540,215),(600,190),(720,190),(785,230),(822,300),(1095,296),(1195,360),(1190,480),(1135,492),(1120,550),(1070,585),(1020,650),(950,690),(935,730),(888,745),(895,870),(865,930),(835,960),(815,1005),(770,1030),(660,1015),(560,965),(440,955),(380,935),(330,905),(328,850),(140,855),(82,805))
+    r,g,b=(t[...,k].astype(int) for k in range(3))
+    fuori=((g>=r-12)&(g>70)&(b>40)).astype(np.uint8)      # la giungla rimasta dentro il contorno
+    f=(1-m)|cv2.erode(Z((890,690),(920,690),(920,980),(850,980),(900,880)),np.ones((1,1),np.uint8))
+    for _ in range(9):f=((f>0)|((cv2.dilate(f,np.ones((3,3),np.uint8))>0)&(fuori>0))).astype(np.uint8)
+    m=cv2.morphologyEx((1-f).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
+    capelli=Z((330,700),(410,640),(500,590),(700,492),(860,460),(950,462),(1000,520),(1030,640),(940,745),(895,725),(870,625),(760,625),(690,650),(610,710),(550,800),(498,765),(490,665),(415,665),(400,760),(470,845),(520,860),(440,955),(380,940),(328,905))
+    lume=t@np.array([.3,.59,.11])
+    viso=Z((400,670),(480,655),(500,760),(550,800),(610,710),(690,650),(760,622),(880,622),(890,745),(895,870),(865,930),(835,960),(815,1005),(770,1025),(660,1010),(560,955),(440,950),(520,860),(420,810))
+    pelle=(viso>0)&(r>120)&(r>b+45)|(viso>0)&(lume>150)
+    cap=(m>0)&(capelli==0)&(viso==0)
+    # cappello: marrone chiaro in alto, scuro sotto la tesa
+    x=np.clip(lume/150,0,1);sotto=Z((85,800),(300,560),(560,520),(840,415),(1130,385),(1180,480),(1080,585),(950,470),(700,492),(410,645),(330,850),(140,850))>0
+    def rampa(R,v):R=np.array(R,float);return np.stack([np.interp(v*(len(R)-1),range(len(R)),R[:,k]) for k in range(3)],-1)
+    su=rampa(CAPPELLO,np.clip(.20+x*.95,0,1));giu=rampa(CAPPELLO,np.clip(.02+x*.7,0,1))
+    nero=lume<16
+    t[cap]=np.where((sotto|nero)[...,None],giu,su)[cap]
+    h=(capelli>0)&~pelle
+    t[h]=rampa(CAPELLI,np.clip(.22+(lume/120),0,1))[h]
+    v=np.clip((lume-70)/130,0,1)
+    t[pelle]=rampa([(196,96,70),(240,164,116),(255,212,154),(255,236,184),(255,248,214)],v)[pelle]
+    # occhio grande come nella scena del Golem, sopracciglio e sorriso
+    via=Z((672,655),(818,645),(818,790),(676,780))|Z((715,890),(815,890),(815,930),(715,930))
+    t[:]=cv2.inpaint(t,via,3,cv2.INPAINT_TELEA)
+    liscia=cv2.GaussianBlur(t,(9,9),2.5);t[via>0]=liscia[via>0]
+    def q(x0,y0,x1,y1,c):t[round(y0/8):round(y1/8),round(x0/8):round(x1/8)]=c
+    q(688,696,808,792,(246,248,250));q(728,696,808,792,(16,20,46));q(744,736,784,776,(18,92,98));q(776,704,800,728,(255,255,255))
+    q(672,680,816,704,(24,10,24));q(664,696,688,712,(24,10,24))
+    riga([(664,648),(720,626),(806,632)],(62,30,28),2)
+    riga([(684,880),(700,908),(748,926),(812,920)],(186,40,46),2)
+    riga([(600,860),(640,868)],(246,176,130),2)
+    return t,m
+
+def metti_testa_molo(img, k=1.14):
+    """La testa della vignetta della canoa, un po' piu' grande dell'originale: la nuca resta sul collo."""
+    t,m=testa_molo();sx,sy=.78125*k,.5859*k
+    nodo(img,405,227,19)
+    ax,ay=60,120;X,Y=394,219
+    M=np.float32([[sx,0,X-ax*sx],[0,sy,Y-ay*sy]])
+    p=cv2.warpAffine(cv2.GaussianBlur(t,(3,3),.5),M,(800,600),flags=cv2.INTER_LINEAR)
+    q=(cv2.warpAffine(m.astype(np.float32),M,(800,600))>.5).astype(np.uint8)
+    o=(cv2.dilate(q,np.ones((3,3),np.uint8))>0)&(q==0);img[o]=CAPPELLO[0];img[q>0]=p[q>0]
+
 def canoa():
     img = originale('Vignetta_Jonny_Fuoco.png')
     P = dove(310, 150, 4.5, 720)
@@ -401,8 +450,9 @@ def canoa():
     tinta(img, P((1100, 1215), (1270, 1212), (1270, 1370), (1405, 1395), (1405, 1450), (1115, 1465)), SCARPONI, .1, 1)
     z, m = zaino()
     incolla(img, z, m, 344, 223, 1.42, (.94, .88, .84), CUOIO[0])
-    nodo(img, 400, 224, 19)
-    testa_unica(img, 398, 222, .66, (1, .95, .88), 'sorriso', verso='trequarti', via=P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275)))
+    vecchia = P((895, 205), (985, 160), (975, 100), (1040, 62), (1130, 38), (1210, 38), (1240, 78), (1400, 78), (1405, 150), (1345, 205), (1280, 235), (1265, 275), (1225, 325), (1190, 335), (1090, 312), (1030, 300), (1015, 270), (900, 275))
+    img[:] = cv2.inpaint(img, cv2.dilate(vecchia, np.ones((7, 7), np.uint8)), 5, cv2.INPAINT_TELEA)
+    metti_testa_molo(img)
     return img
 
 def scena3():
