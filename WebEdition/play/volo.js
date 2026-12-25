@@ -37,7 +37,7 @@ function disegnaDeltaplanoV(ctx,x,y,o={}){
  if(vivo>.5){ctx.globalAlpha*=.3;ctx.fillStyle='#ffcf8a';ctx.beginPath();ctx.ellipse(0,0,7,30,0,0,7);ctx.fill();ctx.globalAlpha=(o.alfa??1)}
  const h=vivo>.5?30*abs(Math.cos(t/23)):28*pala;ctx.fillStyle='#26122c';ctx.fillRect(-4,int(-h-1),7,int(2*h+2));ctx.fillStyle='#d9822e';ctx.fillRect(-3,int(-h),5,int(2*h));ctx.fillStyle='#ffc070';ctx.fillRect(-3,int(-h),2,int(2*h));ctx.fillStyle='#4a4450';ctx.fillRect(-6,-4,9,8);ctx.restore();
  const chi=o.ossa?'pilota_ossa':o.colpito?'pilota_occhi':o.festa?'pilota_festa':'pilota';
- pezzoVolo(ctx,chi,19,35+(vivo>.5?.8*Math.sin(t/60):0),-(o.a??0)*.25);
+ if(!o.vuoto)pezzoVolo(ctx,chi,19,35+(vivo>.5?.8*Math.sin(t/60):0),-(o.a??0)*.25);
  pezzoVolo(ctx,'cesta',0,0);pezzoVolo(ctx,'manubrio',0,0);
  ctx.save();ctx.translate(51,30);disegnaBalestra(ctx,o);ctx.restore();
  // quello che Jonny ha appeso per bilanciare le ali dondola sotto la foglia
@@ -232,6 +232,7 @@ const TRATTO_1=[
  [17.5,(g,v)=>{falcoV(v,130);falcoV(v,330,{attesa:1700})}],
  [22.5,(g,v)=>{nubeV(v,240,{x:900,vel:.95,giro:5200,da:due});formazioneV(v,5,1000,240,{vx:-1.9,onda:12});v.consiglio=['SHOOT THROUGH THE STORM CLOUD!',5200]}],
  [32,(g,v)=>{nubeV(v,150);formazioneV(v,5,1010,190,{vx:-2.2,onda:20})}],
+ [34,(g,v)=>serpeV(v,170,1)],
  [36,(g,v)=>{nubeV(v,330,{vel:1.8});falcoV(v,150,{attesa:1400})}],
  [41,(g,v)=>{nubeV(v,200,{vel:1.3});formazioneV(v,7,1040,240,{vx:-2,onda:26});}],
  [47,(g,v)=>{falcoV(v,110);falcoV(v,230,{attesa:1650});falcoV(v,350,{attesa:2250})}],
@@ -249,6 +250,7 @@ function piumaV(g,v,ctx){ // la piuma sacra scende piano e resta in vista finche
 }
 function disegnaVolo(g,v){
  const ctx=g.screen.ctx;ctx.imageSmoothingEnabled=false;fondoVolo(ctx,v);
+ if(v.serpe!=null)ombraSerpente(ctx,(due-v.serpe)/6500,v.serpeY,.34,v.serpeVerso); // il serpente di Karu, lontano, dietro le nuvole
  for(const c of v.nubi)disegnaNube(ctx,c);
  // segnale delle picchiate
  for(const n of v.nemici)if(n.stato==='mira'){
@@ -288,7 +290,7 @@ function disegnaVolo(g,v){
  if(v.carico>0){const c=Math.cos(v.a*RAD),s=Math.sin(v.a*RAD),bx=v.x+CENTRO_V[0]+76*c-30*s,by=v.y+CENTRO_V[1]+76*s+30*c;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,bx,by,(v.pronto?34+5*Math.sin(due/40):10+18*v.carico),v.pronto?'255,240,140':'255,170,60',.9);ctx.restore();if(v.pronto){ctx.globalAlpha=.4;ctx.strokeStyle='#fff3b0';ctx.lineWidth=2;ctx.setLineDash([5,9]);for(const d of[-13,0,13]){const a=(v.a*.55+d)*RAD;ctx.beginPath();ctx.moveTo(bx+16,by);ctx.lineTo(bx+110*Math.cos(a),by+110*Math.sin(a));ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}}
  if(v.karu)davantiKaru(g,ctx,v,v.karu);
  disegnaSchegge(g);davantiVolo(ctx,v);
- for(const s of v.scritte){const u=(due-s.da)/1000,c=scritta(s.testo,Math.round(s.k*2)/2,s.alto,s.basso),k=u<.12?1.5-.5*u/.12:1;ctx.globalAlpha=min(1,(1-u)*3);ctx.drawImage(c,int(max(4,min(796-c.width,s.x-c.width/2))),int(max(70,s.y-40*u-c.height*k/2)),c.width*k,c.height*k)}ctx.globalAlpha=1;v.scritte=v.scritte.filter(s=>due-s.da<980);
+ for(const s of v.scritte){const u=(due-s.da)/1000,c=scritta(s.testo,Math.round(s.k*2)/2,s.alto,s.basso),k=u<.12?1.5-.5*u/.12:1;ctx.globalAlpha=min(1,(1-u)*3);ctx.drawImage(c,int(max(4,min(796-c.width*k,s.x-c.width*k/2))),int(max(70,s.y-40*u-c.height*k/2)),c.width*k,c.height*k)}ctx.globalAlpha=1;v.scritte=v.scritte.filter(s=>due-s.da<980);
  disegnaHud(g);cartelloV(g,v,ctx);
  const resta=1-(due-v.multDa)/CATENA_V;if(v.mult>1&&resta>0){const q=due-v.multDa,k=q<160?1.35-.35*q/160:1,c=scritta('X'+v.mult,6,'#ffffff',v.mult>5?'#ff5a3a':v.mult>2?'#ff9a2a':'#ffd84a');ctx.drawImage(c,int(752-c.width*k/2),int(92-c.height*k/2),c.width*k,c.height*k);ctx.fillStyle='#26122c';ctx.fillRect(716,122,72,8);ctx.fillStyle='#ffd84a';ctx.fillRect(718,124,68*resta,4)}else if(resta<=0)v.mult=1;
  if(v.consiglio){v.consiglioDa??=due;const [testo,ms]=v.consiglio,t=due-v.consiglioDa;if(v.testoOra!==testo){v.testoOra=testo;v.consiglioDa=due}else if(t>ms){v.consiglio=null;v.consiglioDa=null}

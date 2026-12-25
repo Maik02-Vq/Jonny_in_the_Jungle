@@ -5,7 +5,7 @@
 //  serpente  Karu in groppa: attraversa il cielo a onda e ad anelli; si colpiscono solo le piume che brillano
 //  tempesta  solo una freccia passata nel fulmine incrina la maschera
 //  finale    in karu_finale.js: salto, frusta, corsa sulla schiena, schianto, resa
-const DANNO_K={freccia:9,corpo:10,testa:13,pioggia:9};
+const DANNO_K={freccia:7,corpo:8,testa:10,pioggia:8};
 const ISOLE_K={isola1:{largo:94,fondo:100,radici:[0,74],piedi:-10},isola2:{largo:150,fondo:152,radici:[36,128],piedi:-74}};
 function nuovoKaru(){
  return{fatti:{},da:due,fase:'arrivo',faseDa:due,life:100,frecce:[],piogge:[],isole:[],cadute:[],su:0,x:0,y:0,posa:'fermo',arco:null,perse:0,giro:0,crepe:0,piume:[8,17,26,35,44,53].map(anello=>({anello,vita:2,persa:false})),fuoriMax:560}
@@ -95,10 +95,10 @@ const FASI_K={
  annuvola(g,v,k,t){
   if(volta(k,'nubi',t>100)){k.s=null;v.fondoPrima=v.fondo;v.fondo=3;v.cambio=due;v.pioggia=1;suono('eruzione',.5);rattoppaK(g,v,k);v.cartello={da:due+500,ms:2900,y:220,righe:[['THE STORM OF KARU',6,'#ffffff','#6ad0ff',0]]}}
   if(t>1500&&!v.nubi.length)nubeK(v);
-  if(t>3000){k.s=nuovoSerpente([[0,0],[1,1]],{k:.92,furia:true,crepe:0});k.testa={x:1180,y:250};k.fuoriMax=330;faseK(k,'tempesta');k.mossa={fatti:{},stato:'libra',da:due,n:0};v.consiglio=['ONLY LIGHTNING BREAKS THE MASK: SHOOT THROUGH THE CLOUD!',5600];suono('mostro_ruggito',.7);scuoti(g,8,700)}
+  if(t>3000){k.s=nuovoSerpente([[0,0],[1,1]],{k:.92,furia:true,crepe:0});k.testa={x:1180,y:250};k.fuoriMax=330;faseK(k,'tempesta');k.mossa={fatti:{},stato:'libra',da:due,n:0};v.consiglio=['SHOOT THROUGH THE CLOUD TO BREAK THE MASK!',5600];suono('mostro_ruggito',.7);scuoti(g,8,700)}
  },
  tempesta(g,v,k,t){
-  const m=k.mossa,q=due-m.da,h=k.testa,[cx,cy]=centroV(v),s=k.s,r=k.crepe;let hx=596+22*Math.sin(due/620),hy=max(150,min(345,cy*.55+95+34*Math.sin(due/480))),molle=.05;
+  const m=k.mossa,q=due-m.da,h=k.testa,[cx,cy]=centroV(v),s=k.s,r=k.crepe;let hx=596+22*Math.sin(due/620),hy=max(196,min(350,cy*.55+95+34*Math.sin(due/480))),molle=.05;
   if(due-(k.nubeDa??0)>2700&&v.nubi.filter(c=>c.x>260).length<2)nubeK(v,cy);
   k.posa='scocca';
   if(m.stato==='libra'){
@@ -130,7 +130,7 @@ function cobraK(s,h){ // collo alzato come un cobra: la strada si rifa' a ogni f
  s.passi=(s.strada.length-1)*PUNTO_S+26*s.k
 }
 function nuovoPassaggio(g,v,k){
- const n=k.giro++,[,cy]=centroV(v),tipo=['onda','cerchi','dietro','cerchi'][n%4],o={vel:6.6+k.perse*.62,scorre:0,piume:k.piume,parte:due+1150};
+ const n=k.giro++,[,cy]=centroV(v),tipo=['onda','cerchi','dietro','cerchi'][n%4],o={vel:6.6+k.perse*.62,scorre:0,piume:k.piume,parte:due+(tipo==='dietro'?1550:1150)};
  if(tipo==='onda'){const giu=cy<260;k.s=nuovoSerpente(ondaS(giu?390:190,100,1.5),o)}
  else if(tipo==='dietro'){k.s=nuovoSerpente(ondaS(cy<260?400:180,84,1.4,-150,1150),{...o,verso:-1});v.dietro=due;suono('pipistrello_verso',.4)}
  else{
@@ -180,7 +180,8 @@ function colpisciKaru(g,v,d){
   const [mx,my]=s.cav.volto;
   if(d.elettrica&&dentroV(x,y,mx,my,58,64)){
    k.crepe++;s.crepe=k.crepe;k.life-=10;s.karuColpito=due;s.toccato=due;s.colpitoDa=due;v.gelo=12;scuoti(g,12,600);suono('raggio',.8);suono('masso',.5);suono('mostro_ruggito',.6);g.score+=200;k.lampoDa=due;
-   schegge(g,mx,my,30,['#ffffff','#9fe4ff','#4aa8ff','#c98a2e'],8);v.scoppi.push({x:mx,y:my,da:due,k:1.8,blu:true});dilloV(v,mx,my-50,k.crepe>2?'THE MASK BREAKS!':'THE MASK CRACKS! '+k.crepe+'/3',4,'#ffffff','#6ad0ff');k.mossa={...k.mossa,stato:'libra',da:due};k.arco=null;
+   schegge(g,mx,my,30,['#ffffff','#9fe4ff','#4aa8ff','#c98a2e'],8);v.scoppi.push({x:mx,y:my,da:due,k:1.8,blu:true});dilloV(v,mx,my-50,k.crepe>2?'THE MASK BREAKS!':'THE MASK CRACKS! '+k.crepe+' OF 3',3,'#ffffff','#6ad0ff');v.nubi.forEach(c=>c.vel=6);k.nubeDa=due+700;k.arco=null;k.mossa={...k.mossa,stato:'carica',da:due+350,my:centroV(v)[1],n:k.mossa.n+1}; // risponde subito con un morso
+  
    if(k.crepe>2){faseK(k,'spaccata');k.schegge=due;k.frecce=[];k.piogge=[];v.nubi.forEach(c=>c.vel=6);k.rotta=[mx,my];s.crepe=0;v.consiglio=null;v.pioggia=.6}
    return true
   }
@@ -195,7 +196,7 @@ function disegnaIsolaK(ctx,i,t){
  if(i.stato==='sta'){
   const [rx,ry]=radiciK(i),p=.5+.5*Math.sin(due/170+i.seme);
   ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,rx,ry+40*i.k,62+10*p,'150,255,90',.42+.25*p);ctx.restore();
-  lampeggia(ctx,due-i.colpitaDa<100?1:.1*p,()=>pezzoK(ctx,'radici',int(rx+scossa),int(ry),.05*Math.sin(due/420+i.seme),i.k*i.verso,i.k*(1+.03*p)));
+  lampeggia(ctx,due-i.colpitaDa<100?1:0,()=>pezzoK(ctx,'radici',int(rx+scossa),int(ry),.05*Math.sin(due/420+i.seme),i.k*i.verso,i.k*(1+.03*p)));
   pezzoK(ctx,i.nome,x,y,0,i.k*i.verso,i.k);
   if(rovina>.3){ctx.strokeStyle='#1e1014';ctx.lineWidth=3;for(let n=0;n<Math.floor(rovina*5);n++){const a=x+(caso(n+int(i.seme*9))-.5)*q.largo*1.1,b=y+22;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+8*(n%2?1:-1),b+18);ctx.lineTo(a+3,b+34);ctx.stroke()}}
   if(rovina>0)for(let n=0;n<4;n++){const u=(due/700+n/4)%1;if(caso(n+Math.floor(due/700+n/4))>rovina)continue;ctx.globalAlpha=1-u;ctx.fillStyle=n%2?'#b57a45':'#6e4526';ctx.fillRect(int(x+(caso(n*3)-.5)*q.largo),int(y+50+130*u*u),6,6)}ctx.globalAlpha=1;return
@@ -262,7 +263,7 @@ function davantiKaru(g,ctx,v,k){
   const t=due-k.schegge,[x,y]=k.rotta;if(t<1700)for(const [n,q] of[['maschera_sx',-1],['maschera_dx',1]]){ctx.globalAlpha=min(1,(1700-t)/300);pezzoK(ctx,n,x+q*(8+t*.075),y-t*.12+.00024*t*t,q*t/300,1.15,1.15)}ctx.globalAlpha=1
  }
  if(k.saettaDa!=null&&due-k.saettaDa<420){const [cx,cy]=centroV(v);saetta(ctx,cx+90,-20,cx,cy-30,5,3);saetta(ctx,cx+40,-20,cx-20,cy-30,45,1.4)}
- const lampo=k.lampoDa!=null?1-(due-k.lampoDa)/260:0,l2=k.saettaDa!=null?1-(due-k.saettaDa)/400:0;if(max(lampo,l2)>0){ctx.globalAlpha=.75*max(lampo,l2);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,600);ctx.globalAlpha=1}
+ const lampo=k.lampoDa!=null?1-(due-k.lampoDa)/260:0,l2=k.saettaDa!=null?1-(due-k.saettaDa)/400:0;if(max(lampo,l2)>0){ctx.globalAlpha=.5*max(lampo,l2);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,600);ctx.globalAlpha=1}
  if(!['arrivo','spaccata','finale'].includes(k.fase))barraNemico(g,k,480,32,300,'KARU');
  if(k.fase==='serpente'){for(const [i,f] of k.piume.entries()){ctx.globalAlpha=f.persa?.28:1;pezzoK(ctx,'bersaglio',500+i*46,86,.2,.42,.42)}ctx.globalAlpha=1}
  if(k.fase==='tempesta')for(let i=0;i<3;i++){ctx.globalAlpha=i<k.crepe?.35:1;for(const n of['maschera_sx','maschera_dx'])pezzoK(ctx,n,560+i*56+(n.endsWith('dx')&&i<k.crepe?5:0),86,i<k.crepe&&n.endsWith('dx')?.3:0,.8,.8)}ctx.globalAlpha=1
@@ -271,9 +272,13 @@ function davantiKaru(g,ctx,v,k){
 let ombraS;
 function ombraSerpente(ctx,u,y=210,forza=.42,verso=1){
  if(u<=0||u>=1)return;
- const s=ombraS??=nuovoSerpente(ondaS(0,60,2.2,1500,-1700),{k:.62});s.passi=tra(100,s.strada.length*PUNTO_S+LUNGO_S*s.k,u);s.dy=y;s.quadro=0;
- const c=ombraS.tela??=blank(400,150),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,400,150);x.save();x.scale(.5,.5);x.translate(0,150-y);disegnaSerpentone(x,s);x.restore();x.globalCompositeOperation='source-in';x.fillStyle='#123048';x.fillRect(0,0,400,150);
- ctx.save();ctx.globalAlpha=forza*min(1,Math.sin(u*Math.PI)*2);ctx.imageSmoothingEnabled=false;if(verso<0){ctx.translate(800,0);ctx.scale(-1,1)}ctx.drawImage(c,0,y-150,800,300);ctx.restore()
+ const s=ombraS??=nuovoSerpente(ondaS(0,46,3.2,900,-1250),{k:.52});s.passi=tra(100,s.strada.length*PUNTO_S+LUNGO_S*s.k,u);s.dy=y;s.quadro=0;
+ const c=ombraS.tela??=blank(400,200),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,400,200);x.save();x.scale(.5,.5);x.translate(0,200-y);disegnaSerpentone(x,s);x.restore();x.globalCompositeOperation='source-in';x.fillStyle='#123048';x.fillRect(0,0,400,200);
+ ctx.save();ctx.globalAlpha=forza*min(1,Math.sin(u*Math.PI)*2);ctx.imageSmoothingEnabled=false;if(verso<0){ctx.translate(800,0);ctx.scale(-1,1)}ctx.drawImage(c,0,y-200,800,400);ctx.restore()
+}
+function primoPianoK(ctx,k){ // l'inquadratura si stringe sul volto quando la maschera cade
+ const t=due-k.faseDa,z=1+1.25*fascia01(t,150,650)*(1-fascia01(t,1750,2150)),p=k.s?.cav?.volto;if(z<1.01||!p)return;
+ const o=k.lente??=blank(800,600),x=o.getContext('2d'),w=800/z,h=600/z;x.drawImage(ctx.canvas,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,max(0,min(800-w,p[0]-w*.55)),max(0,min(600-h,p[1]-h*.42)),w,h,0,0,800,600)
 }
 function* karuVolo(g,inizio){
  const v=g.volo=nuovoVolo(g),k=v.karu=nuovoKaru(),ctx=g.screen.ctx;
@@ -289,6 +294,7 @@ function* karuVolo(g,inizio){
    for(const c of v.nubi)muoviNube(g,v,c);v.nubi=v.nubi.filter(c=>!c.via);frecceK(g,v,k);urtiV(g,v)
   }
   [g.jonny_x,g.jonny_y]=[v.x,v.y];disegnaVolo(g,v);
+  if(k.fase==='spaccata')primoPianoK(ctx,k);
   const buio=1-(due-v.da)/500;if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
   applicaScossa(g);yield 1000/60;
   if(g.life<=0){spostaTela(0,0);yield* g.game_over()}

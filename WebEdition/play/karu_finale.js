@@ -2,7 +2,7 @@
 // ---- Karu, la fine: ala spezzata, salto, frusta, corsa sulla schiena del serpente, schianto infuocato, resa ---------------
 // Ha un tempo suo (p.t, p.lento): il rallentatore frena tutto insieme.
 const RIGA_F=210,LUNGA_F=4700,BASSO_F=412; // dove sta Jonny, quanto e' lunga la corsa (punti), altezza del dorso
-const suoloF=(p,wx)=>BASSO_F+(p.calmo?8:20)*Math.sin(wx/250-p.t/560)+(p.calmo?4:9)*Math.sin(p.t/800)+(p.scende??0);
+const suoloF=(p,wx)=>BASSO_F+(p.calmo?8:27)*Math.sin(wx/235-p.t/560)+(p.calmo?4:9)*Math.sin(p.t/800)+(p.scende??0);
 const pendeF=(p,wx)=>Math.atan((suoloF(p,wx+12)-suoloF(p,wx-12))/24);
 // Ostacoli: creste che si drizzano (salto) e frecce basse o alte di Karu (salto, frustata o testa bassa)
 const PERCORSO_F=[[620,'cresta'],[980,'bassa'],[1330,'cresta'],[1690,'alta'],[1900,'cresta'],[2230,'bassa'],[2480,'cresta'],[2790,'bassa'],[2960,'alta'],[3180,'cresta'],[3440,'cresta'],[3730,'bassa'],[3900,'bassa'],[4130,'cresta']];
@@ -16,11 +16,11 @@ function ferisciF(g,p,danno,x,y){
 }
 // --- Disegno
 function schienaF(ctx,p){ // il serpente vola verso destra: Jonny gli corre sul dorso, dalla coda alla testa
- const K=1.72,passo=PASSO_S*K,primo=Math.floor((p.cam-120)/passo),fine=LUNGA_F+430;
+ const K=1.72,passo=PASSO_S*K,primo=Math.floor((p.cam-300)/passo),fine=LUNGA_F+430;
  const punto=n=>{const w=n*passo,x=w-p.cam+RIGA_F;return[w,x,suoloF(p,w),pendeF(p,w)]};
- for(let n=primo;n<primo+28;n++){const [w,x,y,a]=punto(n);if(w>fine+20||n%2)continue;pezzoK(ctx,'cresta'+abs(n/2)%2,x+26,y+22,a-.1+.08*Math.sin(p.t/140+n),-1.35,1.35)} // creste sul lato lontano
+ for(let n=primo;n<primo+31;n++){const [w,x,y,a]=punto(n);if(w>fine+20||n%2)continue;pezzoK(ctx,'cresta'+abs(n/2)%2,x+26,y+22,a-.1+.08*Math.sin(p.t/140+n),-1.35,1.35)} // creste sul lato lontano
  if(p.testaF!==false&&fine-p.cam<900)testaF(ctx,p,fine-p.cam+RIGA_F,true);
- for(let n=primo;n<primo+28;n++){const [w,x,y,a]=punto(n);if(w>fine)continue;pezzoK(ctx,'anello',x-Math.sin(a)*66,y+66*Math.cos(a),a,-K,K)}
+ for(let n=primo;n<primo+31;n++){const [w,x,y,a]=punto(n);if(w>fine+30||n%2&&w<fine-300)continue;const q=tra(1,.6,dolce((w-fine+230)/260));pezzoK(ctx,'anello',x-Math.sin(a)*66*q,y+66*q*Math.cos(a),a,-K*(.35+.65*q),K*q)} // il collo si assottiglia verso la testa
  const ala=2050;for(const w of[ala,ala+1900]){const x=w-p.cam+RIGA_F;if(x>-420&&x<1200){const b=Math.sin(p.t/260);pezzoK(ctx,'ala',x,suoloF(p,w)+74,.5*b-.15,-1.9,1.9*(.6+.4*abs(b+.3)))}}
  if(fine-p.cam<900)testaF(ctx,p,fine-p.cam+RIGA_F,false)
 }
@@ -63,7 +63,7 @@ function* finaleKaru(g,v,k){
    if(p.tappa==='rotto'){
     p.lento=tra(p.lento,t>700?.4:1,.08);a.x=tra(a.x,130,.02);a.y=min(a.y+.42*passo,190)+.9*Math.sin(p.t/70);a.a=10+9*Math.sin(p.t/230);p.x=a.x+104;p.y=a.y+100;
     if(una('titolo',true)){v.cartello={da:due,ms:2400,y:90,righe:[['THE WING IS BROKEN!',5,'#ffffff','#ef3524',0]]};suono('eruzione',.4)}
-    if(t>560&&(tap.Space||g.keys.Space)&&!p.primaSpazio){vaiF(p,'salto');p.vx=5.4;p.vy=-11.5;p.x=a.x+104;p.y=a.y+96;suono('fendente',.6);suono('jonny_salto',.5)}
+    if(t>560&&(tap.Space||g.keys.Space)&&!p.primaSpazio){vaiF(p,'salto');v.cartello=null;p.vx=5.4;p.vy=-11.5;p.x=a.x+104;p.y=a.y+96;suono('fendente',.6);suono('jonny_salto',.5)}
     p.primaSpazio=t<=560&&!!g.keys.Space;
     if(t>2300&&una('scossone'+Math.floor(t/2300),true))ferisciF(g,p,5,a.x+90,a.y+50)
    }else{a.vy=(a.vy??1)+.16*passo;a.y+=a.vy*passo;a.x-=1.6*passo;a.a+=.9*passo}
@@ -81,7 +81,7 @@ function* finaleKaru(g,v,k){
   if(p.tappa==='salto'){
    p.lento=tra(p.lento,t<160?1:.24,.14);p.vy+=.52*passo;p.x+=p.vx*passo*.62;p.y+=p.vy*passo;
    jonnyF(g,ctx,p,'salto',p.vy<-4?1:p.vy<3?2:3);
-   invitoF(ctx,p,'S: HOOK THE RING!',400,96,5);
+   invitoF(ctx,p,'S: HOOK THE RING!',400,336,5);
    if(tap.KeyS&&t>60){vaiF(p,'aggancio');p.x0=p.x;p.y0=p.y;suono('fendente',.6);g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
    else if(p.y>dorso-30){ferisciF(g,p,10,p.x,p.y-40);scuoti(g,8,300);p.vy=-12.5;p.x=234;p.y=dorso-40;p.da=p.t;p.lento=1;suono('masso',.4)} // rimbalza sul dorso e ci riprova
   }else if(p.tappa==='aggancio'){
@@ -138,7 +138,7 @@ function* finaleKaru(g,v,k){
     if(p.carica){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x,p.y-60,130+16*Math.sin(due/50),'255,120,30',.5);ctx.restore();invitoF(ctx,p,'LET GO!',400,170,8);if(due-(p.brace??0)>70){p.brace=due;schegge(g,p.x+random.randint(-50,50),p.y-10,2,['#ff8a2a','#ffe45c'],3)}}else invitoF(ctx,p,'KEEP HOLDING...',400,170,5)
    }else{
     f.gira=null;if(p.carica){vaiF(p,'colpo');p.x0=p.x;p.y0=p.y;p.sciaF=[];suono('fendente',.8);suono('jonny_salto',.6);suono('duskar_emerge',.5)}
-    else{p.gira=null;p.lento=1;jonnyF(g,ctx,p,'fermo',int(due/160)%8);invitoF(ctx,p,'HOLD S: THE BURNING STONE',400,170,5)}
+    else{p.gira=null;p.lento=1;jonnyF(g,ctx,p,'fermo',int(due/160)%8);invitoF(ctx,p,'HOLD S: THE BURNING STONE',400,170,4)}
    }
   }else if(p.tappa==='colpo'){
    p.lento=tra(p.lento,t<620?.3:.8,.2);const u=min(1,t/420),[gx,gy]=gemmaF(p);
@@ -166,10 +166,10 @@ function* finaleKaru(g,v,k){
    const u=dolce((t-3600)/2700),px=tra(kx-40,p.x+26,u),py=tra(ky-66,p.y-118,u)-70*Math.sin(u*Math.PI)+5*Math.sin(p.t/260),vis=fascia01(t,2900,3600);
    if(vis>0&&!p.presa){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,px,py,(78+8*Math.sin(p.t/160))*vis,'255,224,110',.7);ctx.restore();raggiera(ctx,px,py,p.t,.16*vis,'#ffe9a0',12,34,130);ctx.save();ctx.translate(px,py);ctx.rotate(.25*Math.sin(p.t/380));ctx.scale(vis,vis);ctx.drawImage(q.img,-42,-42,84,84);ctx.restore();for(let i=0;i<5;i++){const z=onda(due,1.9,i*1.7);if(z>0)stella(ctx,px+Math.cos(i*1.3+p.t/900)*50,py+Math.sin(i*1.3+p.t/900)*44,Math.round(5*z))}}
    if(una('piuma',t>2900))suono('reliquia_appare',.5);
-   if(u>=1&&una('presa',true)){p.presa=due;g.treasures10[0].collected=true;g.score+=100;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('vittoria',.5);schegge(g,px,py,36,['#ffffff','#ffe45c','#ffd84a','#ff8a3a','#7fd0ff'],8);v.cartello={da:due,ms:2700,y:120,righe:[['THE LAST FEATHER',6,'#ffffff','#ffd84a',0],['+100',3,undefined,undefined,350]]}}
+   if(u>=1&&una('presa',true)){p.presa=due;g.treasures10[0].collected=true;g.score+=100;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('vittoria',.5);schegge(g,px,py,36,['#ffffff','#ffe45c','#ffd84a','#ff8a3a','#7fd0ff'],8);v.cartello={da:due,ms:2700,y:120,righe:[['KARU\u2019S FEATHER',6,'#ffffff','#ffd84a',0],['+100',3,undefined,undefined,350]]}}
    if(p.presa){jonnyF(g,ctx,p,'esulta',min(ANIM.serie.esulta[1]-1,int((due-p.presa)/110)));const z=min(1,(due-p.presa)/200);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x+18,p.y-116,60,'255,224,110',.6*z);ctx.restore();ctx.drawImage(q.img,int(p.x-6),int(p.y-146+3*Math.sin(p.t/200)),52,52)}
    else jonnyF(g,ctx,p,'fermo',int(due/160)%8);
-   const righe=[[700,2900,'ENOUGH, TRAVELER. YOUR HEART FLIES HIGHER THAN MY ARROWS.'],[3100,6100,'TAKE THE LAST FEATHER. THE SKY IS YOURS TO GUARD.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']].find(([a,b])=>t>a&&t<b);
+   const righe=[[700,2900,'ENOUGH, TRAVELER. YOU FLY LIKE THE SUN.'],[3100,6100,'TAKE MY FEATHER. GUARD THE SKY FOR ME.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']].find(([a,b])=>t>a&&t<b);
    if(righe){const [a,b,testo]=righe,s=scritta(testo,2.5),e=min(1,(t-a)/250,(b-t)/250);ctx.globalAlpha=e;ctx.fillStyle='rgba(14,6,16,.74)';ctx.fillRect(int(400-s.width/2-16),44,s.width+32,s.height+18);ctx.drawImage(s,int(400-s.width/2),53);ctx.globalAlpha=1}
    const chiaro=max(1-t/700,fascia01(t,10100,10900));if(chiaro>0){ctx.fillStyle='rgba(255,255,255,'+min(1,chiaro)+')';ctx.fillRect(0,0,800,600)}
    if(t>10950)vaiF(p,'fine')
@@ -179,7 +179,7 @@ function* finaleKaru(g,v,k){
   v.scoppi=v.scoppi.filter(s=>due-s.da<420);for(const s of v.scoppi){const u=(due-s.da)/420;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,s.x,s.y,130*s.k*(.5+u),'255,170,60',1-u);ctx.restore();ctx.globalAlpha=1-u;ctx.strokeStyle='#ffffff';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(s.x,s.y,110*s.k*Math.sqrt(u),0,7);ctx.stroke();ctx.globalAlpha=1}
   disegnaPiume(ctx,v);disegnaSchegge(g);davantiVolo(ctx,v);
   for(const n of p.numeri??[]){const u=(due-n.da)/800;if(u<1){const s=scritta(n.testo,3,n.oro?'#fff3b0':'#ffd0b0',n.oro?'#f2a51f':'#ef3524');ctx.globalAlpha=min(1,(1-u)*3);ctx.drawImage(s,int(n.x-s.width/2),int(n.y-30-40*u));ctx.globalAlpha=1}}p.numeri=(p.numeri??[]).filter(n=>due-n.da<800);
-  if(p.lampo&&due-p.lampo<420){ctx.fillStyle='rgba(255,255,255,'+(1-(due-p.lampo)/420)+')';ctx.fillRect(0,0,800,600)}
+  if(p.lampo&&due-p.lampo<420){ctx.fillStyle='rgba(255,255,255,'+.8*(1-(due-p.lampo)/420)+')';ctx.fillRect(0,0,800,600)}
   if(p.tappa!=='resa'){disegnaHud(g);if(k.life>0)barraNemico(g,k,480,32,300,'KARU');else if(una('zero',true))k.life=0}
   cartelloV(g,v,ctx);
   if(v.consiglio){v.consiglioDa??=due;const [testo,ms]=v.consiglio,q=due-v.consiglioDa,s=scritta(testo,2.5),e=min(1,q/200,(ms-q)/250);if(q>ms)v.consiglio=v.consiglioDa=null;else{ctx.globalAlpha=max(0,e);ctx.fillStyle='rgba(14,6,16,.72)';ctx.fillRect(int(400-s.width/2-14),548,s.width+28,s.height+14);ctx.drawImage(s,int(400-s.width/2),555);ctx.globalAlpha=1}}else v.consiglioDa=null;

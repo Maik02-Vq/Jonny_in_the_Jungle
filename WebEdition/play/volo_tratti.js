@@ -161,12 +161,14 @@ function fineTratto(g,v){
  if(T.fondo!==v.fondo){v.fondoPrima=v.fondo;v.fondo=T.fondo;v.cambio=due+900}v.pioggia=T.pioggia??0;
  righe.push([T.nome,4,'#ffffff',T.tinta,2200]);v.cartello={da:due,ms:4600,y:110,righe}
 }
+const serpeV=(v,y,verso)=>{v.serpe=due;v.serpeY=y;v.serpeVerso=verso;suono('mostro_ruggito',.14);suono('voragine',.12)};
 // --- Gli eventi dei tratti: [secondi, azione]; false = aspetta
 const TRATTO_2=[
  [.6,(g,v)=>{sciameV(v,2,230);v.consiglio=['CROWS GRAB THE WING: PRESS S TO SHAKE THEM OFF',4200]}],
  [6,(g,v)=>sciameV(v,4,240)],
  [11,(g,v)=>{nubeV(v,230,{vel:1.1,giro:5000,da:due});sciameV(v,5,230,{vx:-2.6})}],
  [17,(g,v)=>serpenteV(v,7,250)],
+ [21,(g,v)=>serpeV(v,140,-1)],
  [23,(g,v)=>{v.dietro=due;suono('pipistrello_verso',.5)}],
  [24.2,(g,v)=>{for(let i=0;i<3;i++)corvoV(v,-60-i*50,140+i*110,{stato:'punta',vx:6,vy:0,verso:-1})}],
  [29,(g,v)=>{falcoV(v,140);sciameV(v,3,330)}],
@@ -186,6 +188,7 @@ const TRATTO_3=[
  [20.5,(g,v)=>{const [cx]=centroV(v);folgoreV(v,cx);folgoreV(v,cx+120,600);falcoV(v,150)}],
  [25,(g,v)=>{for(const y of[90,190,470])nubeV(v,y,{vel:2.1,g:.95});v.consiglio=['FIND THE GAP!',2000]}],
  [29,(g,v)=>{for(const y of[90,380,480])nubeV(v,y,{vel:2.1,g:.95})}],
+ [31,(g,v)=>serpeV(v,190,1)],
  [33,(g,v)=>{sciameV(v,4,240);folgoreV(v,430);folgoreV(v,260,700)}],
  [38,(g,v)=>{falcoV(v,130);falcoV(v,320,{attesa:1700});nubeV(v,230,{vel:1.4})}],
  [43.5,(g,v)=>{ // la piuma va a chi abbatte uno stormo con una freccia elettrica; l'onda torna finche' non riesce

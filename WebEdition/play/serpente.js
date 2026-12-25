@@ -63,7 +63,7 @@ function alaS(ctx,s,p,a,v,k){ // batte piano: si alza e si abbassa attorno alla 
 function piumaChiara(ctx,s,f,p,a,v,k,su){ // il bersaglio: grande, d'oro, pulsa
  const [x,y]=su(40),q=.5+.5*Math.sin(due/130+f.anello),[lx,ly]=su(78);f.x=lx;f.y=ly;f.z=p.z;
  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,lx,ly,58+14*q,'255,214,90',.6+.3*q);ctx.restore();
- lampeggia(ctx,due-(f.colpitaDa??-1e9)<110?1:.12+.22*q,()=>pezzoK(ctx,'bersaglio',x,y,a-v*.1+v*.08*Math.sin(due/110),k*1.15,k*1.15*v));
+ lampeggia(ctx,due-(f.colpitaDa??-1e9)<110?1:0,()=>pezzoK(ctx,'bersaglio',x,y,a-v*.1+v*.08*Math.sin(due/110),k*1.15,k*1.15*v));
  stella(ctx,lx+14*Math.sin(due/300),ly-10,int(4+7*q))
 }
 const testaS=s=>puntoS(s,30);

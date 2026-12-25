@@ -1339,7 +1339,7 @@ function* adventure(g,skipIntro){
           g.karuFase = null;
           g.life = g.vita = 100;
           g.screen.blit(g.background_images[22],[0,0]);
-          yield* scenetta(g,15,["Karu bows, the storm is gone,","The last feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
+          yield* scenetta(g,15,["Karu bows, the storm is gone,","His sacred feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
           g.showing_light_portal = true; // 3734
           g.portal_radius = 0; // 3735
           g.jonny_portal_x = g.jonny_x; // 3736
