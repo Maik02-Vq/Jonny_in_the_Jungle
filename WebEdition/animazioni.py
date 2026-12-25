@@ -800,6 +800,8 @@ fogli['rema_fermo'] = [unito((45, 61), 78, True, (0, su), (0, 1 if i in (4, 5, 6
 fogli['rema_colpo'] = [unito((c, y), g, True, (b, 0), (b*.3, 0), -18, -4) for c, y, g, b in ((28, 34, 212, -4), (36, 30, 176, -2), (48, 38, 128, 3), (54, 50, 92, 5), (52, 58, 62, 4))]
 fogli['rema_festa'] = [unito((35, y), 90, True, (0, s), (0, -1), -11, 11) for y, s in ((8, 0), (5, -1), (3, -2), (5, -1))]
 
+fogli['rema_para'] = [unito((c, y), g, True, (b, 0), (b*.4, 0), -17, 9) for c, y, g, b in ((44, 50, 130, 0), (50, 40, 166, 2), (45, 41, 160, -2))]
+
 righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
 
 # ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra

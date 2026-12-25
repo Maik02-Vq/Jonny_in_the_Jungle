@@ -125,14 +125,15 @@ const MOLO_FINE=388,vicinoCanoa=g=>g.jonny_x>MOLO_FINE-70;
 // ---- Canoa e Jonny che rema -----------------------------------------------------------------
 const qualita=g=>g.canoa?.qualita??1,fragile=g=>1+.5*(1-qualita(g));
 function nuovoFiume(g,id){
- g.fiume={scena:id,da:due,v:0,fase:0,colpo:-1e9,onde:[],fatti:{}};g.schegge=[];g.cerchi=[];g.jonny_y=350;g.is_jumping=false;g.jump_count=15;
+ g.fiume={scena:id,da:due,v:0,fase:0,colpo:-1e9,para:0,guardia:3,rotta:0,ricarica:0,respinta:-1e9,onde:[],fatti:{}};g.schegge=[];g.cerchi=[];g.jonny_y=350;g.is_jumping=false;g.jump_count=15;
  if(id===14){g.canoa_x=500;g.is_on_canoa=false;g.canoa??={presi:[...LISTA_CANOA],qualita:0,riparata:false}}
  else{g.is_on_canoa=true;g.canoa??=pienaCanoa();g.canoa_x=100}
  return g.fiume
 }
 const centro=g=>[g.canoa_x+105,g.canoa_y+PELO-25+Math.round(6*(1-qualita(g)))]; // perno dello scafo
 function muoviCanoa(g,f,limite){
- const verso=(g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0),massima=3.1+1.3*qualita(g);
+ guardia(g,f);
+ const verso=f.para?0:(g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0),massima=3.1+1.3*qualita(g);
  f.v+=(verso*massima-f.v)*(verso?.075:.035);if(abs(f.v)<.05)f.v=0;
  g.canoa_x+=f.v;
  if(g.canoa_x<20){g.canoa_x=20;f.v=0}
@@ -143,15 +144,31 @@ function muoviCanoa(g,f,limite){
   const p=Math.floor(prima/8),q=Math.floor(f.fase/8);
   if(p!==q){suono('pagaiata',.3,250);const [cx,cy]=centro(g);schegge(g,cx+34*verso,cy+(q?8:30),7,SPRUZZI,2.3)}
  }
- if(tap.KeyS&&due-f.colpo>430){f.colpo=due;f.verso=bersaglio(f,g.jonny_x+34);suono('fendente',.45)}
+ if(tap.KeyS&&due-f.colpo>400){f.colpo=due;f.para=0;f.verso=bersaglio(f,g.jonny_x+34);suono('fendente',.45)}
  if(abs(f.v)>1.2&&due-(f.scia??0)>110){f.scia=due;f.onde.push({x:centro(g)[0]-f.v*20,y:centro(g)[1]+27,da:due,v:-f.v*.25,l:random.randint(14,34)})}
  [g.jonny_x,g.jonny_y]=[g.canoa_x+65,g.canoa_y-20]
 }
 function bersaglio(f,x){ // la pagaia va dalla parte del nemico piu' vicino
- const n=[...(f.piranha??[]).filter(p=>p.stato==='salta'),...(f.rami??[])].sort((a,b)=>abs(a.x-x)-abs(b.x-x))[0];
+ const n=[...(f.croc&&f.croc.stato!=='fugge'?[f.croc]:[]),...(f.piranha??[]).filter(p=>p.stato==='salta'||p.stato==='mira'),...(f.rami??[])].sort((a,b)=>abs(a.x-x)-abs(b.x-x))[0];
  return n&&n.x<x-6?-1:1
 }
-const pagaiaViva=f=>due-f.colpo>50&&due-f.colpo<300;
+const pagaiaViva=f=>due-f.colpo>30&&due-f.colpo<320;
+// Parata: A tiene la pagaia davanti. Regge tre colpi e si ricarica quando la si abbassa;
+// alzata all'ultimo momento non si consuma e respinge chi attacca.
+function guardia(g,f){
+ if(!g.keys.KeyA){f.para=0;f.rompi=false}
+ else if(!f.para&&!f.rompi&&f.guardia>0&&due>f.rotta&&due-f.colpo>300){f.para=due;f.verso=bersaglio(f,g.jonny_x+34);suono('legno_prendi',.35)}
+ if(f.para)f.ricarica=due;
+ else if(f.guardia<3&&due-f.ricarica>1300){f.guardia++;f.ricarica=due}
+}
+function parato(g,f,x,y){ // 0 = colpito, 1 = parato, 2 = parato al volo
+ if(!f.para)return 0;
+ const volo=due-f.para<420;
+ f.respinta=due;f.verso=x<g.jonny_x+28?-1:1;scuoti(g,3,130);suono('pagaiata_colpo',.55);schegge(g,x,y,14,volo?['#ffffff','#fff08a','#ffd84a']:['#e8c98a','#ffffff','#c98a4a'],4.4);
+ if(volo){f.detto={testo:'PERFECT BLOCK!',da:due,ok:true};return 2}
+ if(--f.guardia<=0){f.para=0;f.rompi=true;f.rotta=due+900;f.ricarica=due;f.detto={testo:'GUARD BROKEN!',da:due};suono('legno_spezza',.5)}
+ return 1
+}
 function disegnaCanoa(g,f){
  const ctx=g.screen.ctx,[cx,cy]=centro(g),t=due/1000,q=qualita(g),h=g.colpito,th=h?due-h.da:1e9,urto=th<500?Math.sin(th/40)*5*(1-th/500):0;
  const rema=(g.keys.ArrowRight||g.keys.ArrowLeft)&&abs(f.v)>.2,dy=2.4*Math.sin(t*1.9)+(rema?1.2*Math.sin(f.fase*Math.PI/4):0),a=1.3*Math.sin(t*1.4+1)-f.v*.55+urto;
@@ -163,9 +180,10 @@ function disegnaCanoa(g,f){
  ctx.globalAlpha=1;ctx.fillStyle='rgba(4,26,36,.35)';ctx.beginPath();ctx.ellipse(cx,cy+27,98,7,0,0,7);ctx.fill();
  ctx.save();ctx.translate(cx,cy+dy);ctx.rotate(a*RAD);ctx.imageSmoothingEnabled=false;
  pezzoCanoa(ctx,'dietro',0,0);
- const tc=due-f.colpo,colpo=tc<300,festa=f.festa&&due-f.festa<1800;
+ const tc=due-f.colpo,colpo=tc<300,para=f.para&&!colpo,festa=f.festa&&due-f.festa<1800;
  const jonny=()=>{
   if(colpo)fotogramma('rema_colpo',min(4,int(tc/55)),ctx,-44,-60,f.verso??1,44);
+  else if(para)fotogramma('rema_para',due-f.respinta<170?2:due-f.para<60?0:1,ctx,-44-(due-f.respinta<170?4*(f.verso??1):0),-60,f.verso??1,44);
   else if(festa)fotogramma('rema_festa',Math.floor(due/110)%4,ctx,-44,-60);
   else if(rema)fotogramma('rema',Math.floor(f.fase),ctx,-44,-60);
   else fotogramma('rema_fermo',Math.floor(due/170)%8,ctx,-44,-60)
@@ -173,8 +191,12 @@ function disegnaCanoa(g,f){
  if(th>COLPITO_MS&&invulnerabile(g)&&Math.floor(due/50)%2){ctx.globalAlpha=.45;jonny();ctx.globalAlpha=1}
  else lampeggia(ctx,th<110?1:0,jonny);
  pezzoCanoa(ctx,'davanti',0,0);
- if(rema&&!colpo&&!festa)fotogramma('rema_d',Math.floor(f.fase),ctx,-44,-60);
+ if(rema&&!colpo&&!festa&&!para)fotogramma('rema_d',Math.floor(f.fase),ctx,-44,-60);
  if(colpo&&tc>50){ctx.globalAlpha=.75*(1-tc/300);ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();const s=f.verso??1;ctx.arc(-6,-28,58,s>0?-1.7:Math.PI-.5,s>0?.5:Math.PI+1.7);ctx.stroke();ctx.globalAlpha=1}
+ if(para){ // riflesso di guardia
+  const v=f.verso??1,k=due-f.respinta<170?1:.45+.15*Math.sin(due/90);ctx.globalAlpha=k;ctx.strokeStyle='#fff3b0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(-6,-26,46,v>0?-1.25:Math.PI-.55,v>0?.55:Math.PI+1.25);ctx.stroke();ctx.globalAlpha=1
+ }
+ if(para||f.guardia<3)for(let i=0;i<3;i++){ctx.fillStyle='#26122c';ctx.fillRect(-32+i*18,-84,15,9);ctx.fillStyle=i<f.guardia?'#ffd84a':'#5a4a5a';ctx.fillRect(-30+i*18,-82,11,5)}
  if(q<.98){ // montata male: zampilli dalle fessure
   ctx.fillStyle='#bfefff';const n=Math.round(1+4*(1-q));
   for(let i=0;i<n;i++)for(let j=0;j<5;j++){const u=(t*1.7+j/5+i*.13)%1;ctx.globalAlpha=.9*(1-u);ctx.fillRect(int(-66+i*37+u*9),int(-2-26*4*u*(1-u)*.6),3,4)}ctx.globalAlpha=1
@@ -199,22 +221,25 @@ function muoviPiranha(g,f,p){
  else if(p.stato==='salta'){
   const u=t/p.durata,arco=4*u*(1-u);p.x=tra(p.x0,p.x1+(p.x1-p.x0),u);p.alto=p.y+20-(p.capo?200:182)*arco;p.u=u;
   if(volta2(p,'m'+p.da,u>.36))suono('pirana_morso',.3);
-  if(u>.22&&pagaiaViva(f)&&f.presaDa!==p.da+p.fase&&abs(p.x-jx)<(p.capo?120:98)&&abs(p.alto-(g.jonny_y+30))<100){
-   f.presaDa=p.da+p.fase;p.vita--;suono('pagaiata_colpo',.6);scuoti(g,3,120);schegge(g,p.x,p.alto,14,['#ffffff','#fff08a','#ffae27'],4.4);
-   const v=p.x<jx?-1:1;p.lato=v;Object.assign(p,p.vita>0?{stato:'rimbalza',da:due,x0:p.x,y0:p.alto,vx:v}:{stato:'volato',da:due,x0:p.x,y0:p.alto,vx:v});
-   if(p.vita<=0){g.score+=p.capo?100:25;f.punti=[...(f.punti??[]),{x:p.x,y:p.alto,da:due,n:p.capo?100:25}]}
-   return
+  if(u>.12&&u<.85&&pagaiaViva(f)&&abs(p.x-jx)<(p.capo?135:112)&&abs(p.alto-(g.jonny_y+30))<115){suono('pagaiata_colpo',.6);scuoti(g,3,120);respingi(g,f,p,jx,1);return}
+  if(!p.preso&&u>.28&&u<.72&&!invulnerabile(g)&&abs(p.x-jx)<(p.capo?46:36)&&abs(p.alto-(g.jonny_y+36))<54){
+   const k=parato(g,f,p.x,p.alto);if(k){respingi(g,f,p,jx,k-1);return}
+   p.preso=true;g.life-=Math.round((p.capo?12:8)*fragile(g));suono('pirana_morso',.65)
   }
-  if(!p.preso&&u>.3&&u<.72&&!invulnerabile(g)&&abs(p.x-jx)<(p.capo?46:36)&&abs(p.alto-(g.jonny_y+36))<54){p.preso=true;g.life-=Math.round((p.capo?12:8)*fragile(g));suono('pirana_morso',.65)}
   if(u>=1){tuffo(g,p.x,p.y);suono('acqua_tuffo',.35);p.lato*=-1;Object.assign(p,p.salti>0?{stato:'nuota',pronto:due+random.randint(900,1700)}:{stato:'via',da:due})}
  }else if(p.stato==='rimbalza'){const u=t/520;p.x=p.x0+p.vx*150*u;p.alto=p.y0+(p.y-p.y0)*u-60*4*u*(1-u);if(u>=1){tuffo(g,p.x,p.y,5);p.salti=max(1,p.salti);Object.assign(p,{stato:'nuota',pronto:due+900})}}
  else if(p.stato==='volato'){const u=t/900;p.x=p.x0+p.vx*420*u;p.alto=p.y0-230*u+430*u*u;if(p.alto>p.y&&u>.4){tuffo(g,p.x,p.y,4);p.stato='fine'}if(u>=1.2)p.stato='fine'}
  else if(p.stato==='via'){p.x+=p.lato*5;p.verso=-p.lato;if(p.x<-70||p.x>870)p.stato='fine'}
 }
+function respingi(g,f,p,jx,danno){ // colpito o parato: vola via, oppure torna in acqua
+ schegge(g,p.x,p.alto,14,['#ffffff','#fff08a','#ffae27'],4.4);p.vita-=danno;
+ const v=p.x<jx?-1:1;p.lato=v;Object.assign(p,{stato:p.vita>0?'rimbalza':'volato',da:due,x0:p.x,y0:p.alto,vx:v});
+ if(p.vita<=0){const n=p.capo?100:25;g.score+=n;f.punti=[...(f.punti??[]),{x:p.x,y:p.alto,da:due,n}]}
+}
 const sottacqua=p=>p.stato==='nuota'||p.stato==='mira'||p.stato==='via';
 function disegnaPiranhaFiume(ctx,p){
  if(sottacqua(p)){
-  const u=p.stato==='mira'?min(1,(due-p.da)/400):0;ombraPiranha(ctx,p.x,p.y,p.verso??1,p.k*(1-.25*u),.35+.6*u);if(u)bolle(ctx,p.x,p.y-6,u);return
+  const u=p.stato==='mira'?min(1,(due-p.da)/400):0;ombraPiranha(ctx,p.x,p.y,p.verso??1,p.k*(1-.25*u),.35+.6*u);if(u){bolle(ctx,p.x,p.y-6,u);const e=scritta('!',4,'#ffe45c','#ef3524');ctx.drawImage(e,int(p.x-e.width/2),int(p.y-62))}return
  }
  if(p.stato==='fine')return;
  ctx.save();if(p.stato==='salta'){ctx.beginPath();ctx.rect(0,0,800,p.y+6);ctx.clip()}
@@ -235,8 +260,8 @@ function ramiFiume(g,f){
   }
   const s=(t-950)/1000;r.y=-60+260*s+520*s*s;
   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(Math.sin(t/170)*.35);ctx.imageSmoothingEnabled=false;ctx.drawImage(g.rami_image.img,-50,-50,100,100);ctx.restore();
-  if(pagaiaViva(f)&&abs(r.x-jx)<95&&r.y>250&&r.y<430){r.fine=true;g.score+=10;suono('legno_spezza',.6);schegge(g,r.x,r.y,24,['#8a5a2a','#c98a4a','#5fae3a','#fff3b0'],5)}
-  else if(!invulnerabile(g)&&abs(r.x-jx)<52&&r.y>330&&r.y<430){r.fine=true;g.life-=Math.round(12*fragile(g));suono('legno_spezza',.6);schegge(g,r.x,r.y,20,['#8a5a2a','#c98a4a','#5fae3a'],4)}
+  if(pagaiaViva(f)&&abs(r.x-jx)<105&&r.y>230&&r.y<430){r.fine=true;g.score+=10;suono('legno_spezza',.6);schegge(g,r.x,r.y,24,['#8a5a2a','#c98a4a','#5fae3a','#fff3b0'],5)}
+  else if(!invulnerabile(g)&&abs(r.x-jx)<52&&r.y>330&&r.y<430){r.fine=true;if(!parato(g,f,r.x,r.y-20))g.life-=Math.round(12*fragile(g));suono('legno_spezza',.6);schegge(g,r.x,r.y,20,['#8a5a2a','#c98a4a','#5fae3a'],4)}
   else if(r.y>455){r.fine=true;suono('acqua_tuffo',.5);tuffo(g,r.x,458,5.4,24)}
  }
  f.rami=f.rami.filter(r=>!r.fine)
@@ -264,16 +289,16 @@ function coccodrillo(g,f){
  if(c.stato==='nuota'){
   c.x+=max(-4.5,min(4.5,(min(700,cx+190)-c.x)*.04));
   if(due>c.pronto&&abs(min(700,cx+190)-c.x)<50){passa('mira');suono('croc_ringhio',.5)}
- }else if(c.stato==='mira'){if(t>720){passa('esce',{x0:c.x,x1:cx+26+f.v*8,morso:false});c.attacchi++;tuffo(g,c.x+60,PELO_C,7,34);suono('acqua_tuffo',.7);suono('croc_ruggito',.6)}}
+ }else if(c.stato==='mira'){if(t>720){passa('esce',{x0:c.x,x1:cx+26+f.v*8,morso:false,fermo:0});c.attacchi++;tuffo(g,c.x+60,PELO_C,7,34);suono('acqua_tuffo',.7);suono('croc_ruggito',.6)}}
  else if(c.stato==='esce'){
   c.x=tra(c.x0,c.x1,fascia01(t,0,430));
-  if(t>470&&!c.morso){c.morso=true;suono('croc_morso',.8);scuoti(g,5,200);schegge(g,c.x+20,400,12,SPRUZZI,4);if(!invulnerabile(g)&&c.x<cx+62&&c.x>cx-110)g.life-=Math.round(15*fragile(g))}
-  if(t>1650)passa('scende')
+  if(t>470&&!c.morso){c.morso=true;suono('croc_morso',.8);scuoti(g,5,200);schegge(g,c.x+20,400,12,SPRUZZI,4);if(!invulnerabile(g)&&c.x<cx+62&&c.x>cx-110){const k=parato(g,f,c.x+20,392);if(!k)g.life-=Math.round(15*fragile(g));else{c.fermo=k>1?1100:500;c.lampo=due;if(k>1)c.vita--;if(c.vita<=0)passa('scende')}}}
+  if(c.stato==='esce'&&t>1650+(c.fermo??0))passa('scende')
  }else if(c.stato==='scende'){if(t>420){tuffo(g,c.x+50,PELO_C,5,22);if(c.vita<=0||c.attacchi>=7)passa('fugge');else passa('nuota',{pronto:due+random.randint(900,1700)})}}
  else if(c.stato==='fugge'){c.x+=6;if(c.x>900&&!f.finito){f.finito=due;f.festa=due;if(c.vita<=0){g.score+=200;f.punti=[{x:640,y:300,da:due,n:200}]}suono('vittoria',.35)}}
- if((c.stato==='esce')&&pagaiaViva(f)&&c.botta!==f.colpo&&abs(c.x+20-jx)<118){
+ if((c.stato==='esce')&&pagaiaViva(f)&&c.botta!==f.colpo&&t>90&&abs(c.x+20-jx)<150){
   c.botta=f.colpo;c.vita--;c.lampo=due;suono('pagaiata_colpo',.7);scuoti(g,3,130);schegge(g,c.x+24,392,16,['#ffffff','#fff08a','#ffae27'],4.6);
-  if(!c.morso&&t>120)c.morso=true; // colpito in tempo: il morso salta
+  if(!c.morso)c.morso=true; // colpito in tempo: il morso salta
   if(c.vita<=0){passa('scende');suono('croc_ruggito',.5)}
  }
  const sotto=c.stato==='nuota'||c.stato==='mira'||c.stato==='fugge';
@@ -286,7 +311,7 @@ function coccodrillo(g,f){
   ctx.fillStyle='#ffe45c';ctx.fillRect(-26,-10,9,7);ctx.fillStyle='#26122c';ctx.fillRect(-23,-10,3,7);
   ctx.globalCompositeOperation='lighter';alone(ctx,-21,-7,18+16*u,'255,120,40',.4+.6*u);ctx.globalCompositeOperation='source-over';
   ctx.strokeStyle='rgba(232,255,250,.6)';ctx.lineWidth=2;for(const l of[-1,1]){ctx.beginPath();ctx.moveTo(-76,3);ctx.lineTo(130,3+l*13);ctx.stroke()}
-  ctx.restore();if(u)bolle(ctx,c.x+10,PELO_C-4,u)
+  ctx.restore();if(u){bolle(ctx,c.x+10,PELO_C-4,u);const e=scritta('!',5,'#ffe45c','#ef3524');ctx.drawImage(e,int(c.x+34-e.width/2),PELO_C-82)}
  }else{
   const su=c.stato==='esce'?fascia01(t,0,260):1-fascia01(t,0,420),apre=c.stato==='scende'?.25:t<430?fascia01(t,0,200):t<500?1-fascia01(t,430,490):.12+.1*abs(Math.sin(t/90));
   ctx.save();ctx.beginPath();ctx.rect(0,0,800,PELO_C+4);ctx.clip();
@@ -310,9 +335,13 @@ function disegnaFiume(g){ // chiamata da player.js prima della barra della vita
    disegnaCerchi(g);disegnaCanoa(g,f);ramiFiume(g,f);
    for(const p of f.piranha??[])if(p.stato!=='via'&&!(p.y<492&&sottacqua(p)))disegnaPiranhaFiume(ctx,p)
   }else{disegnaCerchi(g);disegnaCanoa(g,f);coccodrillo(g,f)}
-  if(t<3600)consiglio(g,id===15?(qualita(g)<.8?'THE CANOE IS LEAKING! ':'')+'S: PADDLE WHACK':'S: WHACK THE CROCODILE!');
+  if(t<3600)consiglio(g,(id===15&&qualita(g)<.8?'IT LEAKS!   ':'')+'S: HIT   A: BLOCK');
   if(f.finito){if(due-f.finito<2200)avviso(g,id===15?'RIVER CLEAR!':f.croc.vita<=0?'CROC DEFEATED!':'IT GAVE UP!',150,4);frecciaDestra(ctx,745,400)}
  }
+ const minaccia=(f.piranha??[]).some(p=>p.stato==='mira'||p.stato==='salta'&&p.u<.35)||f.croc&&(f.croc.stato==='mira'||f.croc.stato==='esce'&&!f.croc.morso);
+ if(minaccia&&!f.avvisato){f.avvisato=true;f.avvisi=(f.avvisi??0)+1}if(!minaccia)f.avvisato=false;
+ if(minaccia&&f.avvisi<=4&&!f.para)tastoLettera(ctx,'A',int(g.jonny_x+34),int(g.jonny_y-58),Math.floor(due/130)%2); // le prime volte dice quando parare
+ if(f.detto&&due-f.detto.da<900){const u=(due-f.detto.da)/900,w=scritta(f.detto.testo,3,f.detto.ok?'#e8ffb0':'#ffd0b0',f.detto.ok?'#5fd12f':'#ef3524');ctx.globalAlpha=min(1,(1-u)*3);ctx.drawImage(w,int(max(6,min(794-w.width,g.jonny_x+34-w.width/2))),int(g.jonny_y-96-24*u));ctx.globalAlpha=1}
  for(const p of f.punti??[]){const u=(due-p.da)/900;if(u<1){const s=scritta('+'+p.n,3);ctx.globalAlpha=1-u;ctx.drawImage(s,int(p.x-s.width/2),int(p.y-30-40*u));ctx.globalAlpha=1}}
  if(t<350&&id!==14){ctx.fillStyle='rgba(0,0,0,'+(1-t/350)+')';ctx.fillRect(0,0,800,600)}
 }
@@ -337,7 +366,7 @@ function moloCanoa(g,f){
   disegnaCanoaVuota(g,cx,cy)
  }else{
   muoviCanoa(g,f,900);if(g.canoa_x<470){g.canoa_x=470;f.v=max(0,f.v)}
-  disegnaCanoa(g,f);if(due-f.sale<5200)consiglio(g,'ARROWS: ROW    S: PADDLE WHACK');frecciaDestra(ctx,745,400)
+  disegnaCanoa(g,f);if(due-f.sale<5200)consiglio(g,'ARROWS: ROW   S: HIT   A: BLOCK');frecciaDestra(ctx,745,400)
  }
 }
 function disegnaCanoaVuota(g,cx,cy){

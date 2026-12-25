@@ -45,21 +45,16 @@ function dialogo(g,d,frasi,x,y,punta,voce){
 // ---- Scena 11: il tempio del sole -------------------------------------------------------
 const MASSO_P=[600,350],SOLE_T=[415,195],RELIQUIA_Y=300;
 const PADRE_DICE=['My child\u2026 you saved me!\nHa ha! I can feel the sun again!','I am Akamu, father of Jana.\nDuskar kept me in the darkness\u2026','You set me free. Now the light\nshall guide our way.','The Sun Relic opens the path.\nLet us go home to my daughter!'];
-function disegnaPadreSeduto(ctx,t,umore,dy=0){
- // umore: 'ride', 'parla', 'saluta', 'calmo'
- const r=Math.sin(t/420),ride=umore==='ride'?abs(Math.sin(t/95)):0;
+const cennoTesta=t=>{const c=t%3800;return fascia01(c,500,1150)*(1-fascia01(c,1900,2700))}; // ringrazia chinando il capo, le braccia restano ferme
+function disegnaPadreSeduto(ctx,t,umore,dy=0){ // umore: 'grazie', 'parla', 'calmo'
+ const r=Math.sin(t/520),giu=umore==='grazie'?cennoTesta(t):0;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(MASSO_P[0],MASSO_P[1]);
  ctx.fillStyle='rgba(20,8,20,.4)';ctx.beginPath();ctx.ellipse(56,137,50,7,0,0,7);ctx.fill();
  pezzoRitorno(ctx,'seduto_base',0,0,dy);
- const su=dy-ride*2.2-.8*r;
- pezzoRitorno(ctx,'seduto_busto',(umore==='ride'?-3+2*Math.sin(t/190):r*.9),0,dy,1,1+.012*r+.02*ride);
- const testa=umore==='ride'?-7+4*Math.sin(t/95):umore==='parla'?3.5*Math.sin(t/130)+2*Math.sin(t/310):2.4*Math.sin(t/640);
- pezzoRitorno(ctx,'seduto_testa',testa,0,su);
- const mano=umore==='saluta'||umore==='ride'?100+22*Math.sin(t/120):umore==='parla'?34+20*Math.sin(t/260):6*Math.sin(t/700);
- pezzoRitorno(ctx,'seduto_mano',mano,0,su);
- if(umore==='ride'||umore==='saluta')for(let i=0;i<3;i++){ // note di gioia
-  const u=(t/1500+i/3)%1;ctx.globalAlpha=Math.sin(u*Math.PI);stella(ctx,30+i*26+8*Math.sin(t/300+i),2-26*u,3)
- }
+ const su=dy-.8*r;
+ pezzoRitorno(ctx,'seduto_busto',-1.5*giu,0,dy,1,1+.01*r);
+ pezzoRitorno(ctx,'seduto_testa',-14*giu+(umore==='parla'?1.8*Math.sin(t/260):1.1*Math.sin(t/800)),-giu,su+2*giu);
+ pezzoRitorno(ctx,'seduto_mano',0,0,su);
  ctx.restore()
 }
 const reliquiaPos=r=>{const u=fascia01(due-r.da,900,2900);return [tra(SOLE_T[0],415,u),tra(SOLE_T[1],RELIQUIA_Y,u)+(u>=1?5*Math.sin(due/330):0),tra(.2,1,fascia01(due-r.da,500,2300))]};
@@ -85,7 +80,7 @@ function aggiornaTempio(g){
  g.jonny_x=min(g.jonny_x,548);
  if(!c.parla&&vicino&&!g.is_jumping)c.parla=true;
  if(volta(c,'ciao',t>250))suono('padre_ride',.45);
- let umore=c.d.i>=PADRE_DICE.length?(Math.floor(due/2600)%2?'saluta':'ride'):t<2600?'ride':c.parla?(c.d.parla?(c.d.i===0?'ride':'parla'):'calmo'):Math.floor(due/2200)%2?'saluta':'ride';
+ const umore=c.parla&&c.d.i<PADRE_DICE.length?(c.d.parla&&c.d.i>0?'parla':c.d.parla?'grazie':'calmo'):'grazie';
  disegnaPadreSeduto(ctx,due,umore);
  if(c.parla&&c.d.i<PADRE_DICE.length){
   if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356],'padre_voce_')){c.r={da:due};suono('reliquia_appare',.8);suono('padre_ride',.4)}
@@ -123,7 +118,7 @@ function* ascesaLuce(g){
    raggiera(ctx,415,195,t*2,.16*f,'#ffe08a',18,60,760);
    colonnaLuce(ctx,gx+34,492,190,f);colonnaLuce(ctx,656,488,190,f);
    const inPiedi=fascia01(t,550,850);
-   if(inPiedi<1){ctx.globalAlpha=1-inPiedi;disegnaPadreSeduto(ctx,due,'ride');ctx.globalAlpha=1}
+   if(inPiedi<1){ctx.globalAlpha=1-inPiedi;disegnaPadreSeduto(ctx,due,'grazie');ctx.globalAlpha=1}
    if(inPiedi>0){ctx.save();ctx.globalAlpha=inPiedi;disegnaPadrePiedi(ctx,626,350-su+6*Math.sin(t/230),due,'grazie');ctx.restore()}
    ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,656,425,130,'255,240,180',Math.sin(Math.PI*fascia01(t,400,1000)));ctx.restore();
    ctx.save();ctx.translate(0,-su);fotogramma('esulta',Math.floor(t/140)%6,ctx,int(gx),int(gy+6*Math.sin(t/200)));
@@ -164,22 +159,14 @@ const CITTA_Y=345,JANA_X=450,ABBRACCIO_X=378;
 const JANA_DICE=['Jonny, you saved my father!','Our people will never\nforget your bravery.','To help you on your journey\u2026','we will grant you safe passage\nacross the river!'];
 const VERSI_JANA=['With courage bright, Jonny stood tall,','Saving Akamu from fate\u2019s cruel call.','Now the path of light shines ever true,','A journey awaits in golden hue.'];
 const VERSI_CANOA=['The path leads down to waters blue,','An old canoe, its hull split through!','Five missing parts will make it new.'];
-// umore 'grazie': mani giunte davanti al petto e inchino, poi si rialza.
+// Mani giunte e ferme davanti al petto: ringrazia solo col capo ('calmo' = non china la testa).
 function disegnaPadrePiedi(ctx,x,y,t,umore){
- const r=Math.sin(t/430),su=-.9*r-.9;
+ const su=-.7*Math.sin(t/520)-.7,giu=umore==='grazie'?cennoTesta(t):0;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y);
- if(umore==='grazie'){
-  const c=t%3600,giu=fascia01(c,500,1050)*(1-fascia01(c,2000,2700));
-  pezzoRitorno(ctx,'padre_giu');
-  ctx.translate(30,62);ctx.rotate(-17*giu*RAD);ctx.translate(-30,-62+su*(1-giu));
-  pezzoRitorno(ctx,'padre_su');
-  pezzoRitorno(ctx,'padre_testa',-4*giu+1.2*Math.sin(t/700));
-  pezzoRitorno(ctx,'padre_grazie')
- }else{
-  pezzoRitorno(ctx,'padre_corpo',0,0,0,1,1+.012*r);
-  pezzoRitorno(ctx,'padre_sin',4*r,0,su);pezzoRitorno(ctx,'padre_des',-4*r,0,su);
-  pezzoRitorno(ctx,'padre_testa',2*Math.sin(t/700),0,su)
- }
+ pezzoRitorno(ctx,'padre_giu');ctx.translate(0,su);
+ pezzoRitorno(ctx,'padre_su');
+ pezzoRitorno(ctx,'padre_testa',-13*giu+.8*Math.sin(t/800),-giu,2*giu);
+ pezzoRitorno(ctx,'padre_grazie');
  ctx.restore()
 }
 function disegnaGuerrieroFesta(ctx,x,y,t,festa){
