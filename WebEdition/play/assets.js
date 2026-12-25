@@ -151,5 +151,8 @@ const files = {
   "mostrovoltante_attack_sound.mp3": "mostrovoltante_attack_sound.mp3",
   "jonny_animazioni.png": "jonny_animazioni.png",
   "animali_animati.png": "animali_animati.png",
-  "paesaggi_maschere.png": "paesaggi_maschere.png"
+  "vento_0.png": "vento_0.webp",
+  "vento_1.png": "vento_1.webp",
+  "vento_2.png": "vento_2.webp",
+  "vento_4.png": "vento_4.webp"
 };
