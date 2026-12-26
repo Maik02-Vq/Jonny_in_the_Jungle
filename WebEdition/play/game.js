@@ -684,6 +684,7 @@ function* adventure(g,skipIntro){
                         g.jonny_x = (g.WINDOW_WIDTH-80); // 1537
                       } else {
                         if (((g.current_background===4) && (!g.duello_indiano1["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                          (yield* passaggio(g,4));
                           g.current_background = 5; // 1541
                           g.jonny_x = 100; // 1542
                           g.jonny_y = 400; // 1543

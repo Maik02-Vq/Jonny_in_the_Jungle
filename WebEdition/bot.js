@@ -12,6 +12,7 @@ function guida(){ // un fotogramma
   b.fine=false;b.memoria??={};
   if(b.scena!==g.current_background){b.scena=g.current_background;b.memoria={}}
   if(g.officina)botOfficina(aiuto);else if(g.cantiere)botCantiere(aiuto);else if(g.torre)botTorre(aiuto);
+  else if(g.passaggio)botPassaggio(aiuto);
   else if(g.volo?.karu)botKaru(aiuto);else if(g.volo)botVolo(aiuto);
   else{ogni(45,'Enter');botScene[g.current_background]?.(aiuto)}
  }
@@ -20,6 +21,15 @@ function guida(){ // un fotogramma
  for(const k in b.premuti)if(!vuole.has(k)){input(k,false);delete b.premuti[k]}
  // Fra una scena e l'altra il gioco lascia tutti i tasti: chi li tiene premuti deve ripremerli.
  for(const k of vuole)if(!b.premuti[k]||!keys[k]&&b.n%10===0){input(k,true);b.premuti[k]=true}
+}
+function botPassaggio({g,b,ogni,vuole}){ // avanti; machete sulle piante, frusta o pistola sui ragni, un salto quando qualcosa ferma
+ const s=g.passaggio,m=b.memoria,r=s.ragni.find(r=>['avviso','cala','pende'].includes(r.stato)&&abs(r.x-s.x-34)<200),d=r?r.x-s.x-34:0;
+ if(r?.stato==='pende'){if(abs(d)<115)ogni(20,'KeyS');else ogni(20,'KeyA');return}
+ if(r){if(abs(d)<80)vuole.add('ArrowLeft');return}
+ vuole.add('ArrowRight');
+ if(cespuglioVicino(g))ogni(20,'KeyS');else if(s.x===m.x&&++m.fermo>4){ogni(8,'Space')}
+ if(s.x!==m.x)m.fermo=0;m.x=s.x;
+ if(s.botti.some(t=>!t.rotta&&t.x-s.x>0&&t.x-s.x<130))ogni(3,'Space')
 }
 function gioca(n,basta){ // al massimo n fotogrammi, finche' basta() non e' vero
  let i=0;const ferma=paused;paused=false; // in pausa i tasti non contano
