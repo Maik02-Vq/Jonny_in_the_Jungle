@@ -1,0 +1,142 @@
+'use strict';
+// ---- Parte 2: la citta' di Karu sul dorso dell'albatros --------------------------------------------------------------
+// Dopo il volo Jonny scende dal serpente e gira a piedi. Qui non si combatte: chi gli sta vicino parla da solo.
+// Le botteghe sono chiuse: cosa vendono e' ancora da decidere. Disegni: p2_citta.py. Il fondale non va mai specchiato.
+if(PARTE2)for(const n of['citta','mulino','panno0','panno1','panno2','martello','giocattolo','bambina','anziana','fabbra','erborista','guardia','mercante'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+SUOLI_P2.citta=567;
+const LARGA_C=1280,USCITA_C=1236;
+// x nella strada; verso: il disegno guarda a destra
+const GENTE_C=[
+ {n:'fabbra',x:166,verso:1,dice:["Karu's friend! My forge\nis not ready for you yet.",'Good steel takes time.\nCome back later.']},
+ {n:'bambina',x:480,verso:1,da:436,a:528,dice:['You rode the serpent?!\nWill you teach me to fly?','My wooden bird flies higher\nthan the windmill. Almost!']},
+ {n:'anziana',x:650,verso:-1,dice:['So you lit the three suns.\nWe saw them from up here.','The great albatross carries us all.\nSpeak softly: it listens.']},
+ {n:'mercante',x:794,verso:-1,dice:['Green gems! Keep them safe.\nUp here they are worth more than gold.','I sell everything!\nWell... not today.']},
+ {n:'erborista',x:944,verso:-1,dice:['These flowers only grow\nabove the clouds.','Do not touch the blue one!\nMy shop opens soon.']},
+ {n:'guardia',x:1118,verso:-1,dice:['The iron airship is still out there.\nWe keep watch, day and night.','Rest while you can, Jonny.']}
+];
+const FIAMME_C=[[385,230,1],[385,385,1],[262,440,.9],[523,407,.8],[695,417,.9],[980,432,.8],[660,443,.7],[12,268,1],[627,302,.9],[1250,400,1]]; // lanterne e finestre
+const PANNI_C=[[403,222],[449,235],[499,226]];
+const boccaC=(q,s)=>()=>[s.x-q.cam+s.verso*12,TERRA_P2-disP2(s.n).height+10];
+
+function cartelloC(ctx,x,y,corda,testo,seme){ // una tavoletta appesa, dondola col vento
+ const s=scritta(testo,2),w=s.width+22,h=s.height+12;
+ ctx.save();ctx.translate(int(x),int(y));ctx.rotate(.045*Math.sin(due/620+seme));
+ ctx.fillStyle='#3a2416';for(const l of[-1,1])ctx.fillRect(int(l*(w/2-9))-1,0,3,corda);
+ for(const [m,c] of[[0,'#26122c'],[2,'#6b4326'],[4,'#8a5a32']]){ctx.fillStyle=c;ctx.fillRect(int(-w/2)+m,corda+m,w-2*m,h-2*m)}
+ ctx.fillStyle='#734826';ctx.fillRect(int(-w/2)+4,corda+int(h/2),w-8,2);ctx.drawImage(s,int(-s.width/2),corda+6);ctx.restore()
+}
+function sfondoCitta(ctx,q){
+ const cam=int(q.cam),ora=due;
+ ctx.drawImage(disP2('citta'),cam,0,800,600,0,0,800,600);
+ ctx.save();ctx.translate(-cam,0);
+ const chiude=mod(ora,5200),p=chiude<340?Math.sin(chiude/340*Math.PI):0; // l'albatros sbatte l'occhio
+ if(p>.05){ctx.save();ctx.beginPath();ctx.ellipse(969,60,23,18,.12,0,7);ctx.clip();ctx.fillStyle='#d9c3cc';ctx.fillRect(944,40,52,40*p);ctx.fillStyle='#5a3a48';ctx.fillRect(944,int(40+40*p)-3,52,3);ctx.restore()}
+ for(let i=0;i<6;i++){const u=mod(ora/4200+i/6,1),l=8+22*u;ctx.globalAlpha=.34*(1-u)*min(1,u*6);ctx.fillStyle='#efe2ea';ctx.beginPath();ctx.arc(128+60*u*u+6*Math.sin(ora/500+i),34-70*u,l,0,7);ctx.fill()}ctx.globalAlpha=1; // il camino
+ ctx.save();ctx.translate(721,87);ctx.rotate(ora/1500);ctx.drawImage(disP2('mulino'),-72,-72);ctx.restore();
+ PANNI_C.forEach(([x,y],i)=>{const im=disP2('panno'+i),h=im.height;for(let r=0;r<h;r+=2)ctx.drawImage(im,0,r,im.width,2,x+Math.round(5*(r/h)*Math.sin(ora/300-r*.07-i*.8)),y+r,im.width,2)});
+ ctx.globalCompositeOperation='lighter';
+ FIAMME_C.forEach(([x,y,k],i)=>alone(ctx,x,y,46*k,'255,170,70',.3+.1*Math.sin(ora/(140+40*caso(i))+i*2)+.06*Math.sin(ora/53+i)));
+ alone(ctx,112,452,120+10*Math.sin(ora/90),'255,120,40',.4+.1*Math.sin(ora/70)); // la fucina
+ for(let i=0;i<9;i++){const u=mod(ora/900+caso(i),1);ctx.globalAlpha=1-u;ctx.fillStyle=u<.4?'#ffe45c':'#ff8a2a';ctx.fillRect(int(92+42*caso(i+20)+8*Math.sin(ora/200+i)),int(462-64*u),3,3)}
+ ctx.restore();ctx.globalAlpha=1;
+ cartelloC(ctx,250-cam,330,14,'CLOSED',0);cartelloC(ctx,846-cam,404,10,'CLOSED',2)
+}
+function piumeC(ctx,q){ // piume portate dal vento, davanti a tutto
+ for(let i=0;i<5;i++){const x=mod(due*(.07+.03*caso(i))+caso(i+9)*1000-q.cam*1.15,960)-80,y=120+80*i+40*Math.sin(due/900+i*2);ctx.save();ctx.translate(int(x),int(y));ctx.rotate(.6*Math.sin(due/500+i));ctx.globalAlpha=.85;ctx.fillStyle='#8a7a94';ctx.fillRect(-8,-1,18,4);ctx.fillStyle='#ffffff';ctx.fillRect(-8,-3,14,4);ctx.fillRect(-5,-4,8,2);ctx.restore()}
+}
+
+// --- Gli abitanti: respirano, sbattono gli occhi, si voltano verso Jonny
+function muoviAbitante(g,q,s,jx){
+ const d=jx-s.x,vicino=abs(d)<(s.da?100:130);
+ s.cammina=false;
+ if(vicino&&abs(d)>6)s.verso=d<0?-1:1;
+ else if(!vicino&&s.da){s.cammina=true;if(s.x>s.a)s.verso=-1;else if(s.x<s.da)s.verso=1;s.x+=s.verso*1.5}
+ else if(!vicino)s.verso=s.casa;
+ s.batte=s.n==='fabbra'&&!vicino
+}
+function disegnaAbitante(ctx,q,s){
+ const im=disP2(s.n),w=im.width/2,h=im.height,sx=s.x-q.cam;if(sx<-90||sx>890)return;
+ const parla=q.frase&&q.parla===s,occhio=mod(due+s.seme*900,3300+s.seme*420)<130?w:0,v=int(h*.6),passo=due/75;
+ const giu=parla?+(Math.sin(due/75)>.2):+(Math.sin(due/430+s.seme*2)>0),su=s.cammina?int(2.5*abs(Math.sin(passo))):0;
+ ctx.fillStyle='rgba(30,12,20,.32)';ctx.beginPath();ctx.ellipse(int(sx),TERRA_P2+1,w*.36,5,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(int(sx),TERRA_P2+3);ctx.scale(s.verso,1);ctx.translate(-int(w/2),-h);
+ if(s.cammina){ // i due stivali vanno per conto loro
+  const p=int(h*.8),m=int(w*.45),a=Math.sin(passo),b=-a;
+  ctx.drawImage(im,occhio,p,m,h-p,int(3*Math.cos(passo)),p-int(5*max(0,a)),m,h-p);ctx.drawImage(im,occhio+m,p,w-m,h-p,m-int(3*Math.cos(passo)),p-int(5*max(0,b)),w-m,h-p);
+  ctx.drawImage(im,occhio,0,w,p+1,0,-su,w,p+1)
+ }else{ctx.drawImage(im,occhio,v,w,h-v,0,v,w,h-v);ctx.drawImage(im,occhio,0,w,v,0,giu,w,v)}
+ if(s.n==='fabbra'){ // alza il martello, poi picchia: il ferro e' sull'incudine
+  const t=mod(due-s.nato,1250),a=!s.batte?0:t<560?-1.5*dolce(t/560):t<700?-1.5:t<790?tra(-1.5,-.35,(t-700)/90):tra(-.35,0,(t-790)/460);
+  ctx.save();ctx.translate(50,57+giu);ctx.rotate(a);ctx.drawImage(disP2('martello'),-1,-11);ctx.restore();
+  if(s.batte&&t>=780&&s.prima<780){s.scintille=due;suono('legno_incastro',.12)}
+  s.prima=t
+ }
+ if(s.n==='bambina'){ctx.save();ctx.translate(43,49+(s.cammina?-su:giu));ctx.rotate(s.cammina?-.25+.35*Math.sin(due/110):.12*Math.sin(due/300));ctx.drawImage(disP2('giocattolo'),-6,-15);ctx.restore()}
+ ctx.globalCompositeOperation='lighter';
+ if(s.n==='erborista'){alone(ctx,49,39+giu,26+4*Math.sin(due/260),'70,190,255',.55);for(let i=0;i<3;i++){const u=mod(due/1100+i/3,1);ctx.globalAlpha=1-u;ctx.fillStyle='#bff4ff';ctx.fillRect(int(48+4*Math.sin(due/180+i*2)),int(27-22*u),2,2)}}
+ if(s.n==='anziana')alone(ctx,57,35+giu,26+3*Math.sin(due/120),'255,190,80',.5);
+ ctx.restore();ctx.globalAlpha=1;
+ const f=due-(s.scintille??-1e9);if(f<260){ctx.fillStyle='#fff3b0';for(let i=0;i<8;i++){const a=-Math.PI*caso(i+3),r=f*.16*(.5+caso(i));ctx.fillRect(int(sx+s.verso*42+Math.cos(a)*r),int(TERRA_P2-66+Math.sin(a)*r+f*f*.0003),3,3)}}
+}
+
+// Il serpente intero, piccolo e nitido: si disegna a parte, poi si rimpicciolisce. X,Y = dove sta Karu.
+let telaDrago;
+function dragoPiccolo(g,q,X,Y,k,a,conJonny){
+ const ctx=g.screen.ctx,W=2560,H=560,ox=1480,oy=180;telaDrago??=blank(W,H);const c=telaDrago.getContext('2d');
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.translate(ox,-oy);
+ tuttoS=true;disegnaDrago(c,q);tuttoS=false;
+ if(conJonny){g.screen.context=c;disegnaJonny(g,430,int(dorsoP2(q,464)-PIEDI));g.screen.context=ctx}
+ ctx.save();ctx.translate(X,Y);ctx.rotate(a);ctx.scale(k,k);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(telaDrago,-600-ox,oy-470);ctx.restore()
+}
+function continuaP2(g,ctx,t){ // la fascia di chiusura, poi il buio
+ const a=fascia01(t,0,600),s=scritta('TO BE CONTINUED...',5,'#ffffff','#7dffa0'),m=scritta('GEMS: '+(g.gemme||0),3,'#ffffff','#7dffa0'),b=fascia01(t,3300,4100);
+ ctx.globalAlpha=.66*a;ctx.fillStyle='#12081e';ctx.fillRect(0,236,800,104);ctx.globalAlpha=a;ctx.drawImage(s,int(400-s.width/2),252);ctx.drawImage(m,int(400-m.width/2),302);ctx.globalAlpha=1;
+ if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
+}
+
+function* cittaP2(g,q){
+ const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
+ Object.assign(q,{tappa:'citta',fase:'scende',da:due,cam:0,alto:0,giu:0,dx:0,calma:1,karuPosa:'su',frase:null,parla:null,vuoto:false,soldati:[],volanti:[],ganci:[],bombe:[],pallottole:[],gemme:[],scoppi:[],gente:GENTE_C.map((s,i)=>({...s,casa:s.verso,seme:i,detto:0,nato,prima:0}))});
+ q.nave.bersaglio=false;TERRA_P2=SUOLI_P2.citta;
+ Object.assign(g,{life:100,vita:100,jonny_x:430,jonny_y:-200,inScena:true,is_jumping:false,jump_count:15,scatto:null,colpito:null,schegge:[]});g.bullets.length=0;g.arco=null;clearKeys();spostaTela(0,0);
+ while(true){
+  const t=due-q.da;pygame.event.get();
+  g.keys=q.passa?{ArrowRight:true}:g.inScena?{}:{...keys,...tap};delete g.keys.KeyA;delete g.keys.KeyS;delete tap.KeyA; // in citta' le armi restano al loro posto
+  if(g.jonny_x>380&&q.cam<LARGA_C-800&&!q.passa)scorriP2(g,q,min(g.jonny_x-380,LARGA_C-800-q.cam,8));
+  if(g.jonny_x<300&&q.cam>0&&!q.passa)scorriP2(g,q,-min(300-g.jonny_x,q.cam,8));
+  sfondoCitta(ctx,q);
+  const jx=g.jonny_x+34+q.cam;
+  for(const s of q.gente){muoviAbitante(g,q,s,q.fase==='scende'?-999:jx);disegnaAbitante(ctx,q,s)}
+  const sopra=()=>{const n=1-fascia01(due-nato,0,600);piumeC(ctx,q);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}};
+  if(q.fase==='scende'){ // il serpente si ferma sopra la strada, Jonny salta giu'
+   const via=dolce((t-3000)/2600),X=tra(-260,430,dolce(t/1700))+1500*via*via,Y=tra(180,290,dolce(t/1700))+7*Math.sin(due/400)-200*via,K=.6,u=min(1,max(0,(t-2300)/620)),x0=X-102,y0=Y+(dorsoP2(q,464)-470-PIEDI)*K;
+   q.bocca=[X-14,Y-92];
+   if(una('casa',t>1100))diceP2(q,'THIS IS MY HOME, JONNY.\nMEET MY PEOPLE.',2700,()=>q.bocca);
+   dragoPiccolo(g,q,X,Y,K,-.1*via,u<=0);
+   if(u>0){
+    if(una('salto',true)){suono('jonny_salto',.5);q.salto=[x0+34*K-34,y0]}
+    g.is_jumping=u<1;g.jump_count=int(tra(8,-14,u));g.jonny_x=tra(q.salto[0],286,u);g.jonny_y=tra(q.salto[1],TERRA_P2-PIEDI,u*u)-46*Math.sin(u*Math.PI);
+    const k=tra(K,1,u);ctx.save();ctx.translate(g.jonny_x+34,g.jonny_y);ctx.scale(k,k);disegnaJonny(g,-34,0);ctx.restore();
+    if(u>=1&&una('atterra',true)){suono('golem_passo',.35);scuoti(g,3,160);if(g.animazione)sollevaPolvere(g.animazione,320,TERRA_P2-2,10,1.6)}
+   }
+   fraseP2(ctx,q);applicaScossa(g);sopra();
+   if(t>4500){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
+   yield 1000/60;continue
+  }
+  aggiornaFrusta(g);muoviJonnyP2(g,q,6,q.passa?920:760);
+  // chi e' vicino parla: ogni volta che si torna, la battuta dopo
+  const chi=g.is_jumping||q.passa?null:q.gente.filter(s=>abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
+  if(chi&&chi!==q.parla){q.parla=chi;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
+  else if(q.parla&&!chi&&abs(q.parla.x-jx)>120){if(q.frase&&due-q.frase.da>1500)q.frase=null;if(!q.frase)q.parla=null}
+  if(!q.passa&&jx>USCITA_C){q.passa=due;g.inScena=true;clearKeys();q.frase=null}
+  yield* chiudiQuadroP2(g,q,ctx,()=>{
+   sopra();
+   if(q.passa){continuaP2(g,ctx,due-q.passa-500);return}
+   const fatti=q.gente.filter(s=>s.detto).length;
+   if(t<3600)fasciaTitolo(ctx,t,"KARU'S CITY",'THE GREAT ALBATROSS','#7dffa0');
+   else if(!fatti)consiglio(g,'WALK UP TO PEOPLE TO TALK');
+   if(q.gente.at(-1).detto&&!q.frase)frecciaDestra(ctx,730,400)
+  });
+  if(q.passa&&due-q.passa>4700)return
+ }
+}

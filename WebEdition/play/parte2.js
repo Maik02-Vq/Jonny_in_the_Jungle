@@ -3,7 +3,7 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago. Fondali approvati: assets/p2_*.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js). Fondali approvati: assets/p2_*.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
@@ -629,18 +629,18 @@ const LUCI_P2=[[384,235],[653,272],[654,282],[651,294],[733,302],[734,310],[549,
 function* arrivoP2(g,q){
  const ctx=g.screen.ctx,da=due,im=disP2('citta_lontana'),una=(k,o)=>volta(q,k,o);g.inScena=true;clearKeys();g.bullets.length=0;spostaTela(0,0);suono('arrivo_luce',.5);
  q.giu=0;q.dx=0;q.karuPosa='su';q.frase=null;
- for(let t=0;t<10400;t=due-da){
+ for(let t=0;t<7950;t=due-da){
   pygame.event.get();g.keys={};
   const z=1+.34*(1-dolce(t/6200)),w=1280/z,h=960/z,sx=(1280-w)*.56,sy=(960-h)*.34+3*Math.sin(t/900)*min(1,(960-h)/8),px=(x,y)=>[(x-sx)/w*800,(y-sy)/h*600];
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,w,h,0,0,800,600);ctx.restore();
   ctx.save();ctx.globalCompositeOperation='lighter';LUCI_P2.forEach(([x,y],i)=>{const [a,b]=px(x,y);alone(ctx,a,b,(11+5*caso(i))*z,'255,190,80',.3+.3*Math.sin(t/(160+190*caso(i))+i*2)+.12*Math.sin(t/61+i))});ctx.restore();
   for(let i=0;i<3;i++){const c=nuvolaTramonto(i),k=1.5+.4*i,x=1000-mod(t*(.035+.02*i)+i*520,1700);ctx.globalAlpha=.75;ctx.drawImage(c,int(x),int(500+20*i),int(c.width*k),int(c.height*k))}ctx.globalAlpha=1;
   const u=dolce(t/7600),k=tra(.52,.13,u),X=tra(-120,236,u),Y=tra(560,318,u)+5*Math.sin(t/520); // il serpente, sempre piu' piccolo
-  ctx.save();ctx.translate(X,Y);ctx.rotate(-.24*(1-u));ctx.scale(k,k);ctx.translate(-600,-470);disegnaDrago(ctx,q);g.jonny_x=430;g.jonny_y=dorsoP2(q,464)-PIEDI;g.is_jumping=false;g.colpito=null;disegnaJonny(g,430,int(g.jonny_y));ctx.restore();
-  if(una('gente',t>2300))diceP2(q,'MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3400,()=>[max(60,X+20),Y-30]);
+g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
+  q.bocca=[max(60,X+10*k),Y-185*k];
+  if(una('gente',t>2300))diceP2(q,'MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3400,()=>q.bocca);
   fraseP2(ctx,q);
-  if(t>6200){const a=fascia01(t,6200,6800),s=scritta('TO BE CONTINUED...',5,'#ffffff','#7dffa0'),m=scritta('GEMS: '+(g.gemme||0),3,'#ffffff','#7dffa0');ctx.globalAlpha=.6*a;ctx.fillStyle='#12081e';ctx.fillRect(0,478,800,94);ctx.globalAlpha=a;ctx.drawImage(s,int(400-s.width/2),490);ctx.drawImage(m,int(400-m.width/2),538);ctx.globalAlpha=1}
-  const n=1-fascia01(t,0,700),b=fascia01(t,9500,10300);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
+  const n=max(1-fascia01(t,0,700),fascia01(t,7300,7900));if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}
   yield 1000/60
  }
 }
@@ -651,8 +651,9 @@ function* parte2(g,da){
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
- else{entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
- yield* dragoP2(g,q,da==='drago');
+ else if(da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
+ if(da!=='citta')yield* dragoP2(g,q,da==='drago');
+ yield* cittaP2(g,q);
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
 function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
@@ -660,4 +661,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago'}[q.tappa]??null};
+const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:'p2_citta'}[q.tappa]??null};

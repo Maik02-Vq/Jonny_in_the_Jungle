@@ -36,7 +36,8 @@ function anelliS(s){ // calcolati una volta per fotogramma
  for(let i=0;i<ANELLI_S;i++){const p=puntoS(s,POSTI_S[i]);if(p){p.i=i;p.k=s.k*grossoS(i)*(1+.1*p.z);s.anelli.push(p)}}
  return s.anelli
 }
-const fuoriS=(p,m=90)=>p.x<-m||p.x>800+m||p.y<-m||p.y>600+m;
+let tuttoS=false; // vero: si disegna anche quello che sta fuori dallo schermo (parte2_citta.js)
+const fuoriS=(p,m=90)=>!tuttoS&&(p.x<-m||p.x>800+m||p.y<-m||p.y>600+m);
 // parte: 'dietro' (z<0), 'davanti' (z>=0) o tutto
 function disegnaSerpentone(ctx,s,parte){
  const anelli=anelliS(s),mia=z=>!parte||(parte==='davanti'?z>=.02:z<.02);
