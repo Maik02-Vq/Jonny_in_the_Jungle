@@ -101,12 +101,12 @@ function* cittaP2(g,q,parti=0){
  Object.assign(g,{life:100,vita:100,colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
  if(!parti){q.fase='scende';q.entrato=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
  while(true){
-  const t=due-q.da,Q=QUARTIERI_C[q.quart],saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
+  const t=due-q.da,Q=QUARTIERI_C[q.quart],larga=Q.larga??LARGA_C,saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
   g.keys=q.passa?{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:saluto?(cammina?{ArrowRight:true}:{}):g.inScena?{}:{...keys,...tap};
   if(!q.armi?.includes('S')){delete g.keys.KeyS}if(!q.armi?.includes('A')){delete g.keys.KeyA;delete tap.KeyA} // senza un incarico le armi restano al loro posto
   if(!q.passa&&!q.blocca){
-   if(g.jonny_x>380&&q.cam<LARGA_C-800)scorriP2(g,q,min(g.jonny_x-380,LARGA_C-800-q.cam,8));
-   if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,8))
+   if(g.jonny_x>380&&q.cam<larga-800)scorriP2(g,q,min(g.jonny_x-380,larga-800-q.cam,q.abisso?14:8));
+   if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,q.abisso?14:8))
   }
   if(q.armi)advanceBullets(g);
   Q.sfondo(ctx,q);
@@ -133,21 +133,22 @@ function* cittaP2(g,q,parti=0){
   aggiornaFrusta(g);muoviJonnyQ(g,q,q.passa?-90:6,q.passa?920:760,Q.piani(q));
   muoviGemme(g,q,ctx);
   // chi e' vicino parla: ogni volta che si torna, la battuta dopo
-  const chi=g.is_jumping||q.sopra!=null||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
+  const chi=g.is_jumping||q.alto>30||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
   if(chi&&chi!==q.parla&&!(q.frase&&due-q.frase.da<900)){q.parla=chi;chi.parlato=due;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
   else if(q.parla&&!chi&&abs(q.parla.x-jx)>120){if(q.frase&&due-q.frase.da>1500&&!q.parla.muta)q.frase=null;if(!q.frase)q.parla=null}
   if(!q.passa&&!saluto&&!q.blocca&&!g.inScena){
-   if(jx>USCITA_C&&q.quart<QUARTIERI_C.length-1)q.passa={da:due,verso:1};
+   if(jx>larga-LARGA_C+USCITA_C&&q.quart<QUARTIERI_C.length-1)q.passa={da:due,verso:1};
    else if(q.quart&&g.jonny_x<=8&&q.cam<=0&&g.keys.ArrowLeft&&due-q.entrato>600)q.passa={da:due,verso:-1};
    if(q.passa){g.inScena=true;clearKeys();q.frase=null}
   }
   if(saluto)salutoC(g,q,ctx,una,t);
   yield* chiudiQuadroP2(g,q,ctx,()=>{
-   piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
+   Q.davanti?.(ctx,q);piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
    if(saluto){if(t>14200)continuaP2(g,ctx,t-14200)}
    else if(!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
+    else if(Q.avviso?.(g,q))consiglio(g,Q.avviso(g,q));
     else if(!q.frase){
      if(!q.quart&&!cura)consiglio(g,'WALK UP TO PEOPLE TO TALK');
      else if(!q.quart&&q.volanti.some(s=>s.stato==='gira'&&s.vita>0))consiglio(g,'S: WHIP THE THIEF!');

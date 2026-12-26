@@ -10,7 +10,18 @@ def maschera(*forme):
     m=Image.new('L',(1280,960),0);d=ImageDraw.Draw(m)
     for p in forme:d.polygon(p,fill=255)
     return m
-for n,f,su in(('giardini','12-giardini',10),('belvedere','13-belvedere',0)):salva(Image.open(F+f+'.png').convert('RGB').crop((0,su,1280,su+600)),n,quality=90)
+for n,f,su in(('giardini','14-giardini-nel-vuoto',110),('belvedere','13-belvedere',0)):salva(Image.open(F+f+'.png').convert('RGB').crop((0,su,1280,su+600)),n,quality=90)
+# i giardini: balcone, fioriere, fiore, ape (ali staccate), anello, foglia
+def rid(a,k,taglio=.5): # come in p2_citta.py: riduce senza aloni ai bordi
+    w,h=round(a.width*k),round(a.height*k);q=np.asarray(a.convert('RGBA')).astype(np.float32);al=q[...,3:]/255;q=np.dstack([q[...,:3]*al,q[...,3]])
+    c=[np.asarray(Image.fromarray(q[...,i]).resize((w,h),Image.LANCZOS if i<3 else Image.BOX)) for i in range(4)]
+    al=np.clip(c[3],1,255);rgb=np.stack([np.clip(c[i]/al*255,0,255) for i in range(3)],-1);m=c[3]>255*taglio
+    return Image.fromarray(np.dstack([rgb*m[...,None],np.where(m,255,0)]).astype(np.uint8))
+fi,og=(Image.open(F+f+'.png').convert('RGBA') for f in('15-fioriere','16-fiore-ape-anello-foglia'))
+for n,a,(x,y,w,h),k in(('balcone',fi,(23,150,1235,291),.42),('fioriera',fi,(104,528,527,320),.36),('fioriera_tonda',fi,(854,556,283,294),.42),('fiore',og,(180,83,315,356),.17),('anello',og,(157,515,359,368),.27),('molla',og,(681,567,505,339),.3)):salva(rid(a.crop((x,y,x+w,y+h)),k),n)
+ali=maschera([(872,40),(1080,40),(1080,190),(1000,212),(925,214),(915,190),(880,188)]);ape=np.asarray(og).copy();sopra=np.asarray(ali)>0
+corpo=ape.copy();corpo[sopra,3]=0;volo=ape.copy();volo[~sopra,3]=0
+for n,a in(('ape',corpo),('ape_ali',volo)):salva(rid(Image.fromarray(a).crop((728,56,1076,403)),.17),n)
 # i tetti: una pala buona, quella in basso a sinistra, ripetuta quattro volte attorno al perno
 SU=35;PX,PY=1095,127;R=160
 c=Image.open(F+'11-tetti-mulino.png').convert('RGB');a=np.asarray(c)

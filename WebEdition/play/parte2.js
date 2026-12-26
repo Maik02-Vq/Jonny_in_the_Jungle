@@ -75,7 +75,8 @@ function muoviJonnyP2(g,q,da,a){
 }
 function* chiudiQuadroP2(g,q,ctx,sopra){ // quello che sta davanti a tutto, poi il fotogramma
  const inAlto=g.jonny_y<70&&g.jonny_x<310;if(inAlto)disegnaHud(g); // sopra le foglie Jonny passa davanti ai riquadri
- drawPlayerAndFire(g);dardiAlba(g);dardiP2(g,q);
+ const a=q.appeso;if(a){ctx.save();ctx.translate(g.jonny_x+34,g.jonny_y+26);ctx.rotate(-a.th*.55);ctx.translate(-g.jonny_x-34,-g.jonny_y-26)}
+ drawPlayerAndFire(g);if(a)ctx.restore();dardiAlba(g);dardiP2(g,q);
  for(const b of q.pallottole)pallottola(ctx,b.x,b.y,b.vx,b.vy);
  disegnaScoppiP2(ctx,q);disegnaSchegge(g);sopra?.();
  if(!inAlto)disegnaHud(g);disegnaDanni(g);disegnaNumeriFrusta(g);fraseP2(ctx,q);

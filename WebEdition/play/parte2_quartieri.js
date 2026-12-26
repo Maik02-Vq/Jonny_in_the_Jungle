@@ -2,7 +2,7 @@
 // ---- Parte 2: i quartieri della citta' e i loro incarichi ------------------------------------------------------------
 // Strada, tetti del mulino, giardini sospesi, belvedere: si attraversano a piedi, avanti e indietro. Ogni quartiere ha un favore
 // da fare, facoltativo; solo il belvedere chiude la parte. Le x di qui sono nel fondale (1280), non sullo schermo. Disegni: p2_quartieri.py.
-if(PARTE2)for(const n of['tetti','pale','giardini','belvedere'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['tetti','pale','giardini','belvedere','balcone','fioriera','fioriera_tonda','fiore','anello','molla','ape','ape_ali'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const FAVORI_C=['ladra','uccello','fiori','spie'];
 const schermoC=(q,x)=>x-q.cam;
 function favoreC(g,q,nome,x,y,gemme){ // un incarico finito
@@ -19,10 +19,12 @@ function favoriHud(g,ctx,q){ // una piuma d'oro per ogni favore; appena fatto lo
 // --- Le mosse di Jonny dove si sale: come muoviJonnyP2, con i ripiani. piano = [da, a, altezza dal suolo, spostamento]
 function muoviJonnyQ(g,q,da,a,piani){
  const k=g.keys;
+ if(q.appeso)return; // lo muove il dondolio (vitaGiardini)
  if(k.ArrowRight)g.jonny_x+=g.velocity;if(k.ArrowLeft)g.jonny_x-=g.velocity;
+ if(g.is_jumping&&q.slancio)g.jonny_x+=q.slancio*=.985;else q.slancio=0;
  if(q.sopra!=null&&!g.is_jumping){
   const p=piani[q.sopra],x=g.jonny_x+34+q.cam;
-  if(!p||x<p[0]-10||x>p[1]+10||k.ArrowDown){q.sopra=null;g.is_jumping=true;g.jump_count=0;if(k.ArrowDown)q.alto-=6}
+  if(!p||x<p[0]-10||x>p[1]+10||k.ArrowDown&&!q.abisso){q.sopra=null;g.is_jumping=true;g.jump_count=0;if(k.ArrowDown)q.alto-=6}
   else{q.alto=p[2];g.jonny_x+=p[3]||0}
  }else if(!g.is_jumping)q.alto=0;
  g.jonny_x=max(da,min(a,g.jonny_x));
@@ -32,7 +34,7 @@ function muoviJonnyQ(g,q,da,a,piani){
   q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);g.jump_count=max(-16,g.jump_count-1);
   const i=g.jump_count<0?piani.findIndex(p=>x>p[0]-10&&x<p[1]+10&&prima>=p[2]-4&&q.alto<=p[2]):-1;
   if(i>=0){q.sopra=i;q.alto=piani[i][2];g.is_jumping=false;g.jump_count=15}
-  else if(g.jump_count<=0&&q.alto<=0){q.alto=0;g.is_jumping=false;g.jump_count=15}
+  else if(g.jump_count<=0&&q.alto<=0&&!q.abisso){q.alto=0;g.is_jumping=false;g.jump_count=15}
  }
  g.jonny_y=TERRA_P2-PIEDI-q.alto;
  if(k.KeyS&&!g.inScena&&due-g.last_whip_time>g.whip_cooldown&&puoFrustare(g)){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
@@ -109,44 +111,98 @@ function vitaTetti(g,q,ctx,una,jx){
  }
 }
 
-// --- Giardini: foglie che fanno saltare, tre fiori blu in alto, uno sotto gli occhi delle api
-const FOGLIE_C=[{nome:'grande',x:292,m:84,alto:195,salto:13},{nome:'media',x:500,m:52,alto:95,salto:14}],FIORI_C=[[176,118],[402,214],[962,268]];
+// --- Giardini: fioriere appese sotto l'ala, nel vuoto. Si passa dondolandosi con la frusta da un anello all'altro.
+const GIARDINI_L=2100,ANELLI_C=[[500,165],[1262,158],[1500,158]],CORDA_C=150,PRESA_C=205,PESO_C=1650;
+const FIORIERE_C=[{n:'fioriera',x:692,h:12,m:92},{n:'fioriera_tonda',x:900,h:66,m:56,molla:true},{n:'fioriera',x:1100,h:30,m:92}],FIORI_C=[[622,292],[992,132],[1382,262]];
+const pianiGiardini=q=>[[-300,372,0],...FIORIERE_C.map((f,i)=>[f.x-f.m,f.x+f.m,f.h-(q?.giuF?.[i]??0)]),[1718,2400,0]];
 function fioreBlu(ctx,x,y,k,luce){
- ctx.save();ctx.translate(int(x),int(y));ctx.globalCompositeOperation='lighter';alone(ctx,0,0,40*k*(1+.12*Math.sin(due/240+x)),'70,170,255',luce);ctx.globalCompositeOperation='source-over';ctx.scale(k,k);
- ctx.fillStyle='#1c5a34';ctx.fillRect(-2,6,4,16);ctx.fillRect(2,12,7,3);ctx.rotate(.08*Math.sin(due/500+x));
- for(const [r,l,t] of[[9,8,'#14245c'],[9,6,'#2f7bff'],[8,3,'#9fe0ff']])for(let i=0;i<5;i++){const a=i*Math.PI*.4-Math.PI/2;ctx.fillStyle=t;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,l,0,7);ctx.fill()}
- ctx.fillStyle='#7a5a10';ctx.fillRect(-5,-5,10,10);ctx.fillStyle='#ffe45c';ctx.fillRect(-4,-4,8,8);ctx.fillStyle='#ffffff';ctx.fillRect(-3,-3,3,3);ctx.restore()
+ const im=disP2('fiore'),w=im.width*k,h=im.height*k;ctx.save();ctx.translate(int(x),int(y));
+ if(luce){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,0,-6,46*k*(1+.12*Math.sin(due/240+x)),'70,170,255',luce);ctx.restore()}
+ ctx.rotate(.07*Math.sin(due/500+x));ctx.drawImage(im,int(-w/2),int(-h/2),int(w),int(h));ctx.restore()
 }
+function funeC(ctx,x0,y0,x1,y1){for(const [l,t] of[[5,'#26120f'],[2,'#b98a52']]){ctx.strokeStyle=t;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}}
 function sfondoGiardini(ctx,q){
- const c=int(q.cam),ora=due;ctx.drawImage(disP2('giardini'),c,0,800,600,0,0,800,600);
- ctx.save();ctx.translate(-c,0);
- for(let i=0;i<16;i++){const u=mod(ora/620+caso(i),1);ctx.globalAlpha=.75*(1-u*.4);ctx.fillStyle=i%3?'#d8f4ff':'#7cc8f0';ctx.fillRect(int(555+10*caso(i+30)),int(396+118*u*u),2,int(5+7*u))} // la cascatella
- for(let i=0;i<7;i++){const u=mod(ora/540+i/7,1);ctx.globalAlpha=.8*(1-u);ctx.fillStyle='#e8fbff';ctx.fillRect(int(574+(caso(i)-.5)*(20+34*u)),int(514-9*Math.sin(u*Math.PI)),3,3)}ctx.globalAlpha=1;
- ctx.globalCompositeOperation='lighter';
- [[234,303],[609,364],[1064,373],[1199,443]].forEach(([x,y],i)=>alone(ctx,x,y,50,'255,170,70',.32+.1*Math.sin(ora/(150+40*i)+i*2)));
- for(let i=0;i<14;i++){const u=mod(ora/(5200+2600*caso(i))+caso(i+9),1);ctx.globalAlpha=Math.sin(u*Math.PI)*.9;ctx.fillStyle='#ffe9a0';ctx.fillRect(int(1280*caso(i+3)+40*Math.sin(ora/900+i)),int(520-260*u),3,3)} // polline
- ctx.restore();ctx.globalAlpha=1
+ const ora=due,c=int(q.cam*480/(GIARDINI_L-800));ctx.drawImage(disP2('giardini'),c,0,800,600,0,0,800,600);
+ ctx.save();ctx.globalCompositeOperation='lighter';[[62,144],[1229,225]].forEach(([x,y],i)=>alone(ctx,x-c,y,46,'255,170,70',.34+.1*Math.sin(ora/(150+40*i))));ctx.restore();
+ for(let i=0;i<16;i++){const u=mod(ora/(5200+2600*caso(i))+caso(i+9),1);ctx.globalAlpha=Math.sin(u*Math.PI)*.9;ctx.fillStyle='#ffe9a0';ctx.fillRect(int(mod(1100*caso(i+3)-q.cam*.7,860)-30+40*Math.sin(ora/900+i)),int(560-420*u),3,3)}ctx.globalAlpha=1; // polline
+ q.giuF??=[0,0,0];
+ FIORIERE_C.forEach((f,i)=>{ // chi ci sale la fa abbassare un poco
+  q.giuF[i]=tra(q.giuF[i],q.sopra===i+1?9:0,.14);
+  const im=disP2(f.n),x=f.x-q.cam,y=TERRA_P2-f.h+q.giuF[i],o=3*Math.sin(ora/900+i*2);if(x<-150||x>950)return;
+  for(const l of[-1,1])funeC(ctx,x+l*(f.m-14),y,x+l*(f.m-26)+o,-6);
+  ctx.drawImage(im,int(x-im.width/2),int(y-8));
+  if(f.molla){const m=disP2('molla'),t=due-(q.molla??-1e9),z=(t<1400?.32*Math.exp(-t/300)*Math.cos(t/62):0)+.015*Math.sin(ora/800);ctx.save();ctx.translate(int(x),int(y+4));ctx.scale(1+z*.35,1-z);ctx.drawImage(m,-m.width/2,-m.height);ctx.restore()}
+ });
+ const b=disP2('balcone');for(const x of[-136,1706])if(x-q.cam<800&&x+b.width>q.cam)ctx.drawImage(b,int(x-q.cam),TERRA_P2-9);
+ ANELLI_C.forEach(([x,y],i)=>{const im=disP2('anello'),X=x-q.cam;if(X<-90||X>890)return;const o=2*Math.sin(ora/700+i),vicino=q.mira===i;
+  for(const l of[-32,42])funeC(ctx,X+l,y-60,X+l+o,-6);
+  if(vicino){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X,y,58,'255,220,90',.8+.2*Math.sin(ora/80));ctx.restore()}
+  ctx.drawImage(im,int(X-40),int(y-71));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+43,y-14,34,'255,170,70',.4+.1*Math.sin(ora/130+i));ctx.restore();
+  if(!vicino&&onda(ora,1.3,i)>.8)stella(ctx,X+16,y-14,6)})
 }
 function vitaGiardini(g,q,ctx,una,jx){
- const e=q.gente[0];q.armi='';q.petali??=FIORI_C.map(([x,y])=>({x,y,preso:q.favori.has('fiori')}));
- for(const f of FOGLIE_C){ // ci atterra sopra: la foglia lo lancia
-  if(g.is_jumping&&g.jump_count<0&&abs(jx-f.x)<f.m&&q.alto<=f.alto+8&&q.alto>f.alto-34){q.alto=f.alto;g.jump_count=f.salto;f.tocco=due;suono('ramo',.5);suono('jonny_salto',.4);scuoti(g,3,140);for(let i=0;i<9;i++)schegge(g,schermoC(q,f.x)+casoP2(-f.m,f.m),TERRA_P2-f.alto,1,['#c9ff7a','#5fd0a0','#2f8f6a'],3)}
-  const im=disP2('foglia_'+f.nome),t=due-(f.tocco??-1e9),z=(t<1400?.3*Math.exp(-t/300)*Math.cos(t/62):0)+.012*Math.sin(due/800+f.x);
-  ctx.save();ctx.translate(int(schermoC(q,f.x)),TERRA_P2-3);ctx.scale(1+z*.35,1-z);ctx.drawImage(im,-im.width/2,-im.height);ctx.restore()
+ const e=q.gente[0],piani=pianiGiardini(q);q.armi='';q.abisso=true;q.petali??=FIORI_C.map(([x,y])=>({x,y,preso:q.favori.has('fiori')}));
+ // l'erborista aspetta dall'altra parte: si sposta quando non la si vede
+ const la=q.cam>620&&q.cam<1000?1880:q.cam<420?200:null;
+ if(la&&q.cam>400===(la>1000)&&e.x!==la&&(la>1000||e.x-q.cam>900)){e.x=la;e.verso=e.casa=la>1000?-1:1;if(la>1000&&!e.arrivo){e.arrivo=true;e.detto=0;e.dice=['You swung all the way?!\nThere is a bridge, you know.','I still need three moonpetals.\nThe rings go both ways!']}}
+ if(q.sopra!=null&&!FIORIERE_C[q.sopra-1]?.molla)q.salvo=q.sopra;
+ const mx=()=>g.jonny_x+34+q.cam,my=()=>g.jonny_y+26,premeS=keys.KeyS||tap.KeyS,colpoS=premeS&&!q.sGiu;q.sGiu=premeS;
+ // la frusta: in aria, S vicino a un anello
+ let scelto=-1,meglio=PRESA_C;
+ if(!q.appeso&&g.is_jumping&&!q.passa)ANELLI_C.forEach(([x,y],i)=>{const d=Math.hypot(x-mx(),y-my());if(d<meglio&&my()>y+24&&!(q.lasciato===i&&due-q.lascia<420)){meglio=d;scelto=i}});
+ q.mira=scelto;
+ if(colpoS&&!q.appeso){
+  if(scelto>=0){
+   const [x,y]=ANELLI_C[scelto],dx=mx()-x,dy=my()-y,L=Math.hypot(dx,dy),v=((g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0))*g.velocity+(q.slancio||0);
+   q.appeso={i:scelto,L,th:Math.atan2(dx,dy),om:v*60/L,da:due};q.sopra=null;q.slancio=0;q.usati=(q.usati||0)+1;g.jonny_whip_sound.stop();g.jonny_whip_sound.play();suono('corda',.6);schegge(g,x-q.cam,y+18,8,LAMPO,2.5)
+  }else if(due-g.last_whip_time>g.whip_cooldown){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
  }
+ const a=q.appeso;
+ if(a){
+  const [x,y]=ANELLI_C[a.i],dt=1/60,dir=(g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0),k=PESO_C/a.L;
+  a.L+=max(-5,min(5,CORDA_C-a.L));a.om-=k*Math.sin(a.th)*dt;
+  const ampio=Math.acos(max(-1,min(1,Math.cos(a.th)-a.om*a.om/(2*k)))); // fin dove arriva: si spinge da solo fino a un dondolio pieno
+  if(ampio<1.02)a.om+=(Math.sign(a.om)||1)*(dir&&dir===Math.sign(a.om)?3.4:1.5)*dt;else if(ampio>1.12)a.om*=.985;
+  a.th+=a.om*dt;g.jonny_x=x+a.L*Math.sin(a.th)-34-q.cam;g.jonny_y=y+a.L*Math.cos(a.th)-26;q.alto=TERRA_P2-PIEDI-g.jonny_y;g.is_jumping=true;g.jump_count=-1;
+  if(abs(a.th)<.12&&due-(a.fruscio??0)>500){a.fruscio=due;suono('fendente',.12)}
+  if(due-a.da>170&&(tap.Space||colpoS)){q.appeso=null;q.lasciato=a.i;q.lascia=due;q.slancio=a.om*a.L/60*Math.cos(a.th);g.jump_count=a.th*a.om>-.2?12:7;suono('jonny_salto',.45)}
+  if(q.appeso)lineaFrusta(ctx,g.jonny_x+34+6*Math.sign(a.om),g.jonny_y+22,x-q.cam,y+18,due-a.da<260?9*(1-(due-a.da)/260):0)
+ }
+ // la foglia sulla fioriera tonda
+ const F=FIORIERE_C[1],alta=F.h+72;
+ if(!a&&g.is_jumping&&g.jump_count<0&&abs(mx()-F.x)<66&&q.alto<=alta+8&&q.alto>alta-40){q.alto=alta;g.jump_count=15;q.molla=due;suono('ramo',.5);suono('jonny_salto',.4);scuoti(g,3,140);for(let i=0;i<9;i++)schegge(g,F.x-q.cam+casoP2(-60,60),TERRA_P2-alta,1,['#c9ff7a','#5fd070','#2f8f4a'],3)}
  const cx=g.jonny_x+34,cy=g.jonny_y+44;
  for(const p of q.petali){
-  if(p.preso)continue;const x=schermoC(q,p.x);fioreBlu(ctx,x,p.y,1.15,.75);
-  if(abs(x-cx)<44&&abs(p.y-cy)<56){p.preso=true;q.colti=due;suono('reliquia_appare',.45);schegge(g,x,p.y,16,['#9fe0ff','#2f7bff','#ffffff'],3.6);const n=q.petali.filter(o=>o.preso).length;if(n===3){diceP2(q,'THAT IS ALL OF THEM!\nBRING THEM HERE!',2800,boccaC(q,e));e.muta=true}}
+  if(p.preso)continue;const x=schermoC(q,p.x),y=p.y+6*Math.sin(due/420+p.x);if(x>-60&&x<860)fioreBlu(ctx,x,y,1,.8);
+  if(abs(x-cx)<48&&abs(y-cy)<60){p.preso=true;suono('reliquia_appare',.45);schegge(g,x,y,16,['#9fe0ff','#2f7bff','#ffffff'],3.6);if(q.petali.every(o=>o.preso))q.tutti=due}
  }
- // le api: girano attorno al terzo fiore; chi le tocca viene spinto via
- const ax=900+118*Math.sin(due/1150),ay=300+44*Math.sin(due/610),sx=schermoC(q,ax);
- for(let i=0;i<13;i++){const a=due/(150+60*caso(i))+i*2,r=12+22*caso(i+5),x=int(sx+Math.cos(a)*r),y=int(ay+Math.sin(a*1.3)*r*.7);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-1,y-5+(Math.floor(due/40)+i)%2*2,5,3);ctx.fillStyle='#26122c';ctx.fillRect(x-4,y-2,9,6);ctx.fillStyle='#ffc62e';ctx.fillRect(x-3,y-1,2,4);ctx.fillRect(x+1,y-1,2,4)}
- if(abs(sx-cx)<44&&abs(ay-cy)<58&&due-(q.punto??-1e9)>700){q.punto=due;q.spinta=sx<cx?1:-1;g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);suono('pipistrello_verso',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
- if(due-(q.punto??-1e9)<240)g.jonny_x+=q.spinta*7;
- if(una('consegna',e.muta&&!q.favori.has('fiori')&&abs(e.x-jx)<90&&q.alto<40)){e.muta=false;e.dice=['Moonpetals! With these\nI can heal the whole city.','You climb like the winged monkeys.\nBut you have better manners.'];e.detto=1;e.parlato=due;diceP2(q,e.dice[0],3600,boccaC(q,e));favoreC(g,q,'fiori',schermoC(q,e.x),TERRA_P2-100,6)}
+ if(q.tutti&&!e.arrivo&&e.x>1000)e.arrivo=true;
+ // due api fanno la guardia al terzo fiore, su e giu', mai insieme
+ for(const l of[-1,1]){
+  const x=schermoC(q,1382+l*56+8*Math.sin(due/260+l)),y=268+l*92*Math.sin(due/760);if(x<-60||x>860)continue;
+  const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
+  ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
+  if(abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('pipistrello_verso',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
+ }
+ // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
+ if(!q.appeso&&q.alto<-150){
+  suono('caduta',.4);let i=q.salvo??0;q.cadute=q.cadutoDa===i?(q.cadute||0)+1:1;q.cadutoDa=i;
+  if(q.cadute>=3){i=min(piani.length-1,i===1?3:i+1);q.cadute=0;q.portato=due}
+  const p=piani[i],x=i?i===piani.length-1?p[0]+70:(p[0]+p[1])/2:300;q.cam=max(0,min(GIARDINI_L-800,x-380));q.volanti=[];q.gemme=[];
+  Object.assign(q,{alto:p[2]+90,sopra:null,slancio:0,entrato:due,salvo:i});g.is_jumping=true;g.jump_count=-1;g.jonny_x=x-34-q.cam;g.jonny_y=TERRA_P2-PIEDI-q.alto;g.colpito=null
+ }
+ if(una('consegna',q.petali.every(p=>p.preso)&&!q.favori.has('fiori')&&abs(e.x-jx)<100&&q.alto<40&&!g.is_jumping)){e.dice=['Moonpetals! With these\nI can heal the whole city.','You swing like the winged monkeys.\nBut you have better manners.'];e.detto=1;e.parlato=due;q.parla=e;diceP2(q,e.dice[0],3600,boccaC(q,e));favoreC(g,q,'fiori',schermoC(q,e.x),TERRA_P2-100,6)}
 }
-function contaFiori(ctx,q){if(!q.favori.has('fiori')&&q.gente[0].detto)q.petali?.forEach((p,i)=>{ctx.globalAlpha=p.preso?1:.35;fioreBlu(ctx,370+i*32,34,.72,p.preso?.5:0)});ctx.globalAlpha=1}
+function davantiGiardini(ctx,q){ // nuvole davanti: nascondono chi cade
+ for(let i=0;i<5;i++){const n=nuvolaTramonto(i%3),k=1.5+.3*(i%2),x=mod(i*330-q.cam*1.25-due*.012,1500)-350;ctx.globalAlpha=.92;ctx.drawImage(n,int(x),int(566+10*(i%2)),int(n.width*k),int(n.height*k))}ctx.globalAlpha=1
+}
+function avvisoGiardini(g,q){
+ if(q.portato&&due-q.portato<2600)return'THE WIND CARRIES YOU OVER';
+ if(q.appeso)return(q.usati||0)<3&&due-q.appeso.da>500?'SPACE: LET GO':null;
+ if(!q.usati&&g.jonny_x+34+q.cam>250)return g.is_jumping&&q.mira>=0?'S NOW!':'JUMP, THEN S NEAR THE RING';
+ return null
+}
+function contaFiori(ctx,q){if(!q.favori.has('fiori')&&q.gente[0].detto)q.petali?.forEach((p,i)=>{ctx.globalAlpha=p.preso?1:.35;fioreBlu(ctx,400+i*36,32,.62,p.preso?.5:0)});ctx.globalAlpha=1}
 
 // --- Belvedere: i palloni spia del Capitano, da far scoppiare con la balestra; poi l'albatros da vicino
 const SPIE_C=8;
@@ -208,14 +264,14 @@ const QUARTIERI_C=[
  {id:'p2_citta',nome:"KARU'S CITY",sotto:'THE GREAT ALBATROSS',terra:567,sfondo:(c,q)=>sfondoCitta(c,q),vive:vitaStrada,piani:()=>[],gente:q=>GENTE_C.filter(s=>q.viste.size<2||!['bambina','guardia'].includes(s.n))},
  {id:'p2_tetti',nome:'THE WINDMILL ROOFS',sotto:'JUMP FROM ROOF TO ROOF',terra:570,sfondo:sfondoTetti,vive:vitaTetti,piani:pianiTetti,gemme:[[560,285],[600,285],[640,285],[120,377],[190,377]],
   gente:q=>[{n:'bambina',x:372,verso:1,senza:!q.favori.has('uccello'),dice:q.favori.has('uccello')?['One day I will fly\na real serpent. You will see.']:['There! My bird is stuck\non the windmill!','Climb the roofs!\nYour whip can reach it.']}]},
- {id:'p2_giardini',nome:'THE HANGING GARDENS',sotto:'UNDER THE GREAT WING',terra:570,sfondo:sfondoGiardini,vive:vitaGiardini,piani:()=>[],gemme:[[720,555],[760,555],[1180,555]],
-  gente:q=>[{n:'erborista',x:668,verso:-1,dice:q.favori.has('fiori')?['The moonpetals smell of rain.\nListen, they hum at night.']:['Three moonpetals bloom up high.\nCan you pick them for me?','Jump on the big leaves!\nAnd mind the bees.']}]},
+ {id:'p2_giardini',nome:'THE HANGING GARDENS',sotto:'UNDER THE GREAT WING',terra:500,larga:GIARDINI_L,abisso:true,sfondo:sfondoGiardini,vive:vitaGiardini,piani:pianiGiardini,davanti:davantiGiardini,avviso:avvisoGiardini,gemme:[[660,474],[724,474],[1070,456],[1130,456]],
+  gente:q=>[{n:'erborista',x:200,verso:1,dice:q.favori.has('fiori')?['The moonpetals smell of rain.\nListen, they hum at night.']:['Three moonpetals bloom out there.\nCan you pick them for me?','Swing on the golden rings!\nAnd mind the bees.']}]},
  {id:'p2_belvedere',nome:'THE LOOKOUT',sotto:'AT THE EDGE OF THE SKY',terra:545,sfondo:sfondoBelvedere,vive:vitaBelvedere,piani:()=>[],
   gente:q=>[{n:'guardia',x:300,verso:1,dice:['Red balloons! The Captain is spying on us.\nHelp me shoot them down!','Keep your eyes on the clouds.']},{n:'anziana',x:1030,verso:-1,dice:['The guard needs your eyes, child.\nThen come back to me.','Speak softly: it listens.']}]}
 ];
 function entraQuartiere(g,q,i,indietro){
- const Q=QUARTIERI_C[i];q.quart=i;q.fatti={};
- Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?LARGA_C-800:0,alto:0,sopra:null,frase:null,parla:null,armi:'',blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
+ const Q=QUARTIERI_C[i],larga=Q.larga??LARGA_C;q.quart=i;q.fatti={};
+ Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,armi:'',blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
   gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
  TERRA_P2=Q.terra;Object.assign(g,{jonny_x:indietro?700:26,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:indietro===undefined?null:g.scatto,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null;
  if(!q.viste.has(i)){q.viste.add(i);q.nuovo=true;for(const [x,y] of Q.gemme??[])q.gemme.push({x:x-q.cam,y,vx:0,vy:0,da:due,ferma:true})}else q.nuovo=false
