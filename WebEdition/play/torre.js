@@ -55,8 +55,9 @@ function lineaFrusta(ctx,x0,y0,x1,y1,onde){
   for(let i=0;i<=16;i++){const u=i/16,q=onde*Math.sin(u*11-due/30)*Math.sin(u*Math.PI);ctx.lineTo(tra(x0,x1,u)+q,tra(y0,y1,u)+q*.4)}ctx.stroke()
  }
 }
-function nuovaTorre(){
- return {x:90,h:0,vy:0,su:0,cam:-110,salvo:0,salvoX:90,da:due,assi:{},lanci:0,verso:1,vento:0,rami:[],volo:null,prossimo:due+3000,gemma:false,foglie:0,aria:-1e9,salta:-1e9}
+function nuovaTorre(n=0){ // n: il ripiano da cui si comincia
+ const [x0,x1,h]=RIPIANI[n],x=n?(x0+x1)/2:90;
+ return {x,h,vy:0,su:n,cam:n?h-210:-110,salvo:n,salvoX:x,da:due,assi:{},lanci:0,verso:1,vento:0,rami:[],volo:null,prossimo:due+3000,gemma:false,foglie:0,aria:-1e9,salta:-1e9}
 }
 const ripianoT=(d,i)=>{const s=d.assi[i];return !(s&&s.giu)};
 function anelloVicino(d){ // il piu' vicino fra quelli sopra la testa, a portata di frusta
@@ -227,9 +228,9 @@ function disegnaTorre(g,d){
  else if(d.lanci===1&&d.su===1&&d.h===190)consiglio(g,'JUMP: SPACE. ROTTEN PLANKS WILL NOT HOLD!');
  if(d.torna){ctx.fillStyle='rgba(8,4,10,'+min(1,(due-d.torna)/300)+')';ctx.fillRect(0,0,800,600)}
 }
-function* torre(g){
+function* torre(g,daRipiano=0){
  if(!torrePronta)preparaTorre();
- const d=g.torre=nuovaTorre(),ctx=g.screen.ctx;g.schegge=[];g.scossa=null;g.bullets.length=0;g.current_background=17;g.animazione=null;g.colpito=null;g.last_whip_time=0;clearKeys();
+ const d=g.torre=nuovaTorre(daRipiano),ctx=g.screen.ctx;g.schegge=[];g.scossa=null;g.bullets.length=0;g.current_background=17;g.animazione=null;g.colpito=null;g.last_whip_time=0;clearKeys();
  while(true){
   pygame.event.get();g.keys={...keys,...tap};
   if(d.via)g.keys={ArrowRight:true};

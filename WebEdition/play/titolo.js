@@ -2,13 +2,15 @@
 // ---- Schermata iniziale: Jonny appeso alla frusta al tramonto, Duskar sul vulcano, il menu di legno ----
 // Lo sfondo e i pezzi mobili sono in titolo.webp e titolo_pezzi.webp (titolo.py). Qui il gioco non
 // gira ancora, quindi il tempo e' quello vero e non quello della partita.
-const MENU=['comandi','play','suono'],MENU_X=[160,400,640],MENU_Y=571,MENU_L=208,MENU_H=42;
+const MENU_Y=571,MENU_H=42; // con una partita salvata i cartelli sono quattro, un po' piu' stretti
+const TRE={voci:['comandi','play','suono'],x:[160,400,640],l:208},QUATTRO={voci:['comandi','continua','play','suono'],x:[103,301,499,697],l:192};
+const menuOra=()=>partita?QUATTRO:TRE;
 const titolo={scelta:1,pannello:false,gira:false,da:0,chiude:0};
 const RIGHE=[['ARROWS','MOVE'],['SPACE','JUMP'],['A','SHOOT'],['S','WHIP'],['ENTER','CONTINUE'],['P','PAUSE']];
 
 async function preparaTitolo(){
  for(const [id,fai] of[['comandi',()=>pannelloTitolo(!titolo.pannello)],['suono',()=>{toggleSound()}]])$(id).onclick=fai;
- MENU.forEach((id,i)=>{$(id).onfocus=$(id).onpointerenter=()=>{if(!loading)titolo.scelta=i}});
+ for(const id of QUATTRO.voci)$(id).onfocus=$(id).onpointerenter=()=>{if(!loading)titolo.scelta=menuOra().voci.indexOf(id)};
  const carica=async chiave=>{
   if(images[chiave])return;
   const file=files[chiave],img=new Image();img.src=file.startsWith('data:')?file:'assets/'+file;await img.decode();
@@ -23,7 +25,7 @@ async function preparaTitolo(){
 }
 function apriTitolo(){
  if(!$('stage').classList.contains('pronto')||titolo.gira||playing)return;
- pannelloTitolo(false);Object.assign(titolo,{gira:true,scelta:1,da:performance.now(),chiude:0});requestAnimationFrame(quadroTitolo)
+ pannelloTitolo(false);$('continua').hidden=!partita;$('stage').classList.toggle('salvata',!!partita);Object.assign(titolo,{gira:true,scelta:1,da:performance.now(),chiude:0});requestAnimationFrame(quadroTitolo)
 }
 function quadroTitolo(t){
  if(playing){titolo.gira=false;return}
@@ -35,8 +37,8 @@ function tastoTitolo(key,e){ // vero se il tasto e' stato usato dal menu
  if(loading||!titolo.gira)return loading;
  if(titolo.pannello){if(['Enter','Space'].includes(key)&&!e.repeat)pannelloTitolo(false);return key!=='KeyF'&&key!=='KeyM'}
  const passo={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[key];
- if(passo){titolo.scelta=mod(titolo.scelta+passo,MENU.length);if(MENU.includes(document.activeElement?.id))document.activeElement.blur();return true}
- if(['Enter','Space'].includes(key)){if(!e.repeat&&!$(MENU[titolo.scelta]).disabled)$(MENU[titolo.scelta]).click();return true}
+ if(passo){titolo.scelta=mod(titolo.scelta+passo,menuOra().voci.length);if(menuOra().voci.includes(document.activeElement?.id))document.activeElement.blur();return true}
+ if(['Enter','Space'].includes(key)){const voce=$(menuOra().voci[titolo.scelta]);if(!e.repeat&&!voce.disabled)voce.click();return true}
  return false
 }
 function pannelloTitolo(apri){
@@ -139,18 +141,18 @@ function asse(l,h,scelta){ // cartello di legno, disegnato una volta sola
  return c
 }
 let ombra_;
-function menuTitolo(ctx,t){ // tre cartelli in fila, NEW GAME sotto Jonny
+function menuTitolo(ctx,t){ // cartelli in fila; il primo scelto e' CONTINUE, o NEW GAME se non c'e' niente da riprendere
  const u=fascia01(t,400,950),sale=60*(1-u)*(1-u);if(u<=0)return;
  if(!ombra_){ombra_=ctx.createLinearGradient(0,505,0,600);ombra_.addColorStop(0,'rgba(2,10,16,0)');ombra_.addColorStop(1,'rgba(2,10,16,.6)')}
  ctx.globalAlpha=u;ctx.fillStyle=ombra_;ctx.fillRect(0,505,800,95);
- const nomi=['CONTROLS',loading?null:'NEW GAME','SOUND '+(muted?'OFF':'ON')];
- MENU_X.forEach((x,i)=>{
-  const scelta=loading?i===1:titolo.scelta===i,Y=int(MENU_Y+sale)+(scelta?Math.round(1.4*onda(t,4)):0);
+ const {voci,x:posti,l}=menuOra(),nomi={comandi:'CONTROLS',continua:'CONTINUE',play:'NEW GAME',suono:muted?(l<200?'NO SOUND':'SOUND OFF'):'SOUND ON'};
+ posti.forEach((x,i)=>{
+  const scelta=titolo.scelta===i,nome=loading&&scelta?null:nomi[voci[i]],Y=int(MENU_Y+sale)+(scelta?Math.round(1.4*onda(t,4)):0);
   if(scelta){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,Y,130,'255,190,70',.2+.06*onda(t,4));ctx.restore()}
-  ctx.globalAlpha=u*(loading&&i!==1?.55:1);ctx.drawImage(asse(MENU_L,MENU_H,scelta),x-MENU_L/2-4,Y-MENU_H/2-4);
-  if(!nomi[i]){ // caricamento dentro il cartello
+  ctx.globalAlpha=u*(loading&&!scelta?.55:1);ctx.drawImage(asse(l,MENU_H,scelta),x-l/2-4,Y-MENU_H/2-4);
+  if(!nome){ // caricamento dentro il cartello
    const v=bar.value||0;ctx.fillStyle='#26122c';ctx.fillRect(x-74,Y-9,148,18);ctx.fillStyle='#ffd84a';ctx.fillRect(x-71,Y-6,int(142*v),12);ctx.fillStyle='#fff3b0';ctx.fillRect(x-71,Y-6,int(142*v),3)
-  }else{const s=scelta?scritta(nomi[i],3,'#ffffff','#ffd84a'):scritta(nomi[i],3,'#ffe8b0','#e8a848');ctx.drawImage(s,int(x-s.width/2),int(Y-s.height/2))}
+  }else{const s=scelta?scritta(nome,3,'#ffffff','#ffd84a'):scritta(nome,3,'#ffe8b0','#e8a848');ctx.drawImage(s,int(x-s.width/2),int(Y-s.height/2))}
   ctx.globalAlpha=u
  });
  ctx.globalAlpha=1

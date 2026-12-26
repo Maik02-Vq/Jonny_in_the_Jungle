@@ -80,7 +80,8 @@ function disegnaHud(g){
  const n=scritta(String(Math.round(h.punti)).padStart(6,'0'),2,salto?'#ffffff':'#fff3b0',salto?'#8ff06a':'#f2a51f'),z=1.25+.25*salto;
  if(g.pietra)disegnaPietra(c,228,66,0,g.pietra); // cosa c'e' in punta alla frusta
  c.translate(94,60);c.scale(z,z);c.drawImage(n,0,-n.height/2);
- c.restore()
+ c.restore();
+ disegnaSegnale(g,c)
 }
 // Barra di un nemico, nello stesso stile di quella di Jonny.
 function barraNemico(g,d,x,y,w,nome){

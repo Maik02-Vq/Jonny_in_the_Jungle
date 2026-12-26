@@ -114,32 +114,7 @@ function* adventure(g,skipIntro){
       (yield $speed); // 153
     } // 150
   }; // 148
-  g.game_over=function*(){
-    let $alpha,$event,$fade_surface,$scaled_game_over,$start_time,$wait_time;
-    $fade_surface = pygame.Surface([g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 179
-    $fade_surface.fill([0,0,0]); // 180
-    for ($alpha of range(0,180,10)) {
-      $fade_surface.set_alpha($alpha); // 182
-      g.screen.blit(g.screen.copy(),[0,0]); // 183
-      g.screen.blit($fade_surface,[0,0]); // 184
-      pygame.display.update(); // 185
-      (yield 30); // 186
-    } // 181
-    $scaled_game_over = pygame.transform.scale(g.game_over_image,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 187
-    g.screen.blit($scaled_game_over,[0,0]); // 188
-    pygame.display.update(); // 189
-    $wait_time = 3000; // 190
-    $start_time = pygame.time.get_ticks(); // 191
-    while (((pygame.time.get_ticks()-$start_time)<$wait_time)) {
-      for ($event of pygame.event.get()) {
-        if (($event.type===pygame.QUIT)) {
-          g.quit_game(); // 195
-        } // 194
-      } // 193
-      (yield 50); // 196
-    } // 192
-    throw restart;
-  }; // 177
+  g.game_over=()=>schermataGameOver(g);
   g.background_images = [load_image(os.path.join(g.BACKGROUND_PATH,"Giungla.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Giungla1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Sentiero.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Casa.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Casa1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Test5.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Rifugio.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Regno_Fuoco.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Jana_City.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Villaggio_Fiume.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume4.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo4.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Ponte.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT])]; // 421
   g.cover_image = load_image(os.path.join(g.BACKGROUND_PATH,"Copertina.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 448
   g.scena1_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 449

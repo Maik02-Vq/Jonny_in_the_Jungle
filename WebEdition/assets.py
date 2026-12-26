@@ -29,33 +29,23 @@ def sizes():
             if key not in result or result[key][0]<size[0]: result[key]=size
     return result
 
-def pistol_sample(file):
-    """Keep the original attack, remove decoder padding, LF hum and the ringing tail."""
-    import io, os, wave
-    os.environ['SDL_AUDIODRIVER']='dummy'
-    import pygame,numpy as np
-    rate=44100
-    pygame.mixer.init(rate,-16,2)
-    sample=pygame.sndarray.array(pygame.mixer.Sound(str(file))).mean(1)/32768
-    pygame.mixer.quit()
-    start=max(0,int(np.argmax(abs(sample)>.02))-22)
-    signal=sample[start:start+int(.108*rate)]
-    # Second-order Butterworth high-pass, followed by a soft attack and release.
-    k=np.tan(np.pi*145/rate)
-    a=1/(1+np.sqrt(2)*k+k*k)
-    b=2*(k*k-1)*a
-    c=(1-np.sqrt(2)*k+k*k)*a
-    y=np.zeros_like(signal)
-    for i in range(2,len(signal)):
-        y[i]=a*(signal[i]-2*signal[i-1]+signal[i-2])-b*y[i-1]-c*y[i-2]
-    t=np.arange(len(y))/rate
-    y*=np.minimum(t/.001,1)*np.cos(np.clip((t-.034)/.074,0,1)*np.pi/2)**2
-    pcm=(y*.91/max(abs(y))*32767).astype('<i2')
-    buf=io.BytesIO()
-    with wave.open(buf,'wb') as wav:
-        wav.setparams((1,2,rate,len(pcm),'NONE','not compressed'))
-        wav.writeframes(pcm.tobytes())
-    return 'data:audio/wav;base64,'+b64encode(buf.getvalue()).decode()
+def web_audio(files, manifest):
+    from effects import EFFECTS, render
+    for name,file in files.items():
+        if name.endswith('.mp3') and name[:-4] not in EFFECTS and name!='indie_1.mp3': # sostituita da musica.py
+            shutil.copyfile(file, assets/name)
+            manifest[name]=name
+    for key, params in EFFECTS.items():
+        name = key+'.mp3'
+        sample = render(key, *params)
+        # Do not ship an old, unreferenced MP3 in the static site.
+        (assets/name).unlink(missing_ok=True)
+        if key == 'jonny_shoot':
+            manifest[name]='data:audio/wav;base64,'+b64encode(sample).decode()
+        else:
+            (assets/(key+'.wav')).write_bytes(sample)
+            manifest[name]=key+'.wav'
+
 
 def build():
     assets.mkdir(parents=True,exist_ok=True)
@@ -80,12 +70,7 @@ def build():
                 dest.write_bytes(b64decode(data))
             manifest[name]=dest.name
         browser.close()
-    for name,file in files.items():
-        if name=='jonny_shoot.mp3':
-            manifest[name]=pistol_sample(file)
-        elif name.endswith('.mp3'):
-            shutil.copyfile(file, assets/name)
-            manifest[name]=name
+    web_audio(files, manifest)
     for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
     for n in [0,1,2,4,5,6,8,12,13,14,15,16,17]:manifest[f'vento_{n}.png']=f'vento_{n}.webp' # creati da paesaggi.py
     for n in [1,2,3,4,5]: # creati da scenette.py

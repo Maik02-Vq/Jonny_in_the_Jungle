@@ -97,6 +97,7 @@ function playShot(){
  const voice=audioContext.createBufferSource();
  voice.buffer=shotBuffer;
  shotBus.gain.value=.11;
+ abbassaEffetti();
  voice.connect(shotBus);
  voice.start();
 }
@@ -117,6 +118,12 @@ async function preparaEffetto(key,url){
   effetti[key]=await audioContext.decodeAudioData(dati);
   if(!effettiBus){effettiBus=audioContext.createGain();effettiBus.gain.value=muted?0:1;limitatore(audioContext,effettiBus).connect(audioContext.destination)}
  }catch(err){console.warn('Using standard audio for '+key,err)}
+}
+// Lo sparo si sente anche mentre si raccoglie un tesoro: gli altri effetti si abbassano per un attimo.
+function abbassaEffetti(){
+ if(!effettiBus)return;
+ const g=effettiBus.gain,t=audioContext.currentTime;
+ g.cancelScheduledValues(t);g.setTargetAtTime(.32,t,.002);g.setTargetAtTime(1,t+.045,.023)
 }
 const voci=new Set(),fermaVoci=()=>{for(const v of voci)v.stop();voci.clear()};
 function Sound(name){
@@ -253,6 +260,7 @@ function step(){
  try{
   riprendiDita();
   const result=run.next();
+  segnaPunto(game);
   aggiornaMusica(game);
   for(const key in tap)delete tap[key];
   events.length=0;
@@ -260,8 +268,9 @@ function step(){
   if(!Number.isFinite(result.value))throw Error('Invalid timer');
   due+=max(1,result.value)
  }catch(e){
-  if(e===restart){reset(true);return}
-  if(e===finished){stop();return}
+  if(e===restart){riparti(game.punto);return} // si riprova dall'ultimo checkpoint
+  if(e===alMenu){stop();return}
+  if(e===finished){cancellaPartita();stop();return} // storia finita: non resta niente da riprendere
   throw e
  }
 }
@@ -314,8 +323,9 @@ async function preload(){
  for(const result of results)if(result.status==='rejected')throw result.reason;
  preparaJonny()
 }
-async function start(dalMenu){
+async function start(dalMenu,continua){
  if(playing||loading)return;
+ titolo.scelta=menuOra().voci.indexOf(continua===true?'continua':'play'); // la barra di caricamento sta nel cartello scelto
  loading=true;$('stage').classList.add('carica');$('play').hidden=true;bar.hidden=false;bar.value=0;
  // Start media during the user gesture on browsers that restrict autoplay.
  for(const [name,file] of Object.entries(files)){
@@ -326,7 +336,8 @@ async function start(dalMenu){
  try{
   await preparePistol();await preload();
   if(dalMenu===true)await chiudiTitolo();
-  reset(false);$('stage').classList.add('gioca');$('stage').classList.remove('carica');
+  if(continua===true&&partita)riparti(partita);else reset(false);
+  $('stage').classList.add('gioca');$('stage').classList.remove('carica');
   $('cover').hidden=true;$('pause').disabled=false;
   playing=true;loading=false;requestAnimationFrame(tick);
   if(document.hidden)pause(true)
@@ -346,7 +357,7 @@ function pause(value){
 function toggleSound(){
  muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
  if(muted&&shotBus)shotBus.gain.value=0;
- if(effettiBus)effettiBus.gain.value=muted?0:1;
+ if(effettiBus){effettiBus.gain.cancelScheduledValues(0);effettiBus.gain.value=muted?0:1}
  for(const a of active)a.muted=muted
 }
 async function full(){
@@ -362,9 +373,14 @@ function input(key,down){
  if(down&&!keys[key]){toccoFreccia(game,key);events.push({type:1,key});tap[key]=true}
  keys[key]=down
 }
-$('play').onclick=()=>start(true);$('resume').onclick=()=>pause(false);
+$('play').onclick=()=>start(true);$('continua').onclick=()=>start(true,true);$('resume').onclick=()=>pause(false);
 $('pause').onclick=()=>pause(!paused);$('sound').onclick=toggleSound;$('full').onclick=full;
+$('info').onclick=()=>{
+ pause(true);
+ $('credits').showModal();
+};
 document.addEventListener('keydown',e=>{
+ if($('credits').open)return;
  if(e.code==='Escape')$('stage').classList.remove('expand');
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  const key=e.code==='NumpadEnter'?'Enter':e.code;

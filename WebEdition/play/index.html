@@ -11,13 +11,14 @@
 <body>
 <main id="stage">
 <header><span><i></i> ECHO MAIK STUDIO</span><nav>
+<button id="info" title="Audio credits" aria-label="Audio credits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button>
 <button id="pause" disabled title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 <button id="sound" title="Sound (M)" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path id="mute" d="M16 9l6 6m0-6-6 6"/></svg></button>
 <button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 </nav></header>
 <section>
 <canvas id="canvas" width="800" height="600" aria-label="Jonny in the Jungle"></canvas>
-<div id="cover"><button id="play" class="voce">New game</button><button id="comandi" class="voce" aria-expanded="false">Controls</button><button id="suono" class="voce">Sound</button><progress hidden value="0" max="1"></progress><output aria-live="polite"></output></div>
+<div id="cover"><button id="play" class="voce">New game</button><button id="continua" class="voce" hidden>Continue</button><button id="comandi" class="voce" aria-expanded="false">Controls</button><button id="suono" class="voce">Sound</button><progress hidden value="0" max="1"></progress><output aria-live="polite"></output></div>
 <div id="paused" hidden><button id="resume">▶ RESUME</button></div>
 </section>
 <footer>
@@ -27,6 +28,17 @@
 <div class="pad"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowDown">▼</button></div>
 <div class="actions"><button data-key="Enter">Enter</button><button data-key="KeyA">A</button><button data-key="KeyS">S</button><button data-key="Space">Jump</button></div>
 </aside>
+<dialog id="credits" aria-labelledby="creditsTitle">
+<form method="dialog"><button autofocus>Close</button></form>
+<h2 id="creditsTitle">Audio credits</h2>
+<p>From Freesound · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></p>
+<ul>
+<li><a href="https://freesound.org/people/SomeOrdinaryDude/sounds/584350/" target="_blank" rel="noopener noreferrer">Game-ish jump sound.wav</a> by SomeOrdinaryDude</li>
+<li><a href="https://freesound.org/people/soleilmadrid/sounds/344394/" target="_blank" rel="noopener noreferrer">Foley_Punch_Edu_01.wav</a> by soleilmadrid</li>
+<li><a href="https://freesound.org/people/Sadiquecat/sounds/802473/" target="_blank" rel="noopener noreferrer">Arrow in something thin</a> by Sadiquecat</li>
+</ul>
+<p>Converted to MP3 for the game. Music and all other effects are original, by Echo Maik Studio. Music played with the FluidR3 GM instruments by Frank Wen (MIT License).</p>
+</dialog>
 </main>
 <script src="assets.js"></script>
 <script src="game.js"></script>
@@ -63,6 +75,7 @@
 <script src="canoa_dati.js"></script>
 <script src="fiume.js"></script>
 <script src="cantiere.js"></script>
+<script src="ripresa.js"></script>
 <script src="titolo_dati.js"></script>
 <script src="titolo.js"></script>
 <script src="player.js"></script>

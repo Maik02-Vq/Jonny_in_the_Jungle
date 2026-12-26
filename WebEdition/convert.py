@@ -293,4 +293,6 @@ rimpiazza('          g.showing_light_portal = true; // 3734','        } // 3687'
 rimpiazza('      if (g.showing_light_portal) {\n        g.portal_radius','    } // 3633','')
 rimpiazza('      for (g.treasure11 of g.treasures11) {','    } // 3793','      if (yield* aggiornaAlba(g)) {\n        g.credits_image = load_image(os.path.join(g.BACKGROUND_PATH,"Credits.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]);\n        yield* g.show_final_credits_on_image(g.screen,g.credits_image);\n        throw finished;\n      }\n')
 cambia('if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {','if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {')
+# Game Over con la scelta, e si riparte dall'ultimo checkpoint (ripresa.js)
+rimpiazza('  g.game_over=function*(){','  g.background_images = ','  g.game_over=()=>schermataGameOver(g);\n')
 (out/'game.js').write_text(source,encoding='utf8')
