@@ -915,6 +915,18 @@ pose = {'gira': [dict(**IN_GUARDIA, sferza=s) for s in GIRA],
         'salto_schianta': [dict(**p, sferza=((51, 55), (60, 63), [])) for p in SALTO]}
 for k, v in pose.items():
     fogli[k] = [figura(**p) for p in v]
+# ---- Fendente col machete (machete.js): dietro la spalla, in alto, davanti, fino in fondo, ritorno. La lama la disegna il gioco.
+MACHETE = [
+    dict(anca=(-1, -4), davanti=(11, TERRA, 0), dietro=(-12, TERRA, 0), busto=(-3, 0), testa=(0, 0), vicino=((17, 56), (13, 65)), sferza=((43, 36), (33, 20), [])),
+    dict(anca=(0, -4), davanti=(13, TERRA, 0), dietro=(-12, TERRA, 4), busto=(0, 0), testa=(1, 0), vicino=((15, 54), (7, 59)), sferza=((50, 38), (57, 20), [])),
+    dict(anca=(2, -2), davanti=(16, TERRA, 0), dietro=(-14, TERRA, 12), busto=(4, 0), testa=(1, 1), vicino=((14, 53), (5, 52)), sferza=((51, 48), (62, 45), [])),
+    dict(anca=(2, 0), davanti=(16, TERRA, 0), dietro=(-14, TERRA, 14), busto=(5, 1), testa=(1, 2), vicino=((14, 52), (5, 48)), sferza=((49, 56), (57, 65), [])),
+    dict(anca=(0, -4), davanti=(12, TERRA, 0), dietro=(-11, TERRA, 0), busto=(1, 0), testa=(0, 0), vicino=((16, 55), (11, 62)), sferza=((46, 56), (54, 60), [])),
+]
+pose['machete'] = MACHETE; fogli['machete'] = [figura(**p) for p in MACHETE]
+for n, p in enumerate(MACHETE):
+    pose[f'salto_machete{n}'] = [dict(**q, sferza=p['sferza']) for q in SALTO]
+    fogli[f'salto_machete{n}'] = [figura(**q) for q in pose[f'salto_machete{n}']]
 # ---- Balestra imbracciata (alba.js): 0 dritta, 1 a 30 gradi, 2 a 60. Il gioco la disegna fra il corpo e il braccio vicino ("_d").
 ARCO = [((48, 61), (60, 57), (38, 54)), ((49, 54), (58, 44), (38, 51)), ((47, 46), (50, 34), (37, 49))]   # gomito e mano lontani, mano sul grilletto
 grilletto = {}

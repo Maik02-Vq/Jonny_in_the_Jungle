@@ -991,7 +991,6 @@ function* adventure(g,skipIntro){
       for ([g.i,g.bush] of enumerate(g.bushes)) {
         if ((!g.bush["cut"])) {
           g.erbusto_img = ((mod(g.i,2)===0)?g.erbusto1:g.erbusto2); // 2025
-          g.screen.blit(g.erbusto_img,[g.bush["x"],g.bush["y"]]); // 2026
           g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2028
           g.bush_rect = pygame.Rect(g.bush["x"],g.bush["y"],100,100); // 2029
           if (g.jonny_rect.colliderect(g.bush_rect)) {
@@ -1005,14 +1004,7 @@ function* adventure(g,skipIntro){
           } // 2030
         } // 2024
       } // 2023
-      if (g.keys[pygame.K_s]) {
-        for (g.bush of g.bushes) {
-          if (((!g.bush["cut"]) && (abs((g.jonny_x-g.bush["x"]))<120) && (abs((g.jonny_y-g.bush["y"]))<120))) {
-            g.jonny_whip_sound.stop(); // 2039
-            g.jonny_whip_sound.play(); // 2040
-          } // 2038
-        } // 2037
-      } // 2036
+      disegnaCespugli(g);
       for (g.wood of g.woods) {
         g.screen.blit(g.wood_image,[g.wood["x"],g.wood["y"]]); // 2043
       } // 2042
@@ -1083,17 +1075,8 @@ function* adventure(g,skipIntro){
         } // 2118
       } // 2117
     } // 2086
-    if (g.keys[pygame.K_s]) {
-      for (g.bush of g.bushes) {
-        if ((py_get(g.bush,"background",1)===g.current_background)) {
-          if (((abs((g.jonny_x-g.bush["x"]))<120) && (abs((g.jonny_y-g.bush["y"]))<120))) {
-            g.bush["cut"] = true; // 2131
-          } // 2130
-        } // 2129
-      } // 2128
-    } // 2127
     g.current_time = pygame.time.get_ticks(); // 2133
-    if ((g.keys[pygame.K_s] && ((g.current_time-g.last_whip_time)>g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && puoFrustare(g))) {
+    if ((g.keys[pygame.K_s] && ((g.current_time-g.last_whip_time)>g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && !machete(g) && puoFrustare(g))) {
       g.last_whip_time = g.current_time; // 2135
       g.jonny_whip_sound.stop(); // 2136
       g.jonny_whip_sound.play(); // 2137

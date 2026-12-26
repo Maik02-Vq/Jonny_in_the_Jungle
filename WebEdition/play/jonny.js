@@ -63,6 +63,7 @@ function disegnaJonny(g,x,y){
   const j=g.jump_count;base='salto';
   i=!g.is_jumping?3:j>11?0:j>4?1:j>-4?2:j>-11?3:4
  }else if(corre){base=g.scatto&&!spara&&!frusta?'scatto':'corsa';i=Math.floor(a.fase)}
+ if(disegnaMachete(g,ctx,x,y,a.verso,base,i))return; // machete.js
  if(pietraInMano(g,ctx,x,y,a.verso,base,i))return; // frusta.js
  if(balestraInMano(g,ctx,x,y,a.verso,base,i))return; // alba.js
  if(spara||frusta){

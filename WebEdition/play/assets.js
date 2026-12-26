@@ -277,6 +277,7 @@ const files = {
   "aliante_pezzi.png": "aliante_pezzi.png",
   "aliante_fondo.png": "aliante_fondo.webp",
   "canoa_pezzi.png": "canoa_pezzi.png",
+  "cespugli.png": "cespugli.webp",
   "torre.png": "torre.webp",
   "torre_cielo.png": "torre_cielo.webp",
   "torre_pezzi.png": "torre_pezzi.png",

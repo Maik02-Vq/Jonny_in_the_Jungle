@@ -262,6 +262,11 @@ cambia('                                    g.current_background = mod((g.curren
 cambia('        titolone(g,"MISSION COMPLETED");\n        pygame.display.update(); // 1802','        yield* cuorePietra(g);\n        titolone(g,"MISSION COMPLETED");\n        pygame.display.update(); // 1802')
 cambia('        yield* vittoriaDuskar(g);\n','        yield* vittoriaDuskar(g);\n        yield* braceDuskar(g);\n')
 cambia('g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background))','g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && puoFrustare(g)')
+# Scena 1: cespugli nuovi, tagliati col machete da vicino (machete.js); la frusta non li tocca piu'.
+cambia('g.current_background)) && puoFrustare(g))','g.current_background)) && !machete(g) && puoFrustare(g))')
+cambia('          g.screen.blit(g.erbusto_img,[g.bush["x"],g.bush["y"]]); // 2026\n','')
+rimpiazza('      if (g.keys[pygame.K_s]) {\n        for (g.bush of g.bushes) {\n          if (((!g.bush["cut"])','      for (g.wood of g.woods) {','      disegnaCespugli(g);\n')
+rimpiazza('    if (g.keys[pygame.K_s]) {\n      for (g.bush of g.bushes) {\n        if ((py_get(g.bush,"background",1)','    g.current_time = pygame.time.get_ticks(); // 2133','')
 # Fine del fiume: decide il blocco della scena 16 (vignetta della scalata, torre), non il passaggio generico alla scena dopo
 cambia('                                  if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);','                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);')
 rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')
