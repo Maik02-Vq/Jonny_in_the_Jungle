@@ -10,7 +10,7 @@ const statoFrusta=g=>g.frusta??={giu:false,gira:null,schianto:null,fase:0,scia:[
 // --- Dove si puo' caricare: non dove S serve ad altro o Jonny non e' libero
 function liberoFrusta(g){
  const id=g.current_background;
- if(id===23)return !g.inScena;
+ if(id===23||id===SCENA_P2)return !g.inScena;
  return id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&g.casa?.piano!=='scala'
   &&g.enigma?.fase!=='sale'&&!g.trappola?.jonny&&!(id===9&&vicinoAlPadre(g))&&!g.guerriero?.caduta&&!g.guerriero?.vinto&&!jonnyInScena(g)&&!presentazione(g)
 }
@@ -26,7 +26,7 @@ function puoFrustare(g){
 function tastiFrusta(g){
  const f=statoFrusta(g),id=g.current_background,libero=caricabile(g);
  if(f.scena!==id){Object.assign(f,{scena:id,gira:null,schianto:null,suolo:null,scia:[],onde:[],numeri:[]});if(id!==17)g.arde=null}
- if(!g.is_jumping||f.suolo==null)f.suolo=g.is_jumping?(id===17?PIANO_G:id===23?402:494):g.jonny_y+PIEDI;
+ if(!g.is_jumping||f.suolo==null)f.suolo=g.is_jumping?(id===17?PIANO_G:id===23?402:id===SCENA_P2?terraP2(g,g.jonny_x+34):494):g.jonny_y+PIEDI;
  if(!libero||g.colpito&&due-g.colpito.da<COLPITO_MS){f.gira=null;if(!libero)f.schianto=null}
  const tiene=g.keys.KeyS;
  if(!tiene){

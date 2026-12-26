@@ -44,8 +44,11 @@ const PUNTI=[
  {id:'finale',scena:22,nome:'THE LAST LEAP',prepara:g=>{g.karuFase='finale'}},
  {id:'portale',scena:22,nome:'THE GATE',prima:g=>portaleKaru(g),prepara:g=>{g.treasures10[0].collected=true;g.boss_karu.defeated=true;g.boss_karu.life=0}},
  {id:'23',scena:23,nome:'THE SUN BRIDGE',x:170,y:310},
- {id:'balestra',scena:23,nome:'THE THREE SUNS',x:300,y:310,prepara:g=>{g.balestra=true;g.treasures11[0].collected=true}}
-];
+ {id:'balestra',scena:23,nome:'THE THREE SUNS',x:300,y:310,prepara:g=>{g.balestra=true;g.treasures11[0].collected=true}},
+ {id:'p2',scena:SCENA_P2,nome:'THE LANDING',prima:g=>riprendiP2(g)}, // parte 2 (parte2.js)
+ {id:'p2_fuga',scena:SCENA_P2,nome:'THE ESCAPE',prima:g=>riprendiP2(g,'fuga')},
+ {id:'p2_drago',scena:SCENA_P2,nome:"KARU'S SERPENT",prima:g=>riprendiP2(g,'drago')}
+].filter(p=>PARTE2||p.scena!==SCENA_P2);
 function golemAlloStadio(g,n){for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:true,stadio:n,life:SOGLIA_GOLEM[n-1]})}
 const TORRE_META=11; // il ripiano solido a meta' della salita
 const TESORI=['treasures','treasures1','treasures2','treasures3','treasures4','treasures6','treasures7','treasures8','treasures9','treasures10','treasures11'];
@@ -72,6 +75,7 @@ function puntoOra(g){
   return['richiamo','serpente'].includes(f)?'serpente':['annuvola','tempesta','spaccata'].includes(f)?'tempesta':f==='finale'?'finale':'22'
  }
  if(id===23&&g.balestra)return'balestra';
+ if(id===SCENA_P2)return puntoP2(g);
  return String(id)
 }
 function segnaPunto(g){
@@ -86,7 +90,7 @@ function segnaPunto(g){
 // Solo valori semplici: la stessa cosa serve a riprovare subito e a continuare un altro giorno.
 function fotografa(g,id){
  return{
-  versione:1,id,punti:g.score,pietra:g.pietra||0,schianto:!!g.schiantoImparato,balestra:!!g.balestra,barra:!!g.barraLunga,
+  versione:1,id,punti:g.score,pietra:g.pietra||0,schianto:!!g.schiantoImparato,balestra:!!g.balestra,barra:!!g.barraLunga,gemme:g.gemme||0,
   aliante:g.aliante?{...g.aliante}:null,
   canoa:g.canoa?{presi:[...g.canoa.presi],qualita:g.canoa.qualita,riparata:g.canoa.riparata}:null,
   tesori:TESORI.map(n=>g[n].map(t=>t.collected?1:0))
@@ -97,7 +101,7 @@ function riparti(p){
  reset(true);run.next(); // prepara il gioco; il primo fotogramma lo copre quello giusto, qui sotto
  const g=game,punto=p&&PUNTI[indicePunto(p.id)];
  if(!punto){step();return}
- Object.assign(g,{punto:p,score:p.punti,life:100,vita:100,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
+ Object.assign(g,{punto:p,score:p.punti,life:100,vita:100,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,gemme:p.gemme||null,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
  if(p.canoa)g.canoa={...p.canoa,presi:[...p.canoa.presi],quando:{}};
  TESORI.forEach((n,i)=>g[n].forEach((t,k)=>{t.collected=!!p.tesori[i]?.[k]}));
  punto.prepara?.(g);
@@ -118,7 +122,7 @@ function controllaPartita(p){ // quello che arriva dal browser puo' essere vecch
  if(p?.versione!==1||indicePunto(p.id)<1||!Number.isFinite(p.punti)||!Array.isArray(p.tesori))return null;
  const c=p.canoa,a=p.aliante;
  return{
-  versione:1,id:p.id,punti:p.punti,pietra:[1,2].includes(p.pietra)?p.pietra:0,schianto:!!p.schianto,balestra:!!p.balestra,barra:!!p.barra,
+  versione:1,id:p.id,punti:p.punti,pietra:[1,2].includes(p.pietra)?p.pietra:0,schianto:!!p.schianto,balestra:!!p.balestra,barra:!!p.barra,gemme:max(0,int(Number(p.gemme)||0)),
   aliante:a?{tipo:a.tipo==='stabile'?'stabile':'veloce',dritta:!!a.dritta,stelle:Number(a.stelle)||1}:null,
   canoa:c?{presi:LISTA_CANOA.filter(n=>c.presi?.includes?.(n)),qualita:Math.max(0,Math.min(1,Number(c.qualita)||0)),riparata:!!c.riparata}:null,
   tesori:TESORI.map((n,i)=>Array.isArray(p.tesori[i])?p.tesori[i].map(v=>v?1:0):[])

@@ -5,6 +5,7 @@ function* adventure(g,skipIntro){
     sys.exit(); // 9
   }; // 7
   g.show_final_credits_on_image=function*($screen,$credits_image){
+    if (PARTE2 && !g.parte2?.finita) yield* parte2(g);
     let $alpha,$border,$border_color,$border_rect,$char,$credits_lines,$displayed,$dx,$dy,$fade_surface,$font,$line,$line_height,$prev_line,$temp_y,$text_color,$text_rect,$text_surface,$total_height,$x_center,$y,$y_start;
     $credits_lines = ["","Game, Code & Art:","Echo Maik Studio",""]; // 12
     $font = pygame.font.Font(null,54); // 18

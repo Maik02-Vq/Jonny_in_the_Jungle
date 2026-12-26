@@ -85,7 +85,7 @@ function disegnaArcoSole(ctx,x,y,a,verso,{tesa=0,dardo=false,accesa=false,k=.86,
  ctx.restore()
 }
 // --- Tenere premuto A
-const liberoArco=g=>!!g.balestra&&(g.current_background===23||g.current_background<18&&liberoFrusta(g))&&!g.inScena&&!frustaOccupata(g)&&!(g.colpito&&due-g.colpito.da<COLPITO_MS)&&!g.alba?.finale;
+const liberoArco=g=>!!g.balestra&&([23,SCENA_P2].includes(g.current_background)||g.current_background<18&&liberoFrusta(g))&&!g.inScena&&!frustaOccupata(g)&&!(g.colpito&&due-g.colpito.da<COLPITO_MS)&&!g.alba?.finale;
 function tastiBalestra(g){
  if(!g.balestra)return;
  const m=g.arco??={giu:null,tesa:null,alzo:0,scocca:-1e9,dardi:[]};
@@ -104,7 +104,7 @@ function tastiBalestra(g){
  if(v!==m.verso){m.verso=v;m.mano=false}
  if(su){m.mano=true;m.alzo=max(-.3,min(1.4,m.alzo+su*.028))}
  else if(!m.mano){
-  const x=g.jonny_x+34,y=g.jonny_y+50,ripido=p=>abs(Math.atan2(y-p[1],max(1,(p[0]-x)*v))-.6),c=g.current_background===23?statoAlba(g).soli.filter(s=>s.acceso==null).map(s=>postoSole(g,s)).filter(p=>(p[0]-x)*v>-14).sort((p,q)=>ripido(p)-ripido(q))[0]:null;
+  const x=g.jonny_x+34,y=g.jonny_y+50,ripido=p=>abs(Math.atan2(y-p[1],max(1,(p[0]-x)*v))-.6),c=(g.current_background===23?statoAlba(g).soli.filter(s=>s.acceso==null).map(s=>postoSole(g,s)):bersagliP2(g)).filter(p=>(p[0]-x)*v>-14).sort((p,q)=>ripido(p)-ripido(q))[0];
   m.alzo=tra(m.alzo,c?max(-.3,min(1.4,Math.atan2(y-c[1],max(8,(c[0]-x)*v)))):0,.12)
  }
  if((due-m.tesa)/TESA_MS>=1&&!m.piena){m.piena=true;suono('legno_incastro',.45)}

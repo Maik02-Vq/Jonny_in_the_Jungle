@@ -38,6 +38,28 @@ def smoke(p):
             print(i,str(e)[:600],flush=True);fails.append(i)
     print('failures',fails,flush=True)
     assert not fails
+    # Duskar non si salta: tenendo la freccia destra si resta nella scena 10 (TT-011)
+    print('duskar',p.evaluate('''()=>{
+      scene(10,{jonny_x:100});
+      for(let i=0;i<420;i++){game.life=1000;keys.ArrowRight=true;advance(1)}
+      if(game.current_background!==10||game.jonny_x!==720)throw Error('walked past Duskar: '+game.current_background+' '+game.jonny_x);
+      return [game.current_background,game.jonny_x]
+    }'''),flush=True)
+    # Lo scatto (due tocchi, il secondo tenuto) vale in ogni scena a piedi (TT-017)
+    print('sprint',p.evaluate('''()=>{
+      const out=[];paused=false;
+      for(const id of [0,1,2,3,4,5,6,8,9,10,11,12,13,14,17,23]){
+        scene(id,{jonny_x:200});for(let i=0;i<40;i++){events.push({type:1,key:'Enter'});advance(5)}
+        if(id===4)advance(400);
+        const key=id===2?'ArrowUp':'ArrowRight',pos=()=>id===2?-game.sentiero.p:game.jonny_x;
+        if(id===2)game.agguato.vinto=true;else game.jonny_x=id===1?20:200; // nella 1 a 170 c'e' un ostacolo da saltare
+        input(key,true);advance(3);input(key,false);advance(3);const from=pos();input(key,true);advance(12);
+        const run=pos()-from;input(key,false);advance(2);
+        if(run<(id===2?45:70)||game.scatto)throw Error('no sprint in scene '+id+': '+run);
+        out.push(id)
+      }
+      paused=true;return out
+    }'''),flush=True)
     print('restart',p.evaluate('''()=>{
      // Game Over, then TRY AGAIN: back to the last checkpoint with full life.
      scene(0);advance(5);game.current_background=1;advance(5);

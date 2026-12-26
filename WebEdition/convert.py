@@ -300,6 +300,8 @@ rimpiazza('      for (g.treasure11 of g.treasures11) {','    } // 3793','      i
 cambia('if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {','if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {')
 # Con Duskar ancora in piedi il bordo destro della scena 10 e' chiuso: si esce solo dal ponte, dopo averlo battuto
 cambia('if (((g.current_background===6) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {\n            g.jonny_x = ','if ((((g.current_background===6) || ((g.current_background===10) && !g.ponte)) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {\n            g.jonny_x = ')
+# Dopo la scena 23, prima dei titoli: la seconda parte (parte2.js), spenta con PARTE2=false
+cambia('g.show_final_credits_on_image=function*($screen,$credits_image){\n','g.show_final_credits_on_image=function*($screen,$credits_image){\n    if (PARTE2 && !g.parte2?.finita) yield* parte2(g);\n')
 # Game Over con la scelta, e si riparte dall'ultimo checkpoint (ripresa.js)
 rimpiazza('  g.game_over=function*(){','  g.background_images = ','  g.game_over=()=>schermataGameOver(g);\n')
 # I soldati (soldati.js): agguato sul sentiero, uno di fronte e due sul soppalco nella capanna

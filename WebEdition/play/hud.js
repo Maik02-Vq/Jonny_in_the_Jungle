@@ -74,13 +74,15 @@ function disegnaHud(g){
  if(poca&&u>0&&Math.floor(due/220)%2){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(66,28,Math.round(largo*u),14)}
  // Gemma e punteggio che scorre fino al valore nuovo.
  const p=due-h.preso,salto=p<260?Math.sin(p/260*Math.PI):0;
- c.fillStyle='#1a0d14';c.beginPath();c.moveTo(80,49);c.lineTo(90,59);c.lineTo(80,72);c.lineTo(70,59);c.fill();
+ if(monetaP2(g))stellaPunti(c,80,60); // con le gemme da spendere (parte 2) i punti hanno una stella
+ else{c.fillStyle='#1a0d14';c.beginPath();c.moveTo(80,49);c.lineTo(90,59);c.lineTo(80,72);c.lineTo(70,59);c.fill();
  c.fillStyle='#38d6ff';c.beginPath();c.moveTo(80,52);c.lineTo(87,59);c.lineTo(80,69);c.lineTo(73,59);c.fill();
- c.fillStyle='#d8fbff';c.fillRect(77,56,4,3);
+ c.fillStyle='#d8fbff';c.fillRect(77,56,4,3)}
  const n=scritta(String(Math.round(h.punti)).padStart(6,'0'),2,salto?'#ffffff':'#fff3b0',salto?'#8ff06a':'#f2a51f'),z=1.25+.25*salto;
  if(g.pietra)disegnaPietra(c,228,66,0,g.pietra); // cosa c'e' in punta alla frusta
  c.translate(94,60);c.scale(z,z);c.drawImage(n,0,-n.height/2);
  c.restore();
+ gemmeHud(g,c);
  disegnaDiscoHud(g,c);
  disegnaSegnale(g,c)
 }

@@ -9,6 +9,7 @@ function bossInCorso(g){
  if(id===5)return g.golem_data.nato!=null&&g.golem_data.life>0;
  if(id===10)return !g.ponte&&g.boss_state!=='completed'&&g.duskar?.stato!=='morte';
  if(id===17)return !!g.mostro_volante_attivo&&g.mostro_volante_vita>0;
+ if(id===SCENA_P2)return g.parte2?.fase==='lotta';
  if(id===21)return g.mostro_condor_data.alive;
  return id===22&&!g.boss_karu.defeated&&g.boss_karu.life>0
 }

@@ -6,7 +6,7 @@
 const COLPITO_MS=360,INVULNERABILE_MS=900,COLPO_FORTE=4;
 const invulnerabile=g=>g.colpito?.forte&&due-g.colpito.da<INVULNERABILE_MS;
 function nemicoVicino(g){ // da che parte arriva il colpo: -1 sinistra, 1 destra
- if(g.current_background===2||g.current_background===3)return g.colpoDa??1; // le pallottole dei soldati
+ if([2,3,SCENA_P2].includes(g.current_background))return g.colpoDa??1; // le pallottole dei soldati
  const n={0:g.snake,1:g.mostro_scimmia_data,4:g.duello_indiano1,5:g.golem_data,10:g.duskar&&{x:g.duskar.x-45},17:g.guerriero&&{x:g.guerriero.x-45}}[g.current_background];
  if(!n||n.x==null)return g.animazione?.verso??1;
  return n.x+(g.current_background===5?100:45)<g.jonny_x+35?-1:1
