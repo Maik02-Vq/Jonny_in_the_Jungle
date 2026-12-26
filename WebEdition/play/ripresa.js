@@ -96,6 +96,7 @@ function riparti(p){
  if(p.canoa)g.canoa={...p.canoa,presi:[...p.canoa.presi],quando:{}};
  TESORI.forEach((n,i)=>g[n].forEach((t,k)=>{t.collected=!!p.tesori[i]?.[k]}));
  punto.prepara?.(g);
+ g.disco=discoPunto(punto);g.pezzo=null; // i pezzi del disco che si hanno a quel punto
  if(punto.prima)run=(function*(gioco){yield* punto.prima(g);yield* gioco})(run);
  clearKeys();step()
 }

@@ -479,7 +479,7 @@ function* adventure(g,skipIntro){
     $text_color = [34,139,34]; // 914
     $border_color = [0,0,0]; // 915
     $story = ["Jonny, once again, follows the glowing sun,","chasing adventure, toward a treasure that can't be outrun.","A true explorer at heart, his journey has only just begun!"]; // 916
-    yield* scenetta(g,1,$story);
+    yield* scenetta(g,1,VERSI_LEGGENDA);
   }; // 912
   g.phase="intro";
   if (!skipIntro) { (yield* g.show_intro_scene()); iniziaArrivo(g); } // 961
@@ -560,7 +560,7 @@ function* adventure(g,skipIntro){
       if (g.jonny_x>g.WINDOW_WIDTH-120 && !g.showing_scene5) endQuake(g);
       if (((g.jonny_x>(g.WINDOW_WIDTH-120)) && (!g.showing_scene5))) {
         g.showing_scene5 = true; // 1160
-        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);
+        yield* scenetta(g,5,["Deep in the jungle, shadows play,","Two golden pieces light the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);
         g.current_background = 8; // 1224
         g.jonny_x = 50; // 1225
         g.showing_scene5 = false; // 1226
@@ -793,7 +793,7 @@ function* adventure(g,skipIntro){
       } // 1609
       for (g.treasure3 of g.treasures3) {
         if ((!g.treasure3["collected"])) {
-          disegnaTesoro(g,g.treasure3,g.tesoro3_image);
+          disegnaTesoro(g,g.treasure3,(g.treasure3["x"]===550)?g.tesoro3_image:g.tesoro2_image);
           if (((abs((g.jonny_x-g.treasure3["x"]))<50) && (abs((g.jonny_y-g.treasure3["y"]))<50))) {
             g.treasure3["collected"] = true; // 1666
             g.score += 50; // 1667
@@ -1230,7 +1230,7 @@ function* adventure(g,skipIntro){
         g.jonny_y = 330; // 2912
         g.is_on_canoa = false; // 2914
         g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2915
-        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);
+        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The sun disc points above the hill.","Through wooden steps and vines so tight,","He climbs to Karu, toward the light."]);
         yield* torre(g); // la torre da scalare con la frusta (torre.js)
         g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963
         pygame.display.update(); // 2964
@@ -1255,7 +1255,7 @@ function* adventure(g,skipIntro){
       } // 2980
       if (((!g.mostro_dialogo_finito) && (abs((g.jonny_x-g.mostro_volante_x))<100))) {
         g.font = pygame.font.Font(null,32); // 2987
-        g.draw_speech_bubble("You dare challenge me in my domain?",340,168,g.font,450,45); // 2988
+        g.draw_speech_bubble("No one reaches Karu. Not past me!",330,168,g.font,400,45); // 2988
         if ((g.dialogo_start_time===null)) {
           g.dialogo_start_time = pygame.time.get_ticks(); // 2991
         } // 2990
@@ -1285,7 +1285,7 @@ function* adventure(g,skipIntro){
         g.mostro_volante_alive = false; // 3107
         titolone(g,"MISSION COMPLETED");
         (yield 3000); // 3124
-        yield* scenetta(g,12,["The winged warrior is finally slain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","Yet danger lurks beyond the shore."]);
+        yield* scenetta(g,12,["The winged warrior fought in vain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","But Karu waits, where eagles soar."]);
         g.guerriero.vinto = true;
         [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];
       }
@@ -1301,7 +1301,7 @@ function* adventure(g,skipIntro){
     if (((g.current_background>=18) && (g.current_background<=21))) {
       yield* volo(g);
       g.life = g.vita = 100;
-      yield* scenetta(g,14,["In jungle deep where silence grew,","Jonny meets Karu, fierce and true.","He speaks of feathers lost in flight,","And arrows drawn by sacred light."]);
+      yield* scenetta(g,14,["Above the clouds, where silence grew,","Jonny meets Karu, fierce and true.","Many came for the golden feather.","None deserved it. No one, ever."]);
       g.current_background = 22; // 3626
       [g.jonny_x,g.jonny_y] = [100,400]; // 3627
       g.screen.blit(g.background_images[g.current_background],[0,0]); // 3630
@@ -1314,7 +1314,7 @@ function* adventure(g,skipIntro){
           g.karuFase = null;
           g.life = g.vita = 100;
           g.screen.blit(g.background_images[22],[0,0]);
-          yield* scenetta(g,15,["Karu bows, the storm is gone,","His sacred feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
+          yield* scenetta(g,15,["Karu bows, the storm is gone,","The golden feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
           yield* portaleKaru(g);
         } // 3687
       } // 3683

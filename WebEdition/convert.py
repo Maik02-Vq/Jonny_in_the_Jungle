@@ -188,7 +188,7 @@ def rimpiazza(inizio,fine,nuovo): # dall'inizio della riga "inizio" fino a "fine
     i=source.index(inizio);j=source.index(fine,i)
     source=source[:i]+nuovo+source[j:]
 cambia('g.screen.blit(g.background_images[g.current_background],[0,0]); // 1022','disegnaSfondo(g);')
-rimpiazza('    (yield* g.fade_in_image(g.scena1_image,g.screen,g.clock,3)); // 921','  }; // 912','    yield* scenetta(g,1,$story);\n')
+rimpiazza('    (yield* g.fade_in_image(g.scena1_image,g.screen,g.clock,3)); // 921','  }; // 912','    yield* scenetta(g,1,VERSI_LEGGENDA);\n')
 cambia('if (!skipIntro) (yield* g.show_intro_scene()); // 961','if (!skipIntro) { (yield* g.show_intro_scene()); iniziaArrivo(g); } // 961')
 cambia('(yield* g.fade_in_image(g.scena2_image,g.screen,g.clock,3)); // 1393','yield* scenetta(g,2,g.story.split("\\n"));')
 rimpiazza('        g.skip = false; // 1405','      } // 1384','')
@@ -199,11 +199,11 @@ rimpiazza('        g.y = g.WINDOW_HEIGHT; // 1819','        g.life = 100; // 184
 rimpiazza('      g.jana_image_to_draw = ','      if (((!g.jana_data["interacted"])','      disegnaJana(g);\n')
 rimpiazza('          g.scena4_image = load_image(','          g.narration_lines = ["Jonny, moving','')
 rimpiazza('          g.font = pygame.font.Font(null,36); // 1632','          g.jana_data["interacted"] = true;','          yield* scenetta(g,4,g.narration_lines);\n')
-cambia('g.screen.blit(g.tesoro3_image,[g.treasure3["x"],g.treasure3["y"]]); // 1664','disegnaTesoro(g,g.treasure3,g.tesoro3_image);')
+cambia('g.screen.blit(g.tesoro3_image,[g.treasure3["x"],g.treasure3["y"]]); // 1664','disegnaTesoro(g,g.treasure3,(g.treasure3["x"]===550)?g.tesoro3_image:g.tesoro2_image);') # una sola e' il pezzo del disco
 rimpiazza('              for (g.angle of range(0,360,10)) {\n                g.rotated_jonny','              g.current_background = 7; // 1679','              yield* risucchio(g);\n')
 cambia('[g.jonny_x,g.jonny_y] = [100,500]; // 1680','[g.jonny_x,g.jonny_y] = [100,400]; // 1680')
 rimpiazza('      if ((!contains(g,"entry_time"))) {','      for (g.bullet of g.nemico["bullets"]) {\n        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151','      if (aggiornaGrotta(g)) (yield* g.game_over());\n')
-rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","A golden glow guides the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);\n')
+rimpiazza('        g.scena5_path = os','        g.current_background = 8; // 1224','        yield* scenetta(g,5,["Deep in the jungle, shadows play,","Two golden pieces light the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);\n')
 # Scena 8: l'enigma SUN e il raggio stanno in enigma.js.
 rimpiazza('      if ((!contains(g,"letters"))) {','    if ((g.current_background===2)) {','''      if (aggiornaEnigma(g)) (yield* g.game_over());
       if (g.enigma.finito && due-g.enigma.finito>520) {
@@ -268,20 +268,20 @@ rimpiazza('      g.screen.blit(g.background_images[16],[0,0]); // 2827','      i
 rimpiazza('        g.scena10_image = load_image(','        g.story = ["Jonny stands firm','')
 rimpiazza('        g.y_position = g.WINDOW_HEIGHT; // 3014','        g.scena_mostrata = true; // 3046','        yield* scenetta(g,10,g.story);\n')
 # Dopo il fiume: la scenetta della scalata al posto dell'immagine ferma.
-rimpiazza('        g.scena9_image = load_image(','        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963','        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The path ahead climbs up the hill.","Through wooden steps and vines so tight,","He reaches higher, toward the light."]);\n        yield* torre(g); // la torre da scalare con la frusta (torre.js)\n')
+rimpiazza('        g.scena9_image = load_image(','        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963','        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The sun disc points above the hill.","Through wooden steps and vines so tight,","He climbs to Karu, toward the light."]);\n        yield* torre(g); // la torre da scalare con la frusta (torre.js)\n')
 # Scena 17: il guerriero alato (guerriero.js). Sconfitto, lascia il deltaplano sul ponte.
 rimpiazza('        g.screen.blit(g.mostro_volante_fermo_image','      } // 2980','')
 cambia('      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981','      if (g.current_background===17) aggiornaAlato(g);\n      if ((!g.mostro_dialogo_finito)) {\n        g.mostro_volante_x = 400; // 2981')
-cambia('g.draw_speech_bubble("You dare challenge me in my domain?",g.mostro_volante_x,(g.mostro_volante_y-25),g.font,450,45); // 2988','g.draw_speech_bubble("You dare challenge me in my domain?",340,168,g.font,450,45); // 2988')
+cambia('g.draw_speech_bubble("You dare challenge me in my domain?",g.mostro_volante_x,(g.mostro_volante_y-25),g.font,450,45); // 2988','g.draw_speech_bubble("No one reaches Karu. Not past me!",330,168,g.font,400,45); // 2988')
 cambia('g.jonny_x = 400; // 3049','g.jonny_x = 300; // 3049')
 rimpiazza('      if (((!g.mostro_volante_attivo) && g.scena_mostrata)) {','      if ((g.mostro_volante_vita<=0)) {\n        g.mostro_volante_alive','      if ((g.life<=0)) (yield* g.game_over()); // 3098\n')
 cambia('      if ((g.mostro_volante_vita<=0)) {\n        g.mostro_volante_alive','      if (g.guerriero.vittoria && !g.guerriero.vinto) {\n        g.mostro_volante_attivo = false;\n        g.mostro_volante_alive')
 rimpiazza('        g.text_color = [0,255,0]; // 3109','        (yield 3000); // 3124','        titolone(g,"MISSION COMPLETED");\n')
 # Le ultime quattro vignette: ponte dopo la vittoria, deltaplano, Karu e le piume, portale (scenette_cielo.js).
-rimpiazza('        g.scena11_image = pygame.image.load(','        g.scena12_image = load_image(','        yield* scenetta(g,12,["The winged warrior is finally slain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","Yet danger lurks beyond the shore."]);\n        g.guerriero.vinto = true;\n        [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];\n      }\n      if (g.guerriero.preso) {\n')
+rimpiazza('        g.scena11_image = pygame.image.load(','        g.scena12_image = load_image(','        yield* scenetta(g,12,["The winged warrior fought in vain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","But Karu waits, where eagles soar."]);\n        g.guerriero.vinto = true;\n        [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];\n      }\n      if (g.guerriero.preso) {\n')
 rimpiazza('        g.scena12_image = load_image(','        g.current_background = 18; // 3198','        yield* dopoIlPonte(g);\n')
-rimpiazza('      g.scena13_image = load_image(','      g.current_background = 22; // 3626','      yield* scenetta(g,14,["In jungle deep where silence grew,","Jonny meets Karu, fierce and true.","He speaks of feathers lost in flight,","And arrows drawn by sacred light."]);\n')
-rimpiazza('          g.scena14_image = load_image(','          g.showing_light_portal = true; // 3734','          yield* scenetta(g,15,["Karu bows, the storm is gone,","His sacred feather shines like dawn.","A keeper\u2019s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);\n')
+rimpiazza('      g.scena13_image = load_image(','      g.current_background = 22; // 3626','      yield* scenetta(g,14,["Above the clouds, where silence grew,","Jonny meets Karu, fierce and true.","Many came for the golden feather.","None deserved it. No one, ever."]);\n')
+rimpiazza('          g.scena14_image = load_image(','          g.showing_light_portal = true; // 3734','          yield* scenetta(g,15,["Karu bows, the storm is gone,","The golden feather shines like dawn.","A keeper\u2019s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);\n')
 source=source.replace('int((g.WINDOW_WIDTH*0.65))','int((g.WINDOW_WIDTH*(ventata>.2?.9:.65)))') # la bufera puo' spingerlo oltre l'orlo
 # Il volo che scorre (volo.js, volo_tratti.js) al posto delle schermate ferme 18-21; poi la vignetta e Karu
 rimpiazza('    if (((g.current_background===18) && g.falco_data["alive"])) {','    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','')

@@ -62,7 +62,7 @@ function crollaK(g,v,k,i){
 }
 const FASI_K={
  arrivo(g,v,k,t){
-  if(!k.isole.length){k.isole.push(isolaK('isola1',540,190,8),isolaK('isola1',690,372,8,{verso:-1}));v.cartello={da:due+900,ms:3300,y:330,righe:[['KARU',9,'#fff3b0','#5fd12f',0],['GUARDIAN OF THE FEATHERS',3,undefined,undefined,420]]};suono('guerriero_grido',.5)}
+  if(!k.isole.length){k.isole.push(isolaK('isola1',540,190,8),isolaK('isola1',690,372,8,{verso:-1}));v.cartello={da:due+900,ms:3300,y:330,righe:[['KARU',9,'#fff3b0','#5fd12f',0],['GUARDIAN OF THE GOLDEN FEATHER',3,undefined,undefined,420]]};suono('guerriero_grido',.5)}
   if(t>3400){faseK(k,'isole');v.consiglio=['SHOOT THE GLOWING ROOTS UNDER THE ISLAND!',5200]}
  },
  isole(g,v,k,t){

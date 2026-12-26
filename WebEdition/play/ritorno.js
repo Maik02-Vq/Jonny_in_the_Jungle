@@ -28,12 +28,12 @@ function frecciaDestra(ctx,x,y){ // dove andare
  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.moveTo(x+5,y-13);ctx.lineTo(x+28,y);ctx.lineTo(x+5,y+13);ctx.fill()
 }
 // Dialogo a nuvolette: le frasi si scrivono, Invio le completa e poi va avanti.
-function dialogo(g,d,frasi,x,y,punta,voce){
+function dialogo(g,d,frasi,x,y,punta,voce,prima=0){ // prima = voci gia' usate
  const ctx=g.screen.ctx;
  if(d.i>=frasi.length)return true;
  d.da??=due;
  const t=due-d.da,testo=frasi[d.i],lungo=testo.replace('\n','').length;
- if(d.voce!==d.i){d.voce=d.i;suono(voce+(d.i+1),.5)}
+ if(d.voce!==d.i){d.voce=d.i;suono(voce+(prima+d.i+1),.5)}
  const n=d.tutto?999:t/32;
  if(tap.Enter&&t>120){if(n<lungo)d.tutto=true;else{d.i++;d.da=due;d.tutto=false;if(d.i>=frasi.length)return true}}
  nuvoletta(ctx,testo,x,y,d.tutto?999:(due-d.da)/32,punta);
@@ -44,7 +44,8 @@ function dialogo(g,d,frasi,x,y,punta,voce){
 
 // ---- Scena 11: il tempio del sole -------------------------------------------------------
 const MASSO_P=[600,350],SOLE_T=[415,195],RELIQUIA_Y=300;
-const PADRE_DICE=['My child\u2026 you saved me!\nHa ha! I can feel the sun again!','I am Akamu, father of Jana.\nDuskar kept me in the darkness\u2026','You set me free. Now the light\nshall guide our way.','The Sun Relic opens the path.\nLet us go home to my daughter!'];
+const PADRE_CIELO=['Now it shows the way to the\ngolden feather. Karu guards it,\nabove the clouds.','But first, let us go home\nto my daughter!']; // a disco intero
+const PADRE_DICE=['My child\u2026 you saved me!\nHa ha! I can feel the sun again!','I am Akamu, father of Jana.\nI was only the bait. Duskar\nwanted the sun disc.','But he never found\nthe last piece\u2026','I kept it safe. Take it,\nyou have earned it!'];
 const cennoTesta=t=>{const c=t%3800;return fascia01(c,500,1150)*(1-fascia01(c,1900,2700))}; // ringrazia chinando il capo, le braccia restano ferme
 function disegnaPadreSeduto(ctx,t,umore,dy=0){ // umore: 'grazie', 'parla', 'calmo'
  const r=Math.sin(t/520),giu=umore==='grazie'?cennoTesta(t):0;
@@ -80,18 +81,24 @@ function aggiornaTempio(g){
  g.jonny_x=min(g.jonny_x,548);
  if(!c.parla&&vicino&&!g.is_jumping)c.parla=true;
  if(volta(c,'ciao',t>250))suono('padre_ride',.45);
- const umore=c.parla&&c.d.i<PADRE_DICE.length?(c.d.parla&&c.d.i>0?'parla':c.d.parla?'grazie':'calmo'):'grazie';
+ const umore=c.disco?(c.disco.d.parla?'parla':'calmo'):c.parla&&c.d.i<PADRE_DICE.length?(c.d.parla&&c.d.i>0?'parla':c.d.parla?'grazie':'calmo'):'grazie';
  disegnaPadreSeduto(ctx,due,umore);
  if(c.parla&&c.d.i<PADRE_DICE.length){
   if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356],'padre_voce_')){c.r={da:due};suono('reliquia_appare',.8);suono('padre_ride',.4)}
  }else if(!c.parla&&t>1500){ // freccia verso il padre
   frecciaDestra(ctx,540,415)
  }
+ if(c.disco){
+  const pronto=completaDisco(g,c);if(g.is_jumping)c.disco.d.da=null;
+  return pronto&&!g.is_jumping&&dialogo(g,c.disco.d,PADRE_CIELO,560,236,[646,356],'padre_voce_',4)
+ }
  if(c.r){
   disegnaReliquiaSole(g,ctx,c.r);
   const [x,y]=reliquiaPos(c.r),pronta=due-c.r.da>2900;
-  if(pronta&&Math.floor(due/450)%4!==3)avviso(g,'JUMP AND TAKE THE SUN RELIC',118,2);
-  if(pronta&&Math.hypot(g.jonny_x+34-x,g.jonny_y+46-y)<66)return true
+  if(pronta&&Math.floor(due/450)%4!==3)avviso(g,'JUMP AND TAKE THE LAST PIECE',118,2);
+  if(pronta&&Math.hypot(g.jonny_x+34-x,g.jonny_y+46-y)<66){
+   c.r=null;c.disco={da:due,fatti:{},d:{i:0}};g.disco=3;g.scatto=null;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play()
+  }
  }
  return false
 }
@@ -122,7 +129,7 @@ function* ascesaLuce(g){
    if(inPiedi>0){ctx.save();ctx.globalAlpha=inPiedi;disegnaPadrePiedi(ctx,626,350-su+6*Math.sin(t/230),due,'grazie');ctx.restore()}
    ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,656,425,130,'255,240,180',Math.sin(Math.PI*fascia01(t,400,1000)));ctx.restore();
    ctx.save();ctx.translate(0,-su);fotogramma('esulta',Math.floor(t/140)%6,ctx,int(gx),int(gy+6*Math.sin(t/200)));
-   const k=1-fascia01(t,500,1100);if(k>0){ctx.globalAlpha=k;ctx.drawImage(g.tesoro5_image.img,gx+34-40,gy-74,80,80);ctx.globalAlpha=1}
+   const k=1-fascia01(t,500,1100);if(k>0){ctx.globalAlpha=k;disegnaDisco(ctx,gx+34,gy-34,84,3);ctx.globalAlpha=1}
    ctx.restore();
    for(let i=0;i<40;i++){const a=i*2.4+t/170,v=(t/900+caso(i))%1;stella(ctx,gx+34+Math.cos(a)*(60+20*caso(i)),490-v*460,i%3?2:4)}
    const l=t<260?.8*(1-t/260):fascia01(t,1750,2000);if(l){ctx.fillStyle='rgba(255,248,214,'+l+')';ctx.fillRect(0,0,800,600)}
@@ -156,9 +163,9 @@ function* ascesaLuce(g){
 
 // ---- Scena 12: il villaggio in festa ------------------------------------------------------
 const CITTA_Y=345,JANA_X=450,ABBRACCIO_X=378;
-const JANA_DICE=['Jonny, you saved my father!','Our people will never\nforget your bravery.','To help you on your journey\u2026','we will grant you safe passage\nacross the river!'];
-const VERSI_JANA=['With courage bright, Jonny stood tall,','Saving Akamu from fate\u2019s cruel call.','Now the path of light shines ever true,','A journey awaits in golden hue.'];
-const VERSI_CANOA=['The path leads down to waters blue,','An old canoe, its hull split through!','Five missing parts will make it new.'];
+const JANA_DICE=['Jonny, you saved my father!','Our people will never\nforget your bravery.','Karu lives beyond the river,\nabove the clouds.','We will help you cross it.\nGo and find your feather!'];
+const VERSI_JANA=['With courage bright, Jonny stood tall,','Saving Akamu from fate\u2019s cruel call.','The sun disc shines, now whole and true,','To Karu\u2019s sky, beyond the blue.'];
+const VERSI_CANOA=['Karu waits past these waters blue,','An old canoe, its hull split through!','Five missing parts will make it new.'];
 // Mani giunte e ferme davanti al petto: ringrazia solo col capo ('calmo' = non china la testa).
 function disegnaPadrePiedi(ctx,x,y,t,umore){
  const su=-.7*Math.sin(t/520)-.7,giu=umore==='grazie'?cennoTesta(t):0;
@@ -194,6 +201,7 @@ function coriandoli(ctx,t,n=60){ // petali e foglie lanciati in festa
  ctx.globalAlpha=1
 }
 function tastiRitorno(g){
+ if(g.current_background===11&&g.tempioSole?.disco){g.keys={};g.scatto=null}
  if(g.current_background===12&&g.citta&&g.citta.fase!=='dopo'&&g.citta.fase!=='attesa'){g.keys={};g.scatto=null}
 }
 // 'scenetta' quando Jana ha abbracciato Jonny.

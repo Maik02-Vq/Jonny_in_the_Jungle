@@ -82,7 +82,7 @@ function fiamma(ctx,t,x,y,k=1,seme=0){
  ctx.globalAlpha=1
 }
 // Verso scolpito in rilievo nell'oro: le lettere affiorano una dopo l'altra.
-const PASSO_L=15,incisi=new Map(),PAROLE_LUCE=/GOLDEN GLOW|LIGHT/g;
+const PASSO_L=15,incisi=new Map(),PAROLE_LUCE=/GOLDEN PIECES|LIGHT/g;
 function rilievo(testo){
  let c=incisi.get(testo);
  if(c)return c;
@@ -119,16 +119,18 @@ function versoInciso(ctx,riga,cx,y,quante,acceso){
  }
  ctx.imageSmoothingEnabled=true
 }
-const DURATA={1:12500,2:12500,3:12500,4:12500,5:14800,6:13800};
+const VERSI_LEGGENDA=['The sun was once a bird, they say.','It left one golden feather, and flew away.','At dawn it shines, for those who dare.','So Jonny jumps into the air.'];
+const DURATA={1:15800,2:12500,3:12500,4:12500,5:14800,6:13800};
 const SCENETTA={
- 1(ctx,t){ // Jonny si lancia dall'aereo
-  const k=fascia01(t,1900,4600);
-  inquadra(ctx,tra(560,400,k),tra(120,300,k),tra(1.75,1,k));
+ 1(ctx,t0,stato,frasi,tempi){ // la leggenda, poi Jonny si lancia dall'aereo. t = 1500 quando si butta, sull'ultima frase
+  const t=t0-(tempi[3]-1350),k=fascia01(t,1900,4600),a=fascia01(t0,tempi[1]+500,tempi[2]),b=fascia01(t,-900,900);
+  inquadra(ctx,tra(tra(tra(430,590,a),560,b),400,k),tra(tra(tra(200,330,a),120,b),300,k),tra(tra(tra(1.2,1.6,a),1.75,b),1,k));
   sfondoScena(ctx,1);
   cascata(ctx,t,90,106,300,446,22);cascata(ctx,t+500,710,732,252,456);cascata(ctx,t+900,576,588,240,300,0,10);cascata(ctx,t+300,243,250,256,312,0,7);cascata(ctx,t+700,192,197,252,308,0,6);
   for(let i=0;i<9;i++){const u=(t/6500+i/9)%1,l=8+22*u;ctx.globalAlpha=.5*(1-u)*min(1,u*6);ctx.fillStyle=i%2?'#8d8790':'#b3adb0';ctx.fillRect(int(152+62*u+5*Math.sin(u*9+i)-l/2),int(122-74*u-l/2),l,l)} // il vulcano fuma
   ctx.globalAlpha=1;
   LUCI.forEach(([x,y],i)=>{const a=onda(t,2+caso(i)*2,i*2);if(a>.1){ctx.globalAlpha=a*.8;ctx.fillStyle='#eaffff';const l=6+caso(i+5)*14;ctx.fillRect(int(x-l/2),y,l,2);ctx.fillRect(int(x-l/4+4),y+6,l/2,2)}});ctx.globalAlpha=1;
+  leggenda(ctx,t0,tempi);
   pezzoScena(ctx,1,'aereino',0,-70+t*.012,8-t*.002);
   ctx.strokeStyle='#26323c';ctx.lineWidth=2;
   for(let i=0;i<5;i++){ // stormo

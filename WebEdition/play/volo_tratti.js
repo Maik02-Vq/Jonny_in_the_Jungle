@@ -81,7 +81,7 @@ function preparaCura(){
  const [x,y,w,h]=KARU.bersaglio;piumaVerde=blank(w,h);const c=piumaVerde.getContext('2d');c.drawImage(images['karu_pezzi.png'].img,x,y,w,h,0,0,w,h);
  const d=c.getImageData(0,0,w,h),q=d.data;for(let i=0;i<q.length;i+=4){const l=Math.min(255,(q[i]*.5+q[i+1]*.5+q[i+2]*.1)*1.12);q[i]=l*.62*(l/255)+40*(l>90);q[i+1]=l;q[i+2]=l*.55*(l/255)+30*(l>90)}c.putImageData(d,0,0)
 }
-function lasciaCura(v,x,y){v.cure.push({x,y,da:due,vx:-5.2,vy:-3.4,seme:random.uniform(0,6)});suono('reliquia_appare',.45);schegge(game,x,y,16,['#ffffff','#c9ff8a','#5fd12f'],5);v.consiglio=['GRAB THE FEATHER OF LIGHT: +15 LIFE',2600]}
+function lasciaCura(v,x,y){v.cure.push({x,y,da:due,vx:-5.2,vy:-3.4,seme:random.uniform(0,6)});suono('reliquia_appare',.45);schegge(game,x,y,16,['#ffffff','#c9ff8a','#5fd12f'],5);v.consiglio=['GRAB THE GREEN FEATHER: +15 LIFE',2600]}
 function cureV(g,v,ctx){
  v.cure??=[];const n=v.boss;
  if(n?.tipo==='tuono'&&n.stato!=='muore'&&n.stato!=='entra'){

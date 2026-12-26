@@ -81,6 +81,7 @@ function disegnaHud(g){
  if(g.pietra)disegnaPietra(c,228,66,0,g.pietra); // cosa c'e' in punta alla frusta
  c.translate(94,60);c.scale(z,z);c.drawImage(n,0,-n.height/2);
  c.restore();
+ disegnaDiscoHud(g,c);
  disegnaSegnale(g,c)
 }
 // Barra di un nemico, nello stesso stile di quella di Jonny.

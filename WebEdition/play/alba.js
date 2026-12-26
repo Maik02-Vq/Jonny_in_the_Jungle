@@ -217,22 +217,25 @@ function* raccogliBalestra(g,alba){
  if(!t11.vita){t11.vita=true;g.life=min(100,g.life+50);g.vita=g.life}
  g.balestra=true;g.inScena=false;g.barraLunga=g.score>=2000;g.is_jumping=false;g.jump_count=15;g.jonny_y=310;g.jonny_x=x;g.arco=null;clearKeys()
 }
-// --- I tre soli accesi: la sfera si alza, il cielo si riempie di luce, poi i titoli
+// --- I tre soli accesi: la sfera si alza, le nuvole diventano l'uccello del sole (storia.js), passa l'ombra, poi i titoli
 function* finaleAlba(g,alba){
  const ctx=g.screen.ctx,da=alba.finale=due,x=int(g.jonny_x),v=x<640?1:-1,p={fatti:{}},una=(n,q)=>volta(p,n,q);
  g.inScena=true;clearKeys();g.bullets.length=0;suono('arrivo_luce',.6);
- while(due-da<6000){
+ while(due-da<DURATA_FINALE){
   let salta=false;for(const e of pygame.event.get())if(e.type===pygame.KEYDOWN&&e.key===pygame.K_RETURN)salta=true;
   const t=due-da;if(salta&&t>900)break;
-  quadroAlba(g,ctx);
+  quadroAlba(g,ctx);finaleUccello(ctx,t);
   if(una('su',t>500))suono('ascesa',.5);if(una('sole',t>2500)){suono('sole',.7);suono('vittoria',.5);scuoti(g,8,600);schegge(g,SFERA_A[0],SFERA_A[1]-46,60,['#ffffff','#ffe45c','#ff9a2a'],11)}
   if(una('trema',t>1100))scuoti(g,3,1400);
-  const f=fascia01(t,1200,4200);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,SFERA_A[0],SFERA_A[1]-46,700*f,'255,190,80',.55*f);ctx.restore();
+  const f=fascia01(t,1200,2600)*(1-.75*fascia01(t,2600,4200));ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,SFERA_A[0],SFERA_A[1]-46,700*f,'255,190,80',.55*f);ctx.restore();
   for(let i=0;i<26;i++){const u=(due/1000*(.07+.06*caso(i))+caso(i+5))%1;ctx.globalAlpha=f*Math.sin(u*Math.PI);ctx.fillStyle=i%3?'#ffe88a':'#ffffff';ctx.fillRect(int(caso(i+8)*800+20*Math.sin(u*9+i)),int(600-u*620),3+i%2,3+i%2)}ctx.globalAlpha=1;
   if(t<700)fotogramma('fermo',Math.floor(due/120)%8,ctx,x,310,v);else fotogramma('esulta',min(ANIM.serie.esulta[1]-1,int((t-700)/90)),ctx,x,310,v);
   if(t>=700)disegnaArcoSole(ctx,x+34+v*20,314,.42,v,{accesa:true});
-  if(t>1500){const z=min(1,(t-1500)/200),s=scritta('THE THREE SUNS ARE AWAKE',5,'#ffffff','#ffb21f');ctx.globalAlpha=z;ctx.drawImage(s,int(400-s.width/2),104);ctx.globalAlpha=1}
-  const b=fascia01(t,4300,5300),n=fascia01(t,5350,5950);if(b>0){ctx.fillStyle='rgba(255,246,214,'+b+')';ctx.fillRect(0,0,800,600)}if(n>0){ctx.fillStyle='rgba(0,0,0,'+n+')';ctx.fillRect(0,0,800,600)}
+  if(t>1500){const z=min(1,(t-1500)/200),s=scritta('THE THREE SUNS ARE AWAKE',5,'#ffffff','#ffb21f');ctx.globalAlpha=z*(1-fascia01(t,3500,4100));ctx.drawImage(s,int(400-s.width/2),104);ctx.globalAlpha=1}
+  if(una('uccello',t>TEMPI_U.apre))suono('ascesa',.6);if(una('ali',t>TEMPI_U.aperto-500)){suono('arrivo_luce',.6);suono('sole',.6);scuoti(g,5,700)}
+  if(OMBRA_FINALE&&una('ombra',t>TEMPI_U.ombra)){suono('ombra',.7);scuoti(g,4,2600)}
+  ombraAlbatros(ctx,t);
+  const n=fascia01(t,DURATA_FINALE-900,DURATA_FINALE-100);if(n>0){ctx.fillStyle='rgba(0,0,0,'+n+')';ctx.fillRect(0,0,800,600)}
   disegnaSchegge(g);applicaScossa(g);yield 1000/60
  }
  spostaTela(0,0)

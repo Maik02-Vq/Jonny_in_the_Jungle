@@ -246,7 +246,7 @@ function piumaV(g,v,ctx){ // la piuma sacra scende piano e resta in vista finche
  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x,p.y,70+8*Math.sin(t/160),'255,224,110',.6);ctx.restore();
  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.3*Math.sin(t/380));const im=g['tesoro'+p.quale+'_image'];ctx.drawImage(im.img,-40,-40,80,80);ctx.restore();
  for(let i=0;i<4;i++){const q=onda(due,1.9,i*1.7);if(q>0)stella(ctx,p.x+Math.cos(i*1.6+t/900)*46,p.y+Math.sin(i*1.6+t/900)*40,Math.round(5*q))}
- if(d<54){v.piumaSacra=null;g['treasures'+p.quale][0].collected=true;g.score+=150;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();dilloV(v,p.x,p.y-30,'SACRED FEATHER +150',3,'#ffffff','#ffd84a');schegge(g,p.x,p.y,30,['#ffffff','#ffe45c','#ffd84a'],7);v.festa=due}
+ if(d<54){v.piumaSacra=null;g['treasures'+p.quale][0].collected=true;g.score+=150;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();dilloV(v,p.x,p.y-30,'SKY FEATHER +150',3,'#ffffff','#ffd84a');schegge(g,p.x,p.y,30,['#ffffff','#ffe45c','#ffd84a'],7);v.festa=due}
 }
 function disegnaVolo(g,v){
  const ctx=g.screen.ctx;ctx.imageSmoothingEnabled=false;fondoVolo(ctx,v);

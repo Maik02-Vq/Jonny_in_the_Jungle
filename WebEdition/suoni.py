@@ -203,6 +203,11 @@ S['urto_scafo'] = stanza(metti(.7, (0, tonfo(74, .35), 1.3), (0, sasso(180, .2),
 S['croc_ringhio'] = stanza(ruggito(.8, curva(.8, (0, 52), (.5, 66), (.8, 48)), .8)*curva(.8, (0, 0), (.2, .8), (.6, 1), (.8, 0)), .5, .2, 2200)
 S['croc_ruggito'] = stanza(metti(1.2, (0, mostro(1.05, (0, 88), (.2, 128), (.6, 112), (1.05, 60), k=.8)*curva(1.05, (0, 0), (.06, 1), (.6, .8), (1.05, 0)), 1), (0, passa(rumore(.7), 900)*np.exp(-T(.7)*6), .8)), .6, .22)
 S['croc_morso'] = stanza(metti(.45, (0, sasso(520, .09), 1.2), (.01, sasso(300, .14), 1), (.02, tonfo(92, .25), 1.1), (.09, sasso(700, .06), .4)), .35, .16)
+# ---- Il filo della storia: il disco del sole, Akamu, l'ombra finale (in fondo: le voci di prima restano identiche)
+S['duskar_voce_3'] = stanza(parlato([(.2, U, 1.05), (.24, O, 1.12), (.2, E, 1), (.18, A, 1), (.3, A, 1.15), (.4, E, .9), (.24, A, 1), (.22, U, 1.08), (.24, O, 1), (.6, A, .76)], 73), .8, .28, 2600)
+for i, frase in ((5, [(.2, A, 1), (.24, E, 1.08), (.34, O, 1.12), (.2, A, 1), (.2, E, 1.05), (.5, A, .86)]), (6, [(.2, U, 1), (.3, E, 1.15), (.2, A, 1.05), (.22, O, 1), (.46, A, .88)])):
+    S[f'padre_voce_{i}'] = stanza(uomo(frase, 122), .4, .14)
+S['ombra'] = stanza(metti(4.2, (0, banda(rumore(4.), 90, 620)*curva(4., (0, 0), (1.5, 1), (2.6, .9), (4., 0))**1.5, 2.2), *[(.5+i*1.05, passa(rumore(.8), 260)*np.sin(np.pi*T(.8)/.8)**2, 3.) for i in range(3)], (1.2, voce(curva(1.9, (0, 118), (.5, 176), (1.3, 150), (1.9, 88)), scala(O, .72), .3, .25)*curva(1.9, (0, 0), (.4, 1), (1.2, .7), (1.9, 0)), .8)), 1.2, .34, 2200)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

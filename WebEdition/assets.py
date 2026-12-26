@@ -76,6 +76,7 @@ def build():
     for n in [1,2,3,4,5]: # creati da scenette.py
         manifest[f'scenetta_{n}.png']=f'scenetta_{n}.webp';manifest[f'scenetta_{n}_sfondo.png']=f'scenetta_{n}_sfondo.webp'
     for n in [1,13,14,15,16]:manifest[f'acqua_{n}.png']=f'acqua_{n}.webp' # create da acqua.py
+    manifest['disco_pezzi.png']='disco_pezzi.png';manifest['ombra_albatros.png']='ombra_albatros.png' # create da storia.py, che ricolora anche tesoro3, tesoro6, tesoro10 e la piuma di scenetta_15
     manifest['portone.png']='portone.webp' # creata da portone.py
     manifest['duskar_pezzi.png']='duskar_pezzi.png' # questa e le due sotto: duskar.py
     manifest['pozzo.png']='pozzo.webp'

@@ -170,6 +170,7 @@ function disegnaEnigma(g,e,ctx){
   ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y-22,72+6*Math.sin(due/110+i),'255,140,45',.36+.08*Math.sin(due/77+i*2));ctx.restore();fiamma(ctx,due,x,y,.72,i*20)
  });
  soleInciso(ctx,vinta?1.1:.72+.16*Math.sin(due/520)+min(.3,e.errori*.12));
+ raggioPortone(ctx,e);
  INCAVI.forEach(([x,y],i)=>{ // incavi vuoti: tre lettere
   ctx.fillStyle='rgba(12,8,18,.72)';ctx.fillRect(x-28,y-28,56,56);
   ctx.strokeStyle=i===e.parola.length&&!vinta?(Math.floor(due/300)%2?'#ffd84a':'#c98a2e'):'#c98a2e';ctx.lineWidth=3;ctx.strokeRect(x-28.5,y-28.5,57,57)

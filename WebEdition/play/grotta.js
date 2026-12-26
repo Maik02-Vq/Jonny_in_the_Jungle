@@ -31,6 +31,7 @@ function disegnaJana(g){
 }
 // La reliquia del sole avvolge Jonny e lo porta nella grotta.
 function* risucchio(g){
+ prendiPezzo(g,1,400,290); // la reliquia di Jana e' il primo pezzo del disco
  const ctx=g.screen.ctx,x0=g.jonny_x+34,y0=g.jonny_y+48,durata=1500,da=due;
  spostaTela(0,0);
  for(let t=0;t<durata;t=due-da){
@@ -194,7 +195,7 @@ function aggiornaGrotta(g){
  if(s.liberi===null){
   if(due-s.da<3600&&Math.floor(due/260)%4)avviso(g,'BATS! SHOOT OR WHIP THEM',110);
   else if(g.jonny_x>=GROTTA_X)avviso(g,'THE BATS GUARD THE WAY',110)
- }else if(g.jonny_x>=GROTTA_X)avviso(g,'THE WAY IS SEALED. TAKE THE IDOL',110);
+ }else if(g.jonny_x>=GROTTA_X)avviso(g,'THE WAY IS SEALED. TAKE THE SECOND PIECE',110);
  return g.life<=0
 }
 function disegnaPipistrello(g,ctx,p){
@@ -222,7 +223,7 @@ function disegnaPipistrello(g,ctx,p){
 // camminando lo raggiunge, correndo no. I massi cadono dove arriverebbe camminando.
 const FUGA_LUNGA=1900,GRAZIA=3800,FRANA=4.35,CADUTA=850;
 function iniziaFuga(g){
- g.treasures4[0].collected=true;g.score+=100;g.jonny_treasure_sound.play();
+ prendiPezzo(g,2,420,290);g.treasures4[0].collected=true;g.score+=100;g.jonny_treasure_sound.play();
  g.fuga={da:due,cam:0,frana:-330,massi:[],prossimo:due+900,corso:false,salvo:false,morte:null,n:0};
  schegge(g,420,290,20,LAMPO,4);scuoti(g,7,700,true)
 }

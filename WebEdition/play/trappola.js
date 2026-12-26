@@ -4,7 +4,7 @@
 // scende nel fuoco, parla, afferra Jonny e lo trascina nel suo regno.
 const PADRE=[400,350],VICINO_X=290,TAGLIA_X=374,DUSKAR_X=500,DIETRO_X=150,PADRE_X=478; // PADRE_X: dove atterra, tutto sulle lastre
 const TEMPI_TAGLIO=[620,1120,1620],FASI_T=['legato','taglio','libero','discesa','arrivo','parla','presa','pugno','voragine'];
-const DICE=[['I am Duskar.\nThe sun dies behind me.',3000],['You freed the bait...\nNow you are MINE!',2700]];
+const DICE=[['I am Duskar.\nThe sun dies behind me.',3000,1],['You brought me the sun disc.\nI will put out its light!',2900,3],['You freed the bait...\nNow you are MINE!',2700,2]] // frase, durata, voce;
 
 function faseTrappola(e,fase){e.fase=fase;e.faseDa=due}
 function volta(e,nome,ora){return ora&&!e.fatti[nome]&&(e.fatti[nome]=true)}
@@ -158,11 +158,11 @@ function aggiornaTrappola(g){
   if(t>=2200)faseTrappola(e,'parla')
  }else if(e.fase==='parla'){
   let q=t,i=0;while(i<DICE.length&&q>=DICE[i][1])q-=DICE[i++][1];
-  avanzaCrepe(g,e,t<900?170:t<2300?235:t<3700?300:t<4900?365:420); // verso Jonny, un pezzo alla volta
+  avanzaCrepe(g,e,t<1300?170:t<3400?235:t<5500?300:t<7400?365:420); // verso Jonny, un pezzo alla volta
   const detto=min(1,q/1500),parla=i<DICE.length&&q<1500;
   disegnaDuskar(ctx,DUSKAR_X,DUSKAR_ALTO,-1,{su:1.5*Math.sin(t/420),busto:i?-4:0,testa:(parla?4*Math.sin(q/75):0)-2,bs:(i?22:10)*Math.sin(Math.PI*detto)+2*Math.sin(t/400),bd:-3*Math.sin(t/430),fuoco:1.2+.2*Math.sin(t/200)});
   fotogramma('fermo',Math.floor(t/160)%8,ctx,DIETRO_X,400);
-  if(i<DICE.length){nuvoletta(ctx,DICE[i][0],410,88,q/42,[462,206]);if(volta(e,'voce'+i,true))suono('duskar_voce_'+(i+1),.7)}
+  if(i<DICE.length){nuvoletta(ctx,DICE[i][0],410,88,q/42,[462,206]);if(volta(e,'voce'+i,true))suono('duskar_voce_'+DICE[i][2],.7)}
   if(i>=DICE.length||tap.Enter&&t>300){faseTrappola(e,'presa');suono('duskar_carica',.7)}
  }else if(e.fase==='presa'){
   // Si avventa, lo afferra e lo solleva.

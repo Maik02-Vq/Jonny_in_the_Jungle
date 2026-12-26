@@ -296,5 +296,5 @@ function* officina(g){
 // Preso il deltaplano rotto: lo si ripara, poi la vignetta con l'elica che gira.
 function* dopoIlPonte(g){
  yield* officina(g);
- yield* scenetta(g,13,["Broken wings of leaf and wood,","Jonny mends them as he should.","The engine coughs, the blades now fly,","The jungle opens to the sky."])
+ yield* scenetta(g,13,["Broken wings of leaf and wood,","Jonny mends them as he should.","The engine coughs, the blades now fly,","The sun disc points him to the sky."])
 }
