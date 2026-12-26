@@ -1,6 +1,6 @@
 """Prepara le voci dei personaggi per il gioco: toglie il silenzio attorno e le comprime.
 
-Uso: python3 voci.py <cartella delle battute, con battute.json>
+Uso: python3 voci.py <cartella delle voci: battute/ con battute.json, narratore/ con narratore.json>
 Scrive play/assets/voce_*.mp3 e play/voci_dati.js: per ogni testo (solo lettere e cifre, minuscole) il file e i millesimi.
 """
 import json, re, subprocess, sys
@@ -10,9 +10,9 @@ import numpy as np
 SR = 24000
 src, play = Path(sys.argv[1]), Path(__file__).parent/'play'
 GRUPPI = [  # si caricano un gruppo alla volta, quello delle scene in corso
-    ('a', 'saggio|guerriero_0|soldato_0[1-3]|jana_0[12]'),
-    ('b', 'akamu|duskar|jana'),
-    ('c', 'guerriero_alato|karu_0[1-3]'),
+    ('a', 'saggio|guerriero_0|soldato_0[1-3]|jana_0[12]|narratore_0[1-5]'),
+    ('b', 'akamu|duskar|jana|narratore_0'),
+    ('c', 'guerriero_alato|karu_0[1-3]|narratore'),
     ('d', 'soldato_0[4-9]|soldato_1[0-4]|karu_0'),
     ('f', 'soldato_15|mercante_0[67]|bambina_0[78]|erborista_0[67]|fabbra_0[34]|karu_1[234]|capitano'),
     ('e', ''),
@@ -20,7 +20,7 @@ GRUPPI = [  # si caricano un gruppo alla volta, quello delle scene in corso
 DOPPIE = {'mercante_06': 'mercante:help'}  # stesso testo, due voci: qui il gioco dice chi parla
 
 dati = {}
-for v in json.loads((src/'battute.json').read_text(encoding='utf8')):
+for v in [v | {'file': c+'/'+v['file']} for c in ('battute', 'narratore') for v in json.loads((src/c/(c+'.json')).read_text(encoding='utf8'))]:
     nome = Path(v['file']).stem
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src/v['file']), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
     n = SR//100; forza = np.sqrt((x[:len(x)//n*n].reshape(-1, n)**2).mean(1))

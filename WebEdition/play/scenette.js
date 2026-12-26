@@ -2,9 +2,10 @@
 // ---- Scenette animate ---------------------------------------------------------
 // Illustrazioni divise in pezzi da scenette.py: qui si muovono Jonny, i personaggi
 // e le piante. Il testo compare una frase alla volta; Invio salta la scenetta.
-const FRASE_MS=38,PAUSA_MS=1500;
+const FRASE_MS=38,PAUSA_MS=1500,PAUSA_VOCE=100; // PAUSA_VOCE: in piu' al respiro che c'e' gia' dopo ogni voce
+let scartoScena=0; // quanto i disegni sono indietro sul tempo vero: vento, acqua e fuoco non rallentano
 const IN_ALTO=[2,6]; // scenette con il testo in alto
-const fascia01=(t,a,b)=>dolce((t-a)/(b-a)),onda=(t,v,f=0)=>Math.sin(t/1000*v+f);
+const fascia01=(t,a,b)=>dolce((t-a)/(b-a)),onda=(t,v,f=0)=>Math.sin((t+scartoScena)/1000*v+f);
 
 function spezza(frase,largo){
  if(frase.length<=largo)return[frase];
@@ -23,10 +24,23 @@ function didascalia(ctx,frase,quante,alto){
  })
 }
 function* scenetta(g,numero,frasi){
- const ctx=g.screen.ctx,tempi=[];
- let fine=900;
- frasi.forEach((f,i)=>{tempi.push(fine);fine+=f.length*FRASE_MS+PAUSA_MS+(SOSTA[numero]?.[i]??0)});
- fine=max(fine+900,DURATA[numero]);
+ // Ogni verso dura quanto la voce del narratore, e si scrive col suo passo. Le scenette con i tempi fissi (tutte
+ // tranne la 1 e la 5, che seguono i versi) si disegnano su una linea del tempo che rallenta insieme ai versi.
+ const ctx=g.screen.ctx,tempi=[],prima=[],conVersi=numero===1||numero===5;
+ let fine=900,finePrima=900;
+ tempi.passo=[];
+ frasi.forEach((f,i)=>{
+  const sua=f.length*FRASE_MS+PAUSA_MS+(SOSTA[numero]?.[i]??0),voce=durataVoce(f);
+  tempi.push(fine);prima.push(finePrima);tempi.passo.push(max(FRASE_MS,.8*voce/f.length));
+  finePrima+=sua;fine+=max(sua,voce?voce+PAUSA_VOCE:0)
+ });
+ const ora=[...tempi,fine];prima.push(finePrima);
+ const linea=t=>{ // dal tempo vero a quello dei disegni
+  if(conVersi||t<=ora[0])return t;
+  const i=ora.findLastIndex(v=>t>=v);
+  return prima[i]+(t-ora[i])*(i<frasi.length?(prima[i+1]-prima[i])/(ora[i+1]-ora[i]):1)
+ };
+ fine+=max(900,DURATA[numero]-finePrima);
  const stato={},da=due;
  spostaTela(0,0);
  for(;;){
@@ -35,10 +49,11 @@ function* scenetta(g,numero,frasi){
   for(const e of pygame.event.get())if(e.type===pygame.KEYDOWN&&e.key===pygame.K_RETURN)salta=true;
   if(salta||t>=fine)break;
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
-  SCENETTA[numero](ctx,t,stato,frasi,tempi);
+  const td=linea(t);scartoScena=t-td;SCENETTA[numero](ctx,td,stato,frasi,tempi);scartoScena=0;
   ctx.restore();ctx.imageSmoothingEnabled=false;
   const i=tempi.findLastIndex(v=>t>=v);
-  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/FRASE_MS),IN_ALTO.includes(numero));
+  if(i>=0)parla(frasi[i]);
+  if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/tempi.passo[i]),IN_ALTO.includes(numero));
   if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),IN_ALTO.includes(numero)?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
   const buio=max(1-t/700,(t-fine+600)/600);
   if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
@@ -59,6 +74,7 @@ function inquadra(ctx,x,y,z){ // punto al centro e ingrandimento, senza uscire d
  ctx.translate(400,300);ctx.scale(z,z);ctx.translate(-x,-y)
 }
 function cascata(ctx,t,x1,x2,y1,y2,storta=0,n=26){
+ t+=scartoScena;
  for(let i=0;i<n;i++){
   const u=(t/1000*(.7+caso(i)*.5)+caso(i+20))%1,y=y1+(y2-y1)*u,x=x1+caso(i+40)*(x2-x1)+storta*u;
   ctx.globalAlpha=(.25+.5*caso(i+60))*Math.sin(u*Math.PI)**.5;ctx.fillStyle=i%3?'#ffffff':'#a8e4ff';ctx.fillRect(x,y,2,8+(y2-y1)*.08)
@@ -75,9 +91,10 @@ function cordeVela(ctx,v=1){ // dal bordo della vela ai due moschettoni sopra le
 const LUCI=[[430,330],[470,350],[440,400],[330,460],[300,480],[480,420],[350,520],[420,560],[460,590],[380,440],[500,350],[520,330],[400,480],[340,560],[470,520],[410,360]];
 // Fiamma di un braciere, a quadretti.
 function fiamma(ctx,t,x,y,k=1,seme=0){
+ const t0=t;t+=scartoScena;
  for(let n=0;n<16;n++){
   const u=(t/640+caso(n+seme))%1,l=((1-u)*13+2)*k;ctx.globalAlpha=1-u*.75;ctx.fillStyle=u<.25?'#fff6c0':u<.55?'#ffc04a':'#ef6a2a';
-  ctx.fillRect(x+((caso(n+seme*.45)-.5)*34*(1-u*.6)+onda(t,7,n)*3)*k-l/2,y-u*72*k-l/2,l,l)
+  ctx.fillRect(x+((caso(n+seme*.45)-.5)*34*(1-u*.6)+onda(t0,7,n)*3)*k-l/2,y-u*72*k-l/2,l,l)
  }
  ctx.globalAlpha=1
 }
@@ -267,7 +284,7 @@ const SCENETTA={
  },
  5(ctx,t,st,frasi,tempi){ // il portone dorato: camera ferma, l'indovinello affiora dalla lastra
   ctx.drawImage(images['portone.png'].img,0,0,800,600);
-  const fineTesto=tempi.at(-1)+frasi.at(-1).length*FRASE_MS,acceso=fascia01(t,fineTesto+200,fineTesto+1300);
+  const fineTesto=tempi.at(-1)+frasi.at(-1).length*tempi.passo.at(-1),acceso=fascia01(t,fineTesto+200,fineTesto+1300);
   const simboli=[[165,118,'90,190,255'],[425,60,'255,200,90'],[685,118,'90,190,255']];
   ctx.save();ctx.globalCompositeOperation='lighter';
   simboli.forEach(([x,y,tinta],i)=>{ // si accendono mentre si legge il terzo verso
@@ -285,7 +302,7 @@ const SCENETTA={
   frasi.forEach((f,i)=>{
    if(t<tempi[i])return;
    if(st.verso!==i&&(st.verso??-1)<i){st.verso=i;suono('incisione',.5)}
-   let resto=(t-tempi[i])/FRASE_MS;
+   let resto=(t-tempi[i])/tempi.passo[i];
    spezza(f,22).forEach((r,j)=>{versoInciso(ctx,r,425,300+(i*2+j)*24,resto,acceso);resto-=r.length+1})
   });
   if(acceso>0&&!st.sole){st.sole=true;suono('sole',.55)}
