@@ -288,4 +288,9 @@ rimpiazza('    if (((g.current_background===18) && g.falco_data["alive"])) {',' 
 cambia('    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','    if (((g.current_background>=18) && (g.current_background<=21))) {\n      yield* volo(g);\n      g.life = g.vita = 100;')
 # Karu: la battaglia in volo (karu.js, karu_finale.js) al posto del duello fermo della scena 22; vignetta e portale restano
 rimpiazza('      if ((!hasattr(g.boss_karu,"defeated"))) {','          yield* scenetta(g,15,','      if ((!g.treasures10[0]["collected"])) {\n        {\n          yield* karuVolo(g,g.karuFase);\n          g.karuFase = null;\n          g.life = g.vita = 100;\n          g.screen.blit(g.background_images[22],[0,0]);\n')
+# Il portale di luce (portale.js) e la scena 23 con isole vive e balestra (alba.js); via la vecchia barra verde
+rimpiazza('          g.showing_light_portal = true; // 3734','        } // 3687','          yield* portaleKaru(g);\n')
+rimpiazza('      if (g.showing_light_portal) {\n        g.portal_radius','    } // 3633','')
+rimpiazza('      for (g.treasure11 of g.treasures11) {','    } // 3793','      if (yield* aggiornaAlba(g)) {\n        g.credits_image = load_image(os.path.join(g.BACKGROUND_PATH,"Credits.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]);\n        yield* g.show_final_credits_on_image(g.screen,g.credits_image);\n        throw finished;\n      }\n')
+cambia('if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {','if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {')
 (out/'game.js').write_text(source,encoding='utf8')

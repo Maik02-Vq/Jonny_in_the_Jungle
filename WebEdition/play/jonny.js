@@ -64,6 +64,7 @@ function disegnaJonny(g,x,y){
   i=!g.is_jumping?3:j>11?0:j>4?1:j>-4?2:j>-11?3:4
  }else if(corre){base=g.scatto&&!spara&&!frusta?'scatto':'corsa';i=Math.floor(a.fase)}
  if(pietraInMano(g,ctx,x,y,a.verso,base,i))return; // frusta.js
+ if(balestraInMano(g,ctx,x,y,a.verso,base,i))return; // alba.js
  if(spara||frusta){
   const n=spara?passo(TEMPI_COLPO,colpo):passo(TEMPI_FRUSTA,frustata),azione=spara?'spara':'frusta';
   if(base==='fermo')fotogramma(azione,n,ctx,x,y,a.verso);

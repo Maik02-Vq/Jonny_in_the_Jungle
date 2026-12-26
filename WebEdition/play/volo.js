@@ -270,7 +270,7 @@ function disegnaVolo(g,v){
  }
  v.lampi=v.lampi.filter(l=>due-l.quando<260);for(const l of v.lampi)if(due>=l.quando&&l.da!==l.a)saetta(ctx,l.da.x,l.da.y,l.a.x,l.a.y,l.seme,1.5);
  for(const s of v.scoppi){const u=(due-s.da)/260;if(u>1)continue;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,s.x,s.y,110*s.k*(.5+u),s.blu?'110,190,255':'255,190,80',1-u);ctx.restore();ctx.globalAlpha=1-u;ctx.strokeStyle='#ffffff';ctx.lineWidth=6*(1-u)+1;ctx.beginPath();ctx.arc(s.x,s.y,80*s.k*Math.sqrt(u),0,7);ctx.stroke();ctx.globalAlpha=1}v.scoppi=v.scoppi.filter(s=>due-s.da<260);
- piumaV(g,v,ctx);disegnaPiume(ctx,v);
+ piumaV(g,v,ctx);cureV(g,v,ctx);disegnaPiume(ctx,v);
  for(const d of v.dardi){
   const a=Math.atan2(d.vy,d.vx)/RAD;d.scia.forEach(([x,y],i)=>{ctx.globalAlpha=.1*(i+1);ctx.fillStyle=d.elettrica?'#8fd8ff':'#ff8a2a';ctx.fillRect(int(x-20),int(y-2),24,d.elettrica?5:4)});ctx.globalAlpha=1;
   if(d.elettrica){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,d.x,d.y,64,'90,170,255',1);alone(ctx,d.x+10,d.y,26,'220,245,255',.9);ctx.restore();saetta(ctx,d.x-52,d.y,d.x+26,d.y,d.da%50,.8)}

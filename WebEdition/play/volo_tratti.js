@@ -75,6 +75,37 @@ const MOSSE_V={
   if(t>2100){abbattiV(g,v,n);v.boss=null;v.fondoPrima=v.fondo;v.fondo=1;v.cambio=due;v.pioggia=0;lanciaPiuma(v,9,n.x,min(330,n.y))}
  }
 };
+// Il condor ferito perde piume di luce (a 75, 50 e 25 per cento); una in piu', una volta sola, se Jonny e' agli sgoccioli.
+let piumaVerde;
+function preparaCura(){
+ const [x,y,w,h]=KARU.bersaglio;piumaVerde=blank(w,h);const c=piumaVerde.getContext('2d');c.drawImage(images['karu_pezzi.png'].img,x,y,w,h,0,0,w,h);
+ const d=c.getImageData(0,0,w,h),q=d.data;for(let i=0;i<q.length;i+=4){const l=Math.min(255,(q[i]*.5+q[i+1]*.5+q[i+2]*.1)*1.12);q[i]=l*.62*(l/255)+40*(l>90);q[i+1]=l;q[i+2]=l*.55*(l/255)+30*(l>90)}c.putImageData(d,0,0)
+}
+function lasciaCura(v,x,y){v.cure.push({x,y,da:due,vx:-5.2,vy:-3.4,seme:random.uniform(0,6)});suono('reliquia_appare',.45);schegge(game,x,y,16,['#ffffff','#c9ff8a','#5fd12f'],5);v.consiglio=['GRAB THE FEATHER OF LIGHT: +15 LIFE',2600]}
+function cureV(g,v,ctx){
+ v.cure??=[];const n=v.boss;
+ if(n?.tipo==='tuono'&&n.stato!=='muore'&&n.stato!=='entra'){
+  n.cure??=0;while(n.cure<3&&n.vita<=n.tutta*(.75-.25*n.cure)){n.cure++;lasciaCura(v,min(720,n.x-30),n.y+10)}
+  if(!v.salvagente&&g.life>0&&g.life<30){v.salvagente=true;lasciaCura(v,min(720,n.x-30),n.y+10)}
+ }
+ if(!v.cure.length)return;
+ if(!piumaVerde)preparaCura();
+ const [cx,cy]=centroV(v),w=piumaVerde.width,h=piumaVerde.height;
+ for(const p of v.cure){
+  const t=due-p.da,d=Math.hypot(cx-p.x,cy-p.y),meta=250+70*Math.sin(t/800+p.seme); // esce di scatto, poi dondola a portata di Jonny
+  p.vx=(p.vx+(meta-p.x)*.0006)*.95;p.vy=(p.vy+.05)*.955;p.x+=p.vx+1.1*Math.sin(t/420+p.seme);p.y=max(70,min(430,p.y+p.vy));
+  if(d<150&&!v.fine){p.x+=(cx-p.x)*.1;p.y+=(cy-p.y)*.1}
+  const resta=9500-t;if(resta<0){p.via=true;continue}
+  const u=resta<2200&&Math.floor(due/110)%2?.35:1,q=.5+.5*Math.sin(t/150);
+  ctx.save();ctx.globalAlpha=u;ctx.globalCompositeOperation='lighter';alone(ctx,p.x,p.y,74+10*q,'130,255,110',.75);alone(ctx,p.x,p.y,34,'240,255,220',.7);ctx.restore();
+  ctx.save();ctx.globalAlpha=u;ctx.translate(int(p.x),int(p.y));ctx.rotate(.45*Math.sin(t/420+p.seme));ctx.imageSmoothingEnabled=false;const k=58/h;ctx.drawImage(piumaVerde,-w*k/2,-h*k/2,w*k,h*k);ctx.restore();
+  for(const [l,s,c] of[[9,17,'#143a12'],[5,13,'#ffffff']]){ctx.globalAlpha=u;ctx.fillStyle=c;ctx.fillRect(int(p.x+24-l/2),int(p.y+18-s/2),l,s);ctx.fillRect(int(p.x+24-s/2),int(p.y+18-l/2),s,l)}ctx.globalAlpha=1;
+  for(let i=0;i<3;i++){const z=onda(due,2.2,i*2.1+p.seme);if(z>0)stella(ctx,p.x+Math.cos(i*2.1+t/700)*40,p.y+Math.sin(i*2.1+t/700)*36,Math.round(4*z))}
+  if(d<56&&g.life>0){p.via=true;const c=min(15,100-g.life);g.life=min(100,g.life+15);g.vita=g.life;v.cura=due;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();dilloV(v,p.x,p.y-34,c>0?'+'+Math.round(c)+' LIFE':'FULL LIFE',4,'#ffffff','#5fd12f');schegge(g,p.x,p.y,26,['#ffffff','#c9ff8a','#5fd12f'],6)}
+ }
+ v.cure=v.cure.filter(p=>!p.via);
+ if(v.cura&&due-v.cura<600){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,cx,cy,120,'130,255,110',.7*(1-(due-v.cura)/600));ctx.restore()}
+}
 function scortaV(v,re,n){for(let i=0;i<n;i++)v.nemici.push(nuovoUccello('corvo',re.x+400,re.y,{stato:'orbita',k:.95,batte:.32,punti:40,re,ang:i/n*6.283,raggio:420}))}
 function muoreTuono(g,v,n){
  n.vita=0;vai(n,'muore');n.nascosto=false;n.ali=0;v.tana=null;v.folgori=[];v.sfere=[];g.mostro_condor_data.alive=false;v.gelo=12;scuoti(g,12,700);suono('mostro_morte',.7);

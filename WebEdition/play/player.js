@@ -172,6 +172,7 @@ function advanceBullets(g){
  tastiCanoa(g);
  tastiAlato(g);
  tastiFrusta(g);
+ tastiBalestra(g);
  aggiornaScatto(g);
  g.scenaDisegnata=g.current_background;
  if(g.shotScene!==g.current_background){

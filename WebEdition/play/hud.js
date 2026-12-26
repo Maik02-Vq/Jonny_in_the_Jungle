@@ -66,10 +66,12 @@ function disegnaHud(g){
  const t=due-h.colpo,dx=t<260?Math.round(Math.sin(t/18)*4*(1-t/260)):0;
  c.save();c.translate(4+dx,2);c.imageSmoothingEnabled=false;
  c.drawImage(targa,0,0);
+ const largo=g.barraLunga?276:184; // premio: la piuma del ponte con almeno 2000 punti allunga la barra
+ if(g.barraLunga)cornice(c,66,28,largo,14);
  if(t<200){c.fillStyle='rgba(255,40,20,'+(.6*(1-t/200))+')';c.beginPath();c.arc(38,40,25,0,7);c.fill()}
  const poca=u<=.3;
- riempi(c,66,28,184,14,u,h.scia,u>.6?VERDE:u>.3?AMBRA:ROSSO,int(184/10));
- if(poca&&u>0&&Math.floor(due/220)%2){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(66,28,Math.round(184*u),14)}
+ riempi(c,66,28,largo,14,u,h.scia,u>.6?VERDE:u>.3?AMBRA:ROSSO,int(184/10));
+ if(poca&&u>0&&Math.floor(due/220)%2){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(66,28,Math.round(largo*u),14)}
  // Gemma e punteggio che scorre fino al valore nuovo.
  const p=due-h.preso,salto=p<260?Math.sin(p/260*Math.PI):0;
  c.fillStyle='#1a0d14';c.beginPath();c.moveTo(80,49);c.lineTo(90,59);c.lineTo(80,72);c.lineTo(70,59);c.fill();

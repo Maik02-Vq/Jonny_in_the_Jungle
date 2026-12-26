@@ -742,7 +742,7 @@ function* adventure(g,skipIntro){
                           g.jonny_x = 100; // 1542
                           g.jonny_y = 400; // 1543
                         } else {
-                          if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                          if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
                             g.credits_image_path = os.path.join(g.BACKGROUND_PATH,"Credits.png"); // 1548
                             if (os.path.exists(g.credits_image_path)) {
                               g.credits_image = load_image(g.credits_image_path,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 1550
@@ -1340,55 +1340,9 @@ function* adventure(g,skipIntro){
           g.life = g.vita = 100;
           g.screen.blit(g.background_images[22],[0,0]);
           yield* scenetta(g,15,["Karu bows, the storm is gone,","His sacred feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
-          g.showing_light_portal = true; // 3734
-          g.portal_radius = 0; // 3735
-          g.jonny_portal_x = g.jonny_x; // 3736
-          g.jonny_portal_y = g.jonny_y; // 3737
-          g.jonny_portal_scale = 1.0; // 3738
-          g.jonny_being_teleported = true; // 3739
-          g.portal_start_time = pygame.time.get_ticks(); // 3740
+          yield* portaleKaru(g);
         } // 3687
       } // 3683
-      if (g.showing_light_portal) {
-        g.portal_radius += 4; // 3745
-        if ((g.portal_radius>g.portal_max_radius)) {
-          g.portal_radius = g.portal_max_radius; // 3747
-        } // 3746
-        g.dx = (g.portal_center[0]-g.jonny_portal_x); // 3750
-        g.dy = (g.portal_center[1]-g.jonny_portal_y); // 3751
-        g.dist = max(1,(((g.dx**2)+(g.dy**2))**0.5)); // 3752
-        if ((g.dist>5)) {
-          g.jonny_portal_x += ((g.dx/g.dist)*4); // 3754
-          g.jonny_portal_y += ((g.dy/g.dist)*4); // 3755
-          g.jonny_portal_scale = max(0.2,(g.jonny_portal_scale-0.008)); // 3756
-        } else {
-          g.jonny_portal_scale = max(0.1,(g.jonny_portal_scale-0.02)); // 3758
-        } // 3753
-        g.screen.blit(g.background_images[22],[0,0]); // 3761
-        g.portal_surface = pygame.Surface([g.WINDOW_WIDTH,g.WINDOW_HEIGHT],pygame.SRCALPHA); // 3763
-        pygame.draw.circle(g.portal_surface,[255,255,180,180],g.portal_center,g.portal_radius); // 3764
-        g.screen.blit(g.portal_surface,[0,0]); // 3765
-        g.jonny_img_scaled = pygame.transform.scale(g.jonny_fermo,[int((80*g.jonny_portal_scale)),int((100*g.jonny_portal_scale))]); // 3768
-        g.screen.blit(g.jonny_img_scaled,[int(g.jonny_portal_x),int(g.jonny_portal_y)]); // 3772
-        pygame.display.update(); // 3774
-        (yield 1000/60); // 3775
-        if ((g.jonny_portal_scale<=0.12)) {
-          g.wait_time = 800; // 3780
-          g.start_time = pygame.time.get_ticks(); // 3781
-          while (((pygame.time.get_ticks()-g.start_time)<g.wait_time)) {
-            for (g.event of pygame.event.get()) {
-              if ((g.event.type===pygame.QUIT)) {
-                g.quit_game(); // 3785
-              } // 3784
-            } // 3783
-            (yield 20); // 3786
-          } // 3782
-          g.current_background = 23; // 3787
-          [g.jonny_x,g.jonny_y] = [100,320]; // 3788
-          g.showing_light_portal = false; // 3789
-          g.jonny_being_teleported = false; // 3790
-        } // 3778
-      } // 3743
     } // 3633
     if ((g.current_background===23)) {
       if ((!contains(g,"life_regenerated_in_23"))) {
@@ -1409,59 +1363,11 @@ function* adventure(g,skipIntro){
           g.jonny_y = 310; // 3810
         } // 3809
       } // 3807
-      for (g.treasure11 of g.treasures11) {
-        if ((!g.treasure11["collected"])) {
-          g.screen.blit(g.tesoro11_image,[g.treasure11["x"],g.treasure11["y"]]); // 3814
-          g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 3815
-          g.treasure11_rect = pygame.Rect(g.treasure11["x"],g.treasure11["y"],120,120); // 3816
-          if (g.jonny_rect.colliderect(g.treasure11_rect)) {
-            g.treasure11["collected"] = true; // 3818
-            g.jonny_treasure_sound.stop(); // 3820
-            g.jonny_treasure_sound.play(); // 3821
-            for (g._ of range(6)) {
-              g.flash_surface = pygame.Surface([g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 3825
-              g.flash_surface.fill([255,255,255]); // 3826
-              g.flash_surface.set_alpha(180); // 3827
-              g.screen.blit(g.flash_surface,[0,0]); // 3828
-              pygame.display.update(); // 3829
-              (yield 80); // 3830
-              g.screen.blit(g.background_images[23],[0,0]); // 3831
-              pygame.display.update(); // 3832
-              (yield 80); // 3833
-            } // 3824
-            if ((g.score>=2000)) {
-              g.life_bar_max_width = 300; // 3837
-            } else {
-              g.life_bar_max_width = 200; // 3839
-            } // 3836
-            g.target_life = min(100,(g.life+50)); // 3841
-            while ((g.life<g.target_life)) {
-              g.life += 2; // 3843
-              g.life_bar_width = int(((g.life/100)*g.life_bar_max_width)); // 3844
-              pygame.draw.rect(g.screen,[255,0,0],[10,10,g.life_bar_max_width,20],0); // 3845
-              pygame.draw.rect(g.screen,[0,255,0],[10,10,g.life_bar_width,20],0); // 3846
-              g.font = pygame.font.Font(null,36); // 3847
-              g.jonny_text = g.font.render("Jonny",true,[255,255,255]); // 3848
-              g.jonny_text_rect = g.jonny_text.get_rect("center",[(10+Math.floor(g.life_bar_max_width/2)),(10+10)]); // 3849
-              g.screen.blit(g.jonny_text,g.jonny_text_rect); // 3850
-              pygame.display.update(); // 3851
-              (yield 15); // 3852
-            } // 3842
-            g.life = g.target_life; // 3853
-          } // 3817
-        } // 3813
-      } // 3812
-      if (((g.current_background===23) && (g.score>=2000) && g.treasures11[0]["collected"])) {
-        g.life_bar_max_width = 300; // 3857
-      } else {
-        g.life_bar_max_width = 200; // 3859
-      } // 3856
-      pygame.draw.rect(g.screen,[255,0,0],[10,10,g.life_bar_max_width,20],0); // 3861
-      pygame.draw.rect(g.screen,[0,255,0],[10,10,int(((g.life/100)*g.life_bar_max_width)),20],0); // 3862
-      g.font = pygame.font.Font(null,36); // 3863
-      g.jonny_text = g.font.render("Jonny",true,[255,255,255]); // 3864
-      g.jonny_text_rect = g.jonny_text.get_rect("center",[(10+Math.floor(g.life_bar_max_width/2)),(10+10)]); // 3865
-      g.screen.blit(g.jonny_text,g.jonny_text_rect); // 3866
+      if (yield* aggiornaAlba(g)) {
+        g.credits_image = load_image(os.path.join(g.BACKGROUND_PATH,"Credits.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]);
+        yield* g.show_final_credits_on_image(g.screen,g.credits_image);
+        throw finished;
+      }
     } // 3793
     if (fineFotogramma(g)) continue;
     pygame.display.update(); // 3868

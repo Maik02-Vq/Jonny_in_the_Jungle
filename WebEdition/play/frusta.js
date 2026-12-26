@@ -8,11 +8,13 @@ const LACCIO=['#26120f','#8a4a24','#e0a060'];
 const statoFrusta=g=>g.frusta??={giu:false,gira:null,schianto:null,fase:0,scia:[],onde:[],numeri:[],suolo:null,scena:null};
 
 // --- Dove si puo' caricare: non dove S serve ad altro o Jonny non e' libero
-function caricabile(g){
+function liberoFrusta(g){
  const id=g.current_background;
- return !!g.pietra&&id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&g.casa?.piano!=='scala'
+ if(id===23)return !g.inScena;
+ return id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&g.casa?.piano!=='scala'
   &&g.enigma?.fase!=='sale'&&!g.trappola?.jonny&&!(id===9&&vicinoAlPadre(g))&&!g.guerriero?.caduta&&!g.guerriero?.vinto&&!jonnyInScena(g)
 }
+const caricabile=g=>!!g.pietra&&liberoFrusta(g);
 const frustaOccupata=g=>!!g.frusta&&(g.frusta.gira!=null||!!g.frusta.schianto);
 // Con la pietra, S tenuto non ripete il colpo: comincia a girare.
 function puoFrustare(g){
@@ -24,7 +26,7 @@ function puoFrustare(g){
 function tastiFrusta(g){
  const f=statoFrusta(g),id=g.current_background,libero=caricabile(g);
  if(f.scena!==id){Object.assign(f,{scena:id,gira:null,schianto:null,suolo:null,scia:[],onde:[],numeri:[]});if(id!==17)g.arde=null}
- if(!g.is_jumping||f.suolo==null)f.suolo=g.is_jumping?(id===17?PIANO_G:494):g.jonny_y+PIEDI;
+ if(!g.is_jumping||f.suolo==null)f.suolo=g.is_jumping?(id===17?PIANO_G:id===23?402:494):g.jonny_y+PIEDI;
  if(!libero||g.colpito&&due-g.colpito.da<COLPITO_MS){f.gira=null;if(!libero)f.schianto=null}
  const tiene=g.keys.KeyS;
  if(!tiene){

@@ -230,8 +230,9 @@ def figura(anca=(0, 0), davanti=(4, TERRA, 0), dietro=(-4, TERRA, 0), testa=(0, 
             r = math.radians(g)
             mx, my = 43+37*math.cos(r)+14*math.sin(r), 50+37*math.sin(r)-14*math.cos(r)
             fiammata(t, mx+bx+dx, my+by+dy, mira)
-    (gx, gy), (mx, my) = vicino
-    braccio(t, None, (gx+bx, gy+by), (mx+bx, my+by), False)
+    if vicino:                                       # None: quel braccio va sopra a tutto (balestra)
+        (gx, gy), (mx, my) = vicino
+        braccio(t, None, (gx+bx, gy+by), (mx+bx, my+by), False)
     hx, hy = bx+testa[0]-(1 if mira == 0 else 0), by+testa[1]
     t.incolla(TESTA, hx, hy)
     if sbatte:
@@ -841,11 +842,24 @@ pose = {'gira': [dict(**IN_GUARDIA, sferza=s) for s in GIRA],
         'salto_schianta': [dict(**p, sferza=((51, 55), (60, 63), [])) for p in SALTO]}
 for k, v in pose.items():
     fogli[k] = [figura(**p) for p in v]
+# ---- Balestra imbracciata (alba.js): 0 dritta, 1 a 30 gradi, 2 a 60. Il gioco la disegna fra il corpo e il braccio vicino ("_d").
+ARCO = [((48, 61), (60, 57), (38, 54)), ((49, 54), (58, 44), (38, 51)), ((47, 46), (50, 34), (37, 49))]   # gomito e mano lontani, mano sul grilletto
+grilletto = {}
+def in_mira(nome, passi):
+    for n, (gomito, lontana, tiro) in enumerate(ARCO):
+        corpo, sopra = [], []
+        for p in passi:
+            p = {**p, 'vicino': None}; p.pop('lontano', None); corpo.append(figura(**p, sferza=(gomito, lontana, [])))
+            t = Tela(); (ax, ay), (bx, by) = p['anca'], p.get('busto', (0, 0)); m = [(x+ax+bx, y+ay+by) for x, y in ((18, 55), (25, 61), tiro)]
+            t.arto(m, [2.7, 2.6, 2.4], PELLE); t.arto([m[2], (m[2][0]+.6, m[2][1]+.6)], [3.1, 3.1], PELLE); sopra.append(t.im)
+        fogli[f'{nome}{n}'], fogli[f'{nome}{n}_d'] = corpo, sopra; grilletto[f'{nome}{n}'] = [spostato(p, tiro) for p in passi]
 def spostato(p, punto):                              # segue anca e busto, come in figura()
     (ax, ay), (bx, by) = p['anca'], p.get('busto', (0, 0))
     return [round(ax+bx+punto[0]), round(ay+by+punto[1])]
 # Dove sta la mano nelle pose nuove, e dove finisce la frusta in quelle di prima (li' va la pietra).
 mani = {k: [spostato(p, p['sferza'][1]) for p in v] for k, v in pose.items()}
+in_mira('arco', [IN_GUARDIA, {**IN_GUARDIA, 'busto': (-3, 0)}]); in_mira('corsa_arco', [corsa(i) for i in range(PASSI)]); in_mira('salto_arco', SALTO)
+mani.update(grilletto)
 punte = {'frusta': [spostato({**MIRA, 'busto': ([-2, -2, 0, 2, 2, 0][n], 0)}, f[2][-1]) for n, f in enumerate(FRUSTA)]}
 for n, f in enumerate(FRUSTA):
     punte[f'corsa_frusta{n}'] = [spostato(corsa(i), f[2][-1]) for i in range(PASSI)]
