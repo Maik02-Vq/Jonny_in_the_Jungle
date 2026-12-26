@@ -127,7 +127,7 @@ function controllaPartita(p){ // quello che arriva dal browser puo' essere vecch
  if(p?.versione!==1||indicePunto(p.id)<1||!Number.isFinite(p.punti)||!Array.isArray(p.tesori))return null;
  const c=p.canoa,a=p.aliante;
  return{
-  versione:1,id:p.id,punti:p.punti,pietra:[1,2].includes(p.pietra)?p.pietra:0,schianto:!!p.schianto,balestra:!!p.balestra,barra:!!p.barra,gemme:max(0,int(Number(p.gemme)||0)),
+  versione:1,id:p.id,punti:p.punti,pietra:[1,2].includes(p.pietra)?p.pietra:0,schianto:!!p.schianto,balestra:!!p.balestra,barra:!!p.barra,gemme:Math.max(0,Math.trunc(Number(p.gemme)||0)),
   aliante:a?{tipo:a.tipo==='stabile'?'stabile':'veloce',dritta:!!a.dritta,stelle:Number(a.stelle)||1}:null,
   canoa:c?{presi:LISTA_CANOA.filter(n=>c.presi?.includes?.(n)),qualita:Math.max(0,Math.min(1,Number(c.qualita)||0)),riparata:!!c.riparata}:null,
   tesori:TESORI.map((n,i)=>Array.isArray(p.tesori[i])?p.tesori[i].map(v=>v?1:0):[])
