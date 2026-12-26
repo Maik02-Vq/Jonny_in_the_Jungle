@@ -3,7 +3,7 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js, parte2_quartieri.js). Fondali approvati: assets/p2_*.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js, parte2_quartieri.js), attacco (parte2_attacco.js). Fondali approvati: assets/p2_*.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
@@ -25,7 +25,7 @@ function muoviGemme(g,q,ctx){
  q.gemme=q.gemme.filter(p=>{
   const t=due-p.da,d=Math.hypot(jx-p.x,jy-p.y),suolo=terraP2(g,p.x)-10;
   if(p.ferma&&d<90)p.ferma=false,p.da=due-500;
-  if(t>420&&d<(q.tappa==='cima'?700:110)){const v=min(d,9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
+  if(t>420&&d<(q.tappa==='cima'||q.tappa==='attacco'?700:110)){const v=min(d,9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
   else if(!p.ferma){p.vy+=.42;p.x+=p.vx;p.y+=p.vy;if(p.y>=suolo){p.y=suolo;p.vy=p.vy>2?-p.vy*.45:0;p.vx*=.6}}
   if(t>420&&d<26){g.gemme=(g.gemme||0)+1;g.gemmaDa=due;suono('gemma',.4);schegge(g,p.x,p.y,6,VERDI_P2,2.4);return false}
   if(p.x<-60||t>14000&&!p.ferma)return false;
@@ -104,6 +104,7 @@ function ferisciP2(g,q,s,danno,x,y){
  if(s.scarabeo){scoppiaLanterna(g,q,s);return}
  if(s.scimmia){scacciaScimmia(g,q,s,x,y);return}
  if(s.spia){scoppiaSpia(g,q,s,x,y);return}
+ if(s.scudo){parataA(g,q,s,x,y);return} // lo prende solo Karu (parte2_attacco.js)
  s.vita-=danno;s.colpito=due;schegge(g,x,y,10,['#ffffff','#ffe45c','#ff9a2a','#a03028'],3);
  if(s.vita>0){suono('soldato_allarme',.35,200);return}
  s.vita=0;s.morto=due;s.lato=x<s.x+(s.vola?0:PERNO_S)?1:-1;g.score+=s.vola?80:60;suono('soldato_morte',.5);scuoti(g,3,120);
@@ -113,7 +114,7 @@ function dardiP2(g,q){ // la pistola si ferma sul primo, il dardo del sole li tr
  const vivi=viviP2(q),dentro=(s,x,y)=>{const [a,b,w,h]=riquadroP2(s);return x>a&&x<a+w&&y>b&&y<b+h};
  for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],da=b.vista?b.x:g.jonny_x+34,s=vivi.find(s=>s.vita>0&&(dentro(s,b.x,b.y)||!b.vista&&dentro(s,(da+b.x)/2,b.y)||!b.vista&&dentro(s,da+8*b.verso,b.y)));b.vista=true;if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50,b.x,b.y)}}
  for(const d of g.arco?.dardi??[]){
-  for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
+  for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);if(s.scudo)segnaA(g,q,s);else ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
   const n=q.nave;if(n.bersaglio&&!d.colpiti.has(n)&&Math.hypot(d.x-motoreP2(n)[0],d.y-motoreP2(n)[1])<46){d.colpiti.add(n);colpisciNave(g,q,d.x,d.y)}
  }
 }
@@ -155,7 +156,7 @@ function disegnaSoldatoP2(ctx,s){
  }
  const f=Math.floor(due/260)%4,h=due-s.colpito;
  const [serie,i]=s.stato==='corda'?['asta',Math.floor(due/90)%4]:s.insegue||s.stato==='corre'||due-s.arretra<60?['corsa',Math.floor(due/62+s.i*3)%8]:s.stato==='mira'?['mira',f>>1]:s.stato==='colpo'?['colpo',passoColpo(t)]:s.stato==='fermo'?['mira',f>>1]:['riposo',f];
- ctx.fillStyle='rgba(20,24,30,.3)';if(s.stato!=='corda'){ctx.beginPath();ctx.ellipse(x,TERRA_P2-1,24,5,0,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(20,24,30,.3)';if(s.stato!=='corda'){ctx.beginPath();ctx.ellipse(x,(s.suolo??TERRA_P2)-1,24,5,0,0,7);ctx.fill()}
  lampeggia(ctx,h<90?1:0,()=>figuraSoldato(ctx,h<150?'colpito':serie,h<150?0:i,s.x,s.y,s.verso));
  if(s.stato==='mira'){const [bx,by]=boccaSoldato(s.x,s.y,s.verso);lineaDiMira(ctx,bx,by,bx+s.verso*330,by,t);bagliore(ctx,bx,by,t)}
 }
@@ -663,14 +664,15 @@ g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
 
 // --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
 function* parte2(g,da){
- const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
+ const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
 g.parte2Da=due;
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
- else if(!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
- if(da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
- yield* cittaP2(g,q,quart);
+ else if(assalto<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
+ if(assalto<0&&da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
+ if(assalto<0)yield* cittaP2(g,q,quart);
+ yield* attaccoP2(g,q,max(0,assalto));
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
 function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
@@ -678,4 +680,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id}[q.tappa]??null};
+const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id,attacco:TAPPE_A[q.parteA??0].id}[q.tappa]??null};

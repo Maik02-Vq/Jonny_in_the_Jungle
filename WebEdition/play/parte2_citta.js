@@ -153,7 +153,7 @@ function* cittaP2(g,q,parti=0){
   if(saluto)salutoC(g,q,ctx,una,t);
   yield* chiudiQuadroP2(g,q,ctx,()=>{
    Q.davanti?.(ctx,q);piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
-   if(saluto){if(t>14200)continuaP2(g,ctx,t-14200)}
+   if(saluto){const l=t>16500?fascia01(t,16500,17100):0;if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
    else if(!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
@@ -170,6 +170,6 @@ function* cittaP2(g,q,parti=0){
    if(buio>0){ctx.fillStyle='rgba(30,12,40,'+buio+')';ctx.fillRect(0,0,800,600)}
   });
   if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
-  if(q.fase==='saluto'&&due-q.da>18900)return
+  if(q.fase==='saluto'&&due-q.da>17300)return
  }
 }

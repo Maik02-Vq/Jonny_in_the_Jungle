@@ -2,7 +2,7 @@
 // ---- Parte 2: i quartieri della citta' e i loro incarichi ------------------------------------------------------------
 // Strada, tetti del mulino, giardini sospesi, belvedere: si attraversano a piedi, avanti e indietro. Ogni quartiere ha un favore
 // da fare, facoltativo; solo il belvedere chiude la parte. Le x di qui sono nel fondale (1280), non sullo schermo. Disegni: p2_quartieri.py.
-if(PARTE2)for(const n of['tetti','pale','giardini','belvedere','balcone','fioriera','fioriera_tonda','fiore','anello','molla','ape','ape_ali'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['tetti','pale','giardini','belvedere','balcone','fioriera','fioriera_tonda','fiore','anello','molla','ape','ape_ali','ringhiera'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const FAVORI_C=['ladra','uccello','fiori','spie'];
 const schermoC=(q,x)=>x-q.cam;
 function favoreC(g,q,nome,x,y,gemme){ // un incarico finito
@@ -259,7 +259,13 @@ function salutoC(g,q,ctx,una,t){
  if(una('verso',t>3700)){suono('ombra',.6);scuoti(g,2,1500)}
  if(una('parla',t>8100))diceP2(q,'IT SAYS: YOU ARE HOME, JONNY.',2800,boccaC(q,a));
  if(una('lanterne',t>8600))suono('arrivo_luce',.45);
- if(t>8600)lanterneC(ctx,q,t-8600)
+ if(t>8600)lanterneC(ctx,q,t-8600);
+ if(t>12000){ // sale dalle nuvole il dirigibile del Capitano
+  const n=q.nave,s=fascia01(t,12000,13400);ctx.fillStyle='rgba(20,6,30,'+.4*s+')';ctx.fillRect(0,0,800,600);Object.assign(n,{x:tra(250,330,dolce((t-12000)/3600)),y:tra(760,190,dolce((t-12000)/3600)),k:2.6,rotta:null});ctx.save();ctx.beginPath();ctx.rect(0,0,800,534);ctx.clip();disegnaNaveP2(ctx,n);ctx.restore();ctx.drawImage(disP2('ringhiera'),int(q.cam),0,800,67,0,470,800,67);
+  if(una('sale',true)){suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
+  if(una('allarme',t>13600)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a));suono('soldato_allarme',.5)}
+  if(una('cannone',t>16300)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
+ }
 }
 
 // --- Chi abita dove, e l'ordine dei quartieri

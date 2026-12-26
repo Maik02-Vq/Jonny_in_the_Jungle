@@ -85,7 +85,7 @@ function disegnaArcoSole(ctx,x,y,a,verso,{tesa=0,dardo=false,accesa=false,k=.86,
  ctx.restore()
 }
 // --- Tenere premuto A
-const liberoArco=g=>!!g.balestra&&([23,SCENA_P2].includes(g.current_background)||g.current_background<18&&liberoFrusta(g))&&!g.inScena&&!frustaOccupata(g)&&!(g.colpito&&due-g.colpito.da<COLPITO_MS)&&!g.alba?.finale;
+const liberoArco=g=>!!g.balestra&&([23,SCENA_P2].includes(g.current_background)||g.current_background<18&&liberoFrusta(g))&&!g.inScena&&!frustaOccupata(g)&&!(g.colpito&&due-g.colpito.da<COLPITO_MS)&&!(g.current_background===23&&g.alba?.finale); // il finale della scena 23 la ferma, la parte 2 la riprende
 function tastiBalestra(g){
  if(!g.balestra)return;
  const m=g.arco??={giu:null,tesa:null,alzo:0,scocca:-1e9,dardi:[]};
