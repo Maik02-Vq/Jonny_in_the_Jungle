@@ -1,7 +1,7 @@
 'use strict';
 // ---- Parte 2: la citta' di Karu sul dorso dell'albatros --------------------------------------------------------------
 // Dopo il volo Jonny scende dal serpente e gira a piedi, un quartiere dopo l'altro (parte2_quartieri.js). Chi gli sta vicino parla da solo;
-// le armi si usano solo quando un incarico le chiede.
+// le armi sono sempre in mano a Jonny; gli abitanti, se un colpo li sfiora, si abbassano e protestano.
 // Le botteghe sono chiuse: cosa vendono e' ancora da decidere. Disegni: p2_citta.py. Il fondale non va mai specchiato.
 if(PARTE2)for(const n of['citta','mulino','panno0','panno1','panno2','martello','giocattolo','bambina','anziana','fabbra','erborista','guardia','mercante'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 SUOLI_P2.citta=567;
@@ -94,6 +94,15 @@ function continuaP2(g,ctx,t){ // la fascia di chiusura, poi il buio
  if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
 }
 
+// Un colpo passa vicino a un abitante: nessuno si fa male, ma lo dice
+const PROTESTE_C=['WATCH IT!','NOT HERE, HERO!','HEY! MIND MY HAT!'];
+function protestaC(g,q){
+ if(q.passa||q.fase!=='gira'||due-(q.protesta??-1e9)<5000||q.frase&&due-q.frase.da<1800)return;
+ for(const o of[...g.bullets,...(g.arco?.dardi??[])]){
+  const s=q.gente.find(s=>!s.muta&&s.va==null&&abs(schermoC(q,s.x)-o.x)<24&&o.y>TERRA_P2-110&&o.y<TERRA_P2);
+  if(s){q.protesta=due;diceP2(q,PROTESTE_C[q.proteste=((q.proteste??-1)+1)%PROTESTE_C.length],1500,boccaC(q,s));return}
+ }
+}
 function* cittaP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
  Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(FAVORI_C.slice(0,parti)),piani:[]});
@@ -103,12 +112,12 @@ function* cittaP2(g,q,parti=0){
  while(true){
   const t=due-q.da,Q=QUARTIERI_C[q.quart],larga=Q.larga??LARGA_C,saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
   g.keys=q.passa?{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:saluto?(cammina?{ArrowRight:true}:{}):g.inScena?{}:{...keys,...tap};
-  if(!q.armi?.includes('S')){delete g.keys.KeyS}if(!q.armi?.includes('A')){delete g.keys.KeyA;delete tap.KeyA} // senza un incarico le armi restano al loro posto
+  if(q.abisso)delete g.keys.KeyS;if(q.appeso){delete g.keys.KeyA;delete tap.KeyA} // nei giardini S aggancia gli anelli
   if(!q.passa&&!q.blocca){
    if(g.jonny_x>380&&q.cam<larga-800)scorriP2(g,q,min(g.jonny_x-380,larga-800-q.cam,q.abisso?14:8));
    if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,q.abisso?14:8))
   }
-  if(q.armi)advanceBullets(g);
+  advanceBullets(g);
   Q.sfondo(ctx,q);
   const jx=g.jonny_x+34+q.cam;
   if(q.fase==='scende'){ // il serpente si ferma sopra la strada, Jonny salta giu'
@@ -129,7 +138,7 @@ function* cittaP2(g,q,parti=0){
   }
   for(const s of q.gente){muoviAbitante(g,q,s,s.muta?-999:jx);disegnaAbitante(ctx,q,s)}
   if(!q.passa&&!saluto)Q.vive(g,q,ctx,una,jx);
-  if(q.armi)frustataColpisce(g);
+  frustataColpisce(g);protestaC(g,q);
   aggiornaFrusta(g);muoviJonnyQ(g,q,q.passa?-90:6,q.passa?920:760,Q.piani(q));
   muoviGemme(g,q,ctx);
   // chi e' vicino parla: ogni volta che si torna, la battuta dopo

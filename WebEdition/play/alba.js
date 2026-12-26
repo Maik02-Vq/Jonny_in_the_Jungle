@@ -89,7 +89,7 @@ const liberoArco=g=>!!g.balestra&&([23,SCENA_P2].includes(g.current_background)|
 function tastiBalestra(g){
  if(!g.balestra)return;
  const m=g.arco??={giu:null,tesa:null,alzo:0,scocca:-1e9,dardi:[]};
- if(!liberoArco(g)){m.giu=m.tesa=null;return}
+ if(!liberoArco(g)){if(m.tesa==null||!g.colpito||due-g.colpito.da>=COLPITO_MS)m.giu=m.tesa=null;return} // un colpo preso non fa perdere la tensione: il tiro aspetta
  if(g.keys.KeyA){
   m.giu??=due;
   if(m.tesa==null&&due-m.giu>=ATTESA_A&&due-m.scocca>RIPOSO_A){m.tesa=due;m.alzo=0;m.mano=false;m.sole=null;suono('corda',.4)}

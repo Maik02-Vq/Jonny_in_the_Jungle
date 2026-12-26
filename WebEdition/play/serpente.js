@@ -96,7 +96,7 @@ function karuInGroppa(ctx,s,posa='scocca',parte,colpo=0){
  pezzo('sella',2,3);
  // tutto il busto ruota attorno al bacino: pende indietro quando tende l'arco
  const pende=(c.a-a)*v*.85+.035*Math.sin(t/210)+.10*c.mira-.16*colpo,su=c.y+1.2*Math.sin(t/160);
- ctx.save();ctx.translate(4,2+su);ctx.rotate(pende);
+ ctx.save();ctx.translate(4,2+su);ctx.rotate(pende+(s.alza??0));
  for(let i=0;i<9;i++){const u=i/8,x=tra(20,29,Math.sin(u*2.6)),y=tra(-78,-8,u);pezzo('foglia'+i%2,x,y,.12+.75*u*.6+(.22+.2*u)*Math.sin(t/85-i*.9),.95+.2*u,1)}
  lampeggia(ctx,due-(s.karuColpito??-1e9)<110?1:0,()=>pezzo('busto_'+posa,0,0));
  if(s.crepe)crepeMaschera(ctx,-7,-70,s.crepe);
@@ -110,12 +110,12 @@ function karuInGroppa(ctx,s,posa='scocca',parte,colpo=0){
  pezzo('stinco',gx+4,gy+3,-.1-molla-sprona);
  ctx.restore();
  const M=(x,y)=>{const X=p.x+Math.sin(a)*34*v*s.k,Y=p.y-Math.cos(a)*34*v*s.k,C=Math.cos(a),S=Math.sin(a);return[X+(C*x-S*y*v)*k,Y+(S*x+C*y*v)*k]};
- if(!tira&&s.testaOra&&c.pugno){
+ if(!tira&&!s.liberi&&s.testaOra&&c.pugno){
   const [x0,y0]=M(...c.pugno),[x1,y1]=s.testaOra.su(-14,-20),mx=(x0+x1)/2,my=(y0+y1)/2+10+5*Math.sin(t/120);
   for(const [l,q] of[[5,'#26120f'],[2.6,'#d9a441']]){ctx.strokeStyle=q;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx,my,x1,y1);ctx.stroke()}
   ctx.fillStyle='#ffe08a';ctx.fillRect(int(x1)-3,int(y1)-3,7,7)
  }
- const giraK=(x,y)=>{const C=Math.cos(pende),S=Math.sin(pende);return M(4+C*x-S*y,2+su+S*x+C*y)};c.arco=giraK(-44,-44);c.volto=giraK(-7,-70);return c.arco
+ const giraK=(x,y)=>{const C=Math.cos(pende+(s.alza??0)),S=Math.sin(pende+(s.alza??0));return M(4+C*x-S*y,2+su+S*x+C*y)};c.arco=giraK(-44,-44);c.volto=giraK(-7,-70);return c.arco
 }
 function crepeMaschera(ctx,x,y,n){ // la maschera si crepa a ogni fulmine
  const linee=[[[2,-16],[-2,-8],[3,-3],[-1,4]],[[-1,4],[4,8],[1,17]],[[3,-3],[9,-6],[13,-3]],[[-2,-8],[-9,-10]],[[4,8],[10,9]]];

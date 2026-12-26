@@ -57,13 +57,13 @@ function muoviLadra(q,s){ // scende, afferra il sacco, poi gira sopra la strada
  s.verso=Math.cos(t/1350)>0?-1:1;s.x=schermoC(q,X);s.y=tra(TERRA_P2-66,372-98*Math.cos(t/640+2.6),u)
 }
 function vitaStrada(g,q,ctx,una,jx){
- const b=q.gente.find(s=>s.n==='bambina'),m=q.gente.find(s=>s.n==='mercante'),u=q.gente.find(s=>s.n==='guardia'),dopo=(s,ms)=>s.detto&&due-s.parlato>ms;
+ const b=q.gente.find(s=>s.n==='bambina'),m=q.gente.find(s=>s.n==='mercante'),u=q.gente.find(s=>s.n==='guardia'),dopo=(s,ms)=>s?.detto&&due-s.parlato>ms;
  if(una('vento',dopo(b,2100))){b.senza=true;q.uccello={x:b.x+b.verso*20,y:TERRA_P2-60,da:due};suono('guerriero_attacco',.25);diceP2(q,'MY BIRD! THE WIND TOOK IT!',2600,boccaC(q,b));b.muta=true}
  if(q.uccello){const t=due-q.uccello.da;uccelloC(ctx,schermoC(q,q.uccello.x+.16*t+t*t*.00012),q.uccello.y-.17*t+26*Math.sin(t/210),1,.35*Math.sin(t/160));if(t>4200)q.uccello=null}
- if(una('corre',b.senza&&due-q.uccello?.da>1000)){b.va=1420;b.vel=4.4}
+ if(una('corre',b?.senza&&due-q.uccello?.da>1000)){b.va=1420;b.vel=4.4}
  if(una('guardia',dopo(u,3000))){u.va=1420;u.muta=true}
  if(una('ladra',dopo(m,2300)&&!q.favori.has('ladra')))q.volanti.push({vola:true,scimmia:true,x:900,y:-60,vita:50,i:0,stato:'cala',da:due,colpito:-1e9,seme:1,bottino:0,verso:-1});
- const s=q.volanti[0];q.armi=s?.vita>0&&s.stato==='gira'?'SA':'';
+ const s=q.volanti[0];
  for(const o of q.volanti)if(o.vita>0)muoviLadra(q,o);
  if(una('presa',s&&s.vita<=0)){q.favori.delete('ladra');favoreC(g,q,'ladra',s.x,s.y,0);m.dice=['You stopped her! Keep the gems,\nyou earned them.','Best customer I ever had.\nAnd I sold you nothing!'];m.detto=1;diceP2(q,m.dice[0],3600,boccaC(q,m))}
  for(const o of q.volanti)disegnaScimmia(ctx,o);
@@ -97,7 +97,6 @@ function sfondoTetti(ctx,q){
 function vitaTetti(g,q,ctx,una,jx){
  const b=q.gente[0],u=q.uccello;
  if(una('inizia',!q.favori.has('uccello')))q.uccello={stato:'pala'};
- q.armi=q.uccello?.stato==='pala'?'S':'';
  if(!u)return;
  if(u.stato==='pala'){
   const a=due/980+Math.PI/4;u.x=PERNO_C[0]+128*Math.cos(a);u.y=PERNO_C[1]+128*Math.sin(a);
@@ -141,7 +140,7 @@ function sfondoGiardini(ctx,q){
   if(!vicino&&onda(ora,1.3,i)>.8)stella(ctx,X+16,y-14,6)})
 }
 function vitaGiardini(g,q,ctx,una,jx){
- const e=q.gente[0],piani=pianiGiardini(q);q.armi='';q.abisso=true;q.petali??=FIORI_C.map(([x,y])=>({x,y,preso:q.favori.has('fiori')}));
+ const e=q.gente[0],piani=pianiGiardini(q);q.abisso=true;q.petali??=FIORI_C.map(([x,y])=>({x,y,preso:q.favori.has('fiori')}));
  // l'erborista aspetta dall'altra parte: si sposta quando non la si vede
  const la=q.cam>620&&q.cam<1000?1880:q.cam<420?200:null;
  if(la&&q.cam>400===(la>1000)&&e.x!==la&&(la>1000||e.x-q.cam>900)){e.x=la;e.verso=e.casa=la>1000?-1:1;if(la>1000&&!e.arrivo){e.arrivo=true;e.detto=0;e.dice=['You swung all the way?!\nThere is a bridge, you know.','I still need three moonpetals.\nThe rings go both ways!']}}
@@ -178,11 +177,15 @@ function vitaGiardini(g,q,ctx,una,jx){
  }
  if(q.tutti&&!e.arrivo&&e.x>1000)e.arrivo=true;
  // due api fanno la guardia al terzo fiore, su e giu', mai insieme
+ q.apiQui=[];
  for(const l of[-1,1]){
-  const x=schermoC(q,1382+l*56+8*Math.sin(due/260+l)),y=268+l*92*Math.sin(due/760);if(x<-60||x>860)continue;
+  const via=due-(q.apiVia?.[l]??-1e9),u=via<700?via/700:via<5000?1:max(0,1-(via-5000)/900); // colpita, scappa per qualche secondo
+  const x=schermoC(q,1382+l*56+8*Math.sin(due/260+l)+l*u*160),y=268+l*92*Math.sin(due/760)-u*u*520;if(x<-60||x>860||y<-60)continue;
+  if(!u)q.apiQui.push([x,y]);
+  if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('pipistrello_verso',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
   const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
   ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
-  if(abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('pipistrello_verso',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
+  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('pipistrello_verso',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
  }
  // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
  if(!q.appeso&&q.alto<-150){
@@ -231,7 +234,7 @@ function sfondoBelvedere(ctx,q){
 function vitaBelvedere(g,q,ctx,una,jx){
  const u=q.gente.find(s=>s.n==='guardia'),a=q.gente.find(s=>s.n==='anziana');
  if(una('spie',u.detto&&due-u.parlato>2600&&!q.favori.has('spie'))){q.spie={fatte:0,uscite:0,poi:due};u.muta=true;suono('soldato_allarme',.35)}
- const S=q.spie;q.armi=S&&!S.fine?'SA':'';q.blocca=!!S&&!S.fine;
+ const S=q.spie;q.blocca=!!S&&!S.fine;
  if(S&&!S.fine){
   const vive=q.volanti.length;
   if(due>S.poi&&vive<3&&S.fatte+vive<SPIE_C){S.poi=due+casoP2(700,1300);const n=S.uscite++,v=n%2?1:-1,oro=n%4===3;q.volanti.push({vola:true,spia:true,oro,x:v>0?-40:840,by:casoP2(104,286),y:200,vx:v*(oro?3.4:casoP2(1.4,2.1)),vita:50,seme:casoP2(0,6),colpito:-1e9})}
@@ -240,7 +243,7 @@ function vitaBelvedere(g,q,ctx,una,jx){
   if(S.fatte>=SPIE_C){S.fine=due;u.muta=false;u.dice=['What an aim!\nNow the Captain is blind.','If she comes for the city,\nI want you on this wall.'];u.detto=1;u.parlato=due;diceP2(q,u.dice[0],3400,boccaC(q,u));favoreC(g,q,'spie',schermoC(q,u.x),TERRA_P2-110,6)}
  }
  if(una('chiama',S?.fine&&due-S.fine>3900))diceP2(q,'Jonny, come here.\nThe great albatross wants to see you.',3800,boccaC(q,a));
- if(una('saluto',q.favori.has('spie')&&(!S||due-S.fine>3900)&&jx>870&&!g.is_jumping)){q.fase='saluto';q.da=due;q.armi='';g.inScena=true;clearKeys();q.frase=null}
+ if(una('saluto',q.favori.has('spie')&&(!S||due-S.fine>3900)&&jx>870&&!g.is_jumping)){q.fase='saluto';q.da=due;g.inScena=true;clearKeys();q.frase=null}
 }
 // L'incontro: Jonny alza la piuma, l'albatros socchiude gli occhi, la citta' fa salire le lanterne (di piu', con piu' favori)
 function lanterneC(ctx,q,t){
@@ -271,7 +274,7 @@ const QUARTIERI_C=[
 ];
 function entraQuartiere(g,q,i,indietro){
  const Q=QUARTIERI_C[i],larga=Q.larga??LARGA_C;q.quart=i;q.fatti={};
- Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,armi:'',blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
+ Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,apiQui:[],apiVia:null,blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
   gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
  TERRA_P2=Q.terra;Object.assign(g,{jonny_x:indietro?700:26,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:indietro===undefined?null:g.scatto,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null;
  if(!q.viste.has(i)){q.viste.add(i);q.nuovo=true;for(const [x,y] of Q.gemme??[])q.gemme.push({x:x-q.cam,y,vx:0,vy:0,da:due,ferma:true})}else q.nuovo=false
