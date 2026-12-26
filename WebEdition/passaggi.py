@@ -7,7 +7,7 @@ from PIL import Image
 
 qui, dis = Path(__file__).parent/'play/assets', Path(sys.argv[1])
 # fondali: (file, scala, spostamento in basso, larghezza finale); il suolo cade a y=494
-for n, f, k, su, largo in ((0, 'passaggio-0-giungla', .66, -14, 1000), (3, 'passaggio-3-passerella', .86, -13, 1300), (4, 'passaggio-4-rocce', .88, 0, 1570)):
+for n, f, k, su, largo in ((0, 'passaggio-0-giungla', .66, -14, 1000), (3, 'passaggio-3-passerella', .86, -13, 1300), (4, 'passaggio-4-rocce', .88, 0, 1570), (5, 'passaggio-5-rovine', .93, 0, 1600)):
     im = Image.open(dis/f'{f}.png').convert('RGB')
     im = im.resize((round(im.width*k), round(im.height*k)), Image.LANCZOS).crop((0, -su, largo, 600-su))
     im.save(qui/f'passaggio_{n}.webp', quality=90, method=6)

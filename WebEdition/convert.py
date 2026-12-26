@@ -265,12 +265,14 @@ cambia('g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.cu
 # Scena 1: cespugli nuovi, tagliati col machete da vicino (machete.js); la frusta non li tocca piu'.
 cambia('g.current_background)) && puoFrustare(g))','g.current_background)) && !machete(g) && puoFrustare(g))')
 cambia('          g.screen.blit(g.erbusto_img,[g.bush["x"],g.bush["y"]]); // 2026\n','')
-cambia('                          g.current_background = 5; // 1541','                          (yield* passaggio(g,4));\n                          g.current_background = 5; // 1541')
+cambia('    if (g.keys[pygame.K_RIGHT]) {\n      g.jonny_x += g.velocity; // 1499','    if (prontoPassaggio(g)) (yield* passaggio(g,g.current_background)); // passaggi.js\n    if (g.keys[pygame.K_RIGHT]) {\n      g.jonny_x += g.velocity; // 1499')
+rimpiazza('    if (((g.current_background===5) && (!g.golem_data["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {\n','    if ((!contains(g,"duello_indiano1_last_bg"))) {','')
+cambia('if (((g.current_background===5) && g.golem_data["alive"] && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {','if (((g.current_background===5) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) { // si esce solo dopo il Golem (passaggi.js)')
 cambia('g.bushes = [250,400]','g.bushes = [205,325]') # tutti e due sul terreno, prima del pontile
 rimpiazza('      if (g.keys[pygame.K_s]) {\n        for (g.bush of g.bushes) {\n          if (((!g.bush["cut"])','      for (g.wood of g.woods) {','      disegnaCespugli(g);\n')
 rimpiazza('    if (g.keys[pygame.K_s]) {\n      for (g.bush of g.bushes) {\n        if ((py_get(g.bush,"background",1)','    g.current_time = pygame.time.get_ticks(); // 2133','')
 # Dalla scena 0 alla 1 e dalla capanna al ponte senza cambiare schermata (passaggi.js)
-cambia('                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    if (PASSAGGI[g.current_background]) (yield* passaggio(g,g.current_background));\n')
+cambia('                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n')
 # Fine del fiume: decide il blocco della scena 16 (vignetta della scalata, torre), non il passaggio generico alla scena dopo
 cambia('                                  if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);','                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);')
 rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')

@@ -651,6 +651,7 @@ function* adventure(g,skipIntro){
         } // 1432
       } // 1428
     } // 1427
+    if (prontoPassaggio(g)) (yield* passaggio(g,g.current_background)); // passaggi.js
     if (g.keys[pygame.K_RIGHT]) {
       g.jonny_x += g.velocity; // 1499
       if (((g.current_background===9) && (g.jonny_x>370))) {
@@ -668,7 +669,7 @@ function* adventure(g,skipIntro){
             if (((g.current_background===8) && (!g.treasures4[0]["collected"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
               g.jonny_x = (g.WINDOW_WIDTH-80); // 1517
             } else {
-              if (((g.current_background===5) && g.golem_data["alive"] && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+              if (((g.current_background===5) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) { // si esce solo dopo il Golem (passaggi.js)
                 g.jonny_x = (g.WINDOW_WIDTH-80); // 1521
               } else {
                 if (((g.current_background===8) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
@@ -684,7 +685,6 @@ function* adventure(g,skipIntro){
                         g.jonny_x = (g.WINDOW_WIDTH-80); // 1537
                       } else {
                         if (((g.current_background===4) && (!g.duello_indiano1["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
-                          (yield* passaggio(g,4));
                           g.current_background = 5; // 1541
                           g.jonny_x = 100; // 1542
                           g.jonny_y = 400; // 1543
@@ -715,7 +715,6 @@ function* adventure(g,skipIntro){
                                     g.jonny_x = (g.WINDOW_WIDTH-80); // 1574
                                   } else {
                                     if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));
-                                    if (PASSAGGI[g.current_background]) (yield* passaggio(g,g.current_background));
                                     g.current_background = mod((g.current_background+1),len(g.background_images)); // 1576
                                     g.jonny_x = 100; // 1577
                                   } // 1573
@@ -829,11 +828,6 @@ function* adventure(g,skipIntro){
         g.life = 100; // 1844
       } // 1780
     } // 1698
-    if (((g.current_background===5) && (!g.golem_data["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
-      (yield* g.smooth_transition_to_background(g.background_images[6],g.screen,g.clock,2)); // 1847
-      g.current_background = 6; // 1848
-      [g.jonny_x,g.jonny_y] = [50,400]; // 1849
-    } // 1846
     if ((!contains(g,"duello_indiano1_last_bg"))) {
       g.duello_indiano1_last_bg = null; // 1853
     } // 1852

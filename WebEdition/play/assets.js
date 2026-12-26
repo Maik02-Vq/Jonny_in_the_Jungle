@@ -281,6 +281,7 @@ const files = {
   "passaggio_0.png": "passaggio_0.webp",
   "passaggio_3.png": "passaggio_3.webp",
   "passaggio_4.png": "passaggio_4.webp",
+  "passaggio_5.png": "passaggio_5.webp",
   "passaggio_pezzi.png": "passaggio_pezzi.webp",
   "rocce.png": "rocce.webp",
   "ragno.png": "ragno.webp",

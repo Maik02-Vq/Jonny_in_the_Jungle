@@ -187,6 +187,7 @@ function disegnaDavantiPonte(g){
  }else if(p.fase==='ponte'&&g.jonny_x<470&&t<16000)consiglio(g,'RUN! MIND THE GAPS')
 }
 function consiglio(g,testo){ // su una fascia scura: dietro c'e' il vulcano
+ if(g.passaggio&&!g.passaggio.scrive){g.passaggio.avviso=testo;return} // passaggi.js lo scrive davanti ai tronchi
  const s=scritta(testo,3),ctx=g.screen.ctx;ctx.fillStyle='rgba(14,6,16,.72)';ctx.fillRect(400-s.width/2-16,142,s.width+32,s.height+14);ctx.drawImage(s,int(400-s.width/2),149)
 }
 const scalaPonte=g=>g.ponte&&g.current_background===10?g.ponte.k:1;
