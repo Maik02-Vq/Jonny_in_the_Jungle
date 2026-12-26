@@ -160,6 +160,7 @@ const files = {
   "golem_pezzi.png": "golem_pezzi.png",
   "golem_nudo.png": "golem_nudo.png",
   "dirigibile.png": "dirigibile.png",
+  "mappa_tesoro.png": "mappa_tesoro.png",
   "scenetta_1.png": "scenetta_1.webp",
   "scenetta_1_sfondo.png": "scenetta_1_sfondo.webp",
   "scenetta_2.png": "scenetta_2.webp",

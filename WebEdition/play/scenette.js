@@ -25,7 +25,7 @@ function didascalia(ctx,frase,quante,alto){
 function* scenetta(g,numero,frasi){
  const ctx=g.screen.ctx,tempi=[];
  let fine=900;
- for(const f of frasi){tempi.push(fine);fine+=f.length*FRASE_MS+PAUSA_MS}
+ frasi.forEach((f,i)=>{tempi.push(fine);fine+=f.length*FRASE_MS+PAUSA_MS+(SOSTA[numero]?.[i]??0)});
  fine=max(fine+900,DURATA[numero]);
  const stato={},da=due;
  spostaTela(0,0);
@@ -120,7 +120,8 @@ function versoInciso(ctx,riga,cx,y,quante,acceso){
  ctx.imageSmoothingEnabled=true
 }
 const VERSI_LEGGENDA=['The sun was once a bird, they say.','It left one golden feather, and flew away.','Jonny stole the map that shows the way.','At dawn he jumps. It ends today.'];
-const DURATA={1:15800,2:12500,3:12500,4:12500,5:14800,6:13800};
+const SOSTA={1:[0,0,7600]}; // ms in piu' su una frase: qui la mappa, da guardare con calma
+const DURATA={1:23400,2:12500,3:12500,4:12500,5:14800,6:13800};
 const SCENETTA={
  1(ctx,t0,stato,frasi,tempi){ // la leggenda, poi Jonny si lancia dall'aereo. t = 1500 quando si butta, sull'ultima frase
   const t=t0-(tempi[3]-1350),k=fascia01(t,1900,4600),a=fascia01(t0,tempi[1]+500,tempi[2]),b=fascia01(t,-900,900);
@@ -163,13 +164,13 @@ const SCENETTA={
    }
    const g=onda(t,1.25,1.7)*7+(1-v)*onda(t,14)*20;
    ctx.translate(400,268);ctx.rotate(onda(t,1.25,1.2)*2*RAD+(1-v)*onda(t,6)*.35);ctx.translate(-400,-268);
-   pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'gamba1',g*.7);pezzoScena(ctx,1,'corpo');mappaInMano(ctx,t,v);
+   pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'gamba1',g*.7);pezzoScena(ctx,1,'corpo');
    ctx.restore()
   }
   if(t<2050)aereo(); // Jonny esce da dietro la fusoliera
   pezzoScena(ctx,1,'palma1',onda(t,1.3)*2.4+onda(t,2.9)*.7);pezzoScena(ctx,1,'palma4',onda(t,1.2,2)*2.2);
   pezzoScena(ctx,1,'palma2',onda(t,1.15,.8)*2.2+onda(t,2.6)*.6);pezzoScena(ctx,1,'palma3',onda(t,1,1.6)*1.7+onda(t,2.3)*.5);
-  mappaSrotolata(ctx,t0,tempi)
+  mappaSrotolata(ctx,t0,tempi,stato)
  },
  2(ctx,t){ // Jonny arriva alla capanna, di spalle: dentro c'e' qualcuno
   const z=tra(1.12,1,fascia01(t,0,6500));
