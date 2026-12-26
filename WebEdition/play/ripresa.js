@@ -46,7 +46,8 @@ const PUNTI=[
  {id:'23',scena:23,nome:'THE SUN BRIDGE',x:170,y:310},
  {id:'balestra',scena:23,nome:'THE THREE SUNS',x:300,y:310,prepara:g=>{g.balestra=true;g.treasures11[0].collected=true}},
  {id:'p2',scena:SCENA_P2,nome:'THE LANDING',prima:g=>riprendiP2(g)}, // parte 2 (parte2.js)
- {id:'p2_fuga',scena:SCENA_P2,nome:'THE ESCAPE',prima:g=>riprendiP2(g,'fuga')},
+ {id:'p2_giungla',scena:SCENA_P2,nome:'THE LIVING JUNGLE',prima:g=>riprendiP2(g,'strana')},
+ {id:'p2_fuga',scena:SCENA_P2,nome:'THE ROOT BRIDGE',prima:g=>riprendiP2(g,'ponte')},
  {id:'p2_drago',scena:SCENA_P2,nome:"KARU'S SERPENT",prima:g=>riprendiP2(g,'drago')}
 ].filter(p=>PARTE2||p.scena!==SCENA_P2);
 function golemAlloStadio(g,n){for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:true,stadio:n,life:SOGLIA_GOLEM[n-1]})}

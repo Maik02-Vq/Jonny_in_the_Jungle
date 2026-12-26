@@ -3,9 +3,14 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Provvisori, in attesa dei disegni approvati: lo sfondo (la giungla della scena 1), i soldati in volo, la citta' lontana.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago. Fondali approvati: assets/p2_*.
+// Provvisori, in attesa dei disegni: i soldati in volo, la citta' lontana.
 const PARTE2=false;
-const SCENA_P2=24,TERRA_P2=494,LARGO_P2=800,ORLO_P2=3130,VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
+const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
+let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
+// I disegni si caricano solo dove la parte 2 e' accesa.
+if(PARTE2)for(const n of['sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+const disP2=n=>images['p2_'+n+'.png'].img;
 const terraP2=(g,x)=>g.parte2?.tappa==='drago'?dorsoP2(g.parte2,x):TERRA_P2;
 const casoP2=(a,b)=>random.uniform(a,b);
 
@@ -20,11 +25,12 @@ function muoviGemme(g,q,ctx){
  const jx=g.jonny_x+34,jy=g.jonny_y+50;
  q.gemme=q.gemme.filter(p=>{
   const t=due-p.da,d=Math.hypot(jx-p.x,jy-p.y),suolo=terraP2(g,p.x)-10;
-  if(t>420&&d<110){const v=min(d,9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
-  else{p.vy+=.42;p.x+=p.vx;p.y+=p.vy;if(p.y>=suolo){p.y=suolo;p.vy=p.vy>2?-p.vy*.45:0;p.vx*=.6}}
+  if(p.ferma&&d<90)p.ferma=false,p.da=due-500;
+  if(t>420&&d<(q.tappa==='cima'?700:110)){const v=min(d,9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
+  else if(!p.ferma){p.vy+=.42;p.x+=p.vx;p.y+=p.vy;if(p.y>=suolo){p.y=suolo;p.vy=p.vy>2?-p.vy*.45:0;p.vx*=.6}}
   if(t>420&&d<26){g.gemme=(g.gemme||0)+1;g.gemmaDa=due;suono('gemma',.4);schegge(g,p.x,p.y,6,VERDI_P2,2.4);return false}
-  if(p.x<-60||t>14000)return false;
-  if(t<11000||Math.floor(due/90)%2){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x,p.y,24,'90,255,140',.4);ctx.restore();gemmaP2(ctx,p.x,p.y+Math.sin(due/200+p.da)*2);const z=onda(due+p.da,1.6);if(z>.6)stella(ctx,p.x+5,p.y-7,int(5*z))}
+  if(p.x<-60||t>14000&&!p.ferma)return false;
+  if(t<11000||p.ferma||Math.floor(due/90)%2){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x,p.y,24,'90,255,140',.4);ctx.restore();gemmaP2(ctx,p.x,p.y+Math.sin(due/200+p.da)*2);const z=onda(due+p.da,1.6);if(z>.6)stella(ctx,p.x+5,p.y-7,int(5*z))}
   return true
  })
 }
@@ -38,12 +44,12 @@ function gemmeHud(g,c){ // chiamata da disegnaHud: a destra del disco del sole
 
 // --- Lo stato e i pezzi comuni
 function nuovaP2(g,tappa){
- return g.parte2={tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],ganci:[],bombe:[],pallottole:[],gemme:[],frecce:[],scoppi:[],v:Object.assign(nuovoVolo(g),{fondo:1}),nave:{x:1150,y:-60,k:1.7},ondata:0,frase:null}
+ return g.parte2={tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],ganci:[],bombe:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},pallottole:[],gemme:[],frecce:[],scoppi:[],v:Object.assign(nuovoVolo(g),{fondo:2}),nave:{x:1150,y:-60,k:1.7},ondata:0,frase:null}
 }
 const vaiP2=(q,fase)=>{q.fase=fase;q.da=due};
 function scorriP2(g,q,dx){ // la camera avanza: tutto quello che sta sullo schermo arretra
  q.cam+=dx;g.jonny_x-=dx;
- const f=g.frusta;for(const l of[g.bullets,g.schegge,g.animazione?.polvere,g.arco?.dardi,f?.onde,f?.scia,f?.numeri,q.soldati,q.volanti,q.pallottole,q.gemme,q.bombe,q.scoppi])for(const p of l??[]){p.x-=dx;p.scia?.forEach(s=>{s[0]-=dx})}
+ const f=g.frusta;for(const l of[g.bullets,g.schegge,g.animazione?.polvere,g.arco?.dardi,f?.onde,f?.scia,f?.numeri,q.soldati,q.volanti,q.pallottole,q.gemme,q.bombe,q.scoppi,q.foglie,q.fiori,q.getti,q.scarabei,q.rane])for(const p of l??[]){p.x-=dx;if(p.tx!=null&&p.scimmia)p.tx-=dx;p.scia?.forEach(s=>{s[0]-=dx})}
  if(g.colpito)g.colpito.x-=dx
 }
 function diceP2(q,testo,ms,chi,voce){q.frase={testo,ms,chi,da:due};if(voce)suono(voce,.6)}
@@ -63,17 +69,17 @@ function muoviJonnyP2(g,q,da,a){
  if(k.ArrowRight)g.jonny_x+=g.velocity;if(k.ArrowLeft)g.jonny_x-=g.velocity;
  g.jonny_x=max(da,min(a,g.jonny_x));
  if(!g.is_jumping){if(k.Space&&!g.inScena){g.is_jumping=true;g.jump_sound.stop();g.jump_sound.play()}}
- else if(g.jump_count>=-15){q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);g.jump_count--}
- else{g.is_jumping=false;g.jump_count=15}
+ else{q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);if(g.jump_count<=0&&q.alto<=0&&!q.vuoto){g.is_jumping=false;g.jump_count=15}else g.jump_count=max(-16,g.jump_count-1)}
  if(!g.is_jumping)q.alto=0;
  g.jonny_y=terraP2(g,g.jonny_x+34)-PIEDI-q.alto;
  if(k.KeyS&&!g.inScena&&due-g.last_whip_time>g.whip_cooldown&&puoFrustare(g)){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
 }
 function* chiudiQuadroP2(g,q,ctx,sopra){ // quello che sta davanti a tutto, poi il fotogramma
+ const inAlto=g.jonny_y<70&&g.jonny_x<310;if(inAlto)disegnaHud(g); // sopra le foglie Jonny passa davanti ai riquadri
  drawPlayerAndFire(g);dardiAlba(g);dardiP2(g,q);
  for(const b of q.pallottole)pallottola(ctx,b.x,b.y,b.vx,b.vy);
  disegnaScoppiP2(ctx,q);disegnaSchegge(g);sopra?.();
- disegnaHud(g);disegnaDanni(g);disegnaNumeriFrusta(g);fraseP2(ctx,q);
+ if(!inAlto)disegnaHud(g);disegnaDanni(g);disegnaNumeriFrusta(g);fraseP2(ctx,q);
  if(g.colpito&&g.colpito.da!==q.ferito){q.ferito=g.colpito.da;if(g.life>0)suono('jonny_colpito',.45,300)}
  applicaScossa(g);
  if(g.life<=0){spostaTela(0,0);yield* g.game_over()}
@@ -84,17 +90,19 @@ function feritoP2(g,danno,da){g.life-=danno;g.colpoDa=da>g.jonny_x+34?1:-1}
 function pallottoleP2(g,q){
  q.pallottole=q.pallottole.filter(b=>{
   b.x+=b.vx;b.y+=b.vy;if(b.x<-20||b.x>820||b.y>620||b.y<-20)return false;
-  if(q.tappa==='sbarco'&&b.y>TERRA_P2-4){schegge(g,b.x,TERRA_P2-4,6,['#e0a060','#8a5226','#5a3018'],2.4);return false}
+  if(q.tappa!=='drago'&&b.y>TERRA_P2-4){schegge(g,b.x,TERRA_P2-4,6,['#e0a060','#8a5226','#5a3018'],2.4);return false}
   if(!g.inScena&&toccaJonny(g,b.x,b.y)){feritoP2(g,10,b.x-b.vx*9);return false}
   return true
  })
 }
 
 // --- I bersagli: soldati a terra e in volo. d = danno; i ganci si tagliano solo con la frusta
-const viviP2=q=>[...q.soldati,...q.volanti].filter(s=>s.vita>0);
-const riquadroP2=s=>s.vola?[s.x-34,s.y-52,68,104]:[s.x+8,s.y+4,64,96];
+const viviP2=q=>[...q.soldati,...q.volanti,...q.scarabei].filter(s=>s.vita>0&&s.stato!=='lanciato');
+const riquadroP2=s=>s.scarabeo?[s.x-44,TERRA_P2-84,88,84]:s.scimmia?[s.x-46,s.y-44,92,88]:s.vola?[s.x-34,s.y-52,68,104]:[s.x+8,s.y+4,64,96];
 function ferisciP2(g,q,s,danno,x,y){
  if(s.vita<=0||s.stato==='corda'&&s.y<-60)return;
+ if(s.scarabeo){scoppiaLanterna(g,q,s);return}
+ if(s.scimmia){scacciaScimmia(g,q,s,x,y);return}
  s.vita-=danno;s.colpito=due;schegge(g,x,y,10,['#ffffff','#ffe45c','#ff9a2a','#a03028'],3);
  if(s.vita>0){suono('soldato_allarme',.35,200);return}
  s.vita=0;s.morto=due;s.lato=x<s.x+(s.vola?0:PERNO_S)?1:-1;g.score+=s.vola?80:60;suono('soldato_morte',.5);scuoti(g,3,120);
@@ -102,7 +110,7 @@ function ferisciP2(g,q,s,danno,x,y){
 }
 function dardiP2(g,q){ // la pistola si ferma sul primo, il dardo del sole li trapassa
  const vivi=viviP2(q),dentro=(s,x,y)=>{const [a,b,w,h]=riquadroP2(s);return x>a&&x<a+w&&y>b&&y<b+h};
- for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],s=vivi.find(s=>s.vita>0&&dentro(s,b.x,b.y));if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50,b.x,b.y)}}
+ for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],da=b.vista?b.x:g.jonny_x+34,s=vivi.find(s=>s.vita>0&&(dentro(s,b.x,b.y)||!b.vista&&dentro(s,(da+b.x)/2,b.y)||!b.vista&&dentro(s,da+8*b.verso,b.y)));b.vista=true;if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50,b.x,b.y)}}
  for(const d of g.arco?.dardi??[]){
   for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
   const n=q.nave;if(n.bersaglio&&!d.colpiti.has(n)&&Math.hypot(d.x-motoreP2(n)[0],d.y-motoreP2(n)[1])<46){d.colpiti.add(n);colpisciNave(g,q,d.x,d.y)}
@@ -114,10 +122,10 @@ function frustaP2(g,area,colpita,forte){ // chiamata da colpisciConFrusta
  for(const h of q.ganci)if(h.preso&&!h.tagliato&&colpita(h,h.x-26,dorsoP2(q,h.x)-70,52,90))tagliaGancio(g,q,h)
 }
 // A chi mira la balestra da sola (alba.js)
-function bersagliP2(g){const q=g.parte2;if(!q)return[];return[...viviP2(q).map(s=>[s.x+(s.vola?0:PERNO_S),s.y+(s.vola?0:46)]),...(q.nave.bersaglio?[motoreP2(q.nave)]:[])]}
+function bersagliP2(g){const q=g.parte2;if(!q)return[];return[...viviP2(q).filter(s=>!s.scarabeo).map(s=>[s.x+(s.vola?0:PERNO_S),s.y+(s.vola?0:46)]),...(q.nave.bersaglio?[motoreP2(q.nave)]:[])]}
 
 // --- Soldati a terra
-function calaSoldato(q,x,o={}){q.soldati.push({x,y:-140,vita:100,i:q.soldati.length,stato:'corda',da:due,verso:-1,colpito:-1e9,dist:casoP2(190,300),passo:casoP2(2.3,2.9),...o})}
+function calaSoldato(q,x,o={}){q.soldati.push({x,y:-140,vita:100,i:q.soldati.length,stato:'corda',da:due,verso:-1,colpito:-1e9,dist:180+q.soldati.length%3*52+casoP2(0,24),passo:casoP2(2.3,2.9),...o})}
 function muoviSoldatoP2(g,q,s){
  const t=due-s.da,jx=g.jonny_x+34,sx=s.x+PERNO_S,d=abs(jx-sx),vai=stato=>{s.stato=stato;s.da=due};
  if(s.stato==='corda'){const u=min(1,t/680);s.y=tra(-140,TERRA_P2-94,u*u*.4+u*.6);if(u>=1){s.y=TERRA_P2-94;vai(s.fermo?'fermo':'corre');suono('golem_passo',.18);if(g.animazione)sollevaPolvere(g.animazione,sx,TERRA_P2-2,8,1.6)}return}
@@ -129,21 +137,22 @@ function muoviSoldatoP2(g,q,s){
   return
  }
  if(s.stato==='corre'){if(d>s.dist||sx<30||sx>770)s.x+=s.verso*s.passo*(d<s.dist?-1:1)*(sx<30||sx>770?-Math.sign(sx-400)*s.verso:1);else vai('riposo')}
- else if(s.stato==='riposo'){if(d>s.dist+110)vai('corre');else if(t>s.dist*2.2-80&&q.soldati.filter(o=>o.vita>0&&o.stato==='mira').length<2)vai('mira')}
+ else if(s.stato==='riposo'){if(d<84&&s.x>14&&s.x<706){s.x-=s.verso*s.passo;s.arretra=due}else if(d>s.dist+110)vai('corre');else if(t>s.dist*2.2-80&&q.soldati.filter(o=>o.vita>0&&o.stato==='mira').length<2)vai('mira')}
  else if(s.stato==='mira'){if(t>AVVISO_S){vai('colpo');const [x,y]=boccaSoldato(s.x,s.y,s.verso);q.pallottole.push({x,y,vx:s.verso*5.4,vy:0});suono('soldato_sparo',.4)}}
  else if(s.stato==='colpo'&&t>COLPO_S)vai('riposo')
 }
 function disegnaSoldatoP2(ctx,s){
  const t=due-s.da,x=s.x+PERNO_S;
+ if(s.lancio){disegnaLanciato(ctx,s);return}
  if(s.vita<=0){
-  const m=due-s.morto,u=min(1,m/420);ctx.save();ctx.globalAlpha=m<650?1:max(0,1-(m-650)/350);ctx.translate(x+s.lato*30*u,s.y+94-Math.sin(u*Math.PI)*22);ctx.rotate(s.lato*u*u*1.45);
+  const m=due-s.morto,u=min(1,m/420);if(m>1000)return;ctx.save();ctx.globalAlpha=m<650?1:max(0,1-(m-650)/350);ctx.translate(x+s.lato*30*u,s.y+94-Math.sin(u*Math.PI)*22);ctx.rotate(s.lato*u*u*1.45);
   lampeggia(ctx,m<90?1:0,()=>figuraSoldato(ctx,'colpito',0,-PERNO_S,-94,s.verso));ctx.restore();return
  }
  if(s.stato==='corda'||due-s.scesoDa<500){ // la fune calata dal dirigibile
   ctx.strokeStyle='#26122c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+4,-10);ctx.lineTo(x+4+3*Math.sin(due/90),s.y+70);ctx.stroke();ctx.strokeStyle='#d9a060';ctx.lineWidth=2;ctx.stroke()
  }
  const f=Math.floor(due/260)%4,h=due-s.colpito;
- const [serie,i]=s.stato==='corda'?['asta',Math.floor(due/90)%4]:s.insegue||s.stato==='corre'?['corsa',Math.floor(due/62+s.i*3)%8]:s.stato==='mira'?['mira',f>>1]:s.stato==='colpo'?['colpo',passoColpo(t)]:s.stato==='fermo'?['mira',f>>1]:['riposo',f];
+ const [serie,i]=s.stato==='corda'?['asta',Math.floor(due/90)%4]:s.insegue||s.stato==='corre'||due-s.arretra<60?['corsa',Math.floor(due/62+s.i*3)%8]:s.stato==='mira'?['mira',f>>1]:s.stato==='colpo'?['colpo',passoColpo(t)]:s.stato==='fermo'?['mira',f>>1]:['riposo',f];
  ctx.fillStyle='rgba(20,24,30,.3)';if(s.stato!=='corda'){ctx.beginPath();ctx.ellipse(x,TERRA_P2-1,24,5,0,0,7);ctx.fill()}
  lampeggia(ctx,h<90?1:0,()=>figuraSoldato(ctx,h<150?'colpito':serie,h<150?0:i,s.x,s.y,s.verso));
  if(s.stato==='mira'){const [bx,by]=boccaSoldato(s.x,s.y,s.verso);lineaDiMira(ctx,bx,by,bx+s.verso*330,by,t);bagliore(ctx,bx,by,t)}
@@ -165,32 +174,179 @@ function muoviBombe(g,q,ctx){ // un barile di polvere: prima il cerchio a terra,
    if(t>350){const y=tra(-30,TERRA_P2-18,((t-350)/700)**1.8);ctx.save();ctx.translate(int(b.x),int(y));ctx.rotate(t/160);for(const [l,c] of[[17,'#26122c'],[14,'#8a4a24']]){ctx.fillStyle=c;ctx.fillRect(-l,-l*.8,2*l,1.6*l)}ctx.fillStyle='#c98a2e';ctx.fillRect(-8,-12,4,24);ctx.fillRect(5,-12,4,24);ctx.fillStyle='#ffe45c';ctx.fillRect(12+int(2*Math.sin(due/30)),-3,5,5);ctx.restore()}
    return true
   }
-  scoppioP2(g,q,b.x,TERRA_P2-16);if(!g.inScena&&abs(g.jonny_x+34-b.x)<66&&q.alto<80)feritoP2(g,12,b.x);
+  scoppioP2(g,q,b.x,TERRA_P2-16);if(q.tappa==='ponte'){const i=Math.floor((b.x+q.cam)/FETTA_P2);for(let j=-1;j<=1;j++)rompiP2(q,i+j,20*abs(j))}
+  if(!g.inScena&&abs(g.jonny_x+34-b.x)<66&&q.alto<80)feritoP2(g,12,b.x);
   for(const s of q.soldati)if(s.vita>0&&s.stato!=='corda'&&abs(s.x+PERNO_S-b.x)<66)ferisciP2(g,q,s,100,b.x,TERRA_P2-30);
   return false
  })
 }
 
-// --- Lo sfondo provvisorio: la giungla della scena 1 allo specchio, e l'orlo dell'isola in fondo
-let orloP2;
-function sfondoP2(ctx,g,q){
- const im=images['giungla.png'].img,n=4,primo=Math.floor(q.cam/LARGO_P2);
- if(q.cam>LARGO_P2*(n-2)){q.v.corsa+=1.2;fondoVolo(ctx,q.v)}
- for(let i=primo;i<=min(n-1,primo+1);i++){
-  const x=int(i*LARGO_P2-q.cam);
-  if(i===n-1){
-   if(!orloP2){ // l'ultimo pezzo finisce frastagliato, nel vuoto
-    orloP2=blank(LARGO_P2,600);const c=orloP2.getContext('2d');c.translate(LARGO_P2,0);c.scale(-1,1);c.drawImage(im,0,0,LARGO_P2,600);c.setTransform(1,0,0,1,0,0);
-    const orlo=ORLO_P2-(n-1)*LARGO_P2;for(let y=0;y<600;y+=6){const dentro=y>484?(y-484)*.95:y<470?70+40*Math.sin(y/31)+26*Math.sin(y/11)+(y<150?-70*(1-y/150):0):6,l=int((orlo-dentro+casoP2(-7,7))/4)*4;c.clearRect(l,y,LARGO_P2,6);c.fillStyle=y>484?'#1a120e':'#12301e';c.fillRect(l-6,y,6,6)}
-    c.fillStyle='#5cae34';c.fillRect(orlo-60,486,56,4);c.fillStyle='#2f7a2a';for(let x=orlo-60;x<orlo-4;x+=6)c.fillRect(x,490,4,4+int(8*caso(x)))
-   }
-   ctx.drawImage(orloP2,x,0)
-  }else if(i%2){ctx.save();ctx.translate(x+LARGO_P2,0);ctx.scale(-1,1);ctx.drawImage(im,0,0,LARGO_P2,600);ctx.restore()}
-  else ctx.drawImage(im,x,0,LARGO_P2,600)
+// --- La giungla strana: chi la calpesta la sveglia. Foglie che lanciano, acqua che sale, fiori che mordono, lanterne che scoppiano
+// foglia: lato sinistro nel fondale, meta' del cappello, altezza del cappello sopra i piedi, spinta
+const FOGLIE_P2={grande:[71,84,195,12],media:[180,52,95,14],piccola:[3,42,119,14]},BASE_P2=404;
+function fondaleP2(ctx,nome,q,pezzi){ // il disegno e il suo specchio, uno dopo l'altro
+ const im=disP2(nome),primo=Math.floor(q.cam/800);
+ for(let i=primo;i<=min(pezzi-1,primo+1);i++){const x=int(i*800-q.cam);if(i%2){ctx.save();ctx.translate(x+800,0);ctx.scale(-1,1);ctx.drawImage(im,0,0);ctx.restore()}else ctx.drawImage(im,x,0)}
+}
+function piantaGiungla(q){
+ for(let i=0;i<3;i++)for(const nome in FOGLIE_P2){const [x,m,alto,salto]=FOGLIE_P2[nome],l=disP2('foglia_'+nome).width;q.foglie.push({nome,m,alto,salto,gira:i%2,x:i*800+(i%2?800-x-l/2:x+l/2),tocco:-1e9})}
+ q.fiori=[600,1262,2084].map(x=>({x,stato:'aperto',da:due,pasto:0}));
+ q.getti=[1010,1150,2236].map((x,i)=>({x,seme:i*1500}));
+ for(const [x,y] of[[126,92],[162,70],[198,92],[1010,96],[1010,140],[1150,96],[1150,140],[1402,92],[1438,70],[1474,92],[1762,70],[2236,96],[2236,140]])q.gemme.push({x,y,vx:0,vy:0,da:due-500,ferma:true})
+}
+function lanciaSoldato(g,q,s,verso=1,vy=-19){ // per aria, oltre gli alberi; con vy=0 cade nel vuoto
+ if(s.vita<=0)return;
+ s.vita=0;s.morto=due;s.lancio={vx:vy?verso*casoP2(.5,2.5):0,vy};g.score+=vy?80:40;suono('soldato_morte',.5);if(vy)lasciaGemme(q,s.x+PERNO_S,TERRA_P2-40,2)
+}
+function disegnaLanciato(ctx,s){
+ const l=s.lancio;s.x+=l.vx;s.y+=l.vy;l.vy+=.36;if(s.y<-150&&!l.via){l.via=due;l.sx=max(30,min(770,s.x+PERNO_S))}
+ if(l.via){const u=(due-l.via)/420;if(u<1)stella(ctx,l.sx,30,int(16*Math.sin(u*Math.PI)));return}
+ ctx.save();ctx.translate(int(s.x+PERNO_S),int(s.y+48));ctx.rotate((due-s.morto)*.011*(l.vx<0?-1:1));figuraSoldato(ctx,'colpito',0,-PERNO_S,-48,s.verso);ctx.restore()
+}
+function foglieP2(g,q,ctx){
+ const jx=g.jonny_x+34;
+ for(const f of q.foglie){
+  if(g.is_jumping&&g.jump_count<0&&!g.inScena&&abs(jx-f.x)<f.m+6&&q.alto<=f.alto+8&&q.alto>f.alto-34){ // ci atterra sopra: la foglia scatta
+   q.alto=f.alto;g.jump_count=f.salto;f.tocco=due;q.rimbalzi=(q.rimbalzi||0)+1;suono('ramo',.5);suono('jonny_salto',.4);scuoti(g,3,140);
+   for(let i=0;i<9;i++)schegge(g,f.x+casoP2(-f.m,f.m),TERRA_P2-f.alto,1,['#c9ff7a','#5fd0a0','#2f8f6a'],3);
+   for(const s of q.soldati)if(s.vita>0&&s.stato!=='corda'&&abs(s.x+PERNO_S-f.x)<f.m+34)lanciaSoldato(g,q,s,s.x+PERNO_S<f.x?-1:1)
+  }
+  if(f.x<-140||f.x>940)continue;
+  const im=disP2('foglia_'+f.nome),t=due-f.tocco,z=(t<1400?.3*Math.exp(-t/300)*Math.cos(t/62):0)+.012*Math.sin(due/800+f.x);
+  ctx.save();ctx.translate(int(f.x),BASE_P2);ctx.scale((f.gira?-1:1)*(1+z*.35),1-z);ctx.drawImage(im,-im.width/2,-im.height);ctx.restore()
  }
- foglieCadenti(ctx,4,470)
+}
+const MORSO_P2=620;
+function fioriP2(g,q,ctx){
+ const jx=g.jonny_x+34;
+ for(const f of q.fiori){
+  const t=due-f.da,vai=s=>{f.stato=s;f.da=due},preda=q.soldati.filter(s=>s.vita>0&&s.stato!=='corda'&&abs(s.x+PERNO_S-f.x)<46),jonny=!g.inScena&&abs(jx-f.x)<44&&q.alto<76;
+  if(f.stato==='aperto'&&t>300&&(preda.length||jonny)){vai('freme');suono('croc_ringhio',.3,300)}
+  else if(f.stato==='freme'&&t>MORSO_P2){
+   vai('chiuso');suono('croc_morso',.6);scuoti(g,5,200);schegge(g,f.x,TERRA_P2-60,12,['#ff8ac0','#ff4a9a','#ffffff'],4);
+   for(const s of preda){s.vita=0;s.morto=-1e9;f.pasto++;g.score+=100;suono('soldato_morte',.4)}
+   if(jonny){feritoP2(g,12,f.x);g.jonny_x+=jx<f.x?-34:34}
+  }else if(f.stato==='chiuso'&&t>(f.pasto?2100:900)){if(f.pasto){lasciaGemme(q,f.x,TERRA_P2-80,3*f.pasto);f.pasto=0;suono('scimmietta',.2)}vai('aperto')}
+  if(f.x<-90||f.x>890)continue;
+  const chiuso=f.stato==='chiuso',im=disP2(chiuso?'fiore_chiuso':'fiore_aperto'),u=due-f.da;
+  let sx=1+.015*Math.sin(due/500+f.x),sy=2-sx,dx=0;
+  if(f.stato==='freme'){dx=3*Math.sin(due/22);sy=1+.1*u/MORSO_P2;sx=2-sy}
+  else if(chiuso){const m=.24*Math.exp(-u/160)*Math.cos(u/40)+(f.pasto?.06*Math.sin(due/75):0);sx=1-m;sy=1+m} // mastica
+  else if(u<300){const m=.2*Math.exp(-u/110)*Math.cos(u/35);sx=1+m;sy=1-m}
+  ctx.fillStyle='rgba(8,14,26,.35)';ctx.beginPath();ctx.ellipse(f.x,TERRA_P2-4,46,7,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(int(f.x+dx),TERRA_P2-3);ctx.scale(sx,sy);ctx.drawImage(im,-im.width/2,-im.height);ctx.restore();
+  if(f.stato==='freme'){const z=scritta('!',5,'#ffffff','#ff4a30');ctx.drawImage(z,int(f.x-z.width/2),int(TERRA_P2-178+4*Math.sin(due/60)))}
+ }
+}
+const CICLO_P2=4600,SU_P2=2700,CIMA_P2=70; // l'acqua sale per SU_P2, poi si ferma
+function gettiP2(g,q,ctx){
+ const jx=g.jonny_x+34;
+ for(const w of q.getti){
+  const t=(due+w.seme)%CICLO_P2,acceso=t<SU_P2,u=acceso?min(1,t/260):max(0,1-(t-SU_P2)/300),avviso=t>CICLO_P2-800,visto=w.x>-60&&w.x<860;
+  if(acceso){
+   if(!w.su&&visto)suono('acqua_tuffo',.3,500);
+   if(!g.inScena&&abs(jx-w.x)<32&&t>180){g.is_jumping=true;g.jump_count=0;q.alto=min(q.alto+8.5,292+8*Math.sin(due/180));q.portato=due}
+   for(const s of q.soldati)if(s.vita>0&&s.stato!=='corda'&&abs(s.x+PERNO_S-w.x)<30)lanciaSoldato(g,q,s,s.verso,-20);
+   q.pallottole=q.pallottole.filter(b=>{if(abs(b.x-w.x)>24)return true;schegge(g,b.x,b.y,5,['#ffffff','#9ad8ff','#4a8aff'],2);return false}) // l'acqua ferma i colpi
+  }
+  w.su=acceso;if(!visto)continue;
+  const x=int(w.x),y=int(tra(TERRA_P2,CIMA_P2,u));
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,TERRA_P2-6,70,'80,170,255',.35+.3*u);ctx.restore();
+  ctx.fillStyle='#1d3f8a';ctx.beginPath();ctx.ellipse(x,TERRA_P2-3,40,8,0,0,7);ctx.fill();ctx.fillStyle='#6fc4ff';ctx.beginPath();ctx.ellipse(x,TERRA_P2-4,31,5,0,0,7);ctx.fill();
+  if(u>0){
+   const h=TERRA_P2-3-y;for(const [l,c,a] of[[25,'#3a62d8',.42],[19,'#5f9cf5',.5],[10,'#a9dcff',.55]]){ctx.globalAlpha=a*min(1,u*1.5);ctx.fillStyle=c;ctx.fillRect(x-l,y,2*l,h)}
+   ctx.globalAlpha=.9;for(let i=0;i<34;i++){const v=(due/(620+300*caso(i))+caso(i+50))%1,yy=TERRA_P2-6-v*h,l=8+int(20*caso(i+9));if(yy-l<y)continue;ctx.fillStyle=i%3?'#d6f1ff':'#ffffff';ctx.fillRect(x-22+int(44*caso(i+20)),int(yy-l),2,l)}
+   for(let i=0;i<22;i++){const v=(due/760+caso(i))%1,a=(caso(i+70)-.5)*2;ctx.globalAlpha=1-v;ctx.fillStyle=i%2?'#bfe8ff':'#6fb4ff';const l=i%4?4:6;ctx.fillRect(int(x+a*58*v),int(y+4-34*Math.sin(v*2.4)+20*v),l,l)}
+   ctx.globalAlpha=1
+  }
+  if(avviso||u>0)for(let i=0;i<8;i++){const v=(due/420+caso(i+3))%1;ctx.globalAlpha=1-v;ctx.fillStyle='#dff4ff';ctx.fillRect(int(x-28+56*caso(i+31)),int(TERRA_P2-5-(avviso?26:12)*v),4,4)}
+  ctx.globalAlpha=1
+ }
+}
+// Lo scarabeo con la lanterna: cammina per conto suo; colpito, scoppia
+function scarabeoP2(q,x){q.scarabei.push({scarabeo:true,x,vita:1,verso:-1,da:due,y:0,strada:0})}
+function scoppiaLanterna(g,q,s){
+ s.vita=0;const y=TERRA_P2-56;scoppioP2(g,q,s.x,y,1.35);g.score+=50;lasciaGemme(q,s.x,y,2);
+ for(const o of q.soldati)if(o.vita>0&&o.stato!=='corda'&&abs(o.x+PERNO_S-s.x)<150)lanciaSoldato(g,q,o,o.x+PERNO_S<s.x?-1:1,-17);
+ if(!g.inScena&&abs(g.jonny_x+34-s.x)<72&&q.alto<90)feritoP2(g,10,s.x)
+}
+function scarabeiP2(q,ctx){
+ q.scarabei=q.scarabei.filter(s=>s.vita>0&&s.x>-120);const im=disP2('scarabeo');
+ for(const s of q.scarabei){
+  s.strada+=s.verso*.45;s.x+=s.verso*.45;if(abs(s.strada)>70)s.verso=-Math.sign(s.strada);
+  const y=TERRA_P2+1-abs(2*Math.sin(due/110));ctx.fillStyle='rgba(8,14,26,.35)';ctx.beginPath();ctx.ellipse(s.x,TERRA_P2-2,40,6,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(int(s.x),int(y));ctx.scale(-s.verso,1);ctx.rotate(.025*Math.sin(due/110));ctx.drawImage(im,-im.width/2,-im.height);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,s.x-s.verso*12,y-62,52+6*Math.sin(due/160),'255,170,60',.5);ctx.restore()
+ }
+}
+// La scimmia alata: scende in picchiata e ruba le gemme. Chi la colpisce le riprende
+let scimmiaP2;
+function pezziScimmia(){ // il corpo e le ali, staccate per batterle
+ if(scimmiaP2)return scimmiaP2;
+ const im=disP2('scimmia'),corpo=blank(im.width,im.height),ali=blank(im.width,im.height),dentro=(x,y)=>y<52&&x>28&&!(x<40&&y>36);
+ const c=corpo.getContext('2d');c.drawImage(im,0,0);const d=c.getImageData(0,0,im.width,im.height),a=new ImageData(new Uint8ClampedArray(d.data),im.width);
+ for(let i=0;i<im.width*im.height;i++)if(dentro(i%im.width,Math.floor(i/im.width)))d.data[i*4+3]=0;else a.data[i*4+3]=0;
+ c.putImageData(d,0,0);ali.getContext('2d').putImageData(a,0,0);return scimmiaP2=[corpo,ali]
+}
+function scimmiaAlata(q,o){q.volanti.push({vola:true,scimmia:true,x:890,y:60,vita:50,i:q.volanti.length,stato:'entra',da:due,colpito:-1e9,seme:casoP2(0,6),bottino:0,attesa:1200,verso:-1,...o});suono('scimmia_verso',.3,400)}
+function scacciaScimmia(g,q,s,x,y){s.vita=0;s.morto=due;s.colpito=due;s.lato=x<s.x?1:-1;g.score+=70;suono('scimmia_morte',.5);schegge(g,x,y,12,['#ffffff','#b06cff','#6a3fc0'],3.4);lasciaGemme(q,s.x,s.y,s.bottino+1);s.bottino=0}
+function muoviScimmiaP2(g,q,s){
+ const t=due-s.da,vai=stato=>{s.stato=stato;s.da=due},jx=g.jonny_x+34,jy=g.jonny_y+46;
+ if(s.stato==='fugge'){s.verso=1;s.x+=4.6;s.y-=2.6+Math.sin(due/80);if(s.x>900||s.y<-90)s.vita=0,s.morto=-1e9;return}
+ if(s.stato==='picchia'){
+  const u=t/1150;s.x=tra(s.x0,2*s.mx-s.x0,u);s.y=tra(s.y0,s.my,Math.sin(min(1,u)*Math.PI));
+  if(!g.inScena&&abs(s.x-jx)<44&&abs(s.y-jy)<48&&!s.preso){
+   s.preso=true;const n=min(3,g.gemme||0);suono('scimmia_verso',.5);
+   if(n){g.gemme-=n;s.bottino=n;g.gemmaDa=due;schegge(g,jx,jy,10,VERDI_P2,3);if(!q.fatti.ladra){q.fatti.ladra=true;q.ladra=due}vai('fugge')}else feritoP2(g,6,s.x)
+  }
+  if(u>=1&&s.stato==='picchia'){s.tx=max(80,min(720,s.x));vai('plana');s.attesa=casoP2(1300,2200)}return
+ }
+ const bx=s.tx+44*Math.sin(due/800+s.seme),by=s.ty+18*Math.sin(due/430+s.seme*2);s.x=tra(s.x,bx,.035);s.y=tra(s.y,by,.04);s.verso=jx<s.x?-1:1;
+ if(s.stato==='entra'&&t>1100)vai('plana');
+ else if(s.stato==='plana'&&t>s.attesa){vai('mira');suono('scimmia_verso',.35,300)}
+ else if(s.stato==='mira'&&t>520){s.x0=s.x;s.y0=s.y;s.mx=jx;s.my=jy;s.preso=false;vai('picchia')}
+}
+function disegnaScimmia(ctx,s){
+ const m=s.vita<=0?due-s.morto:-1;if(m>1300)return;
+ const [corpo,ali]=pezziScimmia(),b=s.stato==='picchia'?.95:.72+.42*Math.sin(due/(s.stato==='mira'?38:62)+s.seme),dx=s.stato==='mira'?2*Math.sin(due/24):0;
+ ctx.save();ctx.translate(int(s.x+dx+(m>0?s.lato*m*.05:0)),int(s.y+(m>0?m*m*.0005:-4*b)));if(m>=0){ctx.rotate(s.lato*m*.007);ctx.globalAlpha=max(0,1-m/1300)}
+ ctx.scale(-s.verso,1);if(s.stato==='picchia')ctx.rotate(-.35);
+ lampeggia(ctx,due-s.colpito<90?1:0,()=>{ctx.save();ctx.translate(0,4);ctx.scale(1,b);ctx.drawImage(ali,-48,-52);ctx.restore();ctx.drawImage(corpo,-48,-48)});ctx.restore();
+ if(s.bottino)for(let i=0;i<s.bottino;i++)gemmaP2(ctx,s.x-14+i*13,s.y+38+2*Math.sin(due/90+i),.8);
+ if(s.stato==='mira'&&m<0){const z=scritta('!',4,'#ffffff','#ff4a30');ctx.drawImage(z,int(s.x-z.width/2),int(s.y-86))}
+}
+// Rane che planano da una foglia all'altra: solo passaggio
+function ranePlananti(q,ctx){
+ if(due>(q.rana??0)){q.rana=due+casoP2(4200,7000);q.rane.push({x:casoP2(620,860),y:casoP2(150,210),da:due})}
+ const im=disP2('rana');q.rane=q.rane.filter(r=>due-r.da<7000&&r.x>-80);
+ for(const r of q.rane){const t=due-r.da;r.x-=2.1;const y=r.y+t*.022+14*Math.sin(t/420);if(y>TERRA_P2-60)continue;ctx.save();ctx.globalAlpha=min(1,t/300)*(1-fascia01(y,TERRA_P2-130,TERRA_P2-70));ctx.translate(int(r.x),int(y));ctx.rotate(-.08+.1*Math.sin(t/420));ctx.scale(1,.86+.14*Math.sin(t/120));ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore()}
+}
+function sfondoStrano(ctx,q){
+ fondaleP2(ctx,'giungla',q,3);
+ for(let k=Math.floor(q.cam/800);k<=Math.floor(q.cam/800)+1;k++){ // la cascata lontana sale davvero
+  const x=int(k*800+(k%2?800-414:414)-q.cam);if(x<-40||x>840||k>2)continue;
+  for(let i=0;i<20;i++){const v=(due/(1500+700*caso(i))+caso(i+5))%1,l=8+int(14*caso(i+8));ctx.globalAlpha=.75*Math.sin(v*Math.PI);ctx.fillStyle=i%3?'#cfeaff':'#ffffff';ctx.fillRect(x-14+int(28*caso(i+13)),int(tra(352,100,v)),2,l)}
+  for(let i=0;i<12;i++){const v=(due/1900+caso(i+40))%1,a=(caso(i+60)-.5)*2;ctx.globalAlpha=1-v;ctx.fillStyle='#a8d8ff';ctx.fillRect(int(x+a*46*v),int(98-70*Math.sin(v*1.9)+16*v),3,3)}
+ }
+ ctx.globalAlpha=1;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<14;i++){const x=mod(caso(i)*900+18*Math.sin(due/1400+i*2)-q.cam*(.7+.5*caso(i+4)),880)-40,y=150+230*caso(i+21)+14*Math.sin(due/900+i),z=.5+.5*Math.sin(due/480+i*1.7);alone(ctx,x,y,10,'110,220,255',.5*z);ctx.fillStyle='rgba(210,250,255,'+z+')';ctx.fillRect(int(x)-1,int(y)-1,3,3)} // lucciole
+ ctx.restore()
 }
 
+// --- Il ponte di radici: fatto di fette larghe 20, ognuna puo' cedere
+const FETTA_P2=20,FETTE_Y=495;
+const rottoP2=(q,x)=>{const d=q.rotti[Math.floor((x+q.cam)/FETTA_P2)];return d!=null&&due>=d};
+function rompiP2(q,i,ms=0){if(i>=0&&q.rotti[i]==null)q.rotti[i]=due+ms}
+function sfondoPonte(ctx,g,q){
+ const c=disP2('cielo'),s=disP2('ponte');ctx.drawImage(c,int(-min(362,q.cam*.14)),0);
+ const a=Math.floor(q.cam/FETTA_P2)-2;
+ for(let i=a;i<a+45;i++){
+  const x=int(i*FETTA_P2-q.cam),sx=mod(i*FETTA_P2,1200),d=q.rotti[i],t=d==null?-1:due-d;
+  if(t<0){ctx.drawImage(s,sx,0,FETTA_P2,105,x,FETTE_Y+(d!=null?int(3*Math.sin(due/18+i)):0),FETTA_P2,105);continue}
+  if(t>900)continue;
+  ctx.save();ctx.translate(x+10,FETTE_Y+30+t*t*.00062);ctx.rotate((caso(i)-.5)*t*.003);ctx.drawImage(s,sx,0,FETTA_P2,105,-10,-30,FETTA_P2,105);ctx.restore()
+ }
+}
 // --- Il serpente di Karu da cavalcare: nuota nell'aria verso destra, la strada e' un'onda ferma sullo schermo
 const PASSO_D=2700,K_D=1.3,ALTO_D=508;
 const ondaD=(q,x)=>{const c=q.calma??0;return ALTO_D+(q.giu??0)+tra(20,9,c)*Math.sin(x/190-due/640)+7*Math.sin(due/900)-max(0,x-560)*.42};
@@ -262,71 +418,141 @@ function fumoNave(ctx,n){ // piu' colpi, piu' fumo
  for(let i=0;i<int(6+10*q);i++){const u=(due/900+caso(i))%1,l=10+34*u*q;ctx.globalAlpha=.8*(1-u);ctx.fillStyle=u<.3&&n.rotta?'#ff8a2a':u<.5?'#3a3440':'#6d6872';ctx.fillRect(int(x-150*u-l/2),int(y-50*u+10*caso(i+4)-l/2),int(l),int(l))}ctx.globalAlpha=1
 }
 
-// --- Scena 1: lo sbarco e la fuga
-const ONDATE_P2=[[430,640],[120,560,700]];
-function* sbarcoP2(g,q,daFuga){
- const ctx=g.screen.ctx,n=q.nave,una=(k,o)=>volta(q,k,o);
- vaiP2(q,daFuga?'fuga':'arriva');if(daFuga)Object.assign(n,{x:520,y:62});
- while(q.tappa==='sbarco'){
-  const t=due-q.da;pygame.event.get();g.keys=g.inScena?{}:{...keys,...tap};
-  if(q.fase==='orlo')g.jonny_x=tra(g.jonny_x,min(g.jonny_x,346),.1);
-  advanceBullets(g);
-  sfondoP2(ctx,g,q);
-  const vivi=q.soldati.filter(s=>s.vita>0);
-  if(q.fase==='arriva'){ // l'ombra, poi il dirigibile sopra gli alberi
-   ctx.fillStyle='rgba(8,14,30,'+.28*fascia01(t,300,1900)+')';ctx.fillRect(0,0,800,600);
-   if(una('ombra',t>300)){suono('ombra',.6);suono('terremoto',.3);scuoti(g,3,2200)}
-   n.x=tra(1150,520,dolce((t-900)/2400));n.y=62;
-   if(una('voce',t>3300))diceP2(q,'There! The boy from the hut!\nThe Captain wants that feather!',2900,()=>[n.x+70,n.y+96],'soldato_voce_1');
-   if(t>4300){vaiP2(q,'ondata');q.ondata=0}
-  }else if(q.fase==='ondata'){
-   const o=ONDATE_P2[q.ondata];
-   if(o)o.forEach((x,i)=>{if(una('cala'+q.ondata+i,t>i*420))calaSoldato(q,x-PERNO_S)});
-   if(o&&t>o.length*420+900&&!vivi.length){q.ondata++;q.da=due}
-   if(!o){vaiP2(q,'fuga');diceP2(q,'More ropes! Bring them ALL down!',2300,()=>[n.x+70,n.y+96],'soldato_voce_2')}
-  }else if(q.fase==='fuga'){ // troppi: si corre. Dietro inseguono, davanti ne calano altri, dall'alto piovono barili
-   if(una('segna',true))q.prossimo=due+700;
-   if(due>q.prossimo&&vivi.filter(s=>s.insegue).length<3){q.prossimo=due+2100;calaSoldato(q,max(-90,g.jonny_x-casoP2(330,430)),{insegue:true,passo:casoP2(3.5,4.3)})}
-   for(const m of[620,1180,1760,2260])if(una('davanti'+m,q.cam>m)){calaSoldato(q,690);if(m>1000)calaSoldato(q,800)}
-   if(q.cam>240&&due>(q.barile??0)){q.barile=due+1900;bombaP2(q,min(770,g.jonny_x+34+casoP2(90,190)))}
-   if(g.jonny_x+q.cam>ORLO_P2-110){vaiP2(q,'orlo');g.inScena=true;clearKeys();q.bombe=[];q.pallottole=[]}
-  }else if(q.fase==='orlo'){ // l'isola e' finita: circondato, poi arriva Karu
-   if(una('blocco',true)){q.soldati=[];[20,96,176].forEach((x,i)=>calaSoldato(q,x-PERNO_S,{fermo:true,verso:1,da:due+300+i*260}))}
-   if(una('resa',t>1500))diceP2(q,'Nowhere to run, kid.\nHand over the feather!',2700,()=>[180,404],'soldato_voce_1');
-   if(una('ruggito',t>3700)){suono('mostro_ruggito',.8);scuoti(g,8,900)}
-   q.giu=tra(620,74,dolce((t-3700)/1700));q.dx=tra(-260,0,dolce((t-3700)/1700));q.karuPosa=t<7100?'su':'scocca';
-   if(t>5500)vivi.forEach((s,i)=>{if(una('tiro'+s.i,t>5500+i*430))karuTira(g,q,s)});
-   if(una('karu',t>7100))diceP2(q,'JUMP, TRAVELER!\nTHEY WILL NOT HAVE THE FEATHER.',60000,boccaKaru(q));
-   if(t>7700&&(tap.Space||keys.Space||t>16000)){q.frase=null;vaiP2(q,'salto');q.salto=[g.jonny_x,g.jonny_y];g.is_jumping=true;suono('jonny_salto',.5)}
-  }else if(q.fase==='salto'){
-   const u=min(1,t/760);g.jonny_x=tra(q.salto[0],430,u);g.jonny_y=tra(q.salto[1],dorsoP2(q,464)-PIEDI,u*u)-130*Math.sin(u*Math.PI);g.jump_count=int(tra(12,-12,u));
-   if(u>=1){suono('golem_passo',.4);scuoti(g,5,200);schegge(g,464,dorsoP2(q,464),14,['#48a668','#70d074','#ffd84a'],4);g.is_jumping=false;g.jump_count=15;g.inScena=false;clearKeys();q.tappa='drago';return}
+// --- Le tappe a piedi. Ognuna: largo = quanto scorre lo schermo, inizia, vive (cosa succede), esce, avvisi
+const ONDATE_P2=[[430,640],[250,560,700]];
+const ONDATE_G=[ // nella giungla: lo schermo si ferma finche' ci sono nemici
+ [0,q=>{calaSoldato(q,690);q.dopo=[[1500,()=>calaSoldato(q,-90,{insegue:true,passo:2.7})],[5200,()=>calaSoldato(q,-90,{insegue:true,passo:2.4})]]}],
+ [600,q=>{calaSoldato(q,650);calaSoldato(q,730);q.dopo=[[1600,()=>scimmiaAlata(q,{tx:560,ty:170})]]}],
+ [1200,q=>{scarabeoP2(q,600);calaSoldato(q,500);calaSoldato(q,640);q.dopo=[[1400,()=>calaSoldato(q,-90,{insegue:true,passo:2.9})],[3600,()=>calaSoldato(q,-90,{insegue:true,passo:2.6})]]}],
+ [1600,q=>{scarabeoP2(q,570);calaSoldato(q,480);calaSoldato(q,610);calaSoldato(q,730);q.dopo=[[1500,()=>scimmiaAlata(q,{tx:520,ty:160})],[4200,()=>scimmiaAlata(q,{x:-90,tx:260,ty:150,attesa:900})],[5200,()=>calaSoldato(q,-90,{insegue:true,passo:3})]]}]
+];
+const FINE_PONTE=2700,VUOTO_P2=290;
+const TAPPE_P2={
+ sbarco:{poi:'strana',largo:0,
+  sfondo:(ctx)=>{ctx.drawImage(disP2('sbarco'),0,0);foglieCadenti(ctx,4,420)},
+  vive(g,q,t,una,vivi,ctx){
+   const n=q.nave;
+   if(q.fase==='arriva'){ // l'ombra, poi il dirigibile
+    ctx.fillStyle='rgba(8,14,30,'+.28*fascia01(t,300,1900)+')';ctx.fillRect(0,0,800,600);
+    if(una('ombra',t>300)){suono('ombra',.6);suono('terremoto',.3);scuoti(g,3,2200)}
+    n.x=tra(1150,520,dolce((t-900)/2400));n.y=62;
+    if(una('voce',t>3300))diceP2(q,'There! The boy from the hut!\nThe Captain wants that feather!',2900,()=>[n.x+70,n.y+96],'soldato_voce_1');
+    if(t>4300){vaiP2(q,'ondata');q.ondata=0}
+   }else if(q.fase==='ondata'){
+    const o=ONDATE_P2[q.ondata];
+    if(o)o.forEach((x,i)=>{if(una('cala'+q.ondata+i,t>i*420))calaSoldato(q,x-PERNO_S)});
+    if(o&&t>o.length*420+900&&!vivi.length){q.ondata++;q.da=due}
+    if(!o){vaiP2(q,'via');diceP2(q,'More ropes! Bring them ALL down!',2300,()=>[n.x+70,n.y+96],'soldato_voce_2');q.prossimo=due+900}
+   }else if(due>q.prossimo&&vivi.length<4){q.prossimo=due+1500;calaSoldato(q,max(-90,g.jonny_x-casoP2(260,430)),{insegue:true,passo:casoP2(3,3.8)})} // troppi: via nella giungla
+  },
+  esce:(g,q)=>q.fase==='via'&&g.jonny_x>690,
+  avvisi(g,q,t,ctx){if(q.fase==='arriva'&&due-g.parte2Da<3600)titoloP2(ctx,due-g.parte2Da);if(q.fase==='via'){consiglio(g,'TOO MANY! INTO THE JUNGLE');frecciaDestra(ctx,730,360)}}
+ },
+ strana:{poi:'ponte',largo:1600,
+  inizia(g,q){vaiP2(q,'giungla');q.ondata=-1;q.nave.x=1300;piantaGiungla(q)},
+  sfondo:(ctx,g,q)=>sfondoStrano(ctx,q),
+  ferma:(q,vivi)=>q.ondata<0||vivi.length||q.dopo?.length?ONDATE_G[max(0,q.ondata)][0]:ONDATE_G[q.ondata+1]?.[0]??1600,
+  vive(g,q,t,una,vivi){
+   if(q.dopo)q.dopo=q.dopo.filter(([ms,fa])=>t>ms?(fa(),false):true);
+   const o=ONDATE_G[q.ondata+1];
+   if(o&&!vivi.length&&!q.dopo?.length&&q.cam>=o[0]&&(q.ondata>=0||t>1500)){q.ondata++;q.da=due;o[1](q)}
+  },
+  dietro(g,q,ctx){ranePlananti(q,ctx);foglieP2(g,q,ctx);fioriP2(g,q,ctx);gettiP2(g,q,ctx)},
+  esce:(g,q,vivi)=>q.ondata===ONDATE_G.length-1&&!vivi.length&&!q.dopo?.length&&g.jonny_x>716,
+  avvisi(g,q,t,ctx,vivi){
+   const libera=!vivi.length&&!q.dopo?.length&&q.ondata>=0;
+   if(q.ladra&&due-q.ladra<2600)consiglio(g,'THIEF! HIT IT TO GET THE GEMS BACK');
+   else if(q.ondata<=0&&!q.rimbalzi)consiglio(g,'JUMP ON THE BIG LEAVES');
+   else if(q.ondata===0&&!libera)consiglio(g,'LEAVES FLING THEM, FLOWERS BITE');
+   else if(q.ondata===1&&t<4200)consiglio(g,'HERE WATER FALLS UP: STEP IN');
+   else if(q.ondata===2&&q.scarabei.length&&t<5200)consiglio(g,'THE LANTERN BEETLE EXPLODES');
+   if(libera&&(q.ondata>0||q.rimbalzi||t>4000))frecciaDestra(ctx,730,330)
   }
-  // camera
-  const fine=ORLO_P2-430;
-  if(q.fase==='fuga'&&g.jonny_x>330&&q.cam<fine){const d=min(g.jonny_x-330,fine-q.cam,8);scorriP2(g,q,d)}
-  else if(['orlo'].includes(q.fase)&&q.cam<fine)scorriP2(g,q,min(6,fine-q.cam));
-  if(q.fase==='fuga')n.x=tra(n.x,560+90*Math.sin(due/1500),.04);
-  if(['orlo','salto'].includes(q.fase)){n.x=tra(n.x,150,.02);n.y=tra(n.y,40,.02)}
+ },
+ ponte:{poi:'cima',largo:FINE_PONTE-560,
+  inizia(g,q){vaiP2(q,'fuga');q.crollo=-260;Object.assign(q.nave,{x:-260,y:84,k:1.5})},
+  sfondo:sfondoPonte,
+  vive(g,q,t,una,vivi){ // il dirigibile bombarda, il ponte cede alle spalle, i barili aprono buchi
+   const io=g.jonny_x+34+q.cam;q.nave.x=tra(q.nave.x,470+110*Math.sin(due/1500),.012);
+   if(una('scossa',t>500)){suono('terremoto',.4);scuoti(g,5,900)}
+   if(t>1300){const prima=Math.floor(q.crollo/FETTA_P2);q.crollo=max(q.crollo+4.3,io-VUOTO_P2);for(let i=prima;i<=Math.floor(q.crollo/FETTA_P2);i++)rompiP2(q,i,60);if(due>(q.rombo??0)){q.rombo=due+520;suono('legno_spezza',.3);scuoti(g,2.5,300)}}
+   for(const m of[760,1380,1900])if(una('davanti'+m,q.cam>m))calaSoldato(q,700);
+   if(q.cam>200&&io<FINE_PONTE-420&&due>(q.barile??0)){q.barile=due+1700;bombaP2(q,min(770,g.jonny_x+34+casoP2(170,260)))}
+   for(const s of q.soldati)if(s.vita>0&&s.stato!=='corda'&&rottoP2(q,s.x+PERNO_S))lanciaSoldato(g,q,s,1,0);
+   // Jonny nel vuoto: cade, si riaggrappa piu' avanti e perde vita
+   q.vuoto=rottoP2(q,g.jonny_x+34);
+   if(q.risale){const u=min(1,(due-q.risale.da)/520);g.jonny_x=tra(q.risale.x,q.risale.a-(q.cam-q.risale.cam),u);if(u>=1)q.risale=null}
+   else if(q.vuoto&&!g.is_jumping){g.is_jumping=true;g.jump_count=0}
+   else if(q.alto<-150){
+    let i=Math.floor(io/FETTA_P2)+1;while([0,1,2,3].some(j=>q.rotti[i+j]!=null))i++;
+    feritoP2(g,16,g.jonny_x);suono('jonny_salto',.5);suono('corda',.5);g.jump_count=16;q.risale={da:due,x:g.jonny_x,a:i*FETTA_P2+40-34-q.cam,cam:q.cam};q.crollo=min(q.crollo,i*FETTA_P2-320)
+   }
+  },
+  esce:(g,q)=>g.jonny_x+34+q.cam>FINE_PONTE-90,
+  avvisi(g,q,t,ctx){if(q.cam<620){consiglio(g,t<2600?'THE BRIDGE IS FALLING! RUN':'DOUBLE-TAP RIGHT TO RUN');frecciaDestra(ctx,730,430)}else if(q.cam<1200)consiglio(g,'MIND THE HOLES: JUMP')}
+ },
+ cima:{poi:'drago',largo:0,
+  inizia(g,q){vaiP2(q,'orlo');g.inScena=true;clearKeys();Object.assign(q.nave,{x:-300,y:60,k:1.6})},
+  sfondo:(ctx)=>ctx.drawImage(disP2('cima'),0,0),
+  vive(g,q,t0,una,vivi,ctx){
+   const t=t0-1100,n=q.nave;n.x=tra(n.x,170,.012);n.y=tra(n.y,44,.02);
+   if(q.fase==='orlo'){ // l'isola e' finita: circondato, poi arriva Karu
+    if(una('blocco',t>-300))[34,104,176].forEach((x,i)=>calaSoldato(q,x-PERNO_S,{fermo:true,verso:1,da:due+i*260}));
+    if(una('resa',t>1500))diceP2(q,'Nowhere to run, kid.\nHand over the feather!',2700,()=>[190,216],'soldato_voce_1');
+    if(una('ruggito',t>3700)){suono('mostro_ruggito',.8);scuoti(g,8,900)}
+    q.giu=tra(620,74,dolce((t-3700)/1700));q.dx=tra(-260,0,dolce((t-3700)/1700));q.karuPosa=t<7100?'su':'scocca';
+    if(t>5500)vivi.forEach((s,i)=>{if(una('tiro'+s.i,t>5500+i*430))karuTira(g,q,s)});
+    if(una('karu',t>7100))diceP2(q,'JUMP, TRAVELER!\nTHEY WILL NOT HAVE THE FEATHER.',60000,boccaKaru(q));
+    if(t>7700&&(tap.Space||keys.Space||t>16000)){q.frase=null;vaiP2(q,'salto');q.salto=[g.jonny_x,g.jonny_y];g.is_jumping=true;suono('jonny_salto',.5)}
+   }else{
+    const u=min(1,t0/860);g.jonny_x=tra(q.salto[0],430,u);g.jonny_y=tra(q.salto[1],dorsoP2(q,464)-PIEDI,u*u)-110*Math.sin(u*Math.PI);g.jump_count=int(tra(12,-12,u));
+    if(u>=1){suono('golem_passo',.4);scuoti(g,5,200);schegge(g,464,dorsoP2(q,464),14,['#48a668','#70d074','#ffd84a'],4);g.is_jumping=false;g.jump_count=15;g.inScena=false;clearKeys();q.tappa='drago'}
+   }
+  },
+  dietro(g,q,ctx){if(q.serpe||q.fase==='orlo'&&due-q.da>4800){disegnaDrago(ctx,q);ctx.drawImage(disP2('rupe'),0,298)}}, // la rupe sta davanti alla coda
+  esce:()=>false,
+  avvisi(g,q,t,ctx){if(q.fase==='orlo'&&t>8800)invitoF(ctx,q,'SPACE: JUMP!',400,250,6)}
+ }
+};
+function entraP2(g,q,tappa){ // si arriva da sinistra, con lo schermo nuovo
+ Object.assign(q,{tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],frecce:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},dopo:null,passa:null,vuoto:false,risale:null,entrato:due,frase:null});
+ Object.assign(g,{jonny_x:tappa==='sbarco'?220:tappa==='cima'?-60:30,inScena:false,is_jumping:false,jump_count:15,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];
+ TERRA_P2=SUOLI_P2[tappa];g.jonny_y=TERRA_P2-PIEDI;g.animazione=null;TAPPE_P2[tappa].inizia?.(g,q)
+}
+function* aPiediP2(g,q){
+ const ctx=g.screen.ctx,n=q.nave,una=(k,o)=>volta(q,k,o);
+ while(q.tappa!=='drago'){
+  const T=TAPPE_P2[q.tappa],cima=q.tappa==='cima',t=due-q.da;pygame.event.get();
+  g.keys=q.passa?{ArrowRight:true}:cima?{ArrowRight:q.fase==='orlo'&&g.jonny_x<372}:g.inScena?{}:{...keys,...tap};
+  advanceBullets(g);T.sfondo(ctx,g,q);
+  const vivi=[...q.soldati,...q.volanti].filter(s=>s.vita>0);
+  T.vive(g,q,t,una,vivi,ctx);if(q.tappa==='drago')return;
+  const fine=T.ferma?min(T.largo,T.ferma(q,vivi)):T.largo; // la camera
+  if(g.jonny_x>330&&q.cam<fine)scorriP2(g,q,min(g.jonny_x-330,fine-q.cam,8));
   for(const s of q.soldati)if(s.vita>0&&due>=s.da)muoviSoldatoP2(g,q,s);
-  q.soldati=q.soldati.filter(s=>s.vita>0?s.x>-260:due-s.morto<1000);
-  if(q.serpe||q.fase==='orlo'&&t>3700)disegnaDrago(ctx,q);
-  disegnaNaveP2(ctx,n,['arriva','ondata','fuga'].includes(q.fase)?g.jonny_x+34+40*Math.sin(due/600):null);
+  for(const s of q.volanti)if(s.vita>0)muoviScimmiaP2(g,q,s);
+  q.soldati=q.soldati.filter(s=>s.vita>0?s.x>-260:due-s.morto<(s.lancio?1900:1000));q.volanti=q.volanti.filter(s=>s.vita>0||due-s.morto<1300);
+  if(q.tappa!=='strana')disegnaNaveP2(ctx,n,q.tappa==='sbarco'?g.jonny_x+34+40*Math.sin(due/600):null);
+  T.dietro?.(g,q,ctx);scarabeiP2(q,ctx);
   for(const s of q.soldati)if(due>=s.da)disegnaSoldatoP2(ctx,s);
+  for(const s of q.volanti)disegnaScimmia(ctx,s);
   frustataColpisce(g);aggiornaFrusta(g);
-  if(!['orlo','salto'].includes(q.fase))muoviJonnyP2(g,q,6,q.fase==='fuga'?760:724);
-  else if(q.fase==='orlo'){g.is_jumping=false;g.jump_count=15;q.alto=0;g.jonny_y=TERRA_P2-PIEDI;if(g.animazione)g.animazione.verso=t>5000?1:-1}
+  if(!cima)muoviJonnyP2(g,q,6,q.passa?900:760);
+  else if(q.fase==='orlo'){g.jonny_x=min(372,g.jonny_x+5);g.is_jumping=false;g.jump_count=15;q.alto=0;g.jonny_y=TERRA_P2-PIEDI;if(g.animazione&&g.jonny_x>=372)g.animazione.verso=t>6100?1:-1}
   muoviBombe(g,q,ctx);muoviGemme(g,q,ctx);muoviFrecceKaru(g,q,ctx);pallottoleP2(g,q);
+  if(!q.passa&&T.esce(g,q,vivi)){q.passa=due;g.inScena=true;clearKeys()}
+  const passa=q.passa;
   yield* chiudiQuadroP2(g,q,ctx,()=>{
-   if(q.fase==='arriva'&&due-g.parte2Da<3600)titoloP2(ctx,due-g.parte2Da);
-   if(q.fase==='fuga'&&q.cam<500){consiglio(g,q.cam<20&&due-q.da>3000?'TOO MANY! DOUBLE-TAP RIGHT TO RUN':'TOO MANY! RUN');frecciaDestra(ctx,730,430)}
-   if(q.fase==='orlo'&&t>7700)invitoF(ctx,q,'SPACE: JUMP!',400,250,6)
-  })
+   if(!passa)T.avvisi(g,q,due-q.da,ctx,vivi);
+   const buio=passa?fascia01(due-passa,60,460):q.entrato?1-fascia01(due-q.entrato,0,420):0;
+   if(buio>0){ctx.fillStyle='rgba(6,4,14,'+buio+')';ctx.fillRect(0,0,800,600)}
+  });
+  if(passa&&due-passa>480)entraP2(g,q,T.poi)
  }
 }
 function titoloP2(ctx,t){fasciaTitolo(ctx,t,'THE FLYING JUNGLES','PART TWO','#7dffa0');}
 
-// --- Scena 2: in volo sul serpente. Karu guida, Jonny in piedi sul dorso spara e frusta
+// --- Tappa 5: in volo sul serpente. Karu guida, Jonny in piedi sul dorso spara e frusta
 const VOLO_P2=[
  q=>{volanteP2(q,{tx:130,ty:210,attesa:900});volanteP2(q,{y:330,tx:240,ty:130,attesa:2100})},
  q=>{lanciaGancio(q,250);volanteP2(q,{tx:120,ty:180,attesa:2600})},
@@ -335,7 +561,7 @@ const VOLO_P2=[
  q=>{Object.assign(q.nave,{bersaglio:true,vita:4,tutta:4});q.assalto=due}
 ];
 function* dragoP2(g,q,daCapo){
- const ctx=g.screen.ctx,n=q.nave,una=(k,o)=>volta(q,k,o);let scoglio=daCapo?null:0;
+ const ctx=g.screen.ctx,n=q.nave,una=(k,o)=>volta(q,k,o);let scoglio=daCapo?null:0;TERRA_P2=SUOLI_P2.drago;
  vaiP2(q,'parte');q.karuPosa='scocca';if(daCapo){q.giu=74;Object.assign(n,{x:-200,y:110})}
  g.inScena=false;q.volanti=[];q.ganci=[];q.bombe=[];q.pallottole=[];q.soldati=[];
  while(q.tappa==='drago'){
@@ -343,8 +569,8 @@ function* dragoP2(g,q,daCapo){
   advanceBullets(g);
   q.giu=tra(q.giu??0,0,.02);q.dx=0;q.v.corsa+=q.fase==='citta'?3.2:7;q.v.passo=1;
   fondoVolo(ctx,q.v);
-  if(scoglio!=null){ // l'isola resta indietro
-   scoglio+=2+scoglio*.03;const x=int((3*LARGO_P2)-q.cam-scoglio);if(x<-LARGO_P2)scoglio=null;else{const p=int(2*LARGO_P2-q.cam-scoglio);if(p>-LARGO_P2)ctx.drawImage(images['giungla.png'].img,p,0,LARGO_P2,600);ctx.drawImage(orloP2,x,0)}
+  if(scoglio!=null){ // la cima resta indietro
+   scoglio+=2+scoglio*.03;const u=1-scoglio/760;if(u<=0)scoglio=null;else{ctx.save();ctx.globalAlpha=min(1,u*1.6);ctx.drawImage(disP2('cima'),0,0);ctx.restore();ctx.drawImage(disP2('rupe'),int(-scoglio),298)}
   }
   if(q.fase==='citta')cittaLontana(ctx,t);
   // il dirigibile insegue: lontano dietro, poi addosso
@@ -391,12 +617,13 @@ function cittaLontana(ctx,t){ // provvisoria: la sagoma dell'albatros gia' vista
  ctx.save();ctx.globalAlpha=.85*u;ctx.imageSmoothingEnabled=false;ctx.translate(int(x),int(y));ctx.scale(k,k*(1+.05*Math.sin(t/420)));ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore()
 }
 
-// --- L'ordine: da = 'fuga' o 'drago' quando si riparte da un checkpoint
+// --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
 function* parte2(g,da){
- const q=nuovaP2(g,da==='drago'?'drago':'sbarco');g.parte2Da=due;
- Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,inScena:false,is_jumping:false,jump_count:15,jonny_x:da==='drago'?300:220,jonny_y:TERRA_P2-PIEDI,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,scatto:null,balestra:true});
- g.bullets.length=0;clearKeys();
- if(da!=='drago')yield* sbarcoP2(g,q,da==='fuga');
+ const q=nuovaP2(g,da??'sbarco');g.parte2Da=due;
+ Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
+ clearKeys();
+ if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
+ else{entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
  yield* dragoP2(g,q,da==='drago');
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
@@ -405,4 +632,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena?null:q.fase==='arriva'?null:q.tappa==='drago'?'p2_drago':q.fase==='fuga'?'p2_fuga':'p2'};
+const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago'}[q.tappa]??null};
