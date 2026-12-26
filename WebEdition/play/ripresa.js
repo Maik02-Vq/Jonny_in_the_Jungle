@@ -97,7 +97,7 @@ function segnaPunto(g){
 }
 // Conta fin dove arriva chi gioca (TT-019): manda al nostro server il nome della tappa, nient'altro, la prima volta che
 // una partita ci arriva; chi riprova o continua non conta di nuovo. Altrove (itch.io, copia di prova, file) tace.
-const CONTA_TAPPE=['staging-play.echomaikstudio.com'];
+const CONTA_TAPPE=['play.echomaikstudio.com','staging-play.echomaikstudio.com'];
 function contaTappa(id){
  try{if(CONTA_TAPPE.includes(location.hostname)&&!navigator.webdriver)navigator.sendBeacon('/tappe',id)}catch{} // senza contatore si gioca lo stesso
 }
