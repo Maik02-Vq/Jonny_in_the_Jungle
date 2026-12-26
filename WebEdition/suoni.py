@@ -217,6 +217,12 @@ S['soldato_ricarica'] = stanza(metti(.8, (0, sasso(1500, .05), .8), (.05, sasso(
 S['mostro_ruggito'] = stanza(metti(2.1, (0, mostro(1.8, (0, 74), (.3, 132), (.9, 118), (1.8, 48), k=.72)*curva(1.8, (0, 0), (.14, .8), (.45, 1), (1.1, .85), (1.8, 0)), 1.1), (.05, ruggito(1.7, curva(1.7, (0, 48), (.5, 72), (1.7, 40)), .6)*curva(1.7, (0, 0), (.2, 1), (1.7, 0)), .7), (0, passa(rumore(1.4), 1100)*curva(1.4, (0, 0), (.25, 1), (1.4, 0))**2, .5)), 1., .32, 2800)
 S['gemma'] = stanza(metti(.8, *[(.06*i, nota(f, .6, 7.), .6-.1*i) for i, f in enumerate((987.8, 1318.5, 1975.5))]), .4, .18, 6000)
 S['jonny_salto'] = stanza(metti(.5, (0, voce(curva(.34, (0, 215), (.09, 300), (.34, 225)), scala(A, 1.05), .16, .18)*curva(.34, (0, 0), (.03, 1), (.2, .8), (.34, 0)), 1), (.02, fischio(.3, 600, 1700), .35)), .3, .12)
+# ---- Il ragno di ferro (parte 2): la sega, il colpo sulla corazza, il vapore
+def lama(s, f): return np.tanh(3*np.sin(2*np.pi*np.cumsum(f)/SR+1.6*np.sin(2*np.pi*np.cumsum(f*.5)/SR)))
+_f = curva(.75, (0, 120), (.12, 330), (.5, 360), (.75, 150))
+S['motosega'] = stanza((passa(lama(.75, _f), 2600)*.7+banda(rumore(.75), 2200, 6500)*(.6+.4*np.sin(2*np.pi*np.cumsum(_f*.25)/SR)))*curva(.75, (0, 0), (.06, 1), (.5, .8), (.75, 0)), .3, .12)
+S['metallo'] = stanza(metti(.7, (0, sum(np.sin(2*np.pi*f*T(.6)+f)*np.exp(-T(.6)*d)*g for f, d, g in ((411, 9, 1), (873, 11, .8), (1391, 14, .6), (2217, 18, .4), (3310, 24, .25))), 1), (0, sasso(900, .06), .8), (0, tonfo(80, .2), .7)), .5, .2, 5000)
+S['vapore'] = stanza(banda(rumore(1.5), 1500, 7000)*curva(1.5, (0, 0), (.04, 1), (.35, .7), (1.5, 0))+passa(rumore(1.5), 300)*curva(1.5, (0, 0), (.1, .8), (.6, 0), (1.5, 0)), .4, .15)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

@@ -216,7 +216,7 @@ function drawPlayerAndFire(g){
  else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
  else if(scendeScala(g))disegnaDiscesa(g);
- else if(g.trappola?.jonny||jonnyInScena(g)); // lo disegnano trappola.js e ritorno.js
+ else if(g.trappola?.jonny||jonnyInScena(g)||g.nascosto); // lo disegnano trappola.js e ritorno.js
  else if(g.ponte&&id===10){ // piu' piccolo sul ponte, che e' piu' lontano
   const c=g.screen.ctx,k=scalaPonte(g);c.save();c.translate(x+34,y+PIEDI);c.scale(k,k);c.translate(-x-34,-y-PIEDI);disegnaJonny(g,x,y);c.restore()
  }

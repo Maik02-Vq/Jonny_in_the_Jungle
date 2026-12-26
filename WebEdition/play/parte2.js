@@ -3,14 +3,14 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js, parte2_quartieri.js), attacco (parte2_attacco.js). Fondali approvati: assets/p2_*.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, ragno e guida (parte2_ragno.js, fra strana e ponte), citta (parte2_citta.js, parte2_quartieri.js), attacco (parte2_attacco.js). Fondali approvati: assets/p2_*.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
 // I disegni si caricano solo dove la parte 2 e' accesa.
 if(PARTE2)for(const n of['sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo','soldato_aliante','soldato_elica','citta_lontana'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const disP2=n=>images['p2_'+n+'.png'].img;
-const terraP2=(g,x)=>g.parte2?.tappa==='drago'?dorsoP2(g.parte2,x):TERRA_P2;
+const terraP2=(g,x)=>g.parte2?.ragno?.sopra?schienaFe(g.parte2.ragno,x):g.parte2?.tappa==='drago'?dorsoP2(g.parte2,x):TERRA_P2;
 const casoP2=(a,b)=>random.uniform(a,b);
 
 // --- Gemme: la moneta della seconda parte, separata dai punti
@@ -25,7 +25,7 @@ function muoviGemme(g,q,ctx){
  q.gemme=q.gemme.filter(p=>{
   const t=due-p.da,d=Math.hypot(jx-p.x,jy-p.y),suolo=terraP2(g,p.x)-10;
   if(p.ferma&&d<90)p.ferma=false,p.da=due-500;
-  if(t>420&&d<(q.tappa==='cima'||q.tappa==='attacco'?700:110)){const v=min(d,9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
+  if(t>420&&d<(['cima','attacco','guida'].includes(q.tappa)?700:110)){const v=min(d,q.tappa==='guida'?17:9);p.x+=(jx-p.x)/d*v;p.y+=(jy-p.y)/d*v} // vicino a Jonny gli corrono incontro
   else if(!p.ferma){p.vy+=.42;p.x+=p.vx;p.y+=p.vy;if(p.y>=suolo){p.y=suolo;p.vy=p.vy>2?-p.vy*.45:0;p.vx*=.6}}
   if(t>420&&d<26){g.gemme=(g.gemme||0)+1;g.gemmaDa=due;suono('gemma',.4);schegge(g,p.x,p.y,6,VERDI_P2,2.4);return false}
   if(p.x<-60||t>14000&&!p.ferma)return false;
@@ -70,7 +70,7 @@ function muoviJonnyP2(g,q,da,a){
  if(!g.is_jumping){if(k.Space&&!g.inScena){g.is_jumping=true;g.jump_sound.stop();g.jump_sound.play()}}
  else{q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);if(g.jump_count<=0&&q.alto<=0&&!q.vuoto){g.is_jumping=false;g.jump_count=15}else g.jump_count=max(-16,g.jump_count-1)}
  if(!g.is_jumping)q.alto=0;
- g.jonny_y=terraP2(g,g.jonny_x+34)-PIEDI-q.alto;
+ g.jonny_y=q.ragno?.jy??terraP2(g,g.jonny_x+34)-PIEDI-q.alto; // jy: lo muove la scena del ragno
  if(k.KeyS&&!g.inScena&&due-g.last_whip_time>g.whip_cooldown&&puoFrustare(g)){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
 }
 function* chiudiQuadroP2(g,q,ctx,sopra){ // quello che sta davanti a tutto, poi il fotogramma
@@ -476,7 +476,7 @@ const TAPPE_P2={
   esce:(g,q)=>q.fase==='via'&&g.jonny_x>690,
   avvisi(g,q,t,ctx){if(q.fase==='arriva'&&due-g.parte2Da<3600)titoloP2(ctx,due-g.parte2Da);if(q.fase==='via'){consiglio(g,'TOO MANY! INTO THE JUNGLE');frecciaDestra(ctx,730,360)}}
  },
- strana:{poi:'ponte',largo:1600,
+ strana:{poi:'ragno',largo:1600,
   inizia(g,q){vaiP2(q,'giungla');q.ondata=-1;q.nave.x=1300;piantaGiungla(q)},
   sfondo:(ctx,g,q)=>sfondoStrano(ctx,q),
   ferma:(q,vivi)=>q.ondata<0||vivi.length||q.dopo?.length?ONDATE_G[max(0,q.ondata)][0]:ONDATE_G[q.ondata+1]?.[0]??1600,
@@ -498,9 +498,11 @@ const TAPPE_P2={
   }
  },
  ponte:{poi:'cima',largo:FINE_PONTE-560,
-  inizia(g,q){vaiP2(q,'fuga');q.crollo=-260;Object.assign(q.nave,{x:-260,y:84,k:1.5})},
+  inizia(g,q){vaiP2(q,'fuga');q.crollo=-260;Object.assign(q.nave,{x:-260,y:84,k:1.5});if(q.daGuida)iniziaPonteRagno(g,q);q.daGuida=false},
   sfondo:sfondoPonte,
-  vive(g,q,t,una,vivi){ // il dirigibile bombarda, il ponte cede alle spalle, i barili aprono buchi
+  dietro:(g,q,ctx)=>disegnaPonteRagno(g,q,ctx),
+  vive(g,q,t,una,vivi,ctx){ // il dirigibile bombarda, il ponte cede alle spalle, i barili aprono buchi
+   if(q.fase==='ragno'){vitaPonteRagno(g,q,t,una,ctx);return} // arriva guidando la macchina, che sfonda il ponte
    const io=g.jonny_x+34+q.cam;q.nave.x=tra(q.nave.x,470+110*Math.sin(due/1500),.012);
    if(una('scossa',t>500)){suono('terremoto',.4);scuoti(g,5,900)}
    if(t>1300){const prima=Math.floor(q.crollo/FETTA_P2);q.crollo=max(q.crollo+4.3,io-VUOTO_P2);for(let i=prima;i<=Math.floor(q.crollo/FETTA_P2);i++)rompiP2(q,i,60);if(due>(q.rombo??0)){q.rombo=due+520;suono('legno_spezza',.3);scuoti(g,2.5,300)}}
@@ -517,7 +519,7 @@ const TAPPE_P2={
    }
   },
   esce:(g,q)=>g.jonny_x+34+q.cam>FINE_PONTE-90,
-  avvisi(g,q,t,ctx){if(q.cam<620){consiglio(g,t<2600?'THE BRIDGE IS FALLING! RUN':'DOUBLE-TAP RIGHT TO RUN');frecciaDestra(ctx,730,430)}else if(q.cam<1200)consiglio(g,'MIND THE HOLES: JUMP')}
+  avvisi(g,q,t,ctx){if(q.fase==='ragno'){avvisiPonteRagno(g,q,t,ctx);return}if(q.cam<620){consiglio(g,t<2600?'THE BRIDGE IS FALLING! RUN':'DOUBLE-TAP RIGHT TO RUN');frecciaDestra(ctx,730,430)}else if(q.cam<1200)consiglio(g,'MIND THE HOLES: JUMP')}
  },
  cima:{poi:'drago',largo:0,
   inizia(g,q){vaiP2(q,'orlo');g.inScena=true;clearKeys();Object.assign(q.nave,{x:-300,y:60,k:1.6})},
@@ -547,7 +549,7 @@ const TAPPE_P2={
  }
 };
 function entraP2(g,q,tappa){ // si arriva da sinistra, con lo schermo nuovo
- Object.assign(q,{tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],frecce:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},dopo:null,passa:null,vuoto:false,risale:null,entrato:due,frase:null});
+ Object.assign(q,{tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],frecce:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},dopo:null,passa:null,vuoto:false,risale:null,entrato:due,frase:null,ragno:null,frustate:null,daGuida:q.tappa==='guida'&&tappa==='ponte'});g.nascosto=false;
  Object.assign(g,{jonny_x:tappa==='sbarco'?220:tappa==='cima'?-60:30,inScena:false,is_jumping:false,jump_count:15,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];
  TERRA_P2=SUOLI_P2[tappa];g.jonny_y=TERRA_P2-PIEDI;g.animazione=null;TAPPE_P2[tappa].inizia?.(g,q)
 }
@@ -560,16 +562,16 @@ function* aPiediP2(g,q){
   const vivi=[...q.soldati,...q.volanti].filter(s=>s.vita>0);
   T.vive(g,q,t,una,vivi,ctx);if(q.tappa==='drago')return;
   const fine=T.ferma?min(T.largo,T.ferma(q,vivi)):T.largo; // la camera
-  if(g.jonny_x>330&&q.cam<fine)scorriP2(g,q,min(g.jonny_x-330,fine-q.cam,8));
+  if(!g.nascosto&&g.jonny_x>330&&q.cam<fine)scorriP2(g,q,min(g.jonny_x-330,fine-q.cam,8));
   for(const s of q.soldati)if(s.vita>0&&due>=s.da)muoviSoldatoP2(g,q,s);
   for(const s of q.volanti)if(s.vita>0)muoviScimmiaP2(g,q,s);
   q.soldati=q.soldati.filter(s=>s.vita>0?s.x>-260:due-s.morto<(s.lancio?1900:1000));q.volanti=q.volanti.filter(s=>s.vita>0||due-s.morto<1300);
-  if(q.tappa!=='strana')disegnaNaveP2(ctx,n,q.tappa==='sbarco'?g.jonny_x+34+40*Math.sin(due/600):null);
+  if(q.tappa!=='strana'&&q.tappa!=='ragno')disegnaNaveP2(ctx,n,q.tappa==='sbarco'?g.jonny_x+34+40*Math.sin(due/600):null);
   T.dietro?.(g,q,ctx);scarabeiP2(q,ctx);
   for(const s of q.soldati)if(due>=s.da)disegnaSoldatoP2(ctx,s);
   for(const s of q.volanti)disegnaScimmia(ctx,s);
   frustataColpisce(g);aggiornaFrusta(g);
-  if(!cima)muoviJonnyP2(g,q,6,q.passa?900:760);
+  if(!cima)muoviJonnyP2(g,q,...T.limiti?.(q)??[6,q.passa?900:760]);
   else if(q.fase==='orlo'){g.jonny_x=min(372,g.jonny_x+5);g.is_jumping=false;g.jump_count=15;q.alto=0;g.jonny_y=TERRA_P2-PIEDI;if(g.animazione&&g.jonny_x>=372)g.animazione.verso=t>5400?1:-1}
   muoviBombe(g,q,ctx);muoviGemme(g,q,ctx);muoviFrecceKaru(g,q,ctx);pallottoleP2(g,q);
   if(!q.passa&&T.esce(g,q,vivi)){q.passa=due;g.inScena=true;clearKeys()}
@@ -667,7 +669,7 @@ function* parte2(g,da){
  const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
 g.parte2Da=due;
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
- clearKeys();
+ clearKeys();g.nascosto=false;
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
  else if(assalto<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
  if(assalto<0&&da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
@@ -680,4 +682,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id,attacco:TAPPE_A[q.parteA??0].id}[q.tappa]??null};
+const puntoP2=g=>{const q=g.parte2;return q?.tappa==='guida'&&!q.finita?'p2_guida':!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ragno:'p2_ragno',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id,attacco:TAPPE_A[q.parteA??0].id}[q.tappa]??null};

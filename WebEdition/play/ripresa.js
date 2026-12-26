@@ -47,6 +47,8 @@ const PUNTI=[
  {id:'balestra',scena:23,nome:'THE THREE SUNS',x:300,y:310,prepara:g=>{g.balestra=true;g.treasures11[0].collected=true}},
  {id:'p2',scena:SCENA_P2,nome:'THE LANDING',prima:g=>riprendiP2(g)}, // parte 2 (parte2.js)
  {id:'p2_giungla',scena:SCENA_P2,nome:'THE LIVING JUNGLE',prima:g=>riprendiP2(g,'strana')},
+ {id:'p2_ragno',scena:SCENA_P2,nome:'THE IRON SPIDER',prima:g=>riprendiP2(g,'ragno')},
+ {id:'p2_guida',scena:SCENA_P2,nome:'YOUR TURN',prima:g=>riprendiP2(g,'guida')},
  {id:'p2_fuga',scena:SCENA_P2,nome:'THE ROOT BRIDGE',prima:g=>riprendiP2(g,'ponte')},
  {id:'p2_drago',scena:SCENA_P2,nome:"KARU'S SERPENT",prima:g=>riprendiP2(g,'drago')},
  {id:'p2_citta',scena:SCENA_P2,nome:"KARU'S CITY",prima:g=>riprendiP2(g,'citta')},
