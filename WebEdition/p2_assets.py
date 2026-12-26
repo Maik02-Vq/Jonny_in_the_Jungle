@@ -40,3 +40,15 @@ for y in range(478,960):
     if len(x):
         e=x[x<470+((960-y)*.62)][-1] if (x<470+((960-y)*.62)).any() else 0;m[y,:max(e,540)]=True
 salva(rid(Image.fromarray(np.dstack([c,np.where(m,255,0)]).astype(np.uint8)),800,600).crop((0,298,480,600)),'rupe',**L)
+# soldati in volo: l'elica e le fiamme del secondo sono staccate, per muoverle (parte2.js)
+salva(rid(Image.open(F+'pezzi/soldato_aliante.png'),124,100),'soldato_aliante',**L)
+salva(rid(Image.open(F+'pezzi/soldato_elica.png'),112,93),'soldato_elica',**L)
+# la citta' sul dorso dell'albatros, a misura piena perche' la camera si allontana; e le finestre accese
+c=Image.open(F+'9-citta-da-lontano.png').convert('RGB');salva(c,'citta_lontana')
+q=np.asarray(c).astype(int);m=(q[...,0]>235)&(q[...,1]>170)&(q[...,2]<130);m[:235]=m[510:]=False;m[:,:365]=m[:,985:]=False
+luci=[]
+for y in range(235,510,14):
+    for x in range(365,985,14):
+        if m[y:y+14,x:x+14].sum()>=14:
+            yy,xx=np.nonzero(m[y:y+14,x:x+14]);luci.append([x+int(xx.mean()),y+int(yy.mean())])
+print(len(luci),str(luci[::2]).replace(' ',''))

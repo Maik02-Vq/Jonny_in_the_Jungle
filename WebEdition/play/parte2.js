@@ -4,12 +4,11 @@
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
 // Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago. Fondali approvati: assets/p2_*.
-// Provvisori, in attesa dei disegni: i soldati in volo, la citta' lontana.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
 // I disegni si caricano solo dove la parte 2 e' accesa.
-if(PARTE2)for(const n of['sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo','soldato_aliante','soldato_elica','citta_lontana'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const disP2=n=>images['p2_'+n+'.png'].img;
 const terraP2=(g,x)=>g.parte2?.tappa==='drago'?dorsoP2(g.parte2,x):TERRA_P2;
 const casoP2=(a,b)=>random.uniform(a,b);
@@ -98,7 +97,7 @@ function pallottoleP2(g,q){
 
 // --- I bersagli: soldati a terra e in volo. d = danno; i ganci si tagliano solo con la frusta
 const viviP2=q=>[...q.soldati,...q.volanti,...q.scarabei].filter(s=>s.vita>0&&s.stato!=='lanciato');
-const riquadroP2=s=>s.scarabeo?[s.x-44,TERRA_P2-84,88,84]:s.scimmia?[s.x-46,s.y-44,92,88]:s.vola?[s.x-34,s.y-52,68,104]:[s.x+8,s.y+4,64,96];
+const riquadroP2=s=>s.scarabeo?[s.x-44,TERRA_P2-84,88,84]:s.scimmia?[s.x-46,s.y-44,92,88]:s.vola?[s.x-44,s.y-46,88,92]:[s.x+8,s.y+4,64,96];
 function ferisciP2(g,q,s,danno,x,y){
  if(s.vita<=0||s.stato==='corda'&&s.y<-60)return;
  if(s.scarabeo){scoppiaLanterna(g,q,s);return}
@@ -371,39 +370,55 @@ function muoviFrecceKaru(g,q,ctx){
  })
 }
 
-// --- Nemici in volo: soldati appesi a un aliante (provvisori) e ganci lanciati dal dirigibile
+// --- Nemici in volo: chi ha l'aliante spara da lontano, chi ha l'elica arriva veloce e aggancia il drago con l'arpione
 function volanteP2(q,o){q.volanti.push({vola:true,x:-90,y:200,vita:100,i:q.volanti.length,stato:'entra',da:due,colpito:-1e9,seme:casoP2(0,6),...o})}
+function elicaP2(q,x){volanteP2(q,{elica:true,mira:x,x:x>280?890:-90,y:70,tx:x>200?x+130:x+140,ty:random.randint(205,240)})}
+const boccaVolante=s=>[s.x+s.verso*58,s.y+(s.elica?12:16)];
 function muoviVolante(g,q,s){
- const t=due-s.da,vai=stato=>{s.stato=stato;s.da=due},bx=s.tx+26*Math.sin(due/900+s.seme),by=s.ty+16*Math.sin(due/520+s.seme*2);
- s.x=tra(s.x,bx,s.stato==='entra'?.03:.05);s.y=tra(s.y,by,.04);s.verso=g.jonny_x+34<s.x?-1:1;
+ const t=due-s.da,vai=stato=>{s.stato=stato;s.da=due},bx=s.tx+(s.elica?8:26)*Math.sin(due/900+s.seme),by=s.ty+(s.elica?7:16)*Math.sin(due/(s.elica?260:520)+s.seme*2);
+ if(s.stato==='fugge'){s.verso=-1;s.x-=7;s.y-=2.5;if(s.x<-120){s.vita=0;s.morto=-1e9}return}
+ s.x=tra(s.x,bx,s.elica?.07:s.stato==='entra'?.03:.05);s.y=tra(s.y,by,s.elica?.07:.04);
+ if(s.elica){
+  s.verso=s.mira<s.x?-1:1;
+  if(s.stato==='entra'&&t>950){vai('tira');q.ganci.push({x:s.mira,da:due,preso:false,chi:s});suono('soldato_ricarica',.4)}
+  return
+ }
+ s.verso=g.jonny_x+34<s.x?-1:1;
  if(s.stato==='entra'&&t>1500)vai('plana');
  else if(s.stato==='plana'&&t>s.attesa&&!q.volanti.some(o=>o.vita>0&&o.stato==='mira')){vai('mira');s.mx=g.jonny_x+34;s.my=g.jonny_y+52}
- else if(s.stato==='mira'){if(t<420){s.mx=g.jonny_x+34;s.my=g.jonny_y+52}else if(t>AVVISO_S+150){vai('plana');s.attesa=casoP2(1500,2400);const l=Math.hypot(s.mx-s.x,s.my-s.y)||1;q.pallottole.push({x:s.x+s.verso*22,y:s.y+12,vx:(s.mx-s.x)/l*5.6,vy:(s.my-s.y)/l*5.6});suono('soldato_sparo',.4)}}
+ else if(s.stato==='mira'){if(t<420){s.mx=g.jonny_x+34;s.my=g.jonny_y+52}else if(t>AVVISO_S+150){vai('plana');s.attesa=casoP2(1500,2400);const [x,y]=boccaVolante(s),l=Math.hypot(s.mx-x,s.my-y)||1;q.pallottole.push({x,y,vx:(s.mx-x)/l*5.6,vy:(s.my-y)/l*5.6});suono('soldato_sparo',.4)}}
 }
 function disegnaVolante(ctx,s){
  const m=s.vita<=0?due-s.morto:-1;if(m>1300)return;
- const cade=m>=0?m*m*.00042:0,k=.62;
- ctx.save();ctx.translate(int(s.x+(m>=0?s.lato*m*.05:0)),int(s.y+cade));if(m>=0){ctx.rotate(s.lato*m*.0016);ctx.globalAlpha=max(0,1-m/1300)}ctx.scale(s.verso,1);
- lampeggia(ctx,due-s.colpito<90?1:0,()=>{pezzoVolo(ctx,'ala_stabile',4,-52,2*Math.sin(due/210+s.seme),k*1.1,k*1.1);ctx.fillStyle='#26122c';ctx.fillRect(-2,-50,4,24);figuraSoldato(ctx,m>=0||due-s.colpito<150?'colpito':s.stato==='mira'?'mira':'riposo',0,-PERNO_S,-46,1,.86)});
+ const im=disP2(s.elica?'soldato_elica':'soldato_aliante'),w=im.width,h=im.height,scossa=s.stato==='tira'&&m<0?Math.sin(due/24):0;
+ ctx.save();ctx.translate(int(s.x+scossa+(m>=0?s.lato*m*.05:0)),int(s.y+(m>=0?m*m*.00042:0)));
+ if(m>=0){ctx.rotate(s.lato*m*(s.elica?.009:.003));ctx.globalAlpha=max(0,1-m/1300)}
+ ctx.scale(-s.verso,1);ctx.rotate(s.elica?(s.stato==='entra'?-.16:.05):.05*Math.sin(due/420+s.seme)); // il disegno guarda a sinistra
+ lampeggia(ctx,due-s.colpito<90?1:0,()=>{
+  if(!s.elica){ctx.drawImage(im,-w/2,-h/2);return}
+  ctx.drawImage(im,0,11,96,h-11,-w/2,11-h/2,96,h-11);ctx.drawImage(im,60,0,13,11,60-w/2,-h/2,13,11); // corpo e mozzo
+  const e=m>=0?.35:.25+.9*abs(Math.cos(due/26+s.seme)),f=m>=0?0:s.stato==='entra'?1.5+.5*Math.sin(due/30):.8+.35*Math.sin(due/34); // pale di taglio, fiamme
+  ctx.save();ctx.translate(66-w/2,0);ctx.scale(e,1);ctx.drawImage(im,42,0,18,11,-24,-h/2,18,11);ctx.drawImage(im,73,0,20,11,7,-h/2,20,11);ctx.restore();
+  if(f>0){ctx.save();ctx.translate(96-w/2,0);ctx.scale(f,1);ctx.drawImage(im,96,11,w-96,h-11,0,11-h/2,w-96,h-11);ctx.restore()}
+ });
  ctx.restore();
- if(s.stato==='mira'&&m<0){const x=s.x+s.verso*22,y=s.y+12,t=due-s.da,l=Math.hypot(s.mx-x,s.my-y)||1,z=(l+30)/l;lineaDiMira(ctx,x,y,x+(s.mx-x)*z,y+(s.my-y)*z,t);bagliore(ctx,x,y,t)}
+ if(s.elica&&m>=0&&m<900)for(let i=0;i<5;i++){const v=(due/500+caso(i))%1;ctx.globalAlpha=.6*(1-v)*(1-m/900);ctx.fillStyle=v<.3?'#ff8a2a':'#4a424e';const l=6+14*v;ctx.fillRect(int(s.x+s.lato*m*.05-l/2+10*caso(i+3)),int(s.y+m*m*.00042-30*v-l/2),int(l),int(l))}ctx.globalAlpha=1;
+ if(s.stato==='mira'&&m<0){const [x,y]=boccaVolante(s),t=due-s.da,l=Math.hypot(s.mx-x,s.my-y)||1,z=(l+30)/l;lineaDiMira(ctx,x,y,x+(s.mx-x)*z,y+(s.my-y)*z,t);bagliore(ctx,x,y,t)}
 }
 const GANCIO_MS=5200;
-function lanciaGancio(q,x){q.ganci.push({x,da:due,preso:false})}
-function tagliaGancio(g,q,h){h.tagliato=due;g.score+=50;suono('legno_spezza',.6);suono('corda',.5);scuoti(g,4,180);const y=dorsoP2(q,h.x);schegge(g,h.x,y-20,18,LAMPO,5);lasciaGemme(q,h.x,y-24,1)}
-function muoviGanci(g,q,ctx){ // la catena parte dal dirigibile, si pianta sul dorso e tira: si spezza con la frusta
- const n=q.nave;
+function tagliaGancio(g,q,h){h.tagliato=due;g.score+=50;suono('legno_spezza',.6);suono('corda',.5);scuoti(g,4,180);const y=dorsoP2(q,h.x);schegge(g,h.x,y-20,18,LAMPO,5);lasciaGemme(q,h.x,y-24,1);if(h.chi.vita>0)ferisciP2(g,q,h.chi,200,h.chi.x,h.chi.y)}
+function muoviGanci(g,q,ctx){ // la catena parte dall'arpione, si pianta sul dorso e tira: la spezza la frusta, o abbattere chi la tiene
  q.ganci=q.ganci.filter(h=>{
-  const t=due-h.da,y=dorsoP2(q,h.x)-4,u=min(1,max(0,t-700)/420),ox=n.x+40*n.k,oy=n.y+46*n.k;
+  const t=due-h.da,y=dorsoP2(q,h.x)-4,u=min(1,max(0,t-700)/420),[ox,oy]=boccaVolante(h.chi);if(h.chi.vita<=0&&!h.tagliato){if(!h.preso)return false;tagliaGancio(g,q,h)}
   if(t<700){ctx.save();ctx.globalAlpha=.5+.4*(Math.floor(due/80)%2);ctx.strokeStyle='#ff4a30';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(h.x,y+2,30,8,0,0,7);ctx.stroke();ctx.restore();return true}
   if(h.tagliato&&due-h.tagliato>500)return false;
   if(u>=1&&!h.preso){h.preso=due;suono('masso',.45);suono('corda',.5);scuoti(g,6,260);schegge(g,h.x,y,14,['#48a668','#70d074','#ffd84a','#ffffff'],4);if(!g.inScena&&abs(g.jonny_x+34-h.x)<30&&q.alto<60)feritoP2(g,8,h.x-20)}
   const via=h.tagliato?(due-h.tagliato)/500:0,hx=tra(ox,h.x,u*(1-via)),hy=tra(oy,y,u*(1-via))+60*via,tesa=h.preso&&!via?3*Math.sin(due/28):14*(1-u);
   ctx.save();ctx.globalAlpha=1-via;for(let i=1;i<26;i++){const a=i/26;ctx.fillStyle=i%2?'#30344a':'#8a90a8';ctx.fillRect(int(tra(ox,hx,a))-3,int(tra(oy,hy,a)+Math.sin(a*Math.PI)*tesa)-3,7,6)}
-  ctx.translate(hx,hy);for(const [l,c] of[[9,'#1a1420'],[5,'#a8aec4']]){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(-6,-22);ctx.lineTo(0,4);ctx.moveTo(-15,-6);ctx.quadraticCurveTo(-12,8,0,5);ctx.quadraticCurveTo(14,8,15,-8);ctx.stroke()}ctx.restore();
+  ctx.translate(hx,hy);ctx.rotate(Math.atan2(hy-oy,hx-ox)-Math.PI/2);for(const [l,c] of[[9,'#1a1420'],[5,'#a8aec4']]){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(0,5);ctx.moveTo(-11,-9);ctx.lineTo(0,6);ctx.lineTo(11,-9);ctx.stroke()}ctx.restore();
   if(h.preso&&!h.tagliato){
    const r=(due-h.preso)/GANCIO_MS;cornice(ctx,int(h.x-30),int(y-62),60,7);ctx.fillStyle=r>.6?'#ef3524':'#ffb21f';ctx.fillRect(int(h.x-30),int(y-62),60*(1-r),7);
-   if(r>=1){h.tagliato=due;feritoP2(g,14,h.x);suono('mostro_ruggito',.5);scuoti(g,10,500)}
+   if(r>=1){h.tagliato=due;h.chi.stato='fugge';feritoP2(g,14,h.x);suono('mostro_ruggito',.5);scuoti(g,10,500)}
   }
   return true
  })
@@ -555,9 +570,9 @@ function titoloP2(ctx,t){fasciaTitolo(ctx,t,'THE FLYING JUNGLES','PART TWO','#7d
 // --- Tappa 5: in volo sul serpente. Karu guida, Jonny in piedi sul dorso spara e frusta
 const VOLO_P2=[
  q=>{volanteP2(q,{tx:130,ty:210,attesa:900});volanteP2(q,{y:330,tx:240,ty:130,attesa:2100})},
- q=>{lanciaGancio(q,250);volanteP2(q,{tx:120,ty:180,attesa:2600})},
+ q=>{elicaP2(q,250);volanteP2(q,{tx:120,ty:180,attesa:2600})},
  q=>{volanteP2(q,{tx:110,ty:240,attesa:900});volanteP2(q,{x:890,y:60,tx:650,ty:160,attesa:1900});volanteP2(q,{y:80,tx:330,ty:150,attesa:3000})},
- q=>{lanciaGancio(q,150);q.dopo=[[1500,()=>lanciaGancio(q,380)]];volanteP2(q,{x:890,y:90,tx:620,ty:140,attesa:1700})},
+ q=>{elicaP2(q,150);q.dopo=[[1500,()=>elicaP2(q,380)]];volanteP2(q,{x:890,y:90,tx:620,ty:140,attesa:1700})},
  q=>{Object.assign(q.nave,{bersaglio:true,vita:4,tutta:4});q.assalto=due}
 ];
 function* dragoP2(g,q,daCapo){
@@ -572,7 +587,6 @@ function* dragoP2(g,q,daCapo){
   if(scoglio!=null){ // la cima resta indietro
    scoglio+=2+scoglio*.03;const u=1-scoglio/760;if(u<=0)scoglio=null;else{ctx.save();ctx.globalAlpha=min(1,u*1.6);ctx.drawImage(disP2('cima'),0,0);ctx.restore();ctx.drawImage(disP2('rupe'),int(-scoglio),298)}
   }
-  if(q.fase==='citta')cittaLontana(ctx,t);
   // il dirigibile insegue: lontano dietro, poi addosso
   const vicina=q.assalto&&!n.rotta;
   n.x=tra(n.x,n.rotta?-420:vicina?150+30*Math.sin(due/1300):q.fase==='parte'?-60:60+30*Math.sin(due/1700),n.rotta?.008:.015);n.y=tra(n.y,n.rotta?330:vicina?150:96,.015);n.k=tra(n.k,vicina?1.75:1.15,.02);
@@ -584,15 +598,15 @@ function* dragoP2(g,q,daCapo){
   }else if(q.fase==='lotta'){
    if(q.dopo)q.dopo=q.dopo.filter(([ms,fa])=>t>ms?(fa(),false):true);
    const assalto=q.ondata===VOLO_P2.length-1;
-   if(assalto&&n.bersaglio&&due>(q.prossimo??q.assalto+2600)){q.prossimo=due+casoP2(4200,5200);if(q.volanti.filter(s=>s.vita>0).length<2)volanteP2(q,{x:890,y:80,tx:random.randint(560,680),ty:random.randint(100,150),attesa:1200});if(!q.ganci.length)lanciaGancio(q,random.randint(160,400))}
+   if(assalto&&n.bersaglio&&due>(q.prossimo??q.assalto+2600)){q.prossimo=due+casoP2(4200,5200);if(q.volanti.filter(s=>s.vita>0).length<2)volanteP2(q,{x:890,y:80,tx:random.randint(560,680),ty:random.randint(100,150),attesa:1200});if(!q.ganci.length&&!q.volanti.some(s=>s.elica&&s.vita>0))elicaP2(q,random.randint(160,400))}
    if(t>1200&&!q.volanti.some(s=>s.vita>0)&&!q.ganci.length&&!q.dopo?.length&&(!assalto||n.rotta)){
-    if(assalto){vaiP2(q,'citta');q.calma=1}else{q.ondata++;q.da=due;VOLO_P2[q.ondata](q)}
+    if(assalto){vaiP2(q,'citta');q.pallottole.length=0;q.calma=1}else{q.ondata++;q.da=due;VOLO_P2[q.ondata](q)}
    }
-   if(una('ganci',q.ganci.some(h=>h.preso)))diceP2(q,'A CHAIN! WHIP IT!',2200,boccaKaru(q));
+   if(una('ganci',q.ganci.some(h=>h.preso)))diceP2(q,'A HARPOON! WHIP THE CHAIN!',2200,boccaKaru(q));
    if(una('motore',!!q.assalto&&due-q.assalto>900))diceP2(q,'THE ENGINE! USE THE SUN CROSSBOW!',3200,boccaKaru(q))
   }else if(q.fase==='citta'){
-   if(una('ecco',t>1700)){diceP2(q,'THERE. MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3600,boccaKaru(q));suono('arrivo_luce',.5)}
-   if(t>9000)return
+   if(una('ecco',t>500))diceP2(q,'WE ARE HERE. LOOK!',2000,boccaKaru(q));
+   if(t>2700){yield* arrivoP2(g,q);return}
   }
   for(const s of q.volanti)if(s.vita>0)muoviVolante(g,q,s);
   q.volanti=q.volanti.filter(s=>s.vita>0||due-s.morto<1300);
@@ -606,15 +620,29 @@ function* dragoP2(g,q,daCapo){
    if(n.bersaglio){const [x,y]=motoreP2(n),r=34+6*Math.sin(due/90);ctx.strokeStyle='#ffe45c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();consiglio(g,'HOLD A, AIM AT THE ENGINE, LET GO');n.life=100*n.vita/n.tutta;barraNemico(g,n,480,32,300,'THE AIRSHIP')}
    else if(q.ganci.some(h=>h.preso&&!h.tagliato))consiglio(g,'S: WHIP THE CHAIN');
    else if(q.fase==='lotta'&&!q.ondata&&t>700)consiglio(g,g.arco?.tesa!=null?(g.arco.piena?'NOW LET GO!':'KEEP HOLDING A...'):'HOLD A: THE CROSSBOW AIMS BY ITSELF');
-   if(q.fase==='citta'&&t>5600){const z=fascia01(t,5600,6200),s=scritta('TO BE CONTINUED...',5,'#ffffff','#7dffa0');ctx.globalAlpha=z;ctx.drawImage(s,int(400-s.width/2),250);const m=scritta('GEMS: '+(g.gemme||0),3,'#ffffff','#7dffa0');ctx.drawImage(m,int(400-m.width/2),310);ctx.globalAlpha=1}
-   const b=q.fase==='citta'?fascia01(t,8100,8900):0;if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
+   const b=q.fase==='citta'?fascia01(t,2050,2650):0;if(b>0){ctx.fillStyle='rgba(255,226,190,'+b+')';ctx.fillRect(0,0,800,600)} // dentro una nuvola
   })
  }
 }
-function cittaLontana(ctx,t){ // provvisoria: la sagoma dell'albatros gia' vista nella scena 23, contro il sole
- const u=dolce(t/4200),im=images['ombra_albatros.png'].img,k=tra(1,2.3,u),x=tra(860,560,u),y=tra(190,196,u)+8*Math.sin(t/900);
- ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y,330*u+60,'255,220,140',.55*u);ctx.restore();
- ctx.save();ctx.globalAlpha=.85*u;ctx.imageSmoothingEnabled=false;ctx.translate(int(x),int(y));ctx.scale(k,k*(1+.05*Math.sin(t/420)));ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore()
+// L'albatros con la citta' sul dorso: la camera si allontana, il serpente vola la' in fondo
+const LUCI_P2=[[384,235],[653,272],[654,282],[651,294],[733,302],[734,310],[549,342],[682,352],[720,363],[484,379],[746,379],[890,383],[445,393],[635,395],[905,408],[929,408],[679,436],[917,437],[627,480],[697,476],[850,484],[804,489],[834,492]];
+function* arrivoP2(g,q){
+ const ctx=g.screen.ctx,da=due,im=disP2('citta_lontana'),una=(k,o)=>volta(q,k,o);g.inScena=true;clearKeys();g.bullets.length=0;spostaTela(0,0);suono('arrivo_luce',.5);
+ q.giu=0;q.dx=0;q.karuPosa='su';q.frase=null;
+ for(let t=0;t<10400;t=due-da){
+  pygame.event.get();g.keys={};
+  const z=1+.34*(1-dolce(t/6200)),w=1280/z,h=960/z,sx=(1280-w)*.56,sy=(960-h)*.34+3*Math.sin(t/900)*min(1,(960-h)/8),px=(x,y)=>[(x-sx)/w*800,(y-sy)/h*600];
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,w,h,0,0,800,600);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';LUCI_P2.forEach(([x,y],i)=>{const [a,b]=px(x,y);alone(ctx,a,b,(11+5*caso(i))*z,'255,190,80',.3+.3*Math.sin(t/(160+190*caso(i))+i*2)+.12*Math.sin(t/61+i))});ctx.restore();
+  for(let i=0;i<3;i++){const c=nuvolaTramonto(i),k=1.5+.4*i,x=1000-mod(t*(.035+.02*i)+i*520,1700);ctx.globalAlpha=.75;ctx.drawImage(c,int(x),int(500+20*i),int(c.width*k),int(c.height*k))}ctx.globalAlpha=1;
+  const u=dolce(t/7600),k=tra(.52,.13,u),X=tra(-120,236,u),Y=tra(560,318,u)+5*Math.sin(t/520); // il serpente, sempre piu' piccolo
+  ctx.save();ctx.translate(X,Y);ctx.rotate(-.24*(1-u));ctx.scale(k,k);ctx.translate(-600,-470);disegnaDrago(ctx,q);g.jonny_x=430;g.jonny_y=dorsoP2(q,464)-PIEDI;g.is_jumping=false;g.colpito=null;disegnaJonny(g,430,int(g.jonny_y));ctx.restore();
+  if(una('gente',t>2300))diceP2(q,'MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3400,()=>[max(60,X+20),Y-30]);
+  fraseP2(ctx,q);
+  if(t>6200){const a=fascia01(t,6200,6800),s=scritta('TO BE CONTINUED...',5,'#ffffff','#7dffa0'),m=scritta('GEMS: '+(g.gemme||0),3,'#ffffff','#7dffa0');ctx.globalAlpha=.6*a;ctx.fillStyle='#12081e';ctx.fillRect(0,478,800,94);ctx.globalAlpha=a;ctx.drawImage(s,int(400-s.width/2),490);ctx.drawImage(m,int(400-m.width/2),538);ctx.globalAlpha=1}
+  const n=1-fascia01(t,0,700),b=fascia01(t,9500,10300);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
+  yield 1000/60
+ }
 }
 
 // --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
