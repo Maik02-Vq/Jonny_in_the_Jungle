@@ -307,4 +307,7 @@ rimpiazza('    if (((g.current_background===3) && g.nemico["alive"])) {\n','    
 rimpiazza('    for (g.bullet of g.bullets.slice(0)) {\n      if (((g.current_background===3) && g.nemico["alive"])) {','    drawPlayerAndFire(g);','')
 cambia('      g.sentiero_arrivo = camminaSentiero(g);\n','      if (aggiornaAgguato(g)) (yield* g.game_over());\n      g.sentiero_arrivo = camminaSentiero(g);\n')
 cambia('"Jonny, moving deeper into the jungle,"','"Jonny, with no map, lost in the jungle,"') # gliel'hanno rubata nella capanna
+# Il nome giusto dello studio, all'inizio e nei titoli di coda
+cambia('"echo_maik games presents: Jonny in the Jungle"','"Echo Maik Studio presents: Jonny in the Jungle"')
+cambia('"Echo_Maik Games & Generative Design"','"Echo Maik Studio"')
 (out/'game.js').write_text(source,encoding='utf8')
