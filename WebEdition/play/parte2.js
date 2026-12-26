@@ -3,7 +3,7 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js). Fondali approvati: assets/p2_*.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, citta (parte2_citta.js, parte2_quartieri.js). Fondali approvati: assets/p2_*.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
@@ -102,6 +102,7 @@ function ferisciP2(g,q,s,danno,x,y){
  if(s.vita<=0||s.stato==='corda'&&s.y<-60)return;
  if(s.scarabeo){scoppiaLanterna(g,q,s);return}
  if(s.scimmia){scacciaScimmia(g,q,s,x,y);return}
+ if(s.spia){scoppiaSpia(g,q,s,x,y);return}
  s.vita-=danno;s.colpito=due;schegge(g,x,y,10,['#ffffff','#ffe45c','#ff9a2a','#a03028'],3);
  if(s.vita>0){suono('soldato_allarme',.35,200);return}
  s.vita=0;s.morto=due;s.lato=x<s.x+(s.vola?0:PERNO_S)?1:-1;g.score+=s.vola?80:60;suono('soldato_morte',.5);scuoti(g,3,120);
@@ -118,6 +119,7 @@ function dardiP2(g,q){ // la pistola si ferma sul primo, il dardo del sole li tr
 function frustaP2(g,area,colpita,forte){ // chiamata da colpisciConFrusta
  const q=g.parte2;if(!q)return;
  for(const s of viviP2(q))if(colpita(s,...riquadroP2(s)))ferisciP2(g,q,s,forte?100:g.pietra?100:50,s.x+(s.vola?0:PERNO_S),s.y+(s.vola?0:50));
+ q.frustate?.(colpita);
  for(const h of q.ganci)if(h.preso&&!h.tagliato&&colpita(h,h.x-26,dorsoP2(q,h.x)-70,52,90))tagliaGancio(g,q,h)
 }
 // A chi mira la balestra da sola (alba.js)
@@ -647,13 +649,14 @@ g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
 
 // --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
 function* parte2(g,da){
- const q=nuovaP2(g,da??'sbarco');g.parte2Da=due;
+ const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
+g.parte2Da=due;
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
- else if(da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
- if(da!=='citta')yield* dragoP2(g,q,da==='drago');
- yield* cittaP2(g,q);
+ else if(!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
+ if(da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
+ yield* cittaP2(g,q,quart);
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
 function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
@@ -661,4 +664,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:'p2_citta'}[q.tappa]??null};
+const puntoP2=g=>{const q=g.parte2;return!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id}[q.tappa]??null};

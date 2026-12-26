@@ -49,7 +49,10 @@ const PUNTI=[
  {id:'p2_giungla',scena:SCENA_P2,nome:'THE LIVING JUNGLE',prima:g=>riprendiP2(g,'strana')},
  {id:'p2_fuga',scena:SCENA_P2,nome:'THE ROOT BRIDGE',prima:g=>riprendiP2(g,'ponte')},
  {id:'p2_drago',scena:SCENA_P2,nome:"KARU'S SERPENT",prima:g=>riprendiP2(g,'drago')},
- {id:'p2_citta',scena:SCENA_P2,nome:"KARU'S CITY",prima:g=>riprendiP2(g,'citta')}
+ {id:'p2_citta',scena:SCENA_P2,nome:"KARU'S CITY",prima:g=>riprendiP2(g,'citta')},
+ {id:'p2_tetti',scena:SCENA_P2,nome:'THE WINDMILL ROOFS',prima:g=>riprendiP2(g,'tetti')},
+ {id:'p2_giardini',scena:SCENA_P2,nome:'THE HANGING GARDENS',prima:g=>riprendiP2(g,'giardini')},
+ {id:'p2_belvedere',scena:SCENA_P2,nome:'THE LOOKOUT',prima:g=>riprendiP2(g,'belvedere')}
 ].filter(p=>PARTE2||p.scena!==SCENA_P2);
 function golemAlloStadio(g,n){for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:true,stadio:n,life:SOGLIA_GOLEM[n-1]})}
 const TORRE_META=11; // il ripiano solido a meta' della salita

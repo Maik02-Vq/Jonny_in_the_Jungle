@@ -1,6 +1,7 @@
 'use strict';
 // ---- Parte 2: la citta' di Karu sul dorso dell'albatros --------------------------------------------------------------
-// Dopo il volo Jonny scende dal serpente e gira a piedi. Qui non si combatte: chi gli sta vicino parla da solo.
+// Dopo il volo Jonny scende dal serpente e gira a piedi, un quartiere dopo l'altro (parte2_quartieri.js). Chi gli sta vicino parla da solo;
+// le armi si usano solo quando un incarico le chiede.
 // Le botteghe sono chiuse: cosa vendono e' ancora da decidere. Disegni: p2_citta.py. Il fondale non va mai specchiato.
 if(PARTE2)for(const n of['citta','mulino','panno0','panno1','panno2','martello','giocattolo','bambina','anziana','fabbra','erborista','guardia','mercante'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 SUOLI_P2.citta=567;
@@ -8,11 +9,9 @@ const LARGA_C=1280,USCITA_C=1236;
 // x nella strada; verso: il disegno guarda a destra
 const GENTE_C=[
  {n:'fabbra',x:166,verso:1,dice:["Karu's friend! My forge\nis not ready for you yet.",'Good steel takes time.\nCome back later.']},
- {n:'bambina',x:480,verso:1,da:436,a:528,dice:['You rode the serpent?!\nWill you teach me to fly?','My wooden bird flies higher\nthan the windmill. Almost!']},
- {n:'anziana',x:650,verso:-1,dice:['So you lit the three suns.\nWe saw them from up here.','The great albatross carries us all.\nSpeak softly: it listens.']},
- {n:'mercante',x:794,verso:-1,dice:['Green gems! Keep them safe.\nUp here they are worth more than gold.','I sell everything!\nWell... not today.']},
- {n:'erborista',x:944,verso:-1,dice:['These flowers only grow\nabove the clouds.','Do not touch the blue one!\nMy shop opens soon.']},
- {n:'guardia',x:1118,verso:-1,dice:['The iron airship is still out there.\nWe keep watch, day and night.','Rest while you can, Jonny.']}
+ {n:'bambina',x:480,verso:1,da:436,a:528,dice:['You rode the serpent?!\nLook, I have a flying bird too!']},
+ {n:'mercante',x:794,verso:-1,dice:['Green gems! Keep them safe.\nThere are thieves in the sky.','I sell everything!\nWell... not today.']},
+ {n:'guardia',x:1118,verso:-1,dice:['The iron airship is still out there.\nMeet me at the lookout.']}
 ];
 const FIAMME_C=[[385,230,1],[385,385,1],[262,440,.9],[523,407,.8],[695,417,.9],[980,432,.8],[660,443,.7],[12,268,1],[627,302,.9],[1250,400,1]]; // lanterne e finestre
 const PANNI_C=[[403,222],[449,235],[499,226]];
@@ -49,6 +48,7 @@ function piumeC(ctx,q){ // piume portate dal vento, davanti a tutto
 function muoviAbitante(g,q,s,jx){
  const d=jx-s.x,vicino=abs(d)<(s.da?100:130);
  s.cammina=false;
+ if(s.va!=null){const r=s.va-s.x;if(abs(r)>5){s.cammina=true;s.verso=r<0?-1:1;s.x+=s.verso*(s.vel??2.2);return}s.va=null;s.da=null}
  if(vicino&&abs(d)>6)s.verso=d<0?-1:1;
  else if(!vicino&&s.da){s.cammina=true;if(s.x>s.a)s.verso=-1;else if(s.x<s.da)s.verso=1;s.x+=s.verso*1.5}
  else if(!vicino)s.verso=s.casa;
@@ -71,7 +71,7 @@ function disegnaAbitante(ctx,q,s){
   if(s.batte&&t>=780&&s.prima<780){s.scintille=due;suono('legno_incastro',.12)}
   s.prima=t
  }
- if(s.n==='bambina'){ctx.save();ctx.translate(43,49+(s.cammina?-su:giu));ctx.rotate(s.cammina?-.25+.35*Math.sin(due/110):.12*Math.sin(due/300));ctx.drawImage(disP2('giocattolo'),-6,-15);ctx.restore()}
+ if(s.n==='bambina'&&!s.senza){ctx.save();ctx.translate(43,49+(s.cammina?-su:giu));ctx.rotate(s.cammina?-.25+.35*Math.sin(due/110):.12*Math.sin(due/300));ctx.drawImage(disP2('giocattolo'),-6,-15);ctx.restore()}
  ctx.globalCompositeOperation='lighter';
  if(s.n==='erborista'){alone(ctx,49,39+giu,26+4*Math.sin(due/260),'70,190,255',.55);for(let i=0;i<3;i++){const u=mod(due/1100+i/3,1);ctx.globalAlpha=1-u;ctx.fillStyle='#bff4ff';ctx.fillRect(int(48+4*Math.sin(due/180+i*2)),int(27-22*u),2,2)}}
  if(s.n==='anziana')alone(ctx,57,35+giu,26+3*Math.sin(due/120),'255,190,80',.5);
@@ -94,21 +94,25 @@ function continuaP2(g,ctx,t){ // la fascia di chiusura, poi il buio
  if(b>0){ctx.fillStyle='rgba(0,0,0,'+b+')';ctx.fillRect(0,0,800,600)}
 }
 
-function* cittaP2(g,q){
+function* cittaP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
- Object.assign(q,{tappa:'citta',fase:'scende',da:due,cam:0,alto:0,giu:0,dx:0,calma:1,karuPosa:'su',frase:null,parla:null,vuoto:false,soldati:[],volanti:[],ganci:[],bombe:[],pallottole:[],gemme:[],scoppi:[],gente:GENTE_C.map((s,i)=>({...s,casa:s.verso,seme:i,detto:0,nato,prima:0}))});
- q.nave.bersaglio=false;TERRA_P2=SUOLI_P2.citta;
- Object.assign(g,{life:100,vita:100,jonny_x:430,jonny_y:-200,inScena:true,is_jumping:false,jump_count:15,scatto:null,colpito:null,schegge:[]});g.bullets.length=0;g.arco=null;clearKeys();spostaTela(0,0);
+ Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(FAVORI_C.slice(0,parti)),piani:[]});
+ q.nave.bersaglio=false;
+ Object.assign(g,{life:100,vita:100,colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
+ if(!parti){q.fase='scende';q.entrato=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
  while(true){
-  const t=due-q.da;pygame.event.get();
-  g.keys=q.passa?{ArrowRight:true}:g.inScena?{}:{...keys,...tap};delete g.keys.KeyA;delete g.keys.KeyS;delete tap.KeyA; // in citta' le armi restano al loro posto
-  if(g.jonny_x>380&&q.cam<LARGA_C-800&&!q.passa)scorriP2(g,q,min(g.jonny_x-380,LARGA_C-800-q.cam,8));
-  if(g.jonny_x<300&&q.cam>0&&!q.passa)scorriP2(g,q,-min(300-g.jonny_x,q.cam,8));
-  sfondoCitta(ctx,q);
+  const t=due-q.da,Q=QUARTIERI_C[q.quart],saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
+  g.keys=q.passa?{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:saluto?(cammina?{ArrowRight:true}:{}):g.inScena?{}:{...keys,...tap};
+  if(!q.armi?.includes('S')){delete g.keys.KeyS}if(!q.armi?.includes('A')){delete g.keys.KeyA;delete tap.KeyA} // senza un incarico le armi restano al loro posto
+  if(!q.passa&&!q.blocca){
+   if(g.jonny_x>380&&q.cam<LARGA_C-800)scorriP2(g,q,min(g.jonny_x-380,LARGA_C-800-q.cam,8));
+   if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,8))
+  }
+  if(q.armi)advanceBullets(g);
+  Q.sfondo(ctx,q);
   const jx=g.jonny_x+34+q.cam;
-  for(const s of q.gente){muoviAbitante(g,q,s,q.fase==='scende'?-999:jx);disegnaAbitante(ctx,q,s)}
-  const sopra=()=>{const n=1-fascia01(due-nato,0,600);piumeC(ctx,q);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}};
   if(q.fase==='scende'){ // il serpente si ferma sopra la strada, Jonny salta giu'
+   for(const s of q.gente){muoviAbitante(g,q,s,-999);disegnaAbitante(ctx,q,s)}
    const via=dolce((t-3000)/2600),X=tra(-260,430,dolce(t/1700))+1500*via*via,Y=tra(180,290,dolce(t/1700))+7*Math.sin(due/400)-200*via,K=.6,u=min(1,max(0,(t-2300)/620)),x0=X-102,y0=Y+(dorsoP2(q,464)-470-PIEDI)*K;
    q.bocca=[X-14,Y-92];
    if(una('casa',t>1100))diceP2(q,'THIS IS MY HOME, JONNY.\nMEET MY PEOPLE.',2700,()=>q.bocca);
@@ -119,24 +123,43 @@ function* cittaP2(g,q){
     const k=tra(K,1,u);ctx.save();ctx.translate(g.jonny_x+34,g.jonny_y);ctx.scale(k,k);disegnaJonny(g,-34,0);ctx.restore();
     if(u>=1&&una('atterra',true)){suono('golem_passo',.35);scuoti(g,3,160);if(g.animazione)sollevaPolvere(g.animazione,320,TERRA_P2-2,10,1.6)}
    }
-   fraseP2(ctx,q);applicaScossa(g);sopra();
+   fraseP2(ctx,q);applicaScossa(g);piumeC(ctx,q);const n=1-fascia01(due-nato,0,600);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}
    if(t>4500){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
    yield 1000/60;continue
   }
-  aggiornaFrusta(g);muoviJonnyP2(g,q,6,q.passa?920:760);
+  for(const s of q.gente){muoviAbitante(g,q,s,s.muta?-999:jx);disegnaAbitante(ctx,q,s)}
+  if(!q.passa&&!saluto)Q.vive(g,q,ctx,una,jx);
+  if(q.armi)frustataColpisce(g);
+  aggiornaFrusta(g);muoviJonnyQ(g,q,q.passa?-90:6,q.passa?920:760,Q.piani(q));
+  muoviGemme(g,q,ctx);
   // chi e' vicino parla: ogni volta che si torna, la battuta dopo
-  const chi=g.is_jumping||q.passa?null:q.gente.filter(s=>abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
-  if(chi&&chi!==q.parla){q.parla=chi;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
-  else if(q.parla&&!chi&&abs(q.parla.x-jx)>120){if(q.frase&&due-q.frase.da>1500)q.frase=null;if(!q.frase)q.parla=null}
-  if(!q.passa&&jx>USCITA_C){q.passa=due;g.inScena=true;clearKeys();q.frase=null}
+  const chi=g.is_jumping||q.sopra!=null||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
+  if(chi&&chi!==q.parla&&!(q.frase&&due-q.frase.da<900)){q.parla=chi;chi.parlato=due;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
+  else if(q.parla&&!chi&&abs(q.parla.x-jx)>120){if(q.frase&&due-q.frase.da>1500&&!q.parla.muta)q.frase=null;if(!q.frase)q.parla=null}
+  if(!q.passa&&!saluto&&!q.blocca&&!g.inScena){
+   if(jx>USCITA_C&&q.quart<QUARTIERI_C.length-1)q.passa={da:due,verso:1};
+   else if(q.quart&&g.jonny_x<=8&&q.cam<=0&&g.keys.ArrowLeft&&due-q.entrato>600)q.passa={da:due,verso:-1};
+   if(q.passa){g.inScena=true;clearKeys();q.frase=null}
+  }
+  if(saluto)salutoC(g,q,ctx,una,t);
   yield* chiudiQuadroP2(g,q,ctx,()=>{
-   sopra();
-   if(q.passa){continuaP2(g,ctx,due-q.passa-500);return}
-   const fatti=q.gente.filter(s=>s.detto).length;
-   if(t<3600)fasciaTitolo(ctx,t,"KARU'S CITY",'THE GREAT ALBATROSS','#7dffa0');
-   else if(!fatti)consiglio(g,'WALK UP TO PEOPLE TO TALK');
-   if(q.gente.at(-1).detto&&!q.frase)frecciaDestra(ctx,730,400)
+   piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
+   if(saluto){if(t>14200)continuaP2(g,ctx,t-14200)}
+   else if(!q.passa){
+    const cura=q.gente.some(s=>s.detto);
+    if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
+    else if(!q.frase){
+     if(!q.quart&&!cura)consiglio(g,'WALK UP TO PEOPLE TO TALK');
+     else if(!q.quart&&q.volanti.some(s=>s.stato==='gira'&&s.vita>0))consiglio(g,'S: WHIP THE THIEF!');
+     else if(q.quart===1&&q.uccello?.stato==='pala'&&q.sopra===2)consiglio(g,'S: WHIP THE WOODEN BIRD!');
+     else if(q.quart===3&&q.blocca)consiglio(g,q.spie.fatte?SPIE_C-q.spie.fatte+' TO GO':'HOLD A: THE CROSSBOW AIMS BY ITSELF');
+     if(q.quart<3&&q.favori.has(FAVORI_C[q.quart]))frecciaDestra(ctx,730,400)
+    }
+   }
+   const buio=q.passa?fascia01(due-q.passa.da,60,460):q.entrato?1-fascia01(due-q.entrato,0,420):0;
+   if(buio>0){ctx.fillStyle='rgba(30,12,40,'+buio+')';ctx.fillRect(0,0,800,600)}
   });
-  if(q.passa&&due-q.passa>4700)return
+  if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
+  if(q.fase==='saluto'&&due-q.da>18900)return
  }
 }
