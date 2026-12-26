@@ -170,7 +170,7 @@ const pygame={
  }
 };
 function advanceBullets(g){
- if(g.arrivo)g.keys={};
+ if(g.arrivo||presentazione(g))g.keys={};
  tastiCapanna(g);
  tastiEnigma(g);
  tastiTrappola(g);
@@ -200,7 +200,7 @@ function drawPlayerAndFire(g){
  muoviCapanna(g);
  muoviPonte(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||furtoInCorso(g)||presentazione(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -215,6 +215,7 @@ function drawPlayerAndFire(g){
  if(g.arrivo)disegnaArrivo(g);
  else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
  else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
+ else if(scendeScala(g))disegnaDiscesa(g);
  else if(g.trappola?.jonny||jonnyInScena(g)); // lo disegnano trappola.js e ritorno.js
  else if(g.ponte&&id===10){ // piu' piccolo sul ponte, che e' piu' lontano
   const c=g.screen.ctx,k=scalaPonte(g);c.save();c.translate(x+34,y+PIEDI);c.scale(k,k);c.translate(-x-34,-y-PIEDI);disegnaJonny(g,x,y);c.restore()
@@ -223,6 +224,7 @@ function drawPlayerAndFire(g){
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
  else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
+ disegnaPallottole(g);
  disegnaDavantiEnigma(g);
  disegnaDavantiPonte(g);
  raccogliCanoa(g);

@@ -155,7 +155,7 @@ function ombraAlbatros(ctx,t){ // enorme: prima si spegne la luce, poi passa la 
 // ---- Vignetta 1: la leggenda. L'uccello di luce lascia cadere la piuma; dove tocca terra, all'alba, brilla ----
 const BAGLIORE_1=[590,352];
 function leggenda(ctx,t,tempi){
- const [gx,gy]=BAGLIORE_1,vola=fascia01(t,tempi[1]+900,tempi[2]-200),cade=fascia01(t,tempi[1]+300,tempi[2]-300),brilla=fascia01(t,tempi[2]-350,tempi[2]+500);
+ const [gx,gy]=BAGLIORE_1,vola=fascia01(t,tempi[1]+900,tempi[2]-200),cade=fascia01(t,tempi[1]+300,tempi[2]-300),brilla=fascia01(t,tempi[3]-1500,tempi[3]-700);
  ctx.fillStyle='rgba(255,150,70,'+.17*(1-fascia01(t,tempi[3]+1500,tempi[3]+4500))+')';ctx.fillRect(0,0,800,600); // luce dell'alba
  const vis=fascia01(t,250,1300)*(1-vola);
  if(vis>0){
@@ -174,4 +174,51 @@ function leggenda(ctx,t,tempi){
   ctx.globalAlpha=1;alone(ctx,gx,gy,96*v,'255,160,60',.85*brilla);alone(ctx,gx,gy,34,'255,250,215',brilla);ctx.restore();
   for(let i=0;i<7;i++){const z=onda(t,2.1,i*1.3);if(z>0)stella(ctx,gx+Math.cos(i*2.4)*(16+8*i),gy-6+Math.sin(i*2.4)*(9+4*i),Math.round(6*z*brilla))}
  }
+}
+// ---- La mappa rubata alla Capitana: il sole, la strada, la piuma. Disegnata una volta, usata grande e piccola.
+let mappaCarta;
+function carta(){
+ if(mappaCarta)return mappaCarta;
+ const w=150,h=100,c=blank(w,h),x=c.getContext('2d'),q=(t,a,b,l=1,m=1)=>{x.fillStyle=t;x.fillRect(Math.round(a),Math.round(b),l,m)};
+ for(let i=0;i<w;i++){ // bordi strappati e bruciati
+  const su=2+Math.round(2*caso(i>>2)+caso(i)),giu=h-3-Math.round(2*caso((i>>2)+90)+caso(i+50));
+  q('#3a1c14',i,su,1,giu-su);q('#8a5a2c',i,su+1,1,giu-su-2);q('#e0b673',i,su+3,1,giu-su-6)
+ }
+ for(let j=0;j<h;j++){const a=Math.round(2*caso((j>>2)+200)+caso(j+300)),b=Math.round(2*caso((j>>2)+400)+caso(j+500));x.clearRect(0,j,a,1);x.clearRect(w-b,j,b,1);if(j>4&&j<h-5){q('#3a1c14',a,j);q('#8a5a2c',a+1,j,2);q('#3a1c14',w-b-1,j);q('#8a5a2c',w-b-3,j,2)}}
+ for(let i=0;i<150;i++){const a=6+caso(i*3)*(w-14),b=7+caso(i*3+1)*(h-16);q(i%3?'#d3a561':'#edc98a',a,b,2+i%3,1)}
+ for(const k of[50,100]){q('#c4924f',k,5,1,h-11);q('#f0d29a',k+1,5,1,h-11)} // le pieghe
+ const ink='#5a2c1c';
+ for(const [a,b,r] of[[24,74,9],[36,77,7],[112,30,8],[124,33,6]])for(let i=0;i<r;i++){q(ink,a-i,b-r+i);q(ink,a+i,b-r+i);if(i>r/2)q('#a8703a',a+i-2,b-r+i,2)} // monti
+ for(let i=0;i<88;i++)q('#3f7f94',56+i*.42+7*Math.sin(i/11),8+i,2,1); // il fiume
+ for(const [a,b] of[[20,30],[30,22],[44,38],[86,78],[98,84],[120,72],[131,80]]){q(ink,a,b,1,6);for(const [i,j] of[[-3,1],[-2,0],[-1,-1],[1,-1],[2,0],[3,1]])q('#4c7a34',a+i,b+j)} // palme
+ for(let i=0;i<24;i++)if(i%2===0){const u=i/23;q('#a02c20',16+92*u,58+16*Math.sin(u*5)-14*u,3,2)} // la strada
+ x.fillStyle='#b0601a';x.beginPath();x.arc(118,52,14,0,7);x.fill();x.fillStyle='#f08a2a';x.beginPath();x.arc(118,52,12,0,7);x.fill(); // il sole con la piuma in mezzo
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;for(let r=16;r<(i%2?19:22);r++)q('#c07a1c',118+Math.cos(a)*r,52+Math.sin(a)*r)}
+ const piuma=game.tesoro10_image?.img;if(piuma){x.imageSmoothingEnabled=true;x.drawImage(piuma,105,39,26,26)}
+ return mappaCarta=c
+}
+function mappaSrotolata(ctx,t,tempi){ // sulla terza frase: si apre dal rotolo, la strada si accende fino al sole
+ const da=tempi[2]-250,via=tempi[3]-1500,a=fascia01(t,da,da+450),apre=fascia01(t,da+300,da+1050),su=fascia01(t,via,via+500);
+ if(a<=0||su>=1)return;
+ const c=carta(),k=3,w=150*k,h=100*k,l=max(26,w*apre),y=112+60*(1-a)-430*su+3*onda(t,1.2);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle='rgba(20,8,16,'+.45*(1-su)+')';ctx.fillRect(0,0,800,600);
+ ctx.translate(400,y+h/2);ctx.rotate(-2.2*RAD+.6*RAD*onda(t,.9));ctx.translate(-400,-h/2);
+ ctx.fillStyle='rgba(10,4,10,.4)';ctx.fillRect(400-l/2+9,12,l,h-6);
+ ctx.drawImage(c,75-l/k/2,0,l/k,100,400-l/2,0,l,h);
+ const z=fascia01(t,da+1200,via-250);
+ if(z>0&&apre>=1){
+  for(let i=0;i<24;i+=2){const u=i/23;if(u<=z){ctx.fillStyle='#ff4a30';ctx.fillRect(175+k*(16+92*u)|0,k*(58+16*Math.sin(u*5)-14*u)|0,9,6)}}
+  if(z>=.98){ctx.globalCompositeOperation='lighter';alone(ctx,175+118*k,52*k,70+8*onda(t,6),'255,200,70',.7);ctx.globalCompositeOperation='source-over';stella(ctx,175+118*k,52*k-26,12)}
+ }
+ for(const s of[-1,1]){const x=400+s*l/2-9; // i due rotoli
+  ctx.fillStyle='#3a1c14';ctx.fillRect(x-2,-6,22,h+12);ctx.fillStyle='#b98544';ctx.fillRect(x,-4,18,h+8);ctx.fillStyle='#edc98a';ctx.fillRect(x+4,-4,5,h+8);ctx.fillStyle='#8a5a2c';ctx.fillRect(x+14,-4,4,h+8)}
+ ctx.restore()
+}
+function mappaInMano(ctx,t,v){ // la tiene nel pugno mentre scende; il pugno si ridisegna davanti
+ const X=456,Y=306,n=11,c=carta(),w=84,h=56,vento=(1-v)*9+3;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(X,Y);ctx.rotate((-9+4*onda(t,1.9))*RAD);
+ for(let i=0;i<n;i++){const u=i/n,dy=Math.sin(u*5-t/130)*vento*u;ctx.drawImage(c,150*u,0,150/n+.5,100,-7+w*u,-h*.5+dy,w/n+.7,h)}
+ ctx.restore();
+ ctx.save();ctx.beginPath();ctx.ellipse(X-1,Y+9,14,24,0,0,7);ctx.clip();pezzoScena(ctx,1,'corpo');ctx.restore()
 }

@@ -50,6 +50,7 @@ A = [(760, 110, 1), (1250, 130, .7), (2600, 200, .35)]
 O = [(480, 90, 1), (860, 110, .7), (2500, 200, .2)]
 U = [(340, 80, 1), (760, 100, .5), (2300, 200, .12)]
 E = [(560, 90, 1), (1850, 140, .7), (2600, 200, .4)]
+I = [(300, 70, 1), (2250, 150, .55), (3000, 200, .35)]
 def scala(f, k): return [(c*k, l*k, g) for c, l, g in f]
 def metti(durata, *pezzi):                           # (inizio, segnale, volume)
     out = np.zeros(int(SR*durata))
@@ -208,6 +209,10 @@ S['duskar_voce_3'] = stanza(parlato([(.2, U, 1.05), (.24, O, 1.12), (.2, E, 1), 
 for i, frase in ((5, [(.2, A, 1), (.24, E, 1.08), (.34, O, 1.12), (.2, A, 1), (.2, E, 1.05), (.5, A, .86)]), (6, [(.2, U, 1), (.3, E, 1.15), (.2, A, 1.05), (.22, O, 1), (.46, A, .88)])):
     S[f'padre_voce_{i}'] = stanza(uomo(frase, 122), .4, .14)
 S['ombra'] = stanza(metti(4.2, (0, banda(rumore(4.), 90, 620)*curva(4., (0, 0), (1.5, 1), (2.6, .9), (4., 0))**1.5, 2.2), *[(.5+i*1.05, passa(rumore(.8), 260)*np.sin(np.pi*T(.8)/.8)**2, 3.) for i in range(3)], (1.2, voce(curva(1.9, (0, 118), (.5, 176), (1.3, 150), (1.9, 88)), scala(O, .72), .3, .25)*curva(1.9, (0, 0), (.4, 1), (1.2, .7), (1.9, 0)), .8)), 1.2, .34, 2200)
+# ---- I soldati dal cappotto rosso: quello di fronte, quello sul soppalco, il fucile che si ricarica
+S['soldato_voce_1'] = stanza(uomo([(.12, U, 1), (.3, A, 1.15), (.14, I, 1.05), (.2, O, .98), (.12, E, 1), (.26, O, 1.12), (.14, E, 1.04), (.34, E, .92), (.2, U, .8), (.16, I, 1.05), (.28, E, 1.12), (.16, A, 1), (.62, A, 1.32)], 136, .98, .12), .4, .14)
+S['soldato_voce_2'] = stanza(uomo([(.14, I, 1.1), (.1, U, 1), (.34, I, 1.4), (.16, E, 1.25), (.46, I, 1.05)], 188, 1.12, .14), .4, .16)
+S['soldato_ricarica'] = stanza(metti(.8, (0, sasso(1500, .05), .8), (.05, sasso(900, .06), .7), (.3, banda(rumore(.2), 1800, 5200)*curva(.2, (0, 0), (.05, 1), (.2, 0)), .5), (.52, sasso(1250, .05), 1), (.56, sasso(640, .08), .8)), .2, .1)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

@@ -560,6 +560,27 @@ def guerra(f, attacco):
     return t.im
 fogli['guerriero'] = [guerra(i/12, False) for i in range(12)]
 fogli['guerriero_attacca'] = [guerra(i/12, True) for i in range(12)]
+def ferito(f, giu=0, china=0):
+    """Battuto ma vivo: un ginocchio a terra, la mano sul fianco, la lancia posata davanti. Respira."""
+    t = Tela()
+    su = 17+giu+round(.5-.5*math.cos(f*2*math.pi))
+    anca = (31, 63+su)
+    lancia(t, (50, 93), 2)
+    t.im.paste((0, 0, 0, 0), (0, 98+OY, W, H))         # le piume appese non passano sotto al ponte
+    t.arto([(42, 42+su), (52, 53+su), (50, 65+su*.6)], [3.6, 3, 2.5], BRONZO_DIETRO)      # l'altra mano sul ginocchio
+    t.arto([(anca[0]-3, anca[1]+1), (24, 91), (9, 92)], [5.2, 3.9, 2.6], BRONZO_DIETRO)   # il ginocchio a terra
+    t.arto([(8, 91), (3, 93)], [2.6, 1.8], BRONZO_DIETRO)
+    ciuffo(t, 12, 86, 5, 3.6, 7, 0)
+    gamba_nuda(t, (anca[0]+3, anca[1]+1), (47, TERRA, 0), False)
+    ciuffo(t, anca[0]+1, anca[1]-3, 8, 8, 12, .05)
+    t.incolla(G_BUSTO, -7, su)
+    t.incolla(ruota(G_TESTA, 12+china, (39, 34)), -4+china*.1, su+2)
+    g, m = (13, 54+su), (28, 57+su)
+    t.arto([(24, 42+su), g, m], [4.2, 3.4, 2.6], BRONZO)
+    bracciale(t, g, m)
+    t.arto([m, (m[0]+1.5, m[1])], [3.2, 3], BRONZO)
+    return t.im
+fogli['guerriero_ferito'] = [ferito(i/8, 0, (0, 0, 1, 2, 3, 3, 2, 1)[i]) for i in range(8)]
 
 # ---- L'indiano saggio della scena 4 (guarda a sinistra) ------------------------
 amico = carica('amico_indiano.png')

@@ -39,20 +39,27 @@ def smoke(p):
     print('failures',fails,flush=True)
     assert not fails
     print('restart',p.evaluate('''()=>{
-     scene(0,{life:1,jonny_x:game.snake.x,jonny_y:400});
-     game.snake.x=game.jonny_x;
-     advance(120);return [game.life,game.current_background,game.jonny_x]
+     // Game Over, then TRY AGAIN: back to the last checkpoint with full life.
+     scene(0);advance(5);game.current_background=1;advance(5);
+     game.life=1;game.rocks=[{x:game.jonny_x,y:game.jonny_y,dx:0,dy:0}];
+     for(let i=0;i<300&&!game.fine;i++)advance(1);
+     if(!game.fine)throw Error('no Game Over');
+     const dead=game;advance(90);events.push({type:1,key:'Enter'});tap.Enter=true;
+     for(let i=0;i<90&&game===dead;i++)advance(1);
+     if(game===dead||game.life!==100||game.current_background!==1)throw Error('no retry');
+     return [game.life,game.current_background,game.jonny_x]
     }'''))
     print('Karu',p.evaluate('''()=>{
-     scene(22);game.boss_karu.life=0;advance(200);
-     if(!game.boss_karu.treasure_spawned)throw Error('no treasure');
-     game.jonny_x=game.boss_karu.treasure_x;game.jonny_y=game.boss_karu.treasure_y;
-     advance(3);events.push({type:1,key:'Enter'});advance(350);
+     riparti({versione:1,id:'portale',punti:0,pietra:2,tesori:[]});
+     for(let i=0;i<1500&&game.current_background!==23;i++){if(i%60===59)events.push({type:1,key:'Enter'});advance(1)}
+     if(game.current_background!==23)throw Error('no gate');
      return [game.current_background,game.jonny_x,game.jonny_y]
     }'''))
     print('credits',p.evaluate('''()=>{
-     scene(23,{jonny_x:720});keys.ArrowRight=true;
-     for(let i=0;i<500&&playing;i++)advance(1);
+     riparti({versione:1,id:'balestra',punti:0,pietra:2,balestra:true,tesori:[]});
+     keys.ArrowRight=true;
+     for(let i=0;i<6000&&playing;i++){keys.ArrowRight=true;advance(1)}
+     if(playing)throw Error('no credits');
      return [playing,$('cover').hidden]
     }'''))
 if __name__=='__main__':check(smoke,sys.argv[1] if len(sys.argv)>1 else 'chrome')

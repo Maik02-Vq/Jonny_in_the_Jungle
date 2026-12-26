@@ -6,8 +6,9 @@
 const PUNTI=[
  {id:'0',scena:0,nome:'THE JUNGLE'},
  {id:'1',scena:1,nome:'THE MONKEY'},
- {id:'2',scena:2,nome:'THE DOCK'},
+ {id:'2',scena:2,nome:'THE PATH'},
  {id:'3',scena:3,nome:'THE HUT',x:165},
+ {id:'gemme',scena:3,nome:'THE HUT',x:480,prepara:g=>{preparaCovo(g);for(const s of g.covo.soldati)Object.assign(s,{vita:0,morto:-1e9,aTerra:-1e9});g.covo.soldati[2].stordito=true}},
  {id:'4',scena:4,nome:'THE DUEL'},
  {id:'5',scena:5,nome:'THE TREASURE'},
  {id:'golem',scena:5,nome:'THE GOLEM',prepara:g=>{for(const t of g.treasures2)t.collected=true;g.golem_data.alive=true}},
@@ -53,6 +54,7 @@ function pontePronto(g,lotta){ // la scena 17 dopo il dialogo e la vignetta
 // Il punto in cui si trova la partita adesso; null mentre si passa da una scena all'altra.
 function puntoOra(g){
  const id=g.current_background;
+ if(id===3)return covoVinto(g)?'gemme':'3';
  if(id===5&&g.treasures2.every(t=>t.collected))return g.golem_data.alive?'golem':g.pietra?'golem_vinto':null;
  if(id===7&&g.fuga)return'fuga';
  if(id===10)return g.ponte?'ponte':g.boss_state==='completed'?null:'duskar';
@@ -96,6 +98,7 @@ function riparti(p){
  if(p.canoa)g.canoa={...p.canoa,presi:[...p.canoa.presi],quando:{}};
  TESORI.forEach((n,i)=>g[n].forEach((t,k)=>{t.collected=!!p.tesori[i]?.[k]}));
  punto.prepara?.(g);
+ if(indicePunto(punto.id)>indicePunto('4'))duelloVinto(g);
  g.disco=discoPunto(punto);g.pezzo=null; // i pezzi del disco che si hanno a quel punto
  if(punto.prima)run=(function*(gioco){yield* punto.prima(g);yield* gioco})(run);
  clearKeys();step()

@@ -119,7 +119,7 @@ function versoInciso(ctx,riga,cx,y,quante,acceso){
  }
  ctx.imageSmoothingEnabled=true
 }
-const VERSI_LEGGENDA=['The sun was once a bird, they say.','It left one golden feather, and flew away.','At dawn it shines, for those who dare.','So Jonny jumps into the air.'];
+const VERSI_LEGGENDA=['The sun was once a bird, they say.','It left one golden feather, and flew away.','Jonny stole the map that shows the way.','At dawn he jumps. It ends today.'];
 const DURATA={1:15800,2:12500,3:12500,4:12500,5:14800,6:13800};
 const SCENETTA={
  1(ctx,t0,stato,frasi,tempi){ // la leggenda, poi Jonny si lancia dall'aereo. t = 1500 quando si butta, sull'ultima frase
@@ -163,12 +163,13 @@ const SCENETTA={
    }
    const g=onda(t,1.25,1.7)*7+(1-v)*onda(t,14)*20;
    ctx.translate(400,268);ctx.rotate(onda(t,1.25,1.2)*2*RAD+(1-v)*onda(t,6)*.35);ctx.translate(-400,-268);
-   pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'gamba1',g*.7);pezzoScena(ctx,1,'corpo');
+   pezzoScena(ctx,1,'gamba2',g*.8+3*onda(t,2.1));pezzoScena(ctx,1,'gamba1',g*.7);pezzoScena(ctx,1,'corpo');mappaInMano(ctx,t,v);
    ctx.restore()
   }
   if(t<2050)aereo(); // Jonny esce da dietro la fusoliera
   pezzoScena(ctx,1,'palma1',onda(t,1.3)*2.4+onda(t,2.9)*.7);pezzoScena(ctx,1,'palma4',onda(t,1.2,2)*2.2);
-  pezzoScena(ctx,1,'palma2',onda(t,1.15,.8)*2.2+onda(t,2.6)*.6);pezzoScena(ctx,1,'palma3',onda(t,1,1.6)*1.7+onda(t,2.3)*.5)
+  pezzoScena(ctx,1,'palma2',onda(t,1.15,.8)*2.2+onda(t,2.6)*.6);pezzoScena(ctx,1,'palma3',onda(t,1,1.6)*1.7+onda(t,2.3)*.5);
+  mappaSrotolata(ctx,t0,tempi)
  },
  2(ctx,t){ // Jonny arriva alla capanna, di spalle: dentro c'e' qualcuno
   const z=tra(1.12,1,fascia01(t,0,6500));

@@ -38,17 +38,11 @@ function suoniNemici(g){
    if(cambiato(u,'lancio',Math.floor(due/2000)))suono('scimmia_lancio',.38);
    if(cambiato(u,'verso',Math.floor((due-700)/4000)))suono('scimmia_verso',.34)
   }
- }else if(id===3){
-  const s=g.nemico;
-  if(s.alive&&!u.allarme&&t>150){u.allarme=true;suono('soldato_allarme',.5)}
-  if(s.alive&&s.bullets.length>(u.colpi??0))suono('soldato_sparo',.36);
-  u.colpi=s.bullets.length;
-  if(cambiato(u,'soldato',s.alive))suono('soldato_morte',.55)
  }else if(id===4){
   const d=g.duello_indiano1;
-  if(cambiato(u,'guerriero',d.alive))suono('guerriero_morte',.55);
+  if(cambiato(u,'guerriero',d.alive))suono('guerriero_colpito',.6);
   else if(calato(u,'vita',d.life)&&d.alive)suono('guerriero_colpito',.5,150);
-  if(d.alive){
+  if(d.alive&&!presentazione(g)){
    if(a.attacca)suono('guerriero_attacco',.42,900);
    else if(t>300)suono('guerriero_grido',.4,4600)
   }

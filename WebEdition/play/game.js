@@ -294,7 +294,7 @@ function* adventure(g,skipIntro){
   g.nemico = {["x"]:600,["y"]:400,["alive"]:true,["bullets"]:[]}; // 648
   g.nemico_bullet_velocity = (-5); // 649
   g.mostro_scimmia_data = {["x"]:600,["y"]:150,["alive"]:true,["is_jumping"]:false,["jump_count"]:10}; // 650
-  g.amico_indiano_data = {["x"]:600,["y"]:400,["messages"]:["Impressive, you\u2019ve proven your strength","but beware, the treasure guards its light.","Take it, and something ancient will stir,","a force as old as the sun itself"],["current_message_index"]:0,["interacted"]:false}; // 651
+  g.amico_indiano_data = {["x"]:600,["y"]:400,["messages"]:["You are not with the red coats.","Impressive, you\u2019ve proven your strength","but beware, the treasure guards its light.","Take it, and something ancient will stir,","a force as old as the sun itself"],["current_message_index"]:0,["interacted"]:false}; // 651
   g.woods = [{["x"]:400,["y"]:300},{["x"]:600,["y"]:250}]; // 660
   g.duello_indiano1 = {["x"]:500,["y"]:400,["life"]:100,["alive"]:true,["width"]:80,["height"]:100,["attacking"]:false,["direction"]:1,["speed"]:2,["frame_index"]:0,["frame_delay"]:10,["frame_counter"]:0}; // 664
   g.golem_data = {["x"]:600,["y"]:200,["alive"]:false,["speed"]:2,["direction"]:(-1),["life"]:100,["current_frame"]:0,["frame_delay"]:15,["frame_counter"]:0,["attacking"]:false,["attack_timer"]:0}; // 669
@@ -510,38 +510,7 @@ function* adventure(g,skipIntro){
     advanceBullets(g);
     disegnaSfondo(g);
     disegnaNemici(g);
-    if (((g.current_background===3) && g.nemico["alive"])) {
-      g.draw_speech_bubble("These diamonds are mine!",g.nemico["x"],g.nemico["y"],pygame.font.Font(null,27)); // 1026
-      if (((!contains(g.nemico,"nemico_last_shot")) || ((pygame.time.get_ticks()-py_get(g.nemico,"nemico_last_shot",0))>2000))) {
-        py_append(g.nemico["bullets"],{["x"]:g.nemico["x"],["y"]:(g.nemico["y"]+30)}); // 1031
-        g.nemico["nemico_last_shot"] = pygame.time.get_ticks(); // 1032
-      } // 1029
-      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1034
-      for (g.bullet of g.nemico["bullets"].slice(0)) {
-        g.bullet["x"] += g.nemico_bullet_velocity; // 1036
-        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1038
-        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1040
-        if (g.jonny_rect.colliderect(g.bullet_rect)) {
-          g.life -= 10; // 1042
-          py_remove(g.nemico["bullets"],g.bullet); // 1043
-          if ((g.life<=0)) {
-            (yield* g.game_over()); // 1045
-          } // 1044
-        } else {
-          if ((g.bullet["x"]<0)) {
-            py_remove(g.nemico["bullets"],g.bullet); // 1047
-          } // 1046
-        } // 1041
-      } // 1035
-      for (g.bullet of g.bullets.slice(0)) {
-        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1051
-        g.nemico_rect = pygame.Rect(g.nemico["x"],g.nemico["y"],80,100); // 1052
-        if (g.nemico_rect.colliderect(g.bullet_rect)) {
-          py_remove(g.bullets,g.bullet); // 1054
-          g.nemico["alive"] = false; // 1055
-        } // 1053
-      } // 1050
-    } // 1024
+    if ((g.current_background===3) && aggiornaCovo(g)) (yield* g.game_over());
     g.showing_scene5 = false; // 1057
     if (g.current_background===7) drawTemple(g);
     if ((g.current_background===7)) {
@@ -577,6 +546,7 @@ function* adventure(g,skipIntro){
       }
     } // 1228
     if ((g.current_background===2)) {
+      if (aggiornaAgguato(g)) (yield* g.game_over());
       g.sentiero_arrivo = camminaSentiero(g);
       g.house_center_x = Math.floor(g.WINDOW_WIDTH/2); // 1380
       g.house_width = 150; // 1381
@@ -784,7 +754,7 @@ function* adventure(g,skipIntro){
         g.font = pygame.font.Font(null,28); // 1611
         g.draw_speech_bubble("Take the relic, follow the sun, and it\u2019ll guide you there",g.jana_data["x"],(g.jana_data["y"]-20),g.font,510); // 1612
         if ((!g.jana_data["interacted"])) {
-          g.narration_lines = ["Jonny, moving deeper into the jungle,","meets Princess Jana, her plea clear and humble.","Her father, the one who sent his best to fight,","is trapped in the temple, hidden from the light."]; // 1626
+          g.narration_lines = ["Jonny, with no map, lost in the jungle,","meets Princess Jana, her plea clear and humble.","Her father, the one who sent his best to fight,","is trapped in the temple, hidden from the light."]; // 1626
           yield* scenetta(g,4,g.narration_lines);
           g.jana_data["interacted"] = true; // 1657
         } // 1619
@@ -867,7 +837,7 @@ function* adventure(g,skipIntro){
     } // 1852
     if (((g.current_background===4) && (g.duello_indiano1_last_bg!==4))) {
       g.duello_indiano1["life"] = 100; // 1855
-      g.duello_indiano1["alive"] = true; // 1856
+      g.duello_indiano1["alive"] = !g.duello?.battuto;
       g.duello_indiano1["attacking"] = false; // 1857
       g.duello_indiano1["frame_index"] = 0; // 1858
       g.duello_indiano1["frame_counter"] = 0; // 1859
@@ -883,13 +853,13 @@ function* adventure(g,skipIntro){
       g.legenda2_y = 20; // 1867
       g.screen.blit(g.legenda2_image,[g.legenda2_x,g.legenda2_y]); // 1868
       disegnaAmico(g);
-      g.duello_indiano1["x"] += (g.duello_indiano1["direction"]*(g.duello_indiano1["speed"]*2)); // 1870
+      if (!presentazione(g)) g.duello_indiano1["x"] += (g.duello_indiano1["direction"]*(g.duello_indiano1["speed"]*2)); // 1870
       if (((g.duello_indiano1["x"]<0) || (g.duello_indiano1["x"]>(g.WINDOW_WIDTH-g.duello_indiano1["width"])))) {
         g.duello_indiano1["direction"] *= (-1); // 1873
         g.duello_indiano1["x"] = max(0,min((g.WINDOW_WIDTH-g.duello_indiano1["width"]),g.duello_indiano1["x"])); // 1875
       } // 1872
       if (g.duello_indiano1["alive"]) {
-        if (g.duello_indiano1["attacking"]) {
+        if (presentazione(g)) {} else if (g.duello_indiano1["attacking"]) {
           disegnaGuerriero(g,true);
           g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1879
           g.duello_indiano1_rect = pygame.Rect(g.duello_indiano1["x"],g.duello_indiano1["y"],80,100); // 1880
@@ -908,7 +878,7 @@ function* adventure(g,skipIntro){
           g.current_frame = g.duello_cammina_frames[g.duello_indiano1["frame_index"]]; // 1890
           disegnaGuerriero(g,false);
         } // 1877
-        barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);
+        if (!presentazione(g)) barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);
         if (((abs((g.jonny_x-g.duello_indiano1["x"]))<100) && (!g.duello_indiano1["attacking"]))) {
           g.duello_indiano1["attacking"] = true; // 1895
           g.attack_timer = pygame.time.get_ticks(); // 1896
@@ -1012,16 +982,6 @@ function* adventure(g,skipIntro){
         } // 1994
       } // 1991
     } // 1989
-    for (g.bullet of g.bullets.slice(0)) {
-      if (((g.current_background===3) && g.nemico["alive"])) {
-        g.nemico_rect = pygame.Rect(g.nemico["x"],g.nemico["y"],80,100); // 1999
-        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 2000
-        if (g.nemico_rect.colliderect(g.bullet_rect)) {
-          g.nemico["alive"] = false; // 2002
-          py_remove(g.bullets,g.bullet); // 2003
-        } // 2001
-      } // 1998
-    } // 1997
     drawPlayerAndFire(g);
     if ((g.current_background===1)) {
       [g.legenda1_width,g.legenda1_height] = [180,120]; // 2018

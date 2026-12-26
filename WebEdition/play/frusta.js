@@ -12,7 +12,7 @@ function liberoFrusta(g){
  const id=g.current_background;
  if(id===23)return !g.inScena;
  return id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&g.casa?.piano!=='scala'
-  &&g.enigma?.fase!=='sale'&&!g.trappola?.jonny&&!(id===9&&vicinoAlPadre(g))&&!g.guerriero?.caduta&&!g.guerriero?.vinto&&!jonnyInScena(g)
+  &&g.enigma?.fase!=='sale'&&!g.trappola?.jonny&&!(id===9&&vicinoAlPadre(g))&&!g.guerriero?.caduta&&!g.guerriero?.vinto&&!jonnyInScena(g)&&!presentazione(g)
 }
 const caricabile=g=>!!g.pietra&&liberoFrusta(g);
 const frustaOccupata=g=>!!g.frusta&&(g.frusta.gira!=null||!!g.frusta.schianto);

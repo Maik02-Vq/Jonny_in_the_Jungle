@@ -142,7 +142,6 @@ SCENETTA[14]=(ctx,t,st)=>{
  ctx.translate(X,Y);ctx.rotate((onda(t,.9)*.8+parla*.7)*RAD);ctx.translate(-X,-Y);pezzoScena(ctx,14,'maschera');
  if(occhi>0){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,701,120,13,'255,200,60',.8*occhi);alone(ctx,733,121,15,'255,200,60',.85*occhi);ctx.restore();ctx.globalAlpha=occhi;ctx.fillStyle='#fff3a0';ctx.fillRect(698,118,6,6);ctx.fillRect(730,118,8,8);ctx.globalAlpha=1}
  ctx.restore();
- pezzoScena(ctx,14,'tetto',1.6*onda(t,1.1));
  const r=onda(t,1.7),su=1.3*r+1.3;
  testaJonny(ctx,14,t,onda(t,.8)*.9-3.2*fascia01(t,1300,2200)+2.4*fascia01(t,9800,10800),su,[[283,219,20,16],[319,221,16,16]],'#fdbf77');
  pezzoScena(ctx,14,'felce1',2.2*onda(t,1.1));pezzoScena(ctx,14,'felce2',2.4*onda(t,1.2,1));
@@ -186,7 +185,6 @@ SCENETTA[15]=(ctx,t,st)=>{
   for(let i=0;i<10;i++){const k=(t/1100+caso(i))%1;ctx.globalAlpha=vis*(1-k);ctx.fillStyle=['#ff8a3a','#ffe27a','#7fd0ff','#a7e05a'][i%4];ctx.fillRect(int(457+px+(caso(i+4)-.5)*70),int(420+py-20+70*k),4,4)}
   ctx.globalAlpha=1
  }
- pezzoScena(ctx,15,'tetto',1.6*onda(t,1.1));
  const r=onda(t,1.8),su=1.2*r+1.2,tende=fascia01(t,5600,7600);
  pezzoScena(ctx,15,'braccio',onda(t,1.5)*1.5-9+9*tende+2*Math.sin(t/300)*(1-tende),-4+4*tende,-su*.7);
  testaJonny(ctx,15,t,onda(t,.9)*1.1-4*(1-fascia01(t,5200,7600))+3*fascia01(t,7600,8600),su,[[288,232,16,12],[316,234,10,13]],'#fdc47a');

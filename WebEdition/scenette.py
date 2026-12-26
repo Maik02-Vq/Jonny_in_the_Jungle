@@ -6,7 +6,7 @@ Da ogni illustrazione ritaglia personaggi, piante e aereo, ricostruisce lo sfond
 dietro di loro e scrive play/assets/scenetta_N.webp (i pezzi), scenetta_N_sfondo.webp
 e play/scenette_dati.js con posizione e perno di ogni pezzo.
 Richiede: pip install pillow numpy opencv-contrib-python-headless.
-Uso: python scenette.py [cartella di controllo]
+Uso: python scenette.py [cartella di controllo] [numeri delle sole scenette da rifare]
 """
 import json, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -143,12 +143,11 @@ SCENE = {
         isola1=([(376, 294), (384, 286), (402, 284), (400, 274), (416, 267), (434, 274), (434, 284), (456, 292), (450, 304), (432, 326), (416, 333), (398, 322)], (416, 300), 'taglia'),
         isola3=([(508, 302), (520, 294), (532, 292), (543, 302), (530, 317), (522, 317)], (525, 304), 'taglia'),
         isola2=([(446, 350), (456, 340), (472, 338), (474, 326), (494, 319), (516, 326), (520, 338), (541, 348), (534, 360), (512, 384), (494, 394), (474, 384), (456, 364)], (493, 355), 'taglia'),
-        tetto=([(312, 116), (324, 86), (346, 78), (372, 80), (392, 100), (404, 124), (417, 170), (396, 162), (366, 150), (330, 142), (290, 124)], (322, 96), 'taglia'),
         blu=([(447, 134), (460, 133), (480, 148), (494, 165), (498, 192), (503, 208), (490, 204), (468, 196), (454, 176), (447, 156)], (475, 170), 'taglia'),
         gialla=([(512, 184), (506, 140), (518, 112), (534, 100), (546, 112), (550, 130), (546, 156), (532, 173), (520, 183)], (529, 142), 'taglia'),
         rossa=([(554, 187), (557, 212), (544, 236), (522, 250), (504, 256), (507, 230), (520, 206), (538, 192)], (533, 220), 'taglia'),
         arancio=([(449, 214), (468, 217), (490, 238), (498, 262), (511, 278), (494, 276), (468, 264), (452, 246)], (475, 245), 'taglia'),
-        isola=([(560, 286), (586, 276), (576, 236), (590, 224), (604, 230), (628, 252), (620, 208), (606, 190), (606, 178), (572, 176), (570, 166), (598, 164), (606, 160), (602, 142), (616, 110), (603, 98), (612, 94), (630, 100), (686, 164), (690, 140), (682, 100), (682, 72), (696, 70), (700, 94), (752, 94), (756, 70), (768, 74), (764, 118), (799, 134), (799, 388), (792, 396), (786, 420), (768, 412), (744, 446), (736, 426), (714, 432), (694, 432), (684, 412), (664, 432), (652, 404), (624, 414), (614, 368), (586, 352), (578, 312), (562, 302)], (712, 300), 'taglia'),
+        isola=([(560, 286), (586, 276), (576, 236), (590, 224), (602, 214), (600, 190), (600, 178), (572, 176), (570, 166), (598, 164), (606, 160), (602, 142), (616, 110), (603, 98), (612, 88), (656, 88), (676, 130), (690, 140), (682, 100), (682, 72), (696, 70), (700, 94), (752, 94), (756, 70), (768, 74), (764, 118), (799, 134), (799, 388), (792, 396), (786, 420), (768, 412), (744, 446), (736, 426), (714, 432), (694, 432), (684, 412), (664, 432), (652, 404), (624, 414), (614, 368), (586, 352), (578, 312), (562, 302)], (712, 300), 'taglia'),
         maschera=([(682, 72), (692, 69), (700, 94), (750, 94), (757, 71), (768, 76), (766, 98), (761, 122), (745, 142), (716, 158), (700, 142), (688, 128), (688, 104)], (718, 156), 'taglia'),
         felce1=([(0, 599), (4, 570), (30, 556), (60, 550), (64, 560), (50, 570), (70, 572), (60, 584), (66, 599)], (30, 599), 'taglia'),
         felce2=([(274, 584), (300, 580), (304, 562), (320, 572), (334, 558), (350, 560), (344, 576), (362, 584), (350, 599), (300, 599)], (322, 599), 'taglia'),
@@ -157,9 +156,8 @@ SCENE = {
     15: ('scena14.webp', dict(                       # il portale, ultima vignetta
         nuvola=([(224, 48), (244, 44), (254, 34), (270, 32), (280, 42), (312, 50), (290, 54), (226, 53)], (262, 46), 'nuvola'),
         isoletta=([(383, 264), (398, 260), (416, 268), (400, 284)], (399, 272), 'taglia'),
-        liana=([(131, 150), (140, 150), (142, 230), (146, 262), (138, 266), (132, 240)], (136, 150), 'ombra'),
-        tetto=([(300, 126), (350, 112), (366, 116), (382, 140), (395, 190), (372, 182), (330, 166), (286, 152)], (312, 120), 'taglia'),
-        isola=([(520, 304), (536, 294), (530, 260), (546, 238), (556, 244), (580, 262), (570, 236), (552, 224), (554, 210), (546, 186), (560, 164), (556, 146), (578, 144), (590, 190), (600, 170), (596, 150), (588, 122), (594, 106), (606, 108), (610, 122), (656, 122), (662, 106), (676, 108), (674, 134), (706, 156), (718, 200), (716, 250), (706, 272), (724, 276), (712, 290), (735, 300), (730, 322), (706, 352), (670, 384), (634, 412), (616, 410), (570, 370), (544, 330)], (630, 300), 'taglia'),
+        liana=([(128, 66), (142, 66), (144, 220), (150, 262), (138, 270), (128, 240)], (135, 66), 'ombra'),
+        isola=([(520, 304), (536, 294), (530, 260), (546, 238), (550, 226), (542, 206), (556, 164), (578, 140), (596, 140), (588, 122), (594, 106), (606, 108), (610, 122), (656, 122), (662, 106), (676, 108), (674, 134), (706, 156), (718, 200), (716, 250), (706, 272), (724, 276), (712, 290), (735, 300), (730, 322), (706, 352), (670, 384), (634, 412), (616, 410), (570, 370), (544, 330)], (630, 300), 'taglia'),
         maschera=([(588, 118), (594, 106), (605, 108), (608, 122), (658, 122), (662, 106), (676, 108), (674, 130), (662, 150), (646, 168), (626, 184), (608, 170), (598, 154), (596, 138)], (628, 182), 'taglia'),
         pianta1=([(662, 474), (690, 446), (684, 434), (730, 440), (722, 416), (740, 414), (744, 398), (770, 374), (796, 366), (784, 390), (799, 384), (799, 540), (786, 520), (760, 516), (720, 520), (700, 536), (694, 516), (664, 508), (700, 490), (690, 472)], (756, 516), 'taglia'),
         pianta2=([(0, 480), (20, 484), (40, 496), (64, 486), (96, 490), (118, 526), (90, 524), (76, 532), (90, 560), (70, 560), (60, 590), (0, 599)], (36, 560), 'taglia'),
@@ -383,6 +381,16 @@ def scena(voce):
         if numero == 1 and chi in ('vela', 'corpo', 'gamba1', 'gamba2'):      # fra braccia e bretelle si vede il paesaggio: niente verdi ne' azzurri
             b, g, rosso = (img[..., k].astype(int) for k in range(3))
             m &= ((g <= rosso+12) & (b <= rosso+18)).astype(np.uint8)
+        if chi == 'isola' and numero in (14, 15):        # dentro l'arco si vede il cielo (o il portale), e la corda e' larga un quadretto
+            b, g, rosso = (img[..., k].astype(int) for k in range(3))
+            if numero == 14:
+                m = (zona > 0) & ~((b > 120) & (b > rosso-20) & (g > 110))
+            else:
+                giro = poligono([(536, 140), (598, 140), (598, 292), (536, 292)]) & zona
+                pieno = ((rosso < 205) & (g < 165) | (b < 45) & (g < 150)).astype(np.uint8)
+                m = np.where(giro > 0, pieno, m)
+            n, et, dati, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8))
+            m = np.isin(et, [k for k in range(1, n) if dati[k, cv2.CC_STAT_AREA] >= 160]).astype(np.uint8)
         for p in INTERI.get((numero, chi), ()):
             m = m | poligono(p)
         for p in VUOTI.get((numero, chi), ()):
@@ -487,8 +495,13 @@ ZONE |= { 8: [(0, 0, 800, 600, True)], 9: [(0, 0, 800, 600, True)], 10: [(0, 0, 
 CUORE = dict(corpo=5, foglia1=3, foglia2=3, bestia=3, jonny=6, testa=6, braccio=6, vela=5, aereo=4, farfalla=4, fascia=4)
 
 if __name__ == '__main__':
+    solo = [int(a) for a in sys.argv[1:] if a.isdigit()]
+    sys.argv = [a for a in sys.argv if not a.isdigit()]
     with ProcessPoolExecutor(4) as gruppo:
-        fatte = list(gruppo.map(scena, SCENE.items()))
+        fatte = list(gruppo.map(scena, [(n, s) for n, s in SCENE.items() if not solo or n in solo]))
     for numero, _, note in fatte:
         print(numero, ', '.join(note))
-    (qui/'play'/'scenette_dati.js').write_text('// Generato da scenette.py. pezzo: [x, y, larghezza, altezza nel foglio, perno nel pezzo, perno nella scena].\nconst SCENETTE='+json.dumps({n: p for n, p, _ in fatte})+';\n', encoding='utf8')
+    dati = qui/'play'/'scenette_dati.js'
+    posti = json.loads(dati.read_text(encoding='utf8').split('SCENETTE=')[1].rstrip(';\n')) if solo else {}
+    posti.update({str(n): p for n, p, _ in fatte})
+    dati.write_text('// Generato da scenette.py. pezzo: [x, y, larghezza, altezza nel foglio, perno nel pezzo, perno nella scena].\nconst SCENETTE='+json.dumps(posti)+';\n', encoding='utf8')

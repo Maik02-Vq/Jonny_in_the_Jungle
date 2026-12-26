@@ -6,7 +6,8 @@
 const COLPITO_MS=360,INVULNERABILE_MS=900,COLPO_FORTE=4;
 const invulnerabile=g=>g.colpito?.forte&&due-g.colpito.da<INVULNERABILE_MS;
 function nemicoVicino(g){ // da che parte arriva il colpo: -1 sinistra, 1 destra
- const n={0:g.snake,1:g.mostro_scimmia_data,3:g.nemico,4:g.duello_indiano1,5:g.golem_data,10:g.duskar&&{x:g.duskar.x-45},17:g.guerriero&&{x:g.guerriero.x-45}}[g.current_background];
+ if(g.current_background===2||g.current_background===3)return g.colpoDa??1; // le pallottole dei soldati
+ const n={0:g.snake,1:g.mostro_scimmia_data,4:g.duello_indiano1,5:g.golem_data,10:g.duskar&&{x:g.duskar.x-45},17:g.guerriero&&{x:g.guerriero.x-45}}[g.current_background];
  if(!n||n.x==null)return g.animazione?.verso??1;
  return n.x+(g.current_background===5?100:45)<g.jonny_x+35?-1:1
 }
@@ -18,7 +19,7 @@ function controllaColpi(g){
   else{
    const ultimo=g.colpito,forte=danno>=COLPO_FORTE;
    if(forte||!ultimo||due-ultimo.da>500){ // i danni continui non fanno ripartire l'animazione a ogni fotogramma
-    const verso=nemicoVicino(g),x=(g.is_on_canoa?g.canoa_x+60:g.jonny_x+34)+verso*14,y=(g.is_on_canoa?g.canoa_y:g.jonny_y)+48;
+    const s=g.current_background===2&&g.sentiero,verso=nemicoVicino(g),x=(g.is_on_canoa?g.canoa_x+60:g.jonny_x+34)+verso*(s?6:14),y=s?s.p-46*scalaSentiero(s.p):(g.is_on_canoa?g.canoa_y:g.jonny_y)+48;
     g.colpito={da:due,verso,forte,danno:0,x,y};
     schegge(g,x,y,forte?14:7,['#ffffff','#fff08a','#ffae27','#ef3524'],forte?4:2.4);
     scuoti(g,forte?5:2.5,170)

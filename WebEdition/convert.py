@@ -148,7 +148,6 @@ source=source[:i]+'      g.sentiero_arrivo = camminaSentiero(g);\n'+source[j:]
 i=source.index('      if ((((g.house_center_x')
 source=source[:i]+'      if (g.sentiero_arrivo) {'+source[source.index('\n',i):]
 # Soldato (scena 3) e guerriero (scena 4) animati.
-cambia('      g.screen.blit(g.nemico_spara,[g.nemico["x"],g.nemico["y"]]); // 1025\n','')
 cambia('g.screen.blit(g.duello_indiano2_image,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1878','disegnaGuerriero(g,true);')
 cambia('g.screen.blit(g.current_frame,[g.duello_indiano1["x"],g.duello_indiano1["y"]]); // 1891','disegnaGuerriero(g,false);')
 i=source.index('\n',source.index('// 1022'))+1
@@ -165,6 +164,11 @@ cambia('g.screen.blit(((g.current_background!==3)?g.treasure_image:g.tesoro1_ima
 cambia('g.screen.blit(g.tesoro2_image,[g.treasure2["x"],g.treasure2["y"]]); // 1691','disegnaTesoro(g,g.treasure2,g.tesoro2_image);')
 # Indiano saggio (scena 4) e Golem (scena 5) animati.
 cambia('g.screen.blit(g.amico_indiano_image,[g.amico_indiano_data["x"],g.amico_indiano_data["y"]]); // 1869','disegnaAmico(g);')
+# Il duello (duello.js): prima il soldato con la mappa e il guerriero che sbarra la strada; chi e' battuto resta ferito.
+cambia('      g.duello_indiano1["x"] += (','      if (!presentazione(g)) g.duello_indiano1["x"] += (')
+cambia('        if (g.duello_indiano1["attacking"]) {\n          disegnaGuerriero(g,true);','        if (presentazione(g)) {} else if (g.duello_indiano1["attacking"]) {\n          disegnaGuerriero(g,true);')
+cambia('g.duello_indiano1["alive"] = true; // 1856','g.duello_indiano1["alive"] = !g.duello?.battuto;')
+cambia('["messages"]:["Impressive','["messages"]:["You are not with the red coats.","Impressive')
 i=source.index('\n',source.index('    if (g.golem_data["alive"]) {'))+1
 j=source.index('      g.golem_bar_width = 200;',i)
 source=source[:i]+'      if (aggiornaGolem(g)) (yield* g.game_over());\n'+source[j:]
@@ -222,7 +226,7 @@ cambia('["Indie_1.mp3"]','["Tema_Giungla.mp3"]')
 i=source.index('      g.golem_bar_width = 200;');j=source.index('\n',source.index('// 1761',i))+1
 source=source[:i]+('      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");\n')+source[j:]
 i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"]');j=source.index('\n',source.index('// 1893',i))+1
-source=source[:i]+'        barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);\n'+source[j:]
+source=source[:i]+'        if (!presentazione(g)) barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);\n'+source[j:]
 i=source.index('    pygame.draw.rect(g.screen,[255,0,0],[10,10,200,20],0); // 2152');j=source.index('\n',source.index('// 2170',i))+1
 source=source[:i]+'    disegnaHud(g);\n    g.font = pygame.font.Font(null,36);\n    g.text_color = [0,255,0];\n    g.border_color = [0,0,0];\n'+source[j:]
 # Scena 9: il padre legato e l'arrivo di Duskar (trappola.js). Scena 10: il combattimento (duskar.js).
@@ -295,4 +299,9 @@ rimpiazza('      for (g.treasure11 of g.treasures11) {','    } // 3793','      i
 cambia('if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {','if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {')
 # Game Over con la scelta, e si riparte dall'ultimo checkpoint (ripresa.js)
 rimpiazza('  g.game_over=function*(){','  g.background_images = ','  g.game_over=()=>schermataGameOver(g);\n')
+# I soldati (soldati.js): agguato sul sentiero, uno di fronte e due sul soppalco nella capanna
+rimpiazza('    if (((g.current_background===3) && g.nemico["alive"])) {\n','    g.showing_scene5 = false; // 1057','    if ((g.current_background===3) && aggiornaCovo(g)) (yield* g.game_over());\n')
+rimpiazza('    for (g.bullet of g.bullets.slice(0)) {\n      if (((g.current_background===3) && g.nemico["alive"])) {','    drawPlayerAndFire(g);','')
+cambia('      g.sentiero_arrivo = camminaSentiero(g);\n','      if (aggiornaAgguato(g)) (yield* g.game_over());\n      g.sentiero_arrivo = camminaSentiero(g);\n')
+cambia('"Jonny, moving deeper into the jungle,"','"Jonny, with no map, lost in the jungle,"') # gliel'hanno rubata nella capanna
 (out/'game.js').write_text(source,encoding='utf8')

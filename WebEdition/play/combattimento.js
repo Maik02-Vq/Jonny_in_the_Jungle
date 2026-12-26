@@ -50,7 +50,7 @@ function colpisciConFrusta(g,area,chi,d,verso,centro=null){
  if(id===0&&g.snake_alive&&colpita('serpente',g.snake.x+10,g.snake.y+20,80,80))g.snake_alive=false;
  const s=g.mostro_scimmia_data;
  if(id===1&&s.alive&&colpita('scimmia',s.x,s.y,100,120)){s.alive=false;g.score+=400}
- if(id===3&&g.nemico.alive&&colpita('soldato',g.nemico.x,g.nemico.y,80,100))g.nemico.alive=false;
+ if(id===3)frustaSuiSoldati(g,area,chi,50,colpita);
  if(id===7&&g.pipistrelli)for(const p of g.pipistrelli)if(p.alive&&colpita(p,p.x,p.y,80,80)){
   p.alive=false;schegge(g,p.x+40,p.y+40,16,['#3a2145','#6b3f7d','#1d1026']);
   if(g.pietra)p.spinta=centro!=null?[(p.x+40<centro?-1:1)*.42,.75]:[verso*.38,.42] // sbalzato via

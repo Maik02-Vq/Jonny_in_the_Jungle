@@ -9,12 +9,14 @@ const sulSoppalco=g=>casaDi(g)?.piano==='soppalco';
 function tastiCapanna(g){
  const c=casaDi(g);
  if(!c)return;
+ if(furtoInCorso(g)){g.keys={};delete tap.KeyA;return}
  if(c.piano==='scala'){
   if(g.keys.Space){c.piano='aria';c.vy=0} // si lascia andare
   c.su=g.keys.ArrowUp?1:g.keys.ArrowDown?-1:0;
   if(g.jonny_y<TERRA_Y-6)g.keys.ArrowLeft=g.keys.ArrowRight=false
  }
  if(vicinoAlQuadro(g)&&g.keys.KeyS){delete g.keys.KeyS;g.quadro={da:due};suono('quadro',.7)} // qui S sposta il quadro
+ if(c.piano==='soppalco'&&g.keys.Space&&!c.vs&&!c.h){c.vs=8.6;suono('fendente',.2);if(g.animazione)sollevaPolvere(g.animazione,g.jonny_x+32,SOPPALCO_Y+92,5,1)} // un saltello: il soffitto e' basso
  if(c.piano==='scala'||c.piano==='soppalco'||c.piano==='aria'&&g.jonny_y<TERRA_Y-100&&!g.is_jumping)g.keys.Space=false
 }
 // Dopo il movimento e il salto.
@@ -38,9 +40,11 @@ function muoviCapanna(g){
   return
  }
  if(c.piano==='soppalco'){
-  g.is_jumping=false;g.jump_count=15;g.jonny_y=SOPPALCO_Y;
+  if(c.vs!=null&&(c.h=max(0,(c.h??0)+c.vs))>0){c.vs-=.55;g.is_jumping=true;g.jump_count=int(max(-14,min(14,c.vs*1.7)))}
+  else{c.h=0;c.vs=null;g.is_jumping=false;g.jump_count=15}
+  g.jonny_y=SOPPALCO_Y-c.h;
   g.jonny_x=max(SOPPALCO[0],min(SOPPALCO[1],g.jonny_x));
-  if(k.ArrowDown&&vicino){c.piano='scala';c.su=0;g.jonny_y=SOPPALCO_Y+3}
+  if(k.ArrowDown&&vicino&&!c.h){c.piano='scala';c.su=0;g.jonny_y=SOPPALCO_Y+3}
   return
  }
  if(k.ArrowUp&&vicino&&!g.is_jumping&&c.piano==='terra'){c.piano='scala';c.su=1;g.scatto=null;return}
@@ -58,7 +62,7 @@ function muoviCapanna(g){
 }
 // Le gemme pendono dal soffitto, fuori portata: il quadro nasconde l'argano che le cala.
 const QUADRO=[645,147,73,62],GEMMA_SU=62,GEMMA_GIU=150,CALA_DA=750,CALA_MS=1700;
-const vicinoAlQuadro=g=>sulSoppalco(g)&&!g.quadro&&g.jonny_x>598&&g.treasures1.some(t=>!t.collected);
+const vicinoAlQuadro=g=>sulSoppalco(g)&&covoVinto(g)&&!g.quadro&&g.jonny_x>598&&g.treasures1.some(t=>!t.collected);
 const gemmeGiu=g=>!!g.quadro&&due-g.quadro.da>CALA_DA+CALA_MS;
 function disegnaQuadro(g){
  const ctx=g.screen.ctx,casa=images['casa.png'].img,k=casa.width/800,[x,y,w,h]=QUADRO,q=g.quadro,t=q?due-q.da:0;
