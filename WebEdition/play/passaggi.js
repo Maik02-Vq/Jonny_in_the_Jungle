@@ -6,7 +6,7 @@ const PASSAGGI={0:{verso:1,largo:1000,sinistra:'tronco'},3:{verso:4,largo:1300,s
 const PEZZI_PASSAGGIO={tronco:[0,0,288,635],muro:[290,0,112,633],riva:[404,0,555,127],botte:[402,140,56,57],rotta:[460,140,66,69]};
 const PARTE_PASSAGGIO=720,ARRIVO_PASSAGGIO=100,BOTTE_R=28,DANNO_BOTTE=8;
 function pezzoPassaggio(ctx,nome,x,y){const [a,b,w,h]=PEZZI_PASSAGGIO[nome];ctx.drawImage(images['passaggio_pezzi.png'].img,a,b,w,h,int(x),int(y),w,h)}
-function disegnaRiva(ctx){pezzoPassaggio(ctx,'riva',-76,453)} // scena 1: terra sotto i piedi, prima del pontile
+function disegnaRiva(ctx){pezzoPassaggio(ctx,'riva',-50,453)} // scena 1: terra sotto i piedi, prima del pontile
 
 // Una scena vista da fuori: il fondale vivo e quello che ci sta fermo dentro, spostati di dx
 function scenaAccanto(g,id,dx){

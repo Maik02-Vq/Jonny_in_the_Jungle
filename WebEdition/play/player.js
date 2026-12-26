@@ -200,7 +200,7 @@ function drawPlayerAndFire(g){
  muoviCapanna(g);
  muoviPonte(g);
  controllaColpi(g);
- const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||furtoInCorso(g)||presentazione(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||furtoInCorso(g)||!!g.armeggia||presentazione(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
  // A tap survives a single short cooldown, never a scene or a pause.
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
@@ -222,6 +222,7 @@ function drawPlayerAndFire(g){
  }
  else if(id===2)disegnaSentiero(g);
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
+ else if(alQuadro(g))disegnaArmeggio(g,x,y);
  else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaPallottole(g);

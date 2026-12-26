@@ -258,7 +258,7 @@ function* adventure(g,skipIntro){
       } // 608
     } // 599
   }; // 595
-  g.bushes = [250,400].map(($x)=>({["x"]:$x,["y"]:400,["cut"]:false})); // 612
+  g.bushes = [205,325].map(($x)=>({["x"]:$x,["y"]:400,["cut"]:false})); // 612
   g.treasures = [[300,150],[500,200],[700,250]].map(([$x,$y])=>({["x"]:$x,["y"]:$y,["collected"]:false,["background"]:0})); // 613
   g.treasures.push(...[{["x"]:420,["y"]:250,["collected"]:false,["background"]:1}]); // 614
   g.treasures1 = [100,300,500].map(($x)=>({["x"]:$x,["y"]:150,["collected"]:false,["background"]:3})); // 615

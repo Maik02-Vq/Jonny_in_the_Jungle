@@ -328,13 +328,13 @@ def rettangolo(t, x0, y0, x1, y1, tinte, angolo=2):
                 k = (x-x0)/(x1-x0)
                 t.punto(x, y, tinte[0 if .5 < k < .85 and y < y1-2 else 2 if k < .14 or y > y1-2 else 1])
 
-def dritto(f, spalle, cammina=True, scala=None):
+def dritto(f, spalle, cammina=True, scala=None, mani=None, piega=0):
     """Jonny visto lungo il sentiero; f e' la fase del passo (0-1)."""
     t = Tela()
     s = math.sin(f*2*math.pi) if cammina else 0
     c = math.cos(f*2*math.pi) if cammina else 0
     su = -4-(abs(c)*1.6 if cammina else f*2)
-    lato = 1.2*s                                     # il peso va sulla gamba d'appoggio
+    lato = 1.2*s+piega                               # il peso va sulla gamba d'appoggio
     cx = 34+lato
     for segno, k, q in sorted(((-1, s, c), (1, -s, -c)), key=lambda v: v[1] < 0):
         alza = max(0, k)*8                           # k > 0: gamba sollevata
@@ -357,6 +357,9 @@ def dritto(f, spalle, cammina=True, scala=None):
         if scala is not None:                        # la mano opposta al piede che sale va piu' in alto
             alta = max(0, -segno*scala)*13
             sp, go, ma = (cx+segno*11, 47+su), (cx+segno*16, 36+su-alta*.55), (34+segno*12, 23+su-alta)
+        if mani is not None:                         # le mani sul muro davanti a lui (capanna.js)
+            ma = mani[segno > 0]; sp = (cx+segno*11, 47+su)
+            go = ((sp[0]+ma[0])/2+segno*3, (sp[1]+ma[1])/2+6)
         t.arto([go, ma], [2.6, 2.4], PELLE)
         t.arto([sp, go], [4, 3.4], CAMICIA)
         t.arto([ma, (ma[0], ma[1]+1)], [3, 3], PELLE)
@@ -941,6 +944,12 @@ def in_mira(nome, passi):
 def spostato(p, punto):                              # segue anca e busto, come in figura()
     (ax, ay), (bx, by) = p['anca'], p.get('busto', (0, 0))
     return [round(ax+bx+punto[0]), round(ay+by+punto[1])]
+# ---- Scena 3 (capanna.js): di spalle sposta il quadro, poi gira la manovella dell'ingranaggio (centro 64,8; raggio 11).
+def alla_manovella(i):
+    a = i/8*2*math.pi
+    return dritto(.5+.5*math.sin(a), True, False, mani=((8, 34), (64+11*math.cos(a), 8+11*math.sin(a))), piega=1.6*math.cos(a))
+fogli['sposta_quadro'] = [dritto(.3*i, True, False, mani=((26-7*i, 18+4*i), (58-9*i, 16+4*i)), piega=1.5-1.5*i) for i in range(4)]
+fogli['manovella'] = [alla_manovella(i) for i in range(8)]
 # Dove sta la mano nelle pose nuove, e dove finisce la frusta in quelle di prima (li' va la pietra).
 mani = {k: [spostato(p, p['sferza'][1]) for p in v] for k, v in pose.items()}
 in_mira('arco', [IN_GUARDIA, {**IN_GUARDIA, 'busto': (-3, 0)}]); in_mira('corsa_arco', [corsa(i) for i in range(PASSI)]); in_mira('salto_arco', SALTO)
