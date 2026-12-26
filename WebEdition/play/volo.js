@@ -97,7 +97,7 @@ function fondoVolo(ctx,v){
 function strisceV(ctx,v,quale){
  const im=images['volo_fondo'+quale+'.png'].img,{largo:L,righe,fasce}=FONDO_V,s=v.corsa,giu=(v.y-240)*.05;
  const striscia=(k,vel,y)=>{const h=righe[k+1]-righe[k];let x=-mod(Math.round(s*vel),L);for(;x<800;x+=L)ctx.drawImage(im,0,righe[k],L,h,x,Math.round(y),L,h)};
- striscia(0,.055,-giu*.3);
+ striscia(0,.055,-giu*.3);if(quale===2)naveLontana(ctx,v);
  if(quale===1)for(let i=0;i<4;i++){const w=VOLO['bianca'+i%3][2],x=mod(900+i*340-s*(.16+.03*i),1300)-w;pezzoVolo(ctx,'bianca'+i%3,int(x),int(70+caso(i)*170-giu*.6))}
  [[1,.2],[2,.42],[3,.78],[4,1.35]].forEach(([k,vel],i)=>striscia(k,vel,fasce[i][0]-giu*(.5+.35*i)+4));
  const sotto=fasce[3][1]-giu*1.55+4;if(sotto<600){ctx.fillStyle=quale===3?'#0c1626':'#0f2a26';ctx.fillRect(0,sotto,800,600-sotto)}

@@ -175,12 +175,13 @@ source=source[:i]+'      if (aggiornaGolem(g)) (yield* g.game_over());\n'+source
 i=source.index('      g.golem_data["speed"] = 2; // 1764')
 j=source.index('\n',source.index('// 1766',i))+1
 source=source[:i]+source[j:]
+cambia('        if (g.bullet_rect.colliderect(g.golem_rect)) {\n          g.golem_data["life"] -= 2; // 1777\n','        if (golemSparato(g,g.bullet_rect)) {\n')
 cambia('      if ((g.golem_data["life"]<=0)) {\n        g.golem_data["life"] = 0; // 1781','      if (golemCrollato(g)) {\n        g.golem_data["life"] = 0; // 1781')
 i=source.index('        while ((g.golem_data["x"]>(-200))) {')
 j=source.index('\n',source.index('// 1783',i))+1
 source=source[:i]+source[j:]
 # Danni per colpo e frusta che ferisce i nemici (combattimento.js).
-for vecchio,chi in [('g.golem_data["life"] -= 2; // 1777','golem'),('g.duello_indiano1["life"] -= 3; // 1905','guerriero'),('$self.life -= 2; // 776','karu'),('g.boss_life -= 1; // 2402','duskar'),('g.mostro_volante_vita -= 2; // 3103','volante'),('g.mostro_condor_data["health"] -= 2; // 3521','condor')]:
+for vecchio,chi in [('g.duello_indiano1["life"] -= 3; // 1905','guerriero'),('$self.life -= 2; // 776','karu'),('g.boss_life -= 1; // 2402','duskar'),('g.mostro_volante_vita -= 2; // 3103','volante'),('g.mostro_condor_data["health"] -= 2; // 3521','condor')]:
     cambia(vecchio,vecchio.split('-=')[0]+'-= DANNI.colpo.'+chi+';')
 i=source.index('      if ((g.snake_alive && (abs((g.jonny_x-g.snake["x"]))<120)')
 source=source[:i]+source[source.index('\n',source.index('// 2138',i))+1:]
@@ -224,7 +225,7 @@ cambia('[g.jonny_x,g.jonny_y] = [100,400]; // 1390','[g.jonny_x,g.jonny_y] = [16
 cambia('if (((!g.treasure1["collected"]) && (abs((g.jonny_x','if (((!g.treasure1["collected"]) && sulSoppalco(g) && (abs((g.jonny_x')
 cambia('["Indie_1.mp3"]','["Tema_Giungla.mp3"]')
 i=source.index('      g.golem_bar_width = 200;');j=source.index('\n',source.index('// 1761',i))+1
-source=source[:i]+('      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");\n')+source[j:]
+source=source[:i]+('      if (g.golem_data.life>0) barraGolem(g);\n')+source[j:]
 i=source.index('        pygame.draw.rect(g.screen,[255,0,0],[g.duello_indiano1["x"]');j=source.index('\n',source.index('// 1893',i))+1
 source=source[:i]+'        if (!presentazione(g)) barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);\n'+source[j:]
 i=source.index('    pygame.draw.rect(g.screen,[255,0,0],[10,10,200,20],0); // 2152');j=source.index('\n',source.index('// 2170',i))+1

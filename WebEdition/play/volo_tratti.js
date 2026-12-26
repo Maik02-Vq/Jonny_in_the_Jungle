@@ -203,13 +203,14 @@ const TRATTO_2=[
  [23,(g,v)=>{v.dietro=due;suono('pipistrello_verso',.5)}],
  [24.2,(g,v)=>{for(let i=0;i<3;i++)corvoV(v,-60-i*50,140+i*110,{stato:'punta',vx:6,vy:0,verso:-1})}],
  [29,(g,v)=>{falcoV(v,140);sciameV(v,3,330)}],
- [35,(g,v)=>{formazioneV(v,5,880,200);nubeV(v,360,{vel:1.5})}],
- [40,(g,v)=>{serpenteV(v,6,240,{vx:-3.8});falcoV(v,350,{attesa:1900})}],
- [45,(g,v)=>{v.dietro=due;suono('pipistrello_verso',.5)}],
- [46.2,(g,v)=>{for(let i=0;i<2;i++)corvoV(v,-60-i*60,180+i*160,{stato:'punta',vx:6,vy:0,verso:-1});sciameV(v,3,240)}],
- [51,(g,v)=>{if(aspettaV(v))return false;
+ [34.5,(g,v)=>{if(aspettaV(v))return false;v.nave=due;suono('ombra',.3)}], // un momento di calma: lontano passa il dirigibile
+ [44,(g,v)=>{formazioneV(v,5,880,200);nubeV(v,360,{vel:1.5})}],
+ [49,(g,v)=>{serpenteV(v,6,240,{vx:-3.8});falcoV(v,350,{attesa:1900})}],
+ [54,(g,v)=>{v.dietro=due;suono('pipistrello_verso',.5)}],
+ [55.2,(g,v)=>{for(let i=0;i<2;i++)corvoV(v,-60-i*60,180+i*160,{stato:'punta',vx:6,vy:0,verso:-1});sciameV(v,3,240)}],
+ [60,(g,v)=>{if(aspettaV(v))return false;
   const re=nuovoUccello('corvo',940,220,{capo:true,stato:'re',k:2.1,vita:12,tutta:12,punti:500,batte:.16,dopoMorte:()=>{v.boss=null;lanciaPiuma(v,7,min(690,re.x),re.y)}});v.nemici.push(re);v.boss=re;scortaV(v,re,8);v.consiglio=['THE KING OF CROWS!',2400];suono('guerriero_grido',.5);scuoti(g,5,400)}],
- [52,(g,v)=>!v.boss&&!v.piumaSacra&&g.treasures7[0].collected?(fineTratto(g,v),true):false]
+ [61,(g,v)=>!v.boss&&!v.piumaSacra&&g.treasures7[0].collected?(fineTratto(g,v),true):false]
 ];
 const TRATTO_3=[
  [.6,(g,v)=>{const [cx]=centroV(v);folgoreV(v,cx+190);folgoreV(v,cx+70,1100);v.consiglio=['THE STORM! GET OUT OF THE LIGHT COLUMNS',4200]}],

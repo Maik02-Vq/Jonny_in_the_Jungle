@@ -3,7 +3,7 @@
 // Jonny cerca la piuma d'oro lasciata dall'uccello del sole. La strada la mostra il disco del sole, in tre pezzi:
 // la cornice (la reliquia di Jana), il volto (l'idolo della grotta) e la luce (il dono di Akamu).
 // Disco e piume vengono da storia.py.
-const OMBRA_FINALE=true; // l'ombra dell'albatros prima dei titoli, aggancio alla parte 2: false la toglie
+const OMBRA_FINALE=true; // l'ombra dell'albatros e il dirigibile che la segue, prima dei titoli, aggancio alla parte 2: false toglie tutti e due
 const DISCO_HUD=[274,67],DISCO_PICCOLO=44,CENTRO_DISCO=[47,50]; // centro dell'incavo nel disegno da 100x100
 const VOLO_D=850,ETICHETTA_D=3000;
 // Quanti pezzi si hanno in una scena, o in un punto di ripresa (ripresa.js): non serve salvarli a parte.
@@ -124,8 +124,8 @@ function uccelloSole(ctx,x,y,k,apre,alfa,tinte=['#fffdf0','#ffe9b0','#f0b060']){
 }
 
 // ---- Scena 23: dopo i tre soli le nuvole diventano l'uccello del sole, poi passa l'ombra ----------------------
-const ORO_U=['#fff8dc','#ffd98a','#d9823a'],TEMPI_U={nasce:2600,apre:4200,aperto:6200,via:9000,ombra:10200};
-const DURATA_FINALE=OMBRA_FINALE?14200:10600;
+const ORO_U=['#fff8dc','#ffd98a','#d9823a'],TEMPI_U={nasce:2600,apre:4200,aperto:6200,via:9000,ombra:10200,nave:13000};
+const DURATA_FINALE=OMBRA_FINALE?16900:10600;
 function finaleUccello(ctx,t){ // dietro alle isole vicine e a Jonny; il sole sorge alle sue spalle
  const T=TEMPI_U,nasce=fascia01(t,T.nasce,T.apre),apre=fascia01(t,T.apre,T.aperto),via=fascia01(t,T.via,T.via+1300),forza=nasce*(1-via);
  if(forza<=0)return;

@@ -67,11 +67,20 @@ const botScene={
   const d=g.golem_data;
   if(!g.treasures2[0].collected){verso(200);return}
   if(!d.alive){vuole.add('ArrowRight');return}
-  const dx=d.x+100-(g.jonny_x+40);
-  if(d.attacco!=null&&due-d.attacco>COLPO-260&&!d.battuto)vuole.add('Space');
-  if(abs(dx)<260&&g.jonny_x>30&&g.jonny_x<690)vuole.add(dx>0?'ArrowLeft':'ArrowRight');
-  else if(dx*(g.animazione?.verso??1)<0)vuole.add(dx>0?'ArrowRight':'ArrowLeft');
-  ogni(20,'KeyA')
+  const dx=d.x+100-(g.jonny_x+40),t=due-d.da,o=g.terra,verso1=dx>0?'ArrowRight':'ArrowLeft',via=dx>0?'ArrowLeft':'ArrowRight';
+  const guarda=()=>{if(dx*(g.animazione?.verso??1)<0)vuole.add(verso1)},scoperto=golemScoperto(d);
+  // Salta il pugno, l'onda che arriva e la carica; si sposta da sotto i massi.
+  if(d.mossa==='pugno'&&t>COLPO-260&&!d.battuto&&abs(dx)<190)vuole.add('Space');
+  if(o&&!o.preso&&due-o.da<ONDA){const q=abs(g.jonny_x+35-o.x)-(due-o.da)*.72;if(q>0&&q<150)vuole.add('Space')}
+  if(d.mossa==='carica'){if(dx*d.verso<0&&abs(dx)<190)vuole.add('Space');if(g.is_jumping)vuole.add(d.verso<0?'ArrowRight':'ArrowLeft');return}
+  if(d.mossa==='punta'){guarda();return}
+  const m=d.massi?.find(m=>m.da!=null);
+  if(m&&abs(m.x1-g.jonny_x-35)<60){vuole.add(m.x1<g.jonny_x+35&&g.jonny_x<660||g.jonny_x<60?'ArrowRight':'ArrowLeft');return}
+  const f=d.fiori?.find(f=>due-f.da>700);
+  if(f&&g.life<90&&d.mossa!=='pugno'){verso(f.x-35);return}
+  if(d.stadio>1&&!scoperto){if(d.stadio===2&&d.mossa==='cammina'&&abs(dx)>170)vuole.add(verso1);else guarda();return}
+  if(abs(dx)>150)vuole.add(verso1);else if(abs(dx)<70&&d.stadio===1&&g.jonny_x>30&&g.jonny_x<690)vuole.add(via);else guarda();
+  if(abs(dx)<175&&!bot.senzaFrusta)ogni(30,'KeyS');else ogni(20,'KeyA');return
  },
  6({g,verso,vuole}){verso(550);if(g.jonny_x>=546)vuole.add('Space')},
  7({g,ogni,vuole,verso,b}){

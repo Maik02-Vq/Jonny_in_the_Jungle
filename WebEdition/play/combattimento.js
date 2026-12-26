@@ -3,12 +3,12 @@
 // La pistola spara un colpo per ogni pressione del tasto. I nemici con la barra
 // della vita perdono piu' energia a colpo di quando sparava a raffica.
 const CADENZA=220; // ms minimi tra due colpi
-const DANNI={
- colpo:{guerriero:10,golem:6,duskar:2,volante:6,karu:6,condor:6},
- frusta:{guerriero:25,golem:15,duskar:7,volante:12}, // Karu si affronta sull'aliante, senza frusta
- pietra:{guerriero:40,golem:20,duskar:7,volante:11},
- brace:{guerriero:50,golem:25,duskar:9,volante:11}, // piu' la bruciatura (frusta.js)
- schianto:{guerriero:100,golem:35,duskar:14,volante:17} // tarati perche' Duskar e il guerriero alato durino quanto prima
+const DANNI={ // il Golem ha i suoi: golem.js
+ colpo:{guerriero:10,duskar:2,volante:6,karu:6,condor:6},
+ frusta:{guerriero:25,duskar:7,volante:12}, // Karu si affronta sull'aliante, senza frusta
+ pietra:{guerriero:40,duskar:7,volante:11},
+ brace:{guerriero:50,duskar:9,volante:11}, // piu' la bruciatura (frusta.js)
+ schianto:{guerriero:100,duskar:14,volante:17} // tarati perche' Duskar e il guerriero alato durino quanto prima
 };
 function schegge(g,x,y,quante,tinte,forza=3){
  g.schegge??=[];
@@ -58,7 +58,7 @@ function colpisciConFrusta(g,area,chi,d,verso,centro=null){
  if(!d)return;
  const i=g.duello_indiano1;
  if(id===4&&i.alive&&colpita('guerriero',i.x,i.y,i.width,i.height,d.guerriero)){i.life-=d.guerriero;if(i.life<=0)i.alive=false}
- if(id===5&&golemVulnerabile(g)&&colpita('golem',g.golem_data.x+20,g.golem_data.y,160,300,d.golem))g.golem_data.life-=d.golem;
+ if(id===5&&g.golem_data.alive)golemFrustato(g,colpita);
  if(id===10&&g.boss_life>0&&g.duskar?.stato!=='ritorna'&&colpita('duskar',g.boss_fermo_x+70,g.boss_fermo_y+40,160,310,d.duskar)){
   g.boss_life-=d.duskar;if(centro!=null)g.duskar.spinta={da:due,v:(g.duskar.x<g.jonny_x+34?-1:1)*5}
  }

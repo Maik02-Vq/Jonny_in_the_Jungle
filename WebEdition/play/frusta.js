@@ -1,7 +1,7 @@
 'use strict';
 // ---- La frusta che cresce ------------------------------------------------------
 // g.pietra: 0 = solo cuoio, 1 = il cuore di pietra del Golem legato alla punta,
-// 2 = la pietra accesa dalla brace di Duskar. S toccato frusta come sempre; S tenuto
+// 2 = la pietra accesa dalla brace di Duskar (disegnaPietra con 0 = la pietra ancora sciolta). S toccato frusta come sempre; S tenuto
 // fa girare la pietra sopra la testa e, quando si lascia, la schianta a terra.
 const GIRA_PIENA=620,GIRA_MIN=180,CADE_PIETRA=170,RESTA_PIETRA=400,SCHIANTO_MS=640,LUNGO_SCHIANTO=86;
 const LACCIO=['#26120f','#8a4a24','#e0a060'];
@@ -61,7 +61,7 @@ function immaginePietra(livello){
    const v=min(...vene.map(([x0,y0,x1,y1])=>{const u=max(0,min(1,((a-x0)*(x1-x0)+(b-y0)*(y1-y0))/((x1-x0)**2+(y1-y0)**2)));return Math.hypot(a-x0-u*(x1-x0),b-y0-u*(y1-y0))}));
    if(v<.75)tinta=livello>1?'#fffbe0':'#ffc23c';else if(v<1.6)tinta=livello>1?'#ffb03a':'#a8641c'
   }
-  if(abs(a+b*.35+5.5)<1.7&&d<r)tinta=abs(a+b*.35+5.5)<.8?LACCIO[2]:LACCIO[1]; // il cuoio che la lega
+  if(livello&&abs(a+b*.35+5.5)<1.7&&d<r)tinta=abs(a+b*.35+5.5)<.8?LACCIO[2]:LACCIO[1]; // il cuoio che la lega
   x.fillStyle=tinta;x.fillRect(i,j,1,1)
  }
  return pietre[livello]=c
@@ -257,27 +257,27 @@ function provaSchianto(g,ctx,t,da,una,f){
  if(f.schianto&&due-f.schianto.da>SCHIANTO_MS)f.schianto=null;
  ondeFrusta(ctx,f);disegnaJonny(g,int(g.jonny_x),400)
 }
-// Il cuore del Golem rotola fuori dalle macerie; Jonny lo lega alla punta della frusta.
+// Il cuore del Golem, strappato dalla frusta, rotola fuori dalle macerie; Jonny lo lega alla punta della frusta.
 function* cuorePietra(g){
- const ctx=g.screen.ctx,cx=max(60,min(740,g.golem_data.x+100)),x=int(max(150,min(570,g.jonny_x)));let verso=cx<x+34?-1:1;
+ const ctx=g.screen.ctx,cx=g.golem_data.pietra?.x??max(60,min(740,g.golem_data.x+100)),x=int(max(150,min(570,g.jonny_x)));let verso=cx<x+34?-1:1;
  const xj=g.jonny_x,arriva=x+34+verso*46;
  g.animazione&&(g.animazione.verso=verso);
  yield* scenaFrusta(g,6100,(t,una,f)=>{
   const luce=fascia01(t,2100,2500)*(1-fascia01(t,3500,3900)),jx=tra(xj,x,fascia01(t,300,1100));g.jonny_x=jx;
-  if(una('esce',t>150)){suono('masso',.6);scuoti(g,5,300,true);schegge(g,cx,480,22,[...SASSI,...FOGLIAME],5)}
-  if(t<2050){ // salta fuori, rimbalza due volte e rotola fino ai piedi di Jonny
-   const u=fascia01(t,150,1650),v=min(1,max(0,(t-150)/1500)),X=tra(cx,arriva,u),salto=v<.34?110*Math.sin(v/.34*Math.PI):v<.6?46*Math.sin((v-.34)/.26*Math.PI):0;
+  if(una('esce',t>150)){suono('masso',.4);scuoti(g,3,200,true);schegge(g,cx,486,10,[...SASSI,...FOGLIAME],3)}
+  if(t<2050){ // dove l'ha lasciata il Golem: rimbalza due volte e rotola fino ai piedi di Jonny
+   const u=fascia01(t,150,1650),v=min(1,max(0,(t-150)/1500)),X=tra(cx,arriva,u),salto=v<.34?58*Math.sin(v/.34*Math.PI):v<.6?26*Math.sin((v-.34)/.26*Math.PI):0;
    if(una('tonfo1',v>.34)||una('tonfo2',v>.6)){suono('golem_passo',.4);scuoti(g,3,160,true);schegge(g,X,488,8,['#d9c49a','#b89b6c','#7fc742'],3)}
    if(abs(x-xj)>6&&t<1100)fotogramma('corsa',Math.floor(t/45)%12,ctx,int(jx),400,x>xj?1:-1);
    else if(t<1750)fotogramma('fermo',Math.floor(t/160)%8,ctx,int(jx),400,verso);
    else fotogramma('atterra',0,ctx,int(jx),400,verso);
-   if(t>150)disegnaPietra(ctx,X,tra(484,470,fascia01(t,1800,2050))-salto,(X-cx)/13,1,1.15)
+   disegnaPietra(ctx,X,tra(484,470,fascia01(t,1800,2050))-salto,(X-cx)/13,0,1.15)
   }else if(t<3700){ // la alza in alto, e il cuoio le si avvolge attorno
    const u=fascia01(t,2050,2350),hx=x+34,hy=tra(462,366,u)-3*Math.sin(t/160),stringe=fascia01(t,2600,3350);
    if(una('presa',true))suono('reliquia_appare',.5);
    ctx.fillStyle='rgba(12,6,20,'+.42*luce+')';ctx.fillRect(0,0,800,600);raggiera(ctx,hx,hy,t,.16*luce,'#ffd070',16,26,560);
    fotogramma('esulta',2,ctx,x,400,verso);
-   disegnaPietra(ctx,hx,hy,.1*Math.sin(t/300),1,1.3);
+   disegnaPietra(ctx,hx,hy,.1*Math.sin(t/300),t>3350?1:0,1.3);
    if(t>2600){ // spire che si stringono
     for(const [l,c] of[[5,LACCIO[0]],[3,LACCIO[1]],[1,LACCIO[2]]]){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();for(let i=0;i<=60;i++){const v=i/60;if(v>min(1,(t-2600)/420))break;const a=v*13+t/170,r=tra(tra(52,17,stringe),13,v);ctx.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r*.62)}ctx.stroke()}
     if(una('nodo',t>3350)){suono('corda',.7);suono('presa',.6);scuoti(g,4,160);schegge(g,hx,hy,16,LAMPO,3.4);g.pietra=1}

@@ -234,7 +234,8 @@ function* finaleAlba(g,alba){
   if(t>1500){const z=min(1,(t-1500)/200),s=scritta('THE THREE SUNS ARE AWAKE',5,'#ffffff','#ffb21f');ctx.globalAlpha=z*(1-fascia01(t,3500,4100));ctx.drawImage(s,int(400-s.width/2),104);ctx.globalAlpha=1}
   if(una('uccello',t>TEMPI_U.apre))suono('ascesa',.6);if(una('ali',t>TEMPI_U.aperto-500)){suono('arrivo_luce',.6);suono('sole',.6);scuoti(g,5,700)}
   if(OMBRA_FINALE&&una('ombra',t>TEMPI_U.ombra)){suono('ombra',.7);scuoti(g,4,2600)}
-  ombraAlbatros(ctx,t);
+  ombraAlbatros(ctx,t);sagomaNave(ctx,t);
+  if(OMBRA_FINALE&&una('nave',t>TEMPI_U.nave)){suono('ombra',.45);suono('terremoto',.3)}
   const n=fascia01(t,DURATA_FINALE-900,DURATA_FINALE-100);if(n>0){ctx.fillStyle='rgba(0,0,0,'+n+')';ctx.fillRect(0,0,800,600)}
   disegnaSchegge(g);applicaScossa(g);yield 1000/60
  }

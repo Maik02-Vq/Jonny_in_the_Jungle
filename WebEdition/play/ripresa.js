@@ -12,6 +12,8 @@ const PUNTI=[
  {id:'4',scena:4,nome:'THE DUEL'},
  {id:'5',scena:5,nome:'THE TREASURE'},
  {id:'golem',scena:5,nome:'THE GOLEM',prepara:g=>{for(const t of g.treasures2)t.collected=true;g.golem_data.alive=true}},
+ {id:'golem_2',scena:5,nome:'THE STONE GOLEM',prepara:g=>golemAlloStadio(g,2)},
+ {id:'golem_3',scena:5,nome:'THE FURIOUS GOLEM',prepara:g=>golemAlloStadio(g,3)},
  {id:'golem_vinto',scena:5,nome:'THE GOLEM',x:300,prepara:g=>{for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:false,life:0})}},
  {id:'6',scena:6,nome:'JANA',x:50},
  {id:'7',scena:7,nome:'THE BAT CAVE'},
@@ -44,6 +46,7 @@ const PUNTI=[
  {id:'23',scena:23,nome:'THE SUN BRIDGE',x:170,y:310},
  {id:'balestra',scena:23,nome:'THE THREE SUNS',x:300,y:310,prepara:g=>{g.balestra=true;g.treasures11[0].collected=true}}
 ];
+function golemAlloStadio(g,n){for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:true,stadio:n,life:SOGLIA_GOLEM[n-1]})}
 const TORRE_META=11; // il ripiano solido a meta' della salita
 const TESORI=['treasures','treasures1','treasures2','treasures3','treasures4','treasures6','treasures7','treasures8','treasures9','treasures10','treasures11'];
 const alMenu=Symbol(),CHIAVE_PARTITA='jonny-in-the-jungle-partita',SEGNALE_MS=2100;
@@ -55,7 +58,7 @@ function pontePronto(g,lotta){ // la scena 17 dopo il dialogo e la vignetta
 function puntoOra(g){
  const id=g.current_background;
  if(id===3)return covoVinto(g)?'gemme':'3';
- if(id===5&&g.treasures2.every(t=>t.collected))return g.golem_data.alive?'golem':g.pietra?'golem_vinto':null;
+ if(id===5&&g.treasures2.every(t=>t.collected))return g.golem_data.alive?['golem','golem','golem_2','golem_3'][g.golem_data.stadio??1]:g.pietra?'golem_vinto':null;
  if(id===7&&g.fuga)return'fuga';
  if(id===10)return g.ponte?'ponte':g.boss_state==='completed'?null:'duskar';
  if(id===14&&g.canoa?.riparata)return'canoa';

@@ -169,8 +169,8 @@ function* finaleKaru(g,v,k){
    if(u>=1&&una('presa',true)){p.presa=due;g.treasures10[0].collected=true;g.score+=100;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('vittoria',.5);schegge(g,px,py,36,['#ffffff','#ffe45c','#ffd84a','#ff8a3a','#7fd0ff'],8);v.cartello={da:due,ms:2700,y:120,righe:[['THE GOLDEN FEATHER',6,'#ffffff','#ffd84a',0],['+100',3,undefined,undefined,350]]}}
    if(p.presa){jonnyF(g,ctx,p,'esulta',min(ANIM.serie.esulta[1]-1,int((due-p.presa)/110)));const z=min(1,(due-p.presa)/200);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x+18,p.y-116,60,'255,224,110',.6*z);ctx.restore();ctx.drawImage(q.img,int(p.x-6),int(p.y-146+3*Math.sin(p.t/200)),52,52)}
    else jonnyF(g,ctx,p,'fermo',int(due/160)%8);
-   const righe=[[700,2900,'ENOUGH, TRAVELER. YOU FLY LIKE THE SUN.'],[3100,6100,'YOU DESERVE THE GOLDEN FEATHER. TAKE IT.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']].find(([a,b])=>t>a&&t<b);
-   if(righe){const [a,b,testo]=righe,s=scritta(testo,2.5),e=min(1,(t-a)/250,(b-t)/250);ctx.globalAlpha=e;ctx.fillStyle='rgba(14,6,16,.74)';ctx.fillRect(int(400-s.width/2-16),44,s.width+32,s.height+18);ctx.drawImage(s,int(400-s.width/2),53);ctx.globalAlpha=1}
+   const righe=[[700,2900,'ENOUGH, TRAVELER. YOU FLY LIKE THE SUN.'],[3100,6900,'YOU RISKED YOUR LIFE TO SAVE AKAMU.','THE FEATHER IS YOURS.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']].find(([a,b])=>t>a&&t<b);
+   if(righe){const [a,b,...testi]=righe,s=testi.map(x=>scritta(x,testi.length>1?3:2.5)),l=max(...s.map(x=>x.width)),h=s[0].height+8,e=min(1,(t-a)/250,(b-t)/250);ctx.globalAlpha=e;ctx.fillStyle='rgba(14,6,16,.74)';ctx.fillRect(int(400-l/2-16),44,l+32,h*s.length+10);s.forEach((x,i)=>ctx.drawImage(x,int(400-x.width/2),53+i*h));ctx.globalAlpha=1}
    const chiaro=max(1-t/700,fascia01(t,10100,10900));if(chiaro>0){ctx.fillStyle='rgba(255,255,255,'+min(1,chiaro)+')';ctx.fillRect(0,0,800,600)}
    if(t>10950)vaiF(p,'fine')
   }

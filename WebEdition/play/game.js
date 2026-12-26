@@ -796,11 +796,10 @@ function* adventure(g,skipIntro){
     } // 1682
     if (g.golem_data["alive"]) {
       if (aggiornaGolem(g)) (yield* g.game_over());
-      if (g.golem_data.life>0) barraNemico(g,g.golem_data,g.golem_data.x,g.golem_data.y-26,200,"GOLEM");
+      if (g.golem_data.life>0) barraGolem(g);
       for (g.bullet of g.bullets.slice(0)) {
         g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1775
-        if (g.bullet_rect.colliderect(g.golem_rect)) {
-          g.golem_data["life"] -= DANNI.colpo.golem;
+        if (golemSparato(g,g.bullet_rect)) {
           py_remove(g.bullets,g.bullet); // 1778
         } // 1776
       } // 1774
