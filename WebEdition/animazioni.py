@@ -616,6 +616,58 @@ fogli['amico_parla'] = [saggio(1 if i % 6 in (2, 3) else 0, (-1 if i in (1, 2, 3
                                g, vento=math.sin(i/12*2*math.pi)) for i, g in enumerate(GESTI)]
 fogli['amico_esulta'] = [saggio(s, (0, -1 if s < 1 else 0), s < 1, ((7, 38+s*3), (3, 24+s*6)), (68, y), -90, v)
                          for s, y, v in ((1, 46, 0), (0, 34, -1), (-1, 24, -1), (0, 32, 1), (1, 42, 1), (0, 38, 0))]
+# Il saggio che corre: costruito verso destra come il guerriero, poi girato. Le gambe seguono un passo vero;
+# nel gioco il fotogramma dipende dai pixel percorsi, cosi' i piedi non scivolano.
+A_TESTA2, A_BUSTO2 = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in (A_TESTA, senza_briciole(pezzo(A_BUSTO, lambda x, y: y < 63)))]
+A_PERIZOMA = senza_briciole(pezzo(amico, lambda x, y: 50 <= y < 75 and 22 <= x < 40), 25).transpose(Image.FLIP_LEFT_RIGHT)
+CALZARE, CALZARE_DIETRO = [(150, 62, 48), (104, 34, 40), (62, 18, 38)], [(94, 36, 40), (66, 22, 36), (42, 12, 32)]
+CAMMINA = [(0, 11, TERRA, -14), (.1, 8, TERRA, 0), (.3, 0, TERRA, 0), (.5, -9, TERRA, 12), (.6, -12, TERRA-2, 34),
+           (.72, -7, TERRA-7, 34), (.84, 3, TERRA-6, 10), (.94, 10, TERRA-3, -10), (1, 11, TERRA, -14)]
+def gamba_saggio(t, anca, piede, dietro):
+    x, y, g = piede
+    r = math.radians(g)
+    cav = (x-3+7*math.sin(r), y-7*math.cos(r))
+    gin = ginocchio(anca, cav, 17, 16)
+    t.arto([anca, gin, cav], [5.8, 4.4, 3.2], BRONZO_DIETRO if dietro else BRONZO)
+    punta = (cav[0]+10*math.cos(r)-4*math.sin(r), cav[1]+10*math.sin(r)+4*math.cos(r))
+    tallone = (cav[0]-1-3.5*math.sin(r), cav[1]+3.5*math.cos(r))
+    t.arto([cav, tallone, punta], [3.4, 3, 2.2], CALZARE_DIETRO if dietro else CALZARE)
+    ciuffo(t, gin[0]*.3+cav[0]*.7, gin[1]*.3+cav[1]*.7-5, 5, 4.4, 8, (gin[0]-cav[0])*.025)
+def saggio_va(f, di_corsa):
+    t, corpo = Tela(), Tela()
+    seno, cose = math.sin(f*2*math.pi), math.cos(f*2*math.pi)
+    passo, largo = (PASSO, 1.55) if di_corsa else (CAMMINA, 1.45)
+    su = round(-4-1.8*math.cos((f-.42)*4*math.pi)) if di_corsa else round(-1.5-.8*math.cos(f*4*math.pi+math.pi))
+    av = 3 if di_corsa else 1
+    k = 1 if di_corsa else .55                       # ampiezza delle braccia
+    base = (39, 64+su)
+    def piede(u):
+        x, y, g = misto(passo, u % 1)
+        return (43 if di_corsa else 41)+x*largo, y+1-(TERRA-y)*(.25 if di_corsa else 0), g
+    m1 = (59+av+7*k*cose, 58+su-3*k*cose)            # la mano lontana porta la lancia, quasi in piano
+    g1 = (57+av+2*k*cose, 53+su)
+    t.arto([(52+av, 42+su), g1], [3.8, 3.2], BRONZO_DIETRO)
+    gamba_saggio(t, (base[0]+2, base[1]), piede(f+.5), True)
+    lancia(t, (m1[0]-2, m1[1]), (-16 if di_corsa else -58)+3*seno, cose)
+    t.arto([g1, m1], [3.2, 2.7], BRONZO_DIETRO)
+    bracciale(t, g1, m1)
+    t.arto([m1, (m1[0]+.6, m1[1])], [3.3, 3.3], BRONZO)
+    t.incolla(ruota(A_PERIZOMA, 9*seno+(8 if di_corsa else 0), (48, 54)), 0, su)
+    gamba_saggio(t, (base[0]-2, base[1]), piede(f), False)
+    ciuffo(t, base[0]-4, base[1]-5, 5, 6, 9, -.2*cose-(.25 if di_corsa else 0))
+    corpo.incolla(A_BUSTO2, 0, su)
+    corpo.incolla(A_TESTA2, av*.4, su+(1 if abs(cose) < .4 else 0))
+    t.im.alpha_composite(ruota(corpo.im, 9 if di_corsa else 3, (40+OX, 66+su+OY)))
+    m2 = (24+av-13*k*cose, 62+su-5*k*abs(cose))      # la mano vicina va al contrario della gamba vicina
+    g2 = (20+av-6*k*cose, 53+su)
+    t.arto([(26+av*2, 42+su), g2, m2], [4.2, 3.5, 2.8], BRONZO)
+    bracciale(t, g2, m2)
+    t.arto([m2, (m2[0]+.6, m2[1])], [3.4, 3.4], BRONZO)
+    girato = Image.new('RGBA', (W, H))
+    girato.paste(t.im.transpose(Image.FLIP_LEFT_RIGHT), (2*OX+80-W, 0))
+    return girato
+fogli['amico_corre'] = [saggio_va(i/12, True) for i in range(12)]
+fogli['amico_cammina'] = [saggio_va(i/12, False) for i in range(12)]
 # ---- Jonny colpito e appeso al paracadute ------------------------------------
 def inclina(im, gradi):                              # tutta la figura attorno ai piedi
     return ruota(im, gradi, (31+OX, TERRA+OY))

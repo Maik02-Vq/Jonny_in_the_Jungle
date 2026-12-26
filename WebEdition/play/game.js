@@ -661,7 +661,7 @@ function* adventure(g,skipIntro){
             g.jonny_x = g.max_bridge_x; // 1509
           } // 1508
         } else {
-          if (((g.current_background===6) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+          if ((((g.current_background===6) || ((g.current_background===10) && !g.ponte)) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
             g.jonny_x = (g.WINDOW_WIDTH-80); // 1513
           } else {
             if (((g.current_background===8) && (!g.treasures4[0]["collected"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {

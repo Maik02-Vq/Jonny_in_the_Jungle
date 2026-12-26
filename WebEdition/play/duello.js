@@ -71,12 +71,21 @@ function disegnaFerito(ctx,D){ // barcolla, cade su un ginocchio e respira piano
  }
  fotogramma('guerriero_ferito',Math.floor(due/210)%8,ctx,D.x+9,400-(t<380?4:0),D.verso,31)
 }
+// Il saggio accorre: di corsa se e' lontano, al passo gli ultimi metri. Il fotogramma segue i pixel percorsi.
+const FALCATA=103,PASSO_SAGGIO=62; // pixel di un ciclo intero: gli stessi di animazioni.py
+function accorre(d,D,manca,m){
+ const s=D.saggio??={da:due,prima:due,ciclo:0,corre:m>110},dt=min(60,due-s.prima);
+ s.prima=due;if(m<34)s.corre=false;
+ const va=min(m,dt*(s.corre?.21*min(1,.4+(due-s.da)/500):.085));
+ d.x+=Math.sign(manca)*va;s.ciclo+=va/(s.corre?FALCATA:PASSO_SAGGIO);
+ fotogramma(s.corre?'amico_corre':'amico_cammina',Math.floor(s.ciclo*12)%12,game.screen.ctx,d.x,d.y,manca>0?-1:1,38)
+}
 // L'indiano saggio: aspetta con la lancia; quando il guerriero cade gli va accanto, poi parla con Jonny.
 function disegnaAmico(g){
  const d=g.amico_indiano_data,D=g.duello,ctx=g.screen.ctx,dx=g.jonny_x-d.x;let y=d.y,verso=dx>20?-1:1;
  if(D?.battuto&&due-D.quando>700){
-  const meta=fiancoFerito(D.x),passo=max(-2.6,min(2.6,meta-d.x));
-  if(abs(passo)>.5){d.x+=passo;fotogramma('amico',Math.floor(due/90)%8,ctx,d.x,y-Math.round(3*abs(Math.sin(due/105))),passo>0?-1:1,38);return}
+  const manca=fiancoFerito(D.x)-d.x,m=abs(manca);
+  if(m>1){accorre(d,D,manca,m);return}
   if(abs(dx)>=100)verso=D.x>d.x?-1:1 // guarda il ferito
  }
  const parla=D?.battuto&&abs(dx)<100&&abs(g.jonny_y-d.y)<100;
