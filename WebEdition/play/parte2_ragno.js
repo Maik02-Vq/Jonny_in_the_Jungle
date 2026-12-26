@@ -124,7 +124,7 @@ function vitaRagno(g,q,t,una,vivi,ctx){
   if(una('primo',t>1500)){q.tronchi[0].trema=true;suono('motosega',.5)}if(una('giu1',t>2100))abbattiFe(g,q.tronchi[0],q.tronchi[0].x,1,720);
   if(una('secondo',t>3000)){q.tronchi[1].trema=true;suono('motosega',.6)}if(una('giu2',t>3500)){abbattiFe(g,q.tronchi[1],q.tronchi[1].x,1,760);suono('mostro_ruggito',.5)}
   v=t<1000?0:t<3300?2.2:1.7;if(r.x>-330)v=0;r.x+=v;r.braccioVa=t>1400&&t<3700?.12+.1*Math.sin(due/90):-.6;
-  if(una('parla',t>5000))diceP2(q,'FOUND YOU, KID!\nI WILL CUT THIS JUNGLE DOWN TO GET YOU!',2700,()=>[240,cimaFe(r)+30],'soldato_voce_1');
+  if(una('parla',t>4400))diceP2(q,'FOUND YOU, KID!\nI WILL CUT THIS JUNGLE DOWN TO GET YOU!',2700,()=>[240,cimaFe(r)+30]);
   if(t>7900){vaiFe(r,'caccia');r.attacca=due+900;g.inScena=false;clearKeys();q.scontro=due}
  }else if(r.stato==='caccia'){
   const vuole=max(-330,min(128,jx-SPALLA_FE[0]-BRACCIO_L-6));v=max(-1.7,min(1.9,(vuole-r.x)*.05));r.x+=v;
@@ -132,7 +132,7 @@ function vitaRagno(g,q,t,una,vivi,ctx){
   const f=q.fiori[0],z=r.zampe.find(z=>z.h===2&&!z.su&&abs(z.x-f.x)<42);
   if(z&&f.stato==='aperto'&&due-f.da>500&&r.x>30){
    f.stato='chiuso';f.da=due;f.pasto=0;z.presa=true;z.x=f.x;vaiFe(r,'preso');suono('croc_morso',.7);suono('metallo',.5);scuoti(g,9,420);schegge(g,f.x,TERRA_P2-60,22,['#ff8ac0','#ff4a9a','#ffffff','#ffe45c'],5);
-   if(!q.fatti.lagna){q.fatti.lagna=true;diceP2(q,'LET GO OF MY LEG, YOU WEED!',1900,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)+30],'soldato_voce_2')}
+   if(!q.fatti.lagna){q.fatti.lagna=true;diceP2(q,'LET GO OF MY LEG, YOU WEED!',1900,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)+30])}
   }else if(due>r.attacca&&r.x>-300){
    const d=jx-lamaFe(r)[0];r.pesta=!r.pesta&&d<240;vaiFe(r,r.pesta?'sale':'mira');suono(r.pesta?'mostro_ruggito':'motosega',.5)
   }
@@ -151,7 +151,7 @@ function vitaRagno(g,q,t,una,vivi,ctx){
   if(Math.floor(due/40)%9===0)schegge(g,f.x+casoP2(-20,20),TERRA_P2-90,1,['#ffe45c','#ff9a2a'],3);
   const w=q.getti[0];
   if(w?.su&&(due+w.seme)%CICLO_P2>420){ // la sorgente sotto la caldaia
-   vaiFe(r,'spento');r.acceso=false;q.frase=null;suono('vapore',.8);suono('acqua_tuffo',.6);scuoti(g,8,600);g.score+=300;diceP2(q,'THE ENGINE! IT IS DROWNED!',2200,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)+30],'soldato_voce_2')
+   vaiFe(r,'spento');r.acceso=false;q.frase=null;suono('vapore',.8);suono('acqua_tuffo',.6);scuoti(g,8,600);g.score+=300;diceP2(q,'THE ENGINE! IT IS DROWNED!',2200,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)+30])
   }else if(s>PRESO_FE){f.stato='aperto';f.da=due;for(const z of r.zampe)z.presa=false;vaiFe(r,'caccia');r.attacca=due+900;suono('mostro_ruggito',.5);scuoti(g,7,300);r.x-=30}
  }else if(r.stato==='spento'){ // fermo e accucciato: la frusta arriva alla maniglia
   r.giu=tra(r.giu,64,.05);r.a=.04;r.braccioVa=.75;
@@ -198,13 +198,13 @@ function rimbalziFe(g,q,r){ // le pallottole contro la corazza; sul masso invece
 }
 function colpoVetro(g,q,r,x,y){
  r.vetro--;r.colpito=due;suono('crepa',.7);scuoti(g,6,220);schegge(g,x-20,y,18,['#ffffff','#bfe8ff','#7ab8ff','#ffd59a'],5);
- if(r.vetro>0){if(r.vetro===2)diceP2(q,'STOP HITTING MY WINDOW!',1700,()=>[x,y-10],'soldato_voce_2');return}
+ if(r.vetro>0){if(r.vetro===2)diceP2(q,'STOP HITTING MY WINDOW!',1700,()=>[x,y-10]);return}
  r.aperto=true;r.sega_su=null;q.frase=null;suono('eruzione',.5);scuoti(g,12,600);schegge(g,x,y,46,['#ffffff','#bfe8ff','#7ab8ff','#ffd84a'],8);g.score+=500;lasciaGemme(q,x-60,y-20,8);
  q.soldati.push({x:x-PERNO_S,y:y-60,vita:0,i:0,stato:'colpito',verso:-1,da:due,morto:due,colpito:due,lancio:{vx:4.6,vy:-14}});suono('soldato_morte',.6);
- diceP2(q,'HEY! THAT IS MY SPIDER!',2000,()=>[720,150],'soldato_voce_1');g.inScena=true;clearKeys();vaiFe(r,'buttato')
+ diceP2(q,'HEY! THAT IS MY SPIDER!',2000,()=>[720,150]);g.inScena=true;clearKeys();vaiFe(r,'buttato')
 }
 function schienaRagno(g,q,r,s,una){ // il motore riparte: la macchina scalcia e la sega le corre lungo la schiena
- if(una('riparte',s>500)){r.acceso=true;suono('mostro_ruggito',.6);suono('motosega',.5);scuoti(g,8,500);for(const z of r.zampe)z.presa=false;q.fiori[0].stato='aperto';q.fiori[0].da=due;q.getti=[];diceP2(q,'WHAT? GET OFF MY SPIDER!',1900,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)],'soldato_voce_1')}
+ if(una('riparte',s>500)){r.acceso=true;suono('mostro_ruggito',.6);suono('motosega',.5);scuoti(g,8,500);for(const z of r.zampe)z.presa=false;q.fiori[0].stato='aperto';q.fiori[0].da=due;q.getti=[];diceP2(q,'WHAT? GET OFF MY SPIDER!',1900,()=>[puntoFe(r,...CUPOLA_FE)[0],cimaFe(r)])}
  if(s<500){r.giu=64;return}
  r.x=tra(r.x,150+60*Math.sin(due/1300),.03);r.braccioVa=-.35+.3*Math.sin(due/190);
  const c=s%4300,scalcia=s>2600&&c>2900;r.a=scalcia?-.10*Math.sin(min(1,(c-2900)/300)*Math.PI/2)+.015*Math.sin(due/45):.02*Math.sin(due/260);r.trema=scalcia;
@@ -312,8 +312,8 @@ function vitaGuida(g,q,t,una,vivi,ctx){
  // le bombe del dirigibile: si schivano accelerando, frenando o saltando
  for(const b of q.bombe)if(!b.contata&&due-b.da>1035){b.contata=true;if(b.x>r.x+110&&b.x<davanti+40&&r.alto<44)urtoFe(g,q,r,10,b.x)}
  q.nave.x=tra(q.nave.x,q.cam>7000&&q.cam<8500?430:-420,.012);q.nave.y=56;
- if(una('voce',q.cam>6900))diceP2(q,'THAT KID STOLE THE SPIDER?!\nDROP EVERYTHING ON HIM!',2700,()=>[max(120,min(680,q.nave.x+70)),190],'soldato_voce_1');
- if(una('urla',q.cam>1500))diceP2(q,'RUN! HE IS DRIVING IT!',1700,()=>[660,TERRA_P2-60],'soldato_allarme');
+ if(una('voce',q.cam>6900))diceP2(q,'THAT KID STOLE THE SPIDER?!\nDROP EVERYTHING ON HIM!',2700,()=>[max(120,min(680,q.nave.x+70)),190]);
+ if(una('urla',q.cam>1500))diceP2(q,'RUN! HE IS DRIVING IT!',1700,()=>[660,TERRA_P2-60]);
  q.cose=q.cose.filter(c=>c.x-q.cam>-520)
 }
 function tonfoFe(g,q,r){ // ricade: quello che ha sotto o vicino non esiste piu'

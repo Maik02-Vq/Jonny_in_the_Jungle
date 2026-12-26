@@ -15,7 +15,7 @@ const py_get=(obj,k,d=null)=>Object.hasOwn(obj,k)?obj[k]:d, getattr=py_get, hasa
 const py_setdefault=(obj,k,d)=>Object.hasOwn(obj,k)?obj[k]:(obj[k]=d);
 const py_append=(a,v)=>a.push(v),py_remove=(a,v)=>{let i=a.indexOf(v);if(i>=0)a.splice(i,1)};
 const py_pop=(a,i=-1)=>a.splice(i,1)[0], py_update=Object.assign,py_index=(a,v)=>a.indexOf(v),py_startswith=(s,p)=>s.startsWith(p);
-const __file__='',sys={exit(msg){if(msg)throw Error(msg);throw finished}},os={path:{join:(...parts)=>parts.at(-1),dirname:()=>'',exists:k=>k==='Testing_Sounds'||!!files[k.toLowerCase()]}};
+const __file__='',sys={exit(msg){if(msg)throw Error(msg);throw finished}},os={path:{join:(...parts)=>parts.at(-1),dirname:()=>'',exists:k=>k==='Testing_Sounds'||k==='Tema_Giungla.mp3'||!!files[k.toLowerCase()]}};
 const color=([r,g,b,a=255])=>'rgba('+[r,g,b,a/255].join(',')+')';
 function Rect(x,y,w,h){
  return {x:int(x),y:int(y),w:int(w),h:int(h),topleft:[int(x),int(y)],
@@ -52,6 +52,7 @@ function rotate(s,degrees){
 }
 const textCache=new Map(),measure=blank(1,1).getContext('2d');
 function speech(t,x,y,font,w=250,h=60){
+ parla(t);
  const left=min(795-w,max(5,x-int(w/2))),top=max(4,y-h-20);
  pygame.draw.rect(screenSurface,[255,255,255],[left,top,w,h],0,10);
  pygame.draw.rect(screenSurface,[0,0,0],[left,top,w,h],2,10);
@@ -83,6 +84,7 @@ async function preparePistol(){
  try{
   audioContext??=new AudioContext({latencyHint:'interactive'});
   audioContext.resume().catch(noop);
+  if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone col tasto silenzioso: la musica si sente come prima
   if(!shotBuffer){
    shotBus=audioContext.createGain();
    shotBus.connect(audioContext.destination);
@@ -102,7 +104,7 @@ function playShot(){
  voice.start();
 }
 // Effetti brevi gia' decodificati in memoria: partono senza bloccare il gioco.
-// La musica, e gli effetti dove WebAudio manca, usano l'elemento audio normale.
+// Dove WebAudio manca si usa l'elemento audio normale. Musica e voci: musica.js e voci.js.
 const effetti={};
 let effettiBus;
 // Tiene i picchi lontani dal massimo quando piu' effetti suonano insieme alla musica.
@@ -158,7 +160,7 @@ const pygame={
  K_RETURN:'Enter',K_SPACE:'Space',K_a:'KeyA',K_s:'KeyS',K_k:'KeyK',K_p:'KeyP',
  event:{get:()=>events.splice(0)},key:{get_pressed:()=>({...keys,...tap})},
  display:{set_caption:noop,update:noop,set_mode:()=>screenSurface},
- mixer:{init:noop,Sound,music:Sound()},time:{Clock:noop,get_ticks:()=>Math.floor(due)},
+ mixer:{init:noop,Sound,music:{load:noop,play:noop,set_volume:noop,set_endevent:noop}},time:{Clock:noop,get_ticks:()=>Math.floor(due)},
  font:{Font},image:{load:load_image},transform:{scale,rotate},Rect,Surface:([w,h])=>new Surface(blank(w,h)),
  draw:{
   rect(s,col,[x,y,w,h],line=0,radius=0){
@@ -258,14 +260,14 @@ function drawPlayerAndFire(g){
 let game,run,due=0,last=0,playing=false,loading=false;
 function reset(skip){
  game={restart_game:skip?{_has_reset:true}:{}};run=adventure(game,skip);now=0;due=0;events.length=0;
- for(const a of active)a.pause();active.clear();fermaVoci();riavviaMusica();spostaTela(0,0)
+ for(const a of active)a.pause();active.clear();fermaVoci();azzeraVoci();spostaTela(0,0)
 }
 function step(){
  try{
   riprendiDita();
   const result=run.next();
   segnaPunto(game);contaFine(game);
-  aggiornaMusica(game);
+  aggiornaVoci(game);aggiornaMusica(game);
   for(const key in tap)delete tap[key];
   events.length=0;
   if(result.done)throw finished;
@@ -292,7 +294,7 @@ function tick(t){
 const message=document.querySelector('output'),bar=document.querySelector('progress');
 function stop(msg=''){
  playing=false;loading=false;paused=false;last=0;$('stage').classList.remove('gioca','carica');
- for(const a of active)a.pause();active.clear();fermaVoci();clearKeys();
+ for(const a of active)a.pause();active.clear();fermaVoci();azzeraVoci();fermaMusica();clearKeys();
  $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
  bar.hidden=true;$('play').hidden=false;message.textContent=msg;apriTitolo()
 }
@@ -304,7 +306,7 @@ async function preload(){
    const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
    if(key.endsWith('.mp3')){
     if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
-    if(!key.startsWith('tema_'))await preparaEffetto(key,url)
+    await preparaEffetto(key,url)
    }else if(!images[key]){
     const img=new Image();
     for(let attempt=0;;attempt++){
@@ -338,7 +340,7 @@ async function start(dalMenu,continua){
   a.muted=true;a.play().catch(noop);a.pause();
  }
  try{
-  await preparePistol();await preload();
+  await preparePistol();caricaBrano('giungla');await preload();
   if(dalMenu===true)await chiudiTitolo();
   if(continua===true&&partita)riparti(partita);else reset(false);
   $('stage').classList.add('gioca');$('stage').classList.remove('carica');
@@ -362,6 +364,8 @@ function toggleSound(){
  muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
  if(muted&&shotBus)shotBus.gain.value=0;
  if(effettiBus){effettiBus.gain.cancelScheduledValues(0);effettiBus.gain.value=muted?0:1}
+ if(busVoci)busVoci.gain.value=muted?0:VOLUME_VOCI;
+ livelloMusica();
  for(const a of active)a.muted=muted
 }
 async function full(){

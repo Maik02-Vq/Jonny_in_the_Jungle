@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  p.wait_for_function("game.phase==='play'&&!game.arrivo",timeout=20000) # after the parachute
  p.tap('[data-key="Space"]')
  p.wait_for_timeout(180)
- print('jump',p.evaluate('[game.is_jumping,game.jonny_y,game.phase,game.life,soundBank["tema_giungla.mp3"].currentTime]'))
+ print('jump',p.evaluate('[game.is_jumping,game.jonny_y,game.phase,game.life,!!musica.nodo]'))
  assert p.evaluate('game.is_jumping')
  p.screenshot(path=root/'jump.png')
  p.tap('#pause')

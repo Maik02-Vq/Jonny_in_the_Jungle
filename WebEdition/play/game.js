@@ -1198,7 +1198,7 @@ function* adventure(g,skipIntro){
         if ((g.dialogo_start_time===null)) {
           g.dialogo_start_time = pygame.time.get_ticks(); // 2991
         } // 2990
-        if (((pygame.time.get_ticks()-g.dialogo_start_time)>2000)) {
+        if (((pygame.time.get_ticks()-g.dialogo_start_time)>max(2000,durataVoce("No one reaches Karu. Not past me!")) || (tap.Enter && (pygame.time.get_ticks()-g.dialogo_start_time)>300))) {
           g.mostro_dialogo_finito = true; // 2994
         } // 2993
       } else {

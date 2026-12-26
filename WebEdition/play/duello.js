@@ -53,14 +53,13 @@ function disegnaDuello(g,a){ // chiamata da disegnaNemici, subito dopo il paesag
  const t=tempoDuello(g);
  if(D.corsa){if(t>LADRO_DA&&volta(D,'corsa',true))suono('soldato_allarme',.35);disegnaFuggitivo(g,ctx,t)}
  if(t>=SBARRA&&t<SBARRA+SBARRA_MS){
-  if(volta(D,'sbarra',true))suono('guerriero_grido',.5);
   const u=(t-SBARRA)/SBARRA_MS,x=tra(810,DUELLO_X,u*(2-u));
   fotogramma('guerriero',Math.floor(due/38)%12,ctx,x+9,400,-1,31)
  }
 }
 function disegnaFrasiDuello(g){ // sopra a tutto
  const D=g.duello;if(g.current_background!==4||!D||D.battuto||D.da==null)return;
- const t=tempoDuello(g)-SBARRA-180;if(t<0||t>2700)return;
+ const t=tempoDuello(g)-SBARRA-180;if(t<0||t>max(2700,durataVoce(FRASE_GUERRIERO)))return;
  const x=presentazione(g)?tra(810,DUELLO_X,min(1,(t+180)/SBARRA_MS)):g.duello_indiano1.x;
  nuvoletta(g.screen.ctx,FRASE_GUERRIERO,max(185,min(615,x+40)),max(250,300),t/20,[max(40,min(760,x+44)),388])
 }

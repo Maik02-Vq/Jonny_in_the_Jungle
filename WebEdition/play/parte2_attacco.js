@@ -54,10 +54,10 @@ function sfondoStradaA(ctx,q){
 }
 function vitaStradaA(g,q,ctx,una,jx,t,vivi){
  const n=q.nave;n.x=tra(n.x,500+130*Math.sin(due/3600),.012);n.y=tra(n.y,70,.02);n.k=1.5;
- if(una('gridano',t>2700&&!q.frase))diceP2(q,'BURN IT DOWN!\nBRING ME THE FEATHER!',2600,()=>[n.x+70,n.y+96],'soldato_voce_1');
+ if(una('gridano',t>2700&&!q.frase))diceP2(q,'BURN IT DOWN!\nBRING ME THE FEATHER!',2600,()=>[n.x+70,n.y+96]);
  const p=POSTI_A[q.posto],s=p&&q.gente.find(s=>s.n===p.n);if(!p)return;
  if(!s.lotta){
-  if(t>1500&&abs(jx-p.x)<330){s.lotta=due;q.prossima=due+2600;p.soldati.forEach((dx,i)=>calaSoldato(q,max(20,min(720,p.x+dx-q.cam-PERNO_S)),{da:due+i*520}));if(!q.frase)diceP2(q,['HELP!','JONNY! OVER HERE!','THE HERBS ARE ON FIRE!','GET OFF MY FORGE!'][q.posto],1900,boccaC(q,s))}
+  if(t>1500&&abs(jx-p.x)<330){s.lotta=due;q.prossima=due+2600;p.soldati.forEach((dx,i)=>calaSoldato(q,max(20,min(720,p.x+dx-q.cam-PERNO_S)),{da:due+i*520}));if(!q.frase)diceP2(q,['HELP!','JONNY! OVER HERE!','THE HERBS ARE ON FIRE!','GET OFF MY FORGE!'][q.posto],1900,boccaC(q,s),q.posto?undefined:'mercante')}
   return
  }
  if(!s.salvo){
@@ -210,7 +210,7 @@ function vitaAttacco(g,q,ctx,una,jx,t,vivi){
  for(const s of q.soldati)if(s.vita>0&&s.scudo)muoviScudo(g,q,s,k??q.catene[2]);
  if(una('vede',q.karuDice&&due-q.karuDice>150))diceP2(q,'I SEE HIM!',1500,()=>q.boccaK??[60,220]);
  if(una('liberi',!k&&t>1300))diceP2(q,'THE CHAINS ARE GONE!\nTHE GREAT ALBATROSS FLIES!',2900,()=>[190,262]);
- if(!k&&t>4700&&!vivi.length&&!g.is_jumping){q.fase='capitano';q.da=due;q.frase=null;g.inScena=true;clearKeys();q.botti=[]}
+ if(!k&&t>4700&&!q.frase&&!vivi.length&&!g.is_jumping){q.fase='capitano';q.da=due;q.frase=null;g.inScena=true;clearKeys();q.botti=[]}
 }
 
 // --- Il Capitano: scende sull'argano, controluce. Si vede solo la sagoma
@@ -219,6 +219,7 @@ function sagomaCapitano(ctx,x,y){ // x = centro, y = piedi; guarda a sinistra
  for(let r=0;r<h;r+=2){const v=max(0,r/h-.45)*5*Math.sin(due/330-r*.03);ctx.drawImage(im,0,r,w,2,int(x-w/2+(r<h-26?v:0)),int(y-h+r+2),w,2)} // l'orlo del cappotto si muove
  const X=x-w/2+31,Y=y-h+29;ctx.fillStyle='#ff4a30';ctx.fillRect(int(X),int(Y),4,3);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+2,Y+1,22,'255,70,40',.65+.25*Math.sin(due/240));ctx.restore()
 }
+const TEMPI_VESPER=[5200,8950,12100,21700,29000]; // prima battuta, cartello col nome, seconda, terza, chiusura
 function capitanoA(g,q,ctx,una,t){
  const meta=640,y=tra(-60,TERRA_P2,dolce((t-1500)/3000)),a=q.gente;q.pende=tra(q.pende,0,.05);
  const b=fascia01(t,200,1500);ctx.fillStyle='rgba(14,6,26,'+.46*b+')';ctx.fillRect(-120,-120,1040,840);
@@ -231,9 +232,10 @@ function capitanoA(g,q,ctx,una,t){
  }
  if(una('giu',t>4500)){suono('duskar_impatto',.5);scuoti(g,7,350)}
  const bocca=()=>[meta-10,TERRA_P2-118];
- if(una('d1',t>5200))diceP2(q,'So you are the boy.',2300,bocca,'soldato_voce_2');
- if(una('d2',t>10900))diceP2(q,'My men. My chains. My patience.\nYou break everything, kid.',3500,bocca);
- if(una('d3',t>14700)){diceP2(q,'Give me the golden feather.\nOr I drop this bird from the sky.',4200,bocca);suono('fendente',.5)}
+ if(tap.Enter&&t>TEMPI_VESPER[0]+300){const poi=TEMPI_VESPER.find(x=>x>t);if(poi){q.da-=poi-t;q.frase=null}} // Invio: la battuta dopo
+ if(una('d1',t>TEMPI_VESPER[0]))diceP2(q,'So you are the boy.',2300,bocca);
+ if(una('d2',t>TEMPI_VESPER[2]))diceP2(q,'My men. My chains. My patience.\nYou break everything, kid.',3500,bocca);
+ if(una('d3',t>TEMPI_VESPER[3])){diceP2(q,'Give me the golden feather.\nOr I drop this bird from the sky.',4200,bocca);suono('fendente',.5)}
 }
 
 // --- I tratti e il ciclo
@@ -292,7 +294,7 @@ function* attaccoP2(g,q,parti=0){
   disegnaScoppiP2(ctx,q);disegnaSchegge(g);T.davanti?.(ctx,q);disegnaDanni(g);disegnaNumeriFrusta(g);
   ctx.restore();faville(ctx,fine?14:26,q.cam);
   disegnaHud(g);fraseP2(ctx,q);
-  if(fine){if(t>7700&&t<10700)fasciaTitolo(ctx,t-7700,'CAPTAIN VESPER','THE IRON AIRSHIP','#ff7a5a');if(t>19400)continuaP2(g,ctx,t-19400)}
+  if(fine){const [,nome,,,chiude]=TEMPI_VESPER;if(t>nome&&t<nome+3000)fasciaTitolo(ctx,t-nome,'CAPTAIN VESPER','THE IRON AIRSHIP','#ff7a5a');if(t>chiude)continuaP2(g,ctx,t-chiude)}
   else if(!q.passa)avvisiA(g,q,ctx,t,vivi);
   const buio=q.passa?fascia01(due-q.passa.da,60,460):1-fascia01(due-q.entrato,0,420);if(buio>0){ctx.fillStyle='rgba(20,6,16,'+buio+')';ctx.fillRect(0,0,800,600)}
   if(g.colpito&&g.colpito.da!==q.ferito){q.ferito=g.colpito.da;if(g.life>0)suono('jonny_colpito',.45,300)}
@@ -300,7 +302,7 @@ function* attaccoP2(g,q,parti=0){
   if(g.life<=0){spostaTela(0,0);yield* g.game_over()}
   yield 1000/60;
   if(q.passa&&due-q.passa.da>480)entraA(g,q,q.parteA+1);
-  if(fine&&t>24000)return
+  if(fine&&t>TEMPI_VESPER[4]+4600)return
  }
 }
 function avvisiA(g,q,ctx,t,vivi){

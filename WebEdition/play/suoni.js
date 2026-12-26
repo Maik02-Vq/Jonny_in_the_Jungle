@@ -44,7 +44,7 @@ function suoniNemici(g){
   else if(calato(u,'vita',d.life)&&d.alive)suono('guerriero_colpito',.5,150);
   if(d.alive&&!presentazione(g)){
    if(a.attacca)suono('guerriero_attacco',.42,900);
-   else if(t>300)suono('guerriero_grido',.4,4600)
+   else if(t>300&&!voceInCorso())suono('guerriero_grido',.4,4600)
   }
  }else if(id===5){
   const d=g.golem_data;

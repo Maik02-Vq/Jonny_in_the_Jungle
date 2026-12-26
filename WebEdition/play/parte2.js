@@ -51,11 +51,11 @@ function scorriP2(g,q,dx){ // la camera avanza: tutto quello che sta sullo scher
  const f=g.frusta;for(const l of[g.bullets,g.schegge,g.animazione?.polvere,g.arco?.dardi,f?.onde,f?.scia,f?.numeri,q.soldati,q.volanti,q.pallottole,q.gemme,q.bombe,q.scoppi,q.foglie,q.fiori,q.getti,q.scarabei,q.rane])for(const p of l??[]){p.x-=dx;if(p.tx!=null&&p.scimmia)p.tx-=dx;p.scia?.forEach(s=>{s[0]-=dx})}
  if(g.colpito)g.colpito.x-=dx
 }
-function diceP2(q,testo,ms,chi,voce){q.frase={testo,ms,chi,da:due};if(voce)suono(voce,.6)}
+function diceP2(q,testo,ms,chi,di){q.frase={testo,ms:max(ms,durataVoce(testo,di)),chi,di,da:due}} // di: chi parla, se la battuta ha due voci
 function fraseP2(ctx,q){ // chi = funzione che dice dove sta la bocca di chi parla
  const f=q.frase;if(!f)return;
  const t=due-f.da;if(t>f.ms){q.frase=null;return}
- const [x,y]=f.chi();nuvoletta(ctx,f.testo,max(150,min(650,x)),max(84,y-104),t/26,[max(30,min(770,x)),y])
+ const [x,y]=f.chi();nuvoletta(ctx,f.testo,max(150,min(650,x)),max(84,y-104),t/26,[max(30,min(770,x)),y],f.di)
 }
 function scoppioP2(g,q,x,y,k=1){q.scoppi.push({x,y,k,da:due});suono('masso',.5);scuoti(g,6*k,260,true);schegge(g,x,y,int(18*k),['#ffffff','#ffe45c','#ff9a2a','#a03028','#5a3018'],5)}
 function disegnaScoppiP2(ctx,q){
@@ -464,13 +464,13 @@ const TAPPE_P2={
     ctx.fillStyle='rgba(8,14,30,'+.28*fascia01(t,300,1900)+')';ctx.fillRect(0,0,800,600);
     if(una('ombra',t>300)){suono('ombra',.6);suono('terremoto',.3);scuoti(g,3,2200)}
     n.x=tra(1150,520,dolce((t-900)/2400));n.y=62;
-    if(una('voce',t>3300))diceP2(q,'There! The boy from the hut!\nThe Captain wants that feather!',2900,()=>[n.x+70,n.y+96],'soldato_voce_1');
+    if(una('voce',t>3300))diceP2(q,'There! The boy from the hut!\nThe Captain wants that feather!',2900,()=>[n.x+70,n.y+96]);
     if(t>4300){vaiP2(q,'ondata');q.ondata=0}
    }else if(q.fase==='ondata'){
     const o=ONDATE_P2[q.ondata];
     if(o)o.forEach((x,i)=>{if(una('cala'+q.ondata+i,t>i*420))calaSoldato(q,x-PERNO_S)});
     if(o&&t>o.length*420+900&&!vivi.length){q.ondata++;q.da=due}
-    if(!o){vaiP2(q,'via');diceP2(q,'More ropes! Bring them ALL down!',2300,()=>[n.x+70,n.y+96],'soldato_voce_2');q.prossimo=due+900}
+    if(!o){vaiP2(q,'via');diceP2(q,'More ropes! Bring them ALL down!',2300,()=>[n.x+70,n.y+96]);q.prossimo=due+900}
    }else if(due>q.prossimo&&vivi.length<4){q.prossimo=due+1500;calaSoldato(q,max(-90,g.jonny_x-casoP2(260,430)),{insegue:true,passo:casoP2(3,3.8)})} // troppi: via nella giungla
   },
   esce:(g,q)=>q.fase==='via'&&g.jonny_x>690,
@@ -528,7 +528,7 @@ const TAPPE_P2={
    const t=t0-1100,n=q.nave;n.x=tra(n.x,170,.012);n.y=tra(n.y,44,.02);
    if(q.fase==='orlo'){ // l'isola e' finita: circondato, poi arriva Karu
     if(una('blocco',t>-300))[34,104,176].forEach((x,i)=>calaSoldato(q,x-PERNO_S,{fermo:true,verso:1,da:due+i*260}));
-    if(una('resa',t>1500))diceP2(q,'Nowhere to run, kid.\nHand over the feather!',2700,()=>[190,216],'soldato_voce_1');
+    if(una('resa',t>1500))diceP2(q,'Nowhere to run, kid.\nHand over the feather!',2700,()=>[190,216]);
     if(una('ruggito',t>3700)){suono('mostro_ruggito',.8);scuoti(g,8,900);q.ruggito=due+300}
     // di faccia ai soldati: tre frecce, dal piu' vicino al piu' lontano; poi si tuffa e risale a prendere Jonny
     q.faccia=t>3700&&t<8300?tra(640,0,dolce((t-3700)/1300))+760*dolce((t-7300)/1000):null;
@@ -595,6 +595,7 @@ const VOLO_P2=[
  q=>{Object.assign(q.nave,{bersaglio:true,vita:4,tutta:4});q.assalto=due}
 ];
 function* dragoP2(g,q,daCapo){
+ const finePonte=max(2700,620+durataVoce('WE ARE HERE. LOOK!'));
  const ctx=g.screen.ctx,n=q.nave,una=(k,o)=>volta(q,k,o);let scoglio=daCapo?null:0;TERRA_P2=SUOLI_P2.drago;
  vaiP2(q,'parte');q.karuPosa='scocca';if(daCapo){q.giu=74;Object.assign(n,{x:-200,y:110})}
  g.inScena=false;q.volanti=[];q.ganci=[];q.bombe=[];q.pallottole=[];q.soldati=[];
@@ -612,8 +613,8 @@ function* dragoP2(g,q,daCapo){
   if(n.x>-330){if(n.vita!=null)fumoNave(ctx,n);disegnaNaveP2(ctx,n)}
   if(q.fase==='parte'){
    if(una('dice',t>500))diceP2(q,'HOLD ON! MY CITY IS CLOSE.',2600,boccaKaru(q));
-   if(una('seguono',t>3300)){diceP2(q,'THE CAPTAIN FOLLOWS US.\nKEEP THEM OFF THE SERPENT!',3000,boccaKaru(q));suono('ombra',.4)}
-   if(t>4600){vaiP2(q,'lotta');q.ondata=0;VOLO_P2[0](q)}
+   if(una('seguono',t>3300&&!q.frase)){diceP2(q,'THE CAPTAIN FOLLOWS US.\nKEEP THEM OFF THE SERPENT!',3000,boccaKaru(q));suono('ombra',.4)}
+   if(t>4600&&q.fatti.seguono){vaiP2(q,'lotta');q.ondata=0;VOLO_P2[0](q)}
   }else if(q.fase==='lotta'){
    if(q.dopo)q.dopo=q.dopo.filter(([ms,fa])=>t>ms?(fa(),false):true);
    const assalto=q.ondata===VOLO_P2.length-1;
@@ -625,7 +626,7 @@ function* dragoP2(g,q,daCapo){
    if(una('motore',!!q.assalto&&due-q.assalto>900))diceP2(q,'THE ENGINE! USE THE SUN CROSSBOW!',3200,boccaKaru(q))
   }else if(q.fase==='citta'){
    if(una('ecco',t>500))diceP2(q,'WE ARE HERE. LOOK!',2000,boccaKaru(q));
-   if(t>2700){yield* arrivoP2(g,q);return}
+   if(t>finePonte){yield* arrivoP2(g,q);return}
   }
   for(const s of q.volanti)if(s.vita>0)muoviVolante(g,q,s);
   q.volanti=q.volanti.filter(s=>s.vita>0||due-s.morto<1300);
@@ -639,7 +640,7 @@ function* dragoP2(g,q,daCapo){
    if(n.bersaglio){const [x,y]=motoreP2(n),r=34+6*Math.sin(due/90);ctx.strokeStyle='#ffe45c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();consiglio(g,'HOLD A, AIM AT THE ENGINE, LET GO');n.life=100*n.vita/n.tutta;barraNemico(g,n,480,32,300,'THE AIRSHIP')}
    else if(q.ganci.some(h=>h.preso&&!h.tagliato))consiglio(g,'S: WHIP THE CHAIN');
    else if(q.fase==='lotta'&&!q.ondata&&t>700)consiglio(g,g.arco?.tesa!=null?(g.arco.piena?'NOW LET GO!':'KEEP HOLDING A...'):'HOLD A: THE CROSSBOW AIMS BY ITSELF');
-   const b=q.fase==='citta'?fascia01(t,2050,2650):0;if(b>0){ctx.fillStyle='rgba(255,226,190,'+b+')';ctx.fillRect(0,0,800,600)} // dentro una nuvola
+   const b=q.fase==='citta'?fascia01(t,finePonte-650,finePonte-50):0;if(b>0){ctx.fillStyle='rgba(255,226,190,'+b+')';ctx.fillRect(0,0,800,600)} // dentro una nuvola
   })
  }
 }
@@ -657,7 +658,7 @@ function* arrivoP2(g,q){
   const u=dolce(t/7600),k=tra(.52,.13,u),X=tra(-120,236,u),Y=tra(560,318,u)+5*Math.sin(t/520); // il serpente, sempre piu' piccolo
 g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
   q.bocca=[max(60,X+10*k),Y-185*k];
-  if(una('gente',t>2300))diceP2(q,'MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3400,()=>q.bocca);
+  if(una('gente',t>1500))diceP2(q,'MY PEOPLE LIVE\nON THE GREAT ALBATROSS.',3400,()=>q.bocca);
   fraseP2(ctx,q);
   const n=max(1-fascia01(t,0,700),fascia01(t,7300,7900));if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}
   yield 1000/60

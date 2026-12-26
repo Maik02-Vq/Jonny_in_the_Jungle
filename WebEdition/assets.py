@@ -99,8 +99,7 @@ def build():
     manifest['titolo.png'],manifest['titolo_pezzi.png']='titolo.webp','titolo_pezzi.webp' # creata da titolo.py
     manifest|={'torre.png':'torre.webp','torre_cielo.png':'torre_cielo.webp','torre_pezzi.png':'torre_pezzi.png'} # create da torre.py
     manifest['ringhiera.png']='ringhiera.png' # creata da paesaggi.py
-    manifest.pop('indie_1.mp3',None);manifest['tema_giungla.mp3']='tema_giungla.mp3' # creata da musica.py
-    manifest['tema_boss.mp3']='tema_boss.mp3' # creata da musica_boss.py
+    manifest.pop('indie_1.mp3',None) # musica e voci non stanno qui: si caricano quando servono (musica_suno.py, voci.py)
     for f in sorted(assets.glob('s_*.mp3')):manifest[f.name]=f.name # creati da suoni.py
     (out/'assets.js').write_text('const files = '+json.dumps(manifest,indent=2)+';\n')
     print(len(manifest),sum(p.stat().st_size for p in assets.iterdir()))

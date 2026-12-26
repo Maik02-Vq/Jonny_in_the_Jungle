@@ -4,11 +4,13 @@
 // scende nel fuoco, parla, afferra Jonny e lo trascina nel suo regno.
 const PADRE=[400,350],VICINO_X=290,TAGLIA_X=374,DUSKAR_X=500,DIETRO_X=150,PADRE_X=478; // PADRE_X: dove atterra, tutto sulle lastre
 const TEMPI_TAGLIO=[620,1120,1620],FASI_T=['legato','taglio','libero','discesa','arrivo','parla','presa','pugno','voragine'];
-const DICE=[['I am Duskar.\nThe sun dies behind me.',3000,1],['You brought me the sun disc.\nI will put out its light!',2900,3],['You freed the bait...\nNow you are MINE!',2700,2]] // frase, durata, voce;
+const DICE=[['I am Duskar.\nThe sun dies behind me.',3000],['You brought me the sun disc.\nI will put out its light!',2900],['You freed the bait...\nNow you are MINE!',2700]]; // frase, durata minima
+const SENTE='No\u2026 he felt it.\nHe is HERE!'
 
 function faseTrappola(e,fase){e.fase=fase;e.faseDa=due}
 function volta(e,nome,ora){return ora&&!e.fatti[nome]&&(e.fatti[nome]=true)}
-function nuvoletta(ctx,testo,x,y,quante,punta){ // x = centro, y = bordo alto, punta = dove indica
+function nuvoletta(ctx,testo,x,y,quante,punta,chi){ // x = centro, y = bordo alto, punta = dove indica; chi parla, se la stessa battuta ha due voci
+ parla(testo,chi);
  const righe=testo.split('\n');ctx.save();ctx.font='bold 19px Arial, sans-serif';ctx.textBaseline='middle';
  const w=max(...righe.map(r=>ctx.measureText(r).width))+36,h=righe.length*24+20,l=x-w/2;
  ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.lineJoin='round';
@@ -122,9 +124,9 @@ function aggiornaTrappola(g){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(...PADRE);pezzoDuskar(ctx,'sasso');ctx.restore();
   disegnaPadreLibero(g,ctx,tra(470,PADRE_X,u)+(t>900?1.5*Math.sin(t/20):0),tra(452,TERRA_D,u)-54*Math.sin(u*Math.PI),min(1,t/120),u<1?1:1-.06*max(0,1-(t-480)/160));
   fotogramma('fermo',Math.floor(t/160)%8,ctx,TAGLIA_X,400);
-  if(volta(e,'trema',t>700)){suono('terremoto',.7);scuoti(g,4,3200,true)}
-  if(t>520)nuvoletta(ctx,'No\u2026 he felt it.\nHe is HERE!',500,306,(t-520)/30,[PADRE_X+4,392]);
-  if(t>=2100){faseTrappola(e,'discesa');suono('duskar_discesa',.85)}
+  if(volta(e,'trema',t>700)){suono('terremoto',.7);scuoti(g,4,4700,true)}
+  if(t>520)nuvoletta(ctx,SENTE,500,306,(t-520)/30,[PADRE_X+4,392]);
+  if(t>=max(2100,520+durataVoce(SENTE))||tap.Enter&&t>900){faseTrappola(e,'discesa');suono('duskar_discesa',.85)}
  }else if(e.fase==='discesa'){
   // Una colonna di fuoco inghiotte il padre; dentro scende Duskar, lento, poi piomba a terra.
   const larga=tra(20,230,fascia01(t,0,650)),ruba=fascia01(t,350,1000);
@@ -157,13 +159,19 @@ function aggiornaTrappola(g){
   if(t<220){ctx.fillStyle='rgba(255,240,200,'+.9*(1-t/220)+')';ctx.fillRect(0,0,800,600)}
   if(t>=2200)faseTrappola(e,'parla')
  }else if(e.fase==='parla'){
-  let q=t,i=0;while(i<DICE.length&&q>=DICE[i][1])q-=DICE[i++][1];
-  avanzaCrepe(g,e,t<1300?170:t<3400?235:t<5500?300:t<7400?365:420); // verso Jonny, un pezzo alla volta
-  const detto=min(1,q/1500),parla=i<DICE.length&&q<1500;
-  disegnaDuskar(ctx,DUSKAR_X,DUSKAR_ALTO,-1,{su:1.5*Math.sin(t/420),busto:i?-4:0,testa:(parla?4*Math.sin(q/75):0)-2,bs:(i?22:10)*Math.sin(Math.PI*detto)+2*Math.sin(t/400),bd:-3*Math.sin(t/430),fuoco:1.2+.2*Math.sin(t/200)});
+  e.riga??={i:0,da:due};
+  const i=e.riga.i,[testo,ms]=DICE[i],q=due-e.riga.da,durata=max(ms,durataVoce(testo)),scritto=e.riga.tutto||q/42>=testo.length;
+  avanzaCrepe(g,e,[q<1300?170:235,q<400?235:q<2500?300:365,q<1500?365:420][i]); // verso Jonny, un pezzo alla volta
+  const muove=durata>ms?durata-600:1500,detto=min(1,q/1500),parlando=q<muove;
+  disegnaDuskar(ctx,DUSKAR_X,DUSKAR_ALTO,-1,{su:1.5*Math.sin(t/420),busto:i?-4:0,testa:(parlando?4*Math.sin(q/75):0)-2,bs:(i?22:10)*Math.sin(Math.PI*detto)+2*Math.sin(t/400),bd:-3*Math.sin(t/430),fuoco:1.2+.2*Math.sin(t/200)});
   fotogramma('fermo',Math.floor(t/160)%8,ctx,DIETRO_X,400);
-  if(i<DICE.length){nuvoletta(ctx,DICE[i][0],410,88,q/42,[462,206]);if(volta(e,'voce'+i,true))suono('duskar_voce_'+DICE[i][2],.7)}
-  if(i>=DICE.length||tap.Enter&&t>300){faseTrappola(e,'presa');suono('duskar_carica',.7)}
+  nuvoletta(ctx,testo,410,88,e.riga.tutto?999:q/42,[462,206]);
+  if(scritto)segnoEnter(ctx,410,66);
+  if(q>=durata||tap.Enter&&t>300){ // Invio: prima finisce di scrivere, poi la frase dopo
+   if(q<durata&&!scritto)e.riga.tutto=true;
+   else if(i<DICE.length-1)e.riga={i:i+1,da:due};
+   else{faseTrappola(e,'presa');suono('duskar_carica',.7)}
+  }
  }else if(e.fase==='presa'){
   // Si avventa, lo afferra e lo solleva.
   const va=fascia01(t,0,380),su=fascia01(t,560,1150),preso=t>=380;

@@ -133,7 +133,7 @@ function* cittaP2(g,q,parti=0){
     if(u>=1&&una('atterra',true)){suono('golem_passo',.35);scuoti(g,3,160);if(g.animazione)sollevaPolvere(g.animazione,320,TERRA_P2-2,10,1.6)}
    }
    fraseP2(ctx,q);applicaScossa(g);piumeC(ctx,q);const n=1-fascia01(due-nato,0,600);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}
-   if(t>4500){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
+   if(t>4500&&!q.frase||tap.Enter&&t>3000){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
    yield 1000/60;continue
   }
   for(const s of q.gente){muoviAbitante(g,q,s,s.muta?-999:jx);disegnaAbitante(ctx,q,s)}
@@ -144,7 +144,7 @@ function* cittaP2(g,q,parti=0){
   // chi e' vicino parla: ogni volta che si torna, la battuta dopo
   const chi=g.is_jumping||q.alto>30||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
   if(chi&&chi!==q.parla&&!(q.frase&&due-q.frase.da<900)){q.parla=chi;chi.parlato=due;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
-  else if(q.parla&&!chi&&abs(q.parla.x-jx)>120){if(q.frase&&due-q.frase.da>1500&&!q.parla.muta)q.frase=null;if(!q.frase)q.parla=null}
+  else if(q.parla&&!chi&&abs(q.parla.x-jx)>220){if(q.frase&&due-q.frase.da>1500&&!q.parla.muta)q.frase=null;if(!q.frase)q.parla=null}
   if(!q.passa&&!saluto&&!q.blocca&&!g.inScena){
    if(jx>larga-LARGA_C+USCITA_C&&q.quart<QUARTIERI_C.length-1)q.passa={da:due,verso:1};
    else if(q.quart&&g.jonny_x<=8&&q.cam<=0&&g.keys.ArrowLeft&&due-q.entrato>600)q.passa={da:due,verso:-1};
@@ -153,7 +153,7 @@ function* cittaP2(g,q,parti=0){
   if(saluto)salutoC(g,q,ctx,una,t);
   yield* chiudiQuadroP2(g,q,ctx,()=>{
    Q.davanti?.(ctx,q);piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
-   if(saluto){const l=t>16500?fascia01(t,16500,17100):0;if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
+   if(saluto){const l=fascia01(t,CANNONE_C+200,CANNONE_C+800);if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
    else if(!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
@@ -170,6 +170,6 @@ function* cittaP2(g,q,parti=0){
    if(buio>0){ctx.fillStyle='rgba(30,12,40,'+buio+')';ctx.fillRect(0,0,800,600)}
   });
   if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
-  if(q.fase==='saluto'&&due-q.da>17300)return
+  if(q.fase==='saluto'&&due-q.da>CANNONE_C+1000)return
  }
 }

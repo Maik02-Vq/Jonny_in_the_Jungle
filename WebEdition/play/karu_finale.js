@@ -43,6 +43,8 @@ function invitoF(ctx,p,testo,x,y,k=5){ // grande, pulsa: e' il tasto da premere 
  const s=scritta(testo,k,'#ffffff','#ff8a2a'),z=1+.07*Math.sin(due/90);ctx.fillStyle='rgba(14,6,16,.6)';ctx.fillRect(int(x-s.width*z/2-16),int(y-s.height*z/2-10),int(s.width*z+32),int(s.height*z+20));
  ctx.globalAlpha=Math.floor(due/130)%4?1:.55;ctx.drawImage(s,int(x-s.width*z/2),int(y-s.height*z/2),s.width*z,s.height*z);ctx.globalAlpha=1
 }
+// Le ultime parole di Karu: da, a (il tempo aspetta che la voce finisca), righe
+const RIGHE_RESA=[[700,2900,'ENOUGH, TRAVELER. YOU FLY LIKE THE SUN.'],[3100,6900,'YOU RISKED YOUR LIFE TO SAVE AKAMU.','THE FEATHER IS YOURS.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']];
 function* finaleKaru(g,v,k){
  const p=k.fin=nuovoFinale(v),ctx=g.screen.ctx,f=statoFrusta(g),una=(n,q)=>volta(p,n,q);
  g.pietra=max(2,g.pietra||0);k.life=min(k.life,10);g.schegge=[];clearKeys();v.nemici=[];v.consiglio=null;v.scritte=[];
@@ -158,7 +160,13 @@ function* finaleKaru(g,v,k){
   }
   // ---- 5. La resa: Karu depone l'arco e dona l'ultima piuma; la sua luce ricompone la maschera
   if(p.tappa==='resa'){
-   if(salta&&t>1200&&t<5200)p.da=p.t-5200;
+   const righe=RIGHE_RESA.find(([a,b])=>t>a&&t<b);
+   if(righe){
+    if(p.riga!==righe){p.riga=righe;p.rigaDa=due}
+    const da=due-p.rigaDa;
+    if(salta&&da>250)p.da=p.t-righe[1]; // Invio: la riga dopo
+    else if(t>righe[1]-280&&da<durataVoce(righe.slice(2).join(' ')))p.da+=1000/60*passo
+   }
    p.y=suoloF(p,p.cam+p.x-RIGA_F);const kx=512,inch=.13*fascia01(t,1300,2100)*(1-fascia01(t,6900,7500)),ky=suoloF(p,p.cam+kx-RIGA_F),mask=fascia01(t,7100,7900),q=g.tesoro10_image;
    if(mask>=1)karuF(ctx,p,kx,'karu_fermo',-inch*.4);else karuF(ctx,p,kx,'karu_volto',-inch);
    if(mask>0&&mask<1)for(const [n,s] of[['maschera_sx',-1],['maschera_dx',1]]){ctx.globalAlpha=min(1,mask*3);pezzoK(ctx,n,kx-9+s*(1-mask)*60,ky-110-40*(1-mask),s*(1-mask)*1.4);ctx.globalAlpha=1}
@@ -169,8 +177,7 @@ function* finaleKaru(g,v,k){
    if(u>=1&&una('presa',true)){p.presa=due;g.treasures10[0].collected=true;g.score+=100;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('vittoria',.5);schegge(g,px,py,36,['#ffffff','#ffe45c','#ffd84a','#ff8a3a','#7fd0ff'],8);v.cartello={da:due,ms:2700,y:120,righe:[['THE GOLDEN FEATHER',6,'#ffffff','#ffd84a',0],['+100',3,undefined,undefined,350]]}}
    if(p.presa){jonnyF(g,ctx,p,'esulta',min(ANIM.serie.esulta[1]-1,int((due-p.presa)/110)));const z=min(1,(due-p.presa)/200);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,p.x+18,p.y-116,60,'255,224,110',.6*z);ctx.restore();ctx.drawImage(q.img,int(p.x-6),int(p.y-146+3*Math.sin(p.t/200)),52,52)}
    else jonnyF(g,ctx,p,'fermo',int(due/160)%8);
-   const righe=[[700,2900,'ENOUGH, TRAVELER. YOU FLY LIKE THE SUN.'],[3100,6900,'YOU RISKED YOUR LIFE TO SAVE AKAMU.','THE FEATHER IS YOURS.'],[7900,10100,'WHERE THE SUN IS BORN, A GATE WAITS FOR YOU.']].find(([a,b])=>t>a&&t<b);
-   if(righe){const [a,b,...testi]=righe,s=testi.map(x=>scritta(x,testi.length>1?3:2.5)),l=max(...s.map(x=>x.width)),h=s[0].height+8,e=min(1,(t-a)/250,(b-t)/250);ctx.globalAlpha=e;ctx.fillStyle='rgba(14,6,16,.74)';ctx.fillRect(int(400-l/2-16),44,l+32,h*s.length+10);s.forEach((x,i)=>ctx.drawImage(x,int(400-x.width/2),53+i*h));ctx.globalAlpha=1}
+   if(righe){const [a,b,...testi]=righe;parla(testi.join(' '));const s=testi.map(x=>scritta(x,testi.length>1?3:2.5)),l=max(...s.map(x=>x.width)),h=s[0].height+8,e=min(1,(t-a)/250,(b-t)/250);ctx.globalAlpha=e;ctx.fillStyle='rgba(14,6,16,.74)';ctx.fillRect(int(400-l/2-16),44,l+32,h*s.length+10);s.forEach((x,i)=>ctx.drawImage(x,int(400-x.width/2),53+i*h));ctx.globalAlpha=1}
    const chiaro=max(1-t/700,fascia01(t,10100,10900));if(chiaro>0){ctx.fillStyle='rgba(255,255,255,'+min(1,chiaro)+')';ctx.fillRect(0,0,800,600)}
    if(t>10950)vaiF(p,'fine')
   }

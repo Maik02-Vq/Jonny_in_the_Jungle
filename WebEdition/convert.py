@@ -323,4 +323,6 @@ cambia('"Jonny, moving deeper into the jungle,"','"Jonny, with no map, lost in t
 # Il nome giusto dello studio, all'inizio e nei titoli di coda
 cambia('"echo_maik games presents: Jonny in the Jungle"','"Echo Maik Studio presents: Jonny in the Jungle"')
 cambia('"Echo_Maik Games & Generative Design"','"Echo Maik Studio"')
+# La sfida del guerriero alato dura quanto la voce; Invio la salta (voci.js)
+cambia('(pygame.time.get_ticks()-g.dialogo_start_time)>2000)','(pygame.time.get_ticks()-g.dialogo_start_time)>max(2000,durataVoce("No one reaches Karu. Not past me!")) || (tap.Enter && (pygame.time.get_ticks()-g.dialogo_start_time)>300))')
 (out/'game.js').write_text(source,encoding='utf8')

@@ -157,7 +157,7 @@ function aggiornaCovo(g){ // vero se Jonny muore
  if(!g.covo)preparaCovo(g);
  const c=g.covo,ctx=g.screen.ctx,[fronte,...su]=c.soldati,t=due-c.da,piano=g.casa?.piano??'terra',sopra=piano==='soppalco',scala=piano==='scala',jx=g.jonny_x+35,jy=g.jonny_y+50;
  g.nemico.alive=fronte.vita>0;
- if(!c.allarme&&t>4500)c.allarme=due;
+ if(!c.allarme&&t>max(4500,500+durataVoce(FRASE_FRONTE)))c.allarme=due;
  const q=c.allarme?due-c.allarme:-1;
  // Il soldato di fronte sbarra la strada verso la scala.
  if(fronte.vita>0&&g.jonny_y>300)g.jonny_x=min(g.jonny_x,fronte.x-52);
@@ -203,8 +203,8 @@ function aggiornaCovo(g){ // vero se Jonny muore
  for(const s of su)disegnaCovo(g,ctx,s);
  disegnaCovo(g,ctx,fronte);
  // Le battute: prima chi sta di fronte, poi quelli di sopra.
- if(fronte.vita>0&&t>500&&t<4700&&!(q>300)){nuvoletta(ctx,FRASE_FRONTE,560,296,(t-500)/34,[fronte.x+30,404]);if(volta(c,'voce1',true))suono('soldato_voce_1',.6)}
- if(q>150&&q<2300&&vivi.length){const s=vivi.at(-1);nuvoletta(ctx,FRASE_SU,s.x+40,112,(q-150)/30,[s.x+44,172]);if(volta(c,'voce2',true))suono('soldato_voce_2',.6)}
+ if(fronte.vita>0&&t>500&&t<500+max(4200,durataVoce(FRASE_FRONTE))&&!(q>300)){nuvoletta(ctx,FRASE_FRONTE,560,296,(t-500)/34,[fronte.x+30,404])}
+ if(q>150&&q<150+max(2150,durataVoce(FRASE_SU))&&vivi.length){const s=vivi.at(-1);nuvoletta(ctx,FRASE_SU,s.x+40,112,(q-150)/30,[s.x+44,172])}
  return morto
 }
 function disegnaCovo(g,ctx,s){
@@ -251,6 +251,7 @@ function asta(g,ctx,s,i){ // l'asta con l'uncino tocca la gemma, che dondola fuo
 const MAPPA_RUBATA=true,FINESTRA=[494,152,102,74],FRASE_LADRO='The Captain will love this!';
 const furtoInCorso=g=>g.current_background===3&&!!g.covo?.furto&&!g.covo.furto.finito;
 function faseFurto(f,fase){f.fase=fase;f.da=due}
+const mappaDa=f=>max(250,(f.parla??f.da)+durataVoce(FRASE_LADRO)-f.da); // Jonny si accorge della mappa quando il soldato ha finito di parlare
 function aggiornaFurto(g,c){
  let f=c.furto;
  if(!f){
@@ -265,7 +266,7 @@ function aggiornaFurto(g,c){
  else if(f.fase==='corre'){
   const meta=g.jonny_x+lato*46;f.verso=-lato;f.x+=max(-8.5,min(8.5,meta-f.x));
   if(abs(f.x-meta)<2){faseFurto(f,'strappa');suono('fendente',.5);scuoti(g,3,140);schegge(g,g.jonny_x+34-f.verso*10,SOPPALCO_Y+46,8,['#edc98a','#e0b673','#ffffff'],2.4)}
- }else if(f.fase==='strappa'){if(t>380){faseFurto(f,'fugge');if(volta(f,'voce',true))suono('soldato_voce_2',.6)}}
+ }else if(f.fase==='strappa'){if(t>380){faseFurto(f,'fugge')}}
  else if(f.fase==='fugge'){
   const meta=FINESTRA[0]+FINESTRA[2]/2-PERNO_S-34;f.verso=meta<f.x?-1:1;f.x+=max(-7.5,min(7.5,meta-f.x));
   if(abs(f.x-meta)<2){f.verso=1;f.x0=f.x;faseFurto(f,'salta')}
@@ -273,7 +274,7 @@ function aggiornaFurto(g,c){
   const u=min(1,t/420);f.k=1-.42*u;f.x=f.x0+34*u;f.y=SOPPALCO_Y-34*Math.sin(u*Math.PI*.75)-14*u;
   if(u>.55&&volta(f,'rotta',true)){c.finestra=due;suono('legno_spezza',.7);scuoti(g,6,260);schegge(g,FINESTRA[0]+51,FINESTRA[1]+37,34,['#ffffff','#cdf6e8','#8fe0c0','#a8682e','#6d3d1c'],5)}
   if(u>=1)faseFurto(f,'via')
- }else if(t>1500){f.finito=true}
+ }else if(t>mappaDa(f)+1250){f.finito=true}
 }
 function disegnaLadro(g,ctx,s){
  const f=g.covo.furto,t=f?due-f.da:0;
@@ -285,7 +286,9 @@ function disegnaLadro(g,ctx,s){
   return
  }
  if(f.fase==='via'){
-  if(t>250){const j=g.jonny_x;nuvoletta(ctx,'My map!',j+34,g.jonny_y-62,(t-250)/30,[j+38,g.jonny_y+6])}
+  const m=mappaDa(f),j=g.jonny_x;
+  if(t>m)nuvoletta(ctx,'My map!',j+34,g.jonny_y-62,(t-m)/30,[j+38,g.jonny_y+6]);
+  else if(m>250)nuvoletta(ctx,FRASE_LADRO,FINESTRA[0]+51,100,999,[FINESTRA[0]+51,FINESTRA[1]+20]);
   return
  }
  const passo_=Math.floor(due/62)%8,[serie,i]=f.fase==='alza'?['riposo',0]:f.fase==='strappa'?['asta',Math.floor(t/90)%4]:['corsa',passo_];

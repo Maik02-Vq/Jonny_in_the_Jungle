@@ -240,10 +240,10 @@ function vitaBelvedere(g,q,ctx,una,jx){
   if(due>S.poi&&vive<3&&S.fatte+vive<SPIE_C){S.poi=due+casoP2(700,1300);const n=S.uscite++,v=n%2?1:-1,oro=n%4===3;q.volanti.push({vola:true,spia:true,oro,x:v>0?-40:840,by:casoP2(104,286),y:200,vx:v*(oro?3.4:casoP2(1.4,2.1)),vita:50,seme:casoP2(0,6),colpito:-1e9})}
   for(const s of q.volanti){s.x+=s.vx;s.y=s.by+20*Math.sin(due/520+s.seme);disegnaSpia(ctx,s)}
   q.volanti=q.volanti.filter(s=>s.vita>0&&s.x>-70&&s.x<870);
-  if(S.fatte>=SPIE_C){S.fine=due;u.muta=false;u.dice=['What an aim!\nNow the Captain is blind.','If she comes for the city,\nI want you on this wall.'];u.detto=1;u.parlato=due;diceP2(q,u.dice[0],3400,boccaC(q,u));favoreC(g,q,'spie',schermoC(q,u.x),TERRA_P2-110,6)}
+  if(S.fatte>=SPIE_C){S.fine=due;u.muta=false;a.muta=true;u.dice=['What an aim!\nNow the Captain is blind.','If she comes for the city,\nI want you on this wall.'];u.detto=1;u.parlato=due;diceP2(q,u.dice[0],3400,boccaC(q,u));favoreC(g,q,'spie',schermoC(q,u.x),TERRA_P2-110,6)}
  }
- if(una('chiama',S?.fine&&due-S.fine>3900))diceP2(q,'Jonny, come here.\nThe great albatross wants to see you.',3800,boccaC(q,a));
- if(una('saluto',q.favori.has('spie')&&(!S||due-S.fine>3900)&&jx>870&&!g.is_jumping)){q.fase='saluto';q.da=due;g.inScena=true;clearKeys();q.frase=null}
+ if(una('chiama',S?.fine&&due-S.fine>4500&&!q.frase))diceP2(q,'Jonny, come here.\nThe great albatross wants to see you.',3800,boccaC(q,a));
+ if(una('saluto',q.favori.has('spie')&&(!S||due-S.fine>4500)&&jx>870&&!g.is_jumping)){q.fase='saluto';q.da=due;g.inScena=true;clearKeys();q.frase=null}
 }
 // L'incontro: Jonny alza la piuma, l'albatros socchiude gli occhi, la citta' fa salire le lanterne (di piu', con piu' favori)
 function lanterneC(ctx,q,t){
@@ -251,6 +251,7 @@ function lanterneC(ctx,q,t){
   ctx.save();ctx.translate(int(x),int(y));ctx.scale(k,k);ctx.globalCompositeOperation='lighter';alone(ctx,0,0,44+4*Math.sin(due/110+i),'255,160,60',.55);ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#7a2c14';ctx.fillRect(-11,-15,22,28);ctx.fillStyle='#ffb347';ctx.fillRect(-9,-13,18,24);ctx.fillStyle='#ffe49a';ctx.fillRect(-6,-2,12,12);ctx.fillStyle='#fffbe0';ctx.fillRect(-3,4,6,6);ctx.restore()}
 }
+const CANNONE_C=19500; // il primo colpo, quando l'anziana ha finito di gridare
 function salutoC(g,q,ctx,una,t){
  const a=q.gente.find(s=>s.n==='anziana'),x=g.jonny_x+34,y=g.jonny_y-20,p=g.tesoro10_image?.img;
  if(una('attende',t>200))diceP2(q,'It carries us all.\nShow it the golden feather.',2400,boccaC(q,a));
@@ -263,8 +264,8 @@ function salutoC(g,q,ctx,una,t){
  if(t>12000){ // sale dalle nuvole il dirigibile del Capitano
   const n=q.nave,s=fascia01(t,12000,13400);ctx.fillStyle='rgba(20,6,30,'+.4*s+')';ctx.fillRect(0,0,800,600);Object.assign(n,{x:tra(250,330,dolce((t-12000)/3600)),y:tra(760,190,dolce((t-12000)/3600)),k:2.6,rotta:null});ctx.save();ctx.beginPath();ctx.rect(0,0,800,534);ctx.clip();disegnaNaveP2(ctx,n);ctx.restore();ctx.drawImage(disP2('ringhiera'),int(q.cam),0,800,67,0,470,800,67);
   if(una('sale',true)){suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
-  if(una('allarme',t>13600)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a));suono('soldato_allarme',.5)}
-  if(una('cannone',t>16300)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
+  if(una('allarme',t>12800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a));suono('soldato_allarme',.5)}
+  if(una('cannone',t>CANNONE_C)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
  }
 }
 

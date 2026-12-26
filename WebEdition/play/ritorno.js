@@ -28,17 +28,17 @@ function frecciaDestra(ctx,x,y){ // dove andare
  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.moveTo(x+5,y-13);ctx.lineTo(x+28,y);ctx.lineTo(x+5,y+13);ctx.fill()
 }
 // Dialogo a nuvolette: le frasi si scrivono, Invio le completa e poi va avanti.
-function dialogo(g,d,frasi,x,y,punta,voce,prima=0){ // prima = voci gia' usate
+const segnoEnter=(ctx,x,y)=>{if(due%900<600){const s=scritta('ENTER',2);ctx.drawImage(s,int(x-s.width/2),y)}};
+function dialogo(g,d,frasi,x,y,punta){
  const ctx=g.screen.ctx;
  if(d.i>=frasi.length)return true;
  d.da??=due;
  const t=due-d.da,testo=frasi[d.i],lungo=testo.replace('\n','').length;
- if(d.voce!==d.i){d.voce=d.i;suono(voce+(prima+d.i+1),.5)}
  const n=d.tutto?999:t/32;
  if(tap.Enter&&t>120){if(n<lungo)d.tutto=true;else{d.i++;d.da=due;d.tutto=false;if(d.i>=frasi.length)return true}}
  nuvoletta(ctx,testo,x,y,d.tutto?999:(due-d.da)/32,punta);
- if(n>=lungo&&due%900<600){const s=scritta('ENTER',2);ctx.drawImage(s,int(x-s.width/2),y-22)}
- d.parla=n<lungo;
+ if(n>=lungo)segnoEnter(ctx,x,y-22);
+ d.parla=n<lungo||voceInCorso();
  return false
 }
 
@@ -84,13 +84,13 @@ function aggiornaTempio(g){
  const umore=c.disco?(c.disco.d.parla?'parla':'calmo'):c.parla&&c.d.i<PADRE_DICE.length?(c.d.parla&&c.d.i>0?'parla':c.d.parla?'grazie':'calmo'):'grazie';
  disegnaPadreSeduto(ctx,due,umore);
  if(c.parla&&c.d.i<PADRE_DICE.length){
-  if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356],'padre_voce_')){c.r={da:due};suono('reliquia_appare',.8);suono('padre_ride',.4)}
+  if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356])){c.r={da:due};suono('reliquia_appare',.8);suono('padre_ride',.4)}
  }else if(!c.parla&&t>1500){ // freccia verso il padre
   frecciaDestra(ctx,540,415)
  }
  if(c.disco){
   const pronto=completaDisco(g,c);if(g.is_jumping)c.disco.d.da=null;
-  return pronto&&!g.is_jumping&&dialogo(g,c.disco.d,PADRE_CIELO,560,236,[646,356],'padre_voce_',4)
+  return pronto&&!g.is_jumping&&dialogo(g,c.disco.d,PADRE_CIELO,560,236,[646,356])
  }
  if(c.r){
   disegnaReliquiaSole(g,ctx,c.r);
@@ -234,7 +234,7 @@ function aggiornaCitta(g){
   else if(t>700)frecciaDestra(ctx,g.jonny_x+90,CITTA_Y+40)
  }else if(c.fase==='parla'){
   fotogramma(c.d.parla?'citta_parla':'citta',Math.floor(due/(c.d.parla?110:150))%8,ctx,JANA_X,CITTA_Y);
-  if(dialogo(g,c.d,JANA_DICE,440,234,[474,350],'jana_voce_'))fase('corre')
+  if(dialogo(g,c.d,JANA_DICE,440,234,[474,350]))fase('corre')
  }else if(c.fase==='corre'){
   const u=min(1,t/420);fotogramma('citta_corre',Math.floor(t/45)%12,ctx,int(tra(JANA_X,g.jonny_x+38,u)),CITTA_Y);
   if(volta(c,'corre',true))suono('jana_gioia',.45);
