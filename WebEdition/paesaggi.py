@@ -5,7 +5,7 @@ in cima, i pezzi di sfondo ricostruiti dietro di loro, e scrive play/vento.js co
 posizione e perno di ogni pianta. Il resto dello sfondo non viene toccato.
 Richiede: pip install pillow numpy opencv-python-headless. Uso: python paesaggi.py [cartella di controllo]
 """
-import json, os, sys
+import json, sys
 from pathlib import Path
 import cv2
 import numpy as np
@@ -19,18 +19,20 @@ def r(x0, y0, x1, y1):
 # palma: (chioma, tronco, attacco della chioma, y della base, ampiezza in pixel)
 # pianta: (contorno, perno, ampiezza in gradi)      liana: (riquadro, ampiezza in gradi)
 SCENE = {
-    0: ('giungla.webp', dict(                         # rifatta con Figma: l'alba (stile_unico.py)
+    0: ('giungla.webp', dict(
         piante=[
-            ([(48, 118), (62, 70), (100, 60), (160, 70), (200, 44), (250, 36), (310, 44), (372, 68), (416, 84), (448, 134), (456, 172), (424, 200), (351, 208), (310, 186), (235, 161), (166, 163), (70, 168), (46, 150)], (166, 219), 0.55),
-            ([(122, 301), (146, 277), (176, 284), (195, 319), (183, 337), (152, 342), (128, 336)], (158, 342), 1.8),
-            ([(550, 322), (574, 301), (615, 301), (628, 325), (615, 356), (574, 363), (553, 346)], (594, 370), 1.8),
-            ([(134, 329), (152, 327), (166, 353), (211, 363), (222, 384), (217, 418), (146, 401), (135, 370)], (176, 421), 1.4),
-            ([(583, 394), (608, 366), (635, 363), (663, 390), (659, 421), (625, 426), (587, 425)], (618, 438), 1.6),
-            ([(759, 404), (779, 353), (799, 346), (799, 370), (799, 449), (769, 445)], (793, 449), 1.6),
-            ([(231, 353), (276, 332), (282, 370), (324, 370), (351, 387), (344, 404), (293, 401), (241, 401)], (279, 411), 1.6),
-            ([(652, 284), (676, 255), (700, 264), (697, 301), (687, 315), (656, 298)], (678, 322), 1.8)],
-        palme=[],
-        liane=[(r(764, 0, 780, 110), 1.2), (r(600, 0, 613, 41), 1.6), (r(498, 0, 520, 95), 1.1), (r(538, 0, 550, 40), 1.6)])),
+            ([(350, 200), (396, 214), (392, 277), (342, 266), (299, 263), (304, 224)], (350, 290), .9),
+            ([(200, 89), (256, 99), (302, 168), (317, 212), (275, 236), (222, 214), (165, 233), (115, 216), (87, 206), (99, 155), (145, 108)], (205, 236), .8),
+            ([(74, 372), (128, 352), (150, 398), (145, 436), (85, 436), (74, 402)], (113, 428), 1.8),
+            ([(745, 420), (770, 400), (799, 396), (799, 450), (755, 450)], (782, 450), 1.8),
+            ([(200, 495), (232, 470), (242, 470), (286, 494), (262, 540), (205, 540)], (238, 536), 1.8),
+            ([(578, 473), (605, 480), (658, 482), (650, 505), (640, 540), (590, 540), (578, 510)], (618, 536), 1.8),
+            ([(720, 485), (738, 460), (799, 470), (799, 545), (745, 545), (722, 505)], (768, 542), 1.5)],
+        palme=[
+            ([(50, 277), (95, 279), (138, 284), (140, 342), (118, 353), (99, 325), (78, 353), (52, 338)], r(82, 318, 99, 385), (95, 312), 385, 2.6),
+            ([(140, 330), (172, 331), (208, 335), (210, 378), (190, 385), (173, 368), (150, 385), (138, 366)], r(166, 366, 178, 402), (172, 362), 402, 1.8),
+            ([(617, 215), (650, 212), (681, 226), (683, 290), (660, 300), (650, 262), (634, 300), (618, 290)], r(645, 258, 655, 302), (650, 252), 302, 1.8)],
+        liane=[])),
     1: ('giungla1.webp', dict(
         piante=[
             ([(90, 141), (118, 156), (134, 202), (90, 212), (48, 204), (55, 165)], (90, 240), 1),
@@ -181,7 +183,6 @@ SCENE = {
 
 # Piante che GrabCut non separa: regola di colore, indicata dal primo punto del contorno.
 REGOLE = {
-    (122, 301): 'scuro', (550, 322): 'scuro', (652, 284): 'scuro', (134, 329): 'saturo', (583, 394): 'saturo', (759, 404): 'fresco', (231, 353): 'fresco',
     (735, 205): 'fronda', (0, 198): 'fronda', (168, 205): 'fronda', (588, 186): 'fronda', (690, 182): 'saturo', (464, 233): 'saturo',
     (598, 247): 'chiaro', (264, 132): 'scuro', (12, 520): 'scuro', (40, 585): 'scuro', (64, 582): 'scuro', (726, 484): 'scuro',
     (338, 52): 'scuro', (357, 98): 'scuro', (98, 226): 'chiaro', (190, 78): 'scuro', (210, 116): 'scuro', (420, 536): 'scuro',
@@ -254,15 +255,10 @@ def ringhiera():
     Image.fromarray(np.dstack([img, (m | foglie)*255])[160:312, :460]).save(assets/'ringhiera.png', optimize=True)
 
 if __name__ == '__main__':
-    if not os.environ.get('SCENE_SOLO'):
-        ringhiera()
+    ringhiera()
     cv2.setRNGSeed(1)
-    # con SCENE_SOLO=0,4 rifa' solo quelle: le altre restano come sono
-    solo = [int(n) for n in os.environ.get('SCENE_SOLO', '').split(',') if n]
-    dati = json.loads((qui/'play'/'vento.js').read_text(encoding='utf8').split('const VENTO=')[1].rstrip().rstrip(';')) if solo else {}
+    dati = {}
     for scena, (nome, gruppi) in SCENE.items():
-        if solo and scena not in solo:
-            continue
         img = cv2.cvtColor(np.array(Image.open(assets/nome).convert('RGB')), cv2.COLOR_RGB2BGR)
         pezzi = []                                   # (maschera, tipo, parametri)
         for contorno, perno, amp in gruppi['piante']:
@@ -319,7 +315,7 @@ if __name__ == '__main__':
             lista.append(dict(s=[ax, ay, bw, bh], x=bx, y=by, **d))
         file = assets/f'vento_{scena}.webp'
         atlante.save(file, lossless=True, quality=90, method=6)
-        dati[str(scena)] = lista
+        dati[scena] = lista
         print(nome, len(lista), 'pezzi', file.stat().st_size)
         if len(sys.argv) > 1:                        # controllo visivo: piante colorate nella cartella indicata
             k = img.copy()
