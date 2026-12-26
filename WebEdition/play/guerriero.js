@@ -173,7 +173,7 @@ function mossaAlato(g,d,t){
   d.x=tra(tra(-150,112,entra),-190,esce);d.y=tra(392,300,esce)+7*Math.sin(t/160);
   ventata=fascia01(t,700,1100)*(1-fascia01(t,3200,3600));
   if(ventata>.3&&!g.guerriero.caduta){ // spinge verso l'orlo; correndo a sinistra si regge
-   g.jonny_x+=(furia?2.55:2.15)*ventata*(g.is_jumping?1.25:1);
+   g.jonny_x+=(furia?2.55:2.15)*ventata*(g.is_jumping?1.25:1)*(g.scatto==='ArrowLeft'?1.7:1); // contro lo scatto soffia piu' forte: aiuta, ma non annulla la bufera
    if(Math.floor(t/420)!==d.strisce){d.strisce=Math.floor(t/420);suono('fendente',.18)}
   }
   if(t>4250){ventata=0;statoAlato(d,'giro')}

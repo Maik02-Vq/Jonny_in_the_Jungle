@@ -111,7 +111,7 @@ function tastiCanoa(g){
  const id=g.current_background,f=g.fiume;
  if(id===13&&g.canoa&&!g.canoa.riparata&&g.canoa.presi.length<LISTA_CANOA.length)g.jonny_x=min(g.jonny_x,700);
  if(id<14||id>16||!f)return;
- g.scatto=null;
+ if(id!==14||g.is_on_canoa)g.scatto=null;
  if(id===14&&g.is_on_canoa)g.keys={ArrowRight:g.canoa_x>770}; // si parte con Spazio; si cambia scena quando la canoa e' uscita
  if(id===14&&!g.is_on_canoa){
   if(f.sale||f.pronta){g.keys={};return}

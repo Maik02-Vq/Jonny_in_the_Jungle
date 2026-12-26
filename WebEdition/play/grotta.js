@@ -1,11 +1,13 @@
 'use strict';
 // ---- Scene 6 e 7: Jana, la grotta dei pipistrelli, la trappola e la fuga -------
 
-// Corsa veloce: due tocchi rapidi sulla stessa freccia, il secondo tenuto premuto.
+// Corsa veloce: due tocchi rapidi sulla stessa freccia, il secondo tenuto premuto. Vale sempre, tranne in canoa e in volo;
+// il gioco la spiega qui, nella fuga dalla frana. Sul sentiero della scena 2, in prospettiva, anche con su e giu'.
 // Passa da input(), quindi vale anche per i pulsanti sullo schermo.
-const DOPPIO_TOCCO=320,PASSO_JONNY=3,PASSO_SCATTO=6,SCENE_SCATTO=new Set([0,1,3,4,5,6,7]);
+const DOPPIO_TOCCO=320,PASSO_JONNY=3,PASSO_SCATTO=6,SENZA_SCATTO=new Set([15,16,18,19,20,21,22]);
+const frecceScatto=g=>g.current_background===2?['ArrowRight','ArrowLeft','ArrowUp','ArrowDown']:['ArrowRight','ArrowLeft'];
 function toccoFreccia(g,key){
- if(key!=='ArrowRight'&&key!=='ArrowLeft')return;
+ if(!frecceScatto(g).includes(key))return;
  const t=g.toccoFreccia;
  if(t&&t.key===key&&due-t.da<DOPPIO_TOCCO)g.scatto=key;
  g.toccoFreccia={key,da:due}
@@ -15,7 +17,7 @@ function aggiornaScatto(g){
  const f=g.fuga;
  if(f?.morte)g.keys={};
  else if(f?.salvo){g.keys={ArrowRight:true};g.scatto='ArrowRight'}
- if(g.scatto&&(!g.keys[g.scatto]||!SCENE_SCATTO.has(g.current_background)||g.is_on_canoa))g.scatto=null;
+ if(g.scatto&&(!g.keys[g.scatto]||!frecceScatto(g).includes(g.scatto)||SENZA_SCATTO.has(g.current_background)||g.is_on_canoa))g.scatto=null;
  g.velocity=g.scatto?PASSO_SCATTO:PASSO_JONNY
 }
 

@@ -12,24 +12,25 @@ function camminaSentiero(g){
  let s=g.sentiero;
  if(!s)s=g.sentiero={x:419,p:572,vista:'spalle',verso:1,fase:0,passo:false,alto:0,entra:0,polvere:[]};
  const k=scalaSentiero(s.p),su=g.keys.ArrowUp,giu=g.keys.ArrowDown,sx=g.keys.ArrowLeft,dx=g.keys.ArrowRight;
+ const passo=g.scatto?2:1;
  s.passo=false;
  if(s.entra){
   s.entra++;s.passo=true;s.vista='spalle';s.fase+=.35;s.alto=0;
   s.x+=(PORTA.x-s.x)*.12;s.p+=(PORTA.dentro-s.p)*.05;
  }else{
   if(!!su!==!!giu){
-   s.p=max(agguatoVinto(g)?400:412,min(585,s.p+(su?-2.1:2.1)*k));s.passo=true;s.vista=su?'spalle':'fronte'
+   s.p=max(agguatoVinto(g)?400:412,min(585,s.p+(su?-2.1:2.1)*k*passo));s.passo=true;s.vista=su?'spalle':'fronte'
   }
   if(!!sx!==!!dx){
-   s.x+=(sx?-3:3)*k;s.verso=sx?-1:1;s.passo=true;
+   s.x+=(sx?-3:3)*k*passo;s.verso=sx?-1:1;s.passo=true;
    if(!!su===!!giu)s.vista='lato'
   }
   const [a,b]=limitiSentiero(s.p);
   s.x=max(a,min(b,s.x));
   if(s.passo){
    const prima=Math.floor(s.fase/6);
-   s.fase+=s.vista==='lato'?.5:.36;
-   if(Math.floor(s.fase/6)!==prima&&!g.is_jumping)sollevaPolvere(s,s.x,s.p-2,2,.5)
+   s.fase+=(s.vista==='lato'?.5:.36)*(g.scatto?1.45:1);
+   if(Math.floor(s.fase/6)!==prima&&!g.is_jumping)sollevaPolvere(s,s.x,s.p-2,g.scatto?5:2,g.scatto?1:.5)
   }
   // Il salto usa lo stesso arco del gioco, ridotto con la distanza.
   if(g.is_jumping)s.alto=max(0,s.alto+g.jump_count**2*.2*(g.jump_count>0?1:-1));else s.alto=0;
@@ -90,7 +91,7 @@ function disegnaSentiero(g){
  }else if(s.vista==='lato'){
   verso=s.verso;
   if(g.is_jumping){const j=g.jump_count;serie='salto';i=j>11?0:j>4?1:j>-4?2:j>-11?3:4}
-  else if(s.passo){serie='corsa';i=f}
+  else if(s.passo){serie=g.scatto?'scatto':'corsa';i=f}
   else{serie='fermo';i=[0,1,1,3,4,5,6,7][Math.floor(due/160)%8]}
  }else if(s.passo||g.is_jumping){serie=s.vista;i=g.is_jumping?3:f}
  else{serie=s.vista+'_fermo';i=Math.floor(due/640)%2}
