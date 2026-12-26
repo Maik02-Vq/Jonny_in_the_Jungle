@@ -213,6 +213,10 @@ S['ombra'] = stanza(metti(4.2, (0, banda(rumore(4.), 90, 620)*curva(4., (0, 0), 
 S['soldato_voce_1'] = stanza(uomo([(.12, U, 1), (.3, A, 1.15), (.14, I, 1.05), (.2, O, .98), (.12, E, 1), (.26, O, 1.12), (.14, E, 1.04), (.34, E, .92), (.2, U, .8), (.16, I, 1.05), (.28, E, 1.12), (.16, A, 1), (.62, A, 1.32)], 136, .98, .12), .4, .14)
 S['soldato_voce_2'] = stanza(uomo([(.14, I, 1.1), (.1, U, 1), (.34, I, 1.4), (.16, E, 1.25), (.46, I, 1.05)], 188, 1.12, .14), .4, .16)
 S['soldato_ricarica'] = stanza(metti(.8, (0, sasso(1500, .05), .8), (.05, sasso(900, .06), .7), (.3, banda(rumore(.2), 1800, 5200)*curva(.2, (0, 0), (.05, 1), (.2, 0)), .5), (.52, sasso(1250, .05), 1), (.56, sasso(640, .08), .8)), .2, .1)
+# ---- Mancavano: il gioco li chiamava, ma il file non c'era e restavano muti (condor, serpente e Karu; anelli presi; lo slancio finale)
+S['mostro_ruggito'] = stanza(metti(2.1, (0, mostro(1.8, (0, 74), (.3, 132), (.9, 118), (1.8, 48), k=.72)*curva(1.8, (0, 0), (.14, .8), (.45, 1), (1.1, .85), (1.8, 0)), 1.1), (.05, ruggito(1.7, curva(1.7, (0, 48), (.5, 72), (1.7, 40)), .6)*curva(1.7, (0, 0), (.2, 1), (1.7, 0)), .7), (0, passa(rumore(1.4), 1100)*curva(1.4, (0, 0), (.25, 1), (1.4, 0))**2, .5)), 1., .32, 2800)
+S['gemma'] = stanza(metti(.8, *[(.06*i, nota(f, .6, 7.), .6-.1*i) for i, f in enumerate((987.8, 1318.5, 1975.5))]), .4, .18, 6000)
+S['jonny_salto'] = stanza(metti(.5, (0, voce(curva(.34, (0, 215), (.09, 300), (.34, 225)), scala(A, 1.05), .16, .18)*curva(.34, (0, 0), (.03, 1), (.2, .8), (.34, 0)), 1), (.02, fischio(.3, 600, 1700), .35)), .3, .12)
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')
