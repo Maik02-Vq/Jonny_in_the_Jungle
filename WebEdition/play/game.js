@@ -1,0 +1,1292 @@
+// Generated from Jonny_In_the_Jungle_Optimized.py. Comments reference Python line numbers.
+function* adventure(g,skipIntro){
+  g.quit_game=function(){
+    pygame.quit(); // 8
+    sys.exit(); // 9
+  }; // 7
+  g.show_final_credits_on_image=function*($screen,$credits_image){
+    if (PARTE2 && !g.parte2?.finita) yield* parte2(g);
+    let $alpha,$border,$border_color,$border_rect,$char,$credits_lines,$displayed,$dx,$dy,$fade_surface,$font,$line,$line_height,$prev_line,$temp_y,$text_color,$text_rect,$text_surface,$total_height,$x_center,$y,$y_start;
+    $credits_lines = ["","Game, Code & Art:","Echo Maik Studio",""]; // 12
+    $font = pygame.font.Font(null,54); // 18
+    $text_color = [255,140,0]; // 19
+    $border_color = [0,0,0]; // 20
+    $line_height = 70; // 21
+    $total_height = (len($credits_lines)*$line_height); // 22
+    $y_start = ((Math.floor($screen.get_height()/2)-Math.floor($total_height/2))+80); // 23
+    $x_center = Math.floor($screen.get_width()/2); // 24
+    $fade_surface = pygame.Surface([$screen.get_width(),$screen.get_height()]); // 25
+    $fade_surface.fill([0,0,0]); // 26
+    for ($alpha of range(255,(-1),(-10))) {
+      $screen.blit($credits_image,[0,0]); // 29
+      $fade_surface.set_alpha($alpha); // 30
+      $screen.blit($fade_surface,[0,0]); // 31
+      pygame.display.update(); // 32
+      (yield 20); // 33
+    } // 28
+    $y = $y_start; // 34
+    for ($line of $credits_lines) {
+      $displayed = ""; // 36
+      for ($char of $line) {
+        $displayed += $char; // 38
+        $screen.blit($credits_image,[0,0]); // 39
+        $temp_y = $y_start; // 40
+        for ($prev_line of $credits_lines.slice(0,py_index($credits_lines,$line))) {
+          $text_surface = $font.render($prev_line,true,$text_color); // 43
+          $text_rect = $text_surface.get_rect("center",[$x_center,$temp_y]); // 44
+          $screen.blit($text_surface,$text_rect); // 45
+          $temp_y += $line_height; // 46
+        } // 42
+        $text_surface = $font.render($displayed,true,$text_color); // 48
+        $text_rect = $text_surface.get_rect("center",[$x_center,$y]); // 49
+        for ([$dx,$dy] of [[(-2),0],[2,0],[0,(-2)],[0,2]]) {
+          $border = $font.render($displayed,true,$border_color); // 51
+          $border_rect = $border.get_rect("center",[($x_center+$dx),($y+$dy)]); // 52
+          $screen.blit($border,$border_rect); // 53
+        } // 50
+        $screen.blit($text_surface,$text_rect); // 54
+        pygame.display.update(); // 55
+        (yield 80); // 56
+      } // 37
+      $y += $line_height; // 57
+      (yield 500); // 58
+    } // 35
+    (yield 4000); // 59
+  }; // 11
+  pygame.init(); // 62
+  pygame.mixer.init(); // 63
+  g.BASE_PATH = getattr(sys,"_MEIPASS",os.path.dirname(__file__)); // 66
+  g.BACKGROUND_PATH = os.path.join(g.BASE_PATH,"Background"); // 69
+  g.CHARACTER_PATH = os.path.join(g.BASE_PATH,"Personaggi"); // 70
+  g.SOUND_PATH = os.path.join(g.BASE_PATH,"Testing_Sounds"); // 71
+  g.music_tracks = ["Tema_Giungla.mp3"].map(($track)=>(os.path.join(g.SOUND_PATH,$track))); // 74
+  g.jonny_shoot_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jonny_Shoot.mp3")); // 80
+  g.jonny_shoot_sound.set_volume(0.1); // 81
+  g.jonny_treasure_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jonny_Treasure.mp3")); // 83
+  g.jonny_treasure_sound.set_volume(0.2); // 84
+  g.jump_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jump_Sound.mp3")); // 86
+  g.jump_sound.set_volume(0.2); // 87
+  g.golem_attack_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Golem_Attack_Sound.mp3")); // 89
+  g.golem_attack_sound.set_volume(0.2); // 90
+  g.jonny_whip_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Jonny_Whip.mp3")); // 92
+  g.jonny_whip_sound.set_volume(0.2); // 93
+  g.duskar_attack_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Duskar_Attack_Sound.mp3")); // 95
+  g.duskar_attack_sound.set_volume(1.0); // 96
+  g.mostro_volante_attack_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"MostroVoltante_Attack_Sound.mp3")); // 98
+  g.mostro_volante_attack_sound.set_volume(1.0); // 99
+  g.karu_attack_sound = pygame.mixer.Sound(os.path.join(g.SOUND_PATH,"Karu_Attack_Sound.mp3")); // 101
+  g.karu_attack_sound.set_volume(1.0); // 102
+  if (((!os.path.exists(g.SOUND_PATH)) || (!all(g.music_tracks.map(($track)=>(os.path.exists($track))))))) {
+    sys.exit("Errore: File audio mancanti."); // 106
+  } // 105
+  pygame.mixer.music.load(g.music_tracks[0]); // 109
+  pygame.mixer.music.play((-1)); // 110
+  pygame.mixer.music.set_volume(0.5); // 111
+  pygame.mixer.music.set_endevent(pygame.USEREVENT); // 112
+  [g.WINDOW_WIDTH,g.WINDOW_HEIGHT,g.FPS] = [800,600,60]; // 115
+  g.screen = pygame.display.set_mode([g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 116
+  pygame.display.set_caption("Jonny in the Jungle"); // 117
+  g.clock = pygame.time.Clock(); // 118
+  g.draw_speech_bubble=speech;
+  g.draw_text=function($text,$font,$color,$x,$y){
+    let $text_obj;
+    $text_obj = $font.render($text,true,$color); // 133
+    g.screen.blit($text_obj,[$x,$y]); // 134
+  }; // 131
+  g.fade_in_image=function*($image,$screen,$clock,$duration=3){
+    let $alpha,$alpha_step,$fade_surface;
+    $fade_surface = pygame.Surface([g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 138
+    $fade_surface.fill([0,0,0]); // 139
+    $alpha_step = Math.floor(255/($duration*30)); // 140
+    for ($alpha of range(0,256,$alpha_step)) {
+      if (g.phase==="intro" && g.skipIntro) return;
+      $fade_surface.set_alpha((255-$alpha)); // 142
+      $screen.blit($image,[0,0]); // 143
+      $screen.blit($fade_surface,[0,0]); // 144
+      pygame.display.update(); // 145
+      (yield 1000/30); // 146
+    } // 141
+  }; // 136
+  g.type_text=function*($screen,$text,$font,$color,$x,$y,$speed=50){
+    let $i;
+    for ($i of range(len($text))) {
+      g.draw_text($text.slice(0,($i+1)),$font,$color,$x,$y); // 151
+      pygame.display.update(); // 152
+      (yield $speed); // 153
+    } // 150
+  }; // 148
+  g.game_over=()=>schermataGameOver(g);
+  g.background_images = [load_image(os.path.join(g.BACKGROUND_PATH,"Giungla.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Giungla1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Sentiero.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Casa.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Casa1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Test5.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Rifugio.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Regno_Fuoco.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Tempio3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Jana_City.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Villaggio_Fiume.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Fiume4.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo3.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Cielo4.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]),load_image(os.path.join(g.BACKGROUND_PATH,"Ponte.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT])]; // 421
+  g.cover_image = load_image(os.path.join(g.BACKGROUND_PATH,"Copertina.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 448
+  g.scena1_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena1.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 449
+  g.scena2_image = load_image(os.path.join(g.BACKGROUND_PATH,"Scena2.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 450
+  g.jonny_fermo = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Fermo.png"),[80,100]); // 451
+  g.jonny_salta = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Salta.png"),[80,100]); // 452
+  g.jonny_salta_spara = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Salta_Spara.png"),[80,100]); // 453
+  g.jonny_spara = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Spara.png"),[80,100]); // 454
+  g.jonny_rema = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Rema.png"),[60,80]); // 455
+  g.jonny_frusta = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Frusta.png"),[80,100]); // 456
+  g.monster_snake = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Serpente.png"),[100,100]); // 457
+  g.erbusto1 = load_image(os.path.join(g.BACKGROUND_PATH,"Erbusto1.png"),[100,100]); // 458
+  g.erbusto2 = load_image(os.path.join(g.BACKGROUND_PATH,"Erbusto2.png"),[100,100]); // 459
+  g.treasure_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro.png"),[50,50]); // 460
+  g.rock_image = load_image(os.path.join(g.BACKGROUND_PATH,"Roccia.png"),[40,40]); // 461
+  g.bullet_image = load_image(os.path.join(g.BACKGROUND_PATH,"Proiettile.png"),[5,5]); // 462
+  g.enemy_bullet_image = load_image(os.path.join(g.BACKGROUND_PATH,"Proiettile.png"),[5,5]); // 463
+  g.tesoro1_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro1.png"),[50,50]); // 464
+  g.nemico_spara = load_image(os.path.join(g.CHARACTER_PATH,"Nemico_Spara.png"),[80,100]); // 465
+  g.mostro_scimmia = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Scimmia.png"),[100,120]); // 466
+  g.mostro_pipistrello_destra = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Pipistrello_Destra.png"),[60,60]); // 467
+  g.mostro_pipistrello_sinistra = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Pipistrello_Sinistra.png"),[60,60]); // 468
+  g.amico_indiano_image = load_image(os.path.join(g.CHARACTER_PATH,"Amico_Indiano.png"),[80,100]); // 469
+  g.duello_indiano1_image = load_image(os.path.join(g.CHARACTER_PATH,"Duello_Indiano1.png"),[80,100]); // 470
+  g.duello_indiano2_image = load_image(os.path.join(g.CHARACTER_PATH,"Duello_Indiano2.png"),[80,100]); // 471
+  g.golem_image = load_image(os.path.join(g.CHARACTER_PATH,"Golem.png"),[200,300]); // 472
+  g.golem_cammina = load_image(os.path.join(g.CHARACTER_PATH,"Golem_Cammina.png"),[200,300]); // 473
+  g.golem_cammina1 = load_image(os.path.join(g.CHARACTER_PATH,"Golem_Cammina1.png"),[200,300]); // 474
+  g.golem_attacca = load_image(os.path.join(g.CHARACTER_PATH,"Golem_Attacca.png"),[200,300]); // 475
+  g.tesoro2_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro2.png"),[100,100]); // 476
+  g.jana_image = load_image(os.path.join(g.CHARACTER_PATH,"Jana.png"),[65,95]); // 477
+  g.jana_profilo_image = load_image(os.path.join(g.CHARACTER_PATH,"Jana_Profilo.png"),[55,90]); // 478
+  g.tesoro3_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro3.png"),[100,100]); // 479
+  g.tesoro4_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro4.png"),[80,80]); // 480
+  g.rocks_image = load_image(os.path.join(g.BACKGROUND_PATH,"Rocce_Caduta.png"),[100,100]); // 481
+  g.freccia_destra = load_image(os.path.join(g.BACKGROUND_PATH,"Freccia_Destra.png"),[50,50]); // 482
+  g.freccia_sinistra = load_image(os.path.join(g.BACKGROUND_PATH,"Freccia_Sinistra.png"),[50,50]); // 483
+  g.indiano_legato_image = load_image(os.path.join(g.CHARACTER_PATH,"indiano_legato.png"),[120,150]); // 484
+  g.boss_posa_image = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Posa.png"),[300,350]); // 485
+  g.boss_fermo = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Fermo.png"),[300,350]); // 486
+  g.boss_cammina1 = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Cammina1.png"),[300,350]); // 487
+  g.boss_cammina2 = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Cammina2.png"),[300,350]); // 488
+  g.boss_scatto = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Scatto.png"),[300,350]); // 489
+  g.boss_pugno = load_image(os.path.join(g.CHARACTER_PATH,"Boss_Pugno.png"),[320,370]); // 490
+  g.indiano1_legato_image = load_image(os.path.join(g.CHARACTER_PATH,"Indiano_Legato1.png"),[110,140]); // 491
+  g.tesoro5_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro5.png"),[80,80]); // 492
+  g.jana_profilo2_image = load_image(os.path.join(g.CHARACTER_PATH,"Jana_Profilo2.png"),[55,90]); // 493
+  g.amico_indiano2_image = load_image(os.path.join(g.CHARACTER_PATH,"Amico_Indiano2.png"),[110,140]); // 494
+  g.amako_padre_image = load_image(os.path.join(g.CHARACTER_PATH,"Amako_Padre.png"),[70,120]); // 495
+  g.mostro_pirana_image = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Pirana.png"),[80,110]); // 496
+  g.mostro_pirana2_image = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Pirana2.png"),[80,110]); // 497
+  g.canoa_image = load_image(os.path.join(g.BACKGROUND_PATH,"Canoa.png"),[210,100]); // 498
+  g.rami_image = load_image(os.path.join(g.BACKGROUND_PATH,"Rami.png"),[200,200]); // 499
+  g.crocodile_image = load_image(os.path.join(g.CHARACTER_PATH,"Crocodile_1.png"),[170,71]); // 500
+  g.crocodile2_image = load_image(os.path.join(g.CHARACTER_PATH,"Crocodile_2.png"),[270,115]); // 501
+  g.mostro_volante_fermo_image = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Volante_Fermo.png"),[205,200]); // 502
+  g.mostro_volante_attacca_image = load_image(os.path.join(g.CHARACTER_PATH,"Mostro_Volante_Attacca.png"),[216,167]); // 503
+  g.jonny_deltaplano_image = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Deltaplano.png"),[160,120]); // 504
+  g.falco1_image = load_image(os.path.join(g.CHARACTER_PATH,"Falco1.png"),[140,142]); // 505
+  g.falco2_image = load_image(os.path.join(g.CHARACTER_PATH,"Falco2.png"),[140,142]); // 506
+  g.condor1_image = load_image(os.path.join(g.CHARACTER_PATH,"Condor1.png"),[140,142]); // 507
+  g.condor2_image = load_image(os.path.join(g.CHARACTER_PATH,"Condor2.png"),[140,142]); // 508
+  g.nuvola_image = load_image(os.path.join(g.BACKGROUND_PATH,"Nuvola.png"),[200,150]); // 509
+  g.nuvola_tuono_image = load_image(os.path.join(g.BACKGROUND_PATH,"Nuvola_Tuono.png"),[160,160]); // 510
+  g.mostro_condor1_image = load_image(os.path.join(g.CHARACTER_PATH,"mostro_condor1.png"),[180,182]); // 511
+  g.mostro_condor2_image = load_image(os.path.join(g.CHARACTER_PATH,"mostro_condor2.png"),[180,182]); // 512
+  g.mostro_condor3_image = load_image(os.path.join(g.CHARACTER_PATH,"mostro_condor3.png"),[180,182]); // 513
+  g.mostro_condor4_image = load_image(os.path.join(g.CHARACTER_PATH,"mostro_condor4.png"),[180,182]); // 514
+  g.mostro_condor_attack_image = load_image(os.path.join(g.CHARACTER_PATH,"mostro_condor5.png"),[180,182]); // 515
+  g.karu_idle1_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_idle1.png"),[104,153]); // 516
+  g.karu_idle2_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_idle2.png"),[110,153]); // 517
+  g.karu_shoot_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_shoot.png"),[114,153]); // 518
+  g.karu_shoot_release_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_shoot_release.png"),[114,153]); // 519
+  g.karu_aimup_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_aim_up.png"),[110,153]); // 520
+  g.karu_aimup_release_image = load_image(os.path.join(g.CHARACTER_PATH,"Karu_aim_up_release.png"),[107,153]); // 521
+  g.freccia_karu_image = load_image(os.path.join(g.CHARACTER_PATH,"Freccia_Karu.png"),[90,22]); // 522
+  g.freccia_karu_diagonale_image = load_image(os.path.join(g.CHARACTER_PATH,"Freccia_diagonale_Karu.png"),[70,40]); // 523
+  g.freccia_karu_verticale_image = load_image(os.path.join(g.CHARACTER_PATH,"Freccia_verticale_Karu.png"),[28,135]); // 524
+  g.tesoro6_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro6.png"),[80,80]); // 525
+  g.tesoro7_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro7.png"),[80,80]); // 526
+  g.tesoro8_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro8.png"),[100,100]); // 527
+  g.tesoro9_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro9.png"),[100,100]); // 528
+  g.tesoro10_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro10.png"),[120,120]); // 529
+  g.legenda_image = load_image(os.path.join(g.BACKGROUND_PATH,"legenda.png"),[180,120]); // 530
+  g.legenda1_image = load_image(os.path.join(g.BACKGROUND_PATH,"legenda1.png"),[180,120]); // 531
+  g.game_over_image = load_image(os.path.join(g.BACKGROUND_PATH,"game_over.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 532
+  g.legenda2_image = load_image(os.path.join(g.BACKGROUND_PATH,"legenda2.png"),[180,120]); // 533
+  g.legenda3_image = load_image(os.path.join(g.BACKGROUND_PATH,"legenda3.png"),[180,120]); // 534
+  g.jonny_deltaplano_move_image = load_image(os.path.join(g.CHARACTER_PATH,"Jonny_Deltaplano_Move.png"),[160,120]); // 535
+  g.pause_image = load_image(os.path.join(g.BACKGROUND_PATH,"pause.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 536
+  g.legenda4_image = load_image(os.path.join(g.BACKGROUND_PATH,"legenda4.png"),[180,120]); // 537
+  g.tesoro11_image = load_image(os.path.join(g.BACKGROUND_PATH,"Tesoro11.png"),[80,120]); // 538
+  g.load_images_with_size=function($base_path,$filenames,$size){
+    let $filename;
+    return $filenames.map(($filename)=>(load_image(os.path.join($base_path,$filename),$size))); // 543
+  }; // 542
+  g.letter_images = Object.fromEntries(["C","D","N","S","U"].map(($letter)=>[$letter,load_image(os.path.join(g.BACKGROUND_PATH,("Lettera_"+$letter+".png")),[50,50])])); // 546
+  g.jonny_sentiero_frames = g.load_images_with_size(g.CHARACTER_PATH,["Jonny_Sentiero.png","Jonny_Sentiero1.png"],[80,100]); // 550
+  g.jonny_cammina_frames = g.load_images_with_size(g.CHARACTER_PATH,["Jonny_Cammina.png","Jonny_Cammina1.png"],[80,100]); // 555
+  g.duello_cammina_frames = g.load_images_with_size(g.CHARACTER_PATH,["Duello_Cammina1.png","Duello_Cammina2.png","Duello_Cammina3.png"],[80,100]); // 560
+  g.wood_image = load_image(os.path.join(g.BACKGROUND_PATH,"Legno.png"),[100,20]); // 563
+  g.current_background = 0; // 566
+  [g.jonny_x,g.jonny_y] = [100,400]; // 567
+  [g.velocity,g.jump_count,g.score,g.life] = [3,15,0,100]; // 568
+  [g.is_jumping,g.snake_alive,g.running] = [false,true,true]; // 569
+  g.showing_light_portal = false; // 570
+  g.portal_radius = 0; // 571
+  g.portal_max_radius = 400; // 572
+  g.portal_center = [Math.floor(g.WINDOW_WIDTH/2),(Math.floor(g.WINDOW_HEIGHT/2)+50)]; // 573
+  g.jonny_portal_x = 0; // 574
+  g.jonny_portal_y = 0; // 575
+  g.jonny_portal_scale = 1.0; // 576
+  g.jonny_being_teleported = false; // 577
+  g.portal_start_time = 0; // 578
+  [g.frame_index,g.frame_delay,g.frame_counter]=[0,8,0];
+  [g.bullets,g.rocks] = [[],[]]; // 584
+  g.bullet_velocity=14;
+  g.scroll_text = "Echo Maik Studio presents: Jonny in the Jungle"; // 588
+  g.scroll_font = pygame.font.Font(null,32); // 589
+  g.scroll_color = [255,255,0]; // 590
+  g.scroll_border_color = [0,0,0]; // 591
+  g.scroll_speed = 2; // 592
+  g.scroll_x = g.WINDOW_WIDTH; // 593
+  g.draw_scrolling_text=function(){
+    let $border_surface,$dx,$dy,$text_surface,$y;
+    if (((!contains(g,"scroll_x")) || (g.current_background!==0))) {
+      g.scroll_x = g.WINDOW_WIDTH; // 598
+    } // 597
+    if ((g.current_background===0)) {
+      $text_surface = g.scroll_font.render(g.scroll_text,true,g.scroll_color); // 600
+      $border_surface = g.scroll_font.render(g.scroll_text,true,g.scroll_border_color); // 601
+      $y = (g.WINDOW_HEIGHT-40); // 602
+      for ([$dx,$dy] of [[(-2),0],[2,0],[0,(-2)],[0,2]]) {
+        g.screen.blit($border_surface,[(g.scroll_x+$dx),($y+$dy)]); // 605
+      } // 604
+      g.screen.blit($text_surface,[g.scroll_x,$y]); // 606
+      g.scroll_x -= g.scroll_speed; // 607
+      if ((g.scroll_x<(-$text_surface.get_width()))) {
+        g.scroll_x = g.WINDOW_WIDTH; // 609
+      } // 608
+    } // 599
+  }; // 595
+  g.bushes = [205,325].map(($x)=>({["x"]:$x,["y"]:400,["cut"]:false})); // 612
+  g.treasures = [[300,150],[500,200],[700,250]].map(([$x,$y])=>({["x"]:$x,["y"]:$y,["collected"]:false,["background"]:0})); // 613
+  g.treasures.push(...[{["x"]:420,["y"]:250,["collected"]:false,["background"]:1}]); // 614
+  g.treasures1 = [100,300,500].map(($x)=>({["x"]:$x,["y"]:150,["collected"]:false,["background"]:3})); // 615
+  g.treasures2 = [{["x"]:200,["y"]:400,["collected"]:false,["background"]:5}]; // 616
+  g.treasures3 = [150,550].map(($x)=>({["x"]:$x,["y"]:200,["collected"]:false,["background"]:6})); // 617
+  g.treasures4 = [{["x"]:400,["y"]:300,["collected"]:false,["background"]:7}]; // 618
+  g.treasures6 = [{["x"]:random.randint(300,500),["y"]:250,["collected"]:false,["background"]:18}]; // 619
+  g.treasure6_falling = false; // 620
+  g.treasure6_x = random.randint(300,500); // 621
+  g.treasure6_y = (-100); // 622
+  g.treasure6_dx = 2; // 623
+  g.treasure6_direction = 1; // 624
+  g.treasures7 = [{["x"]:random.randint(300,500),["y"]:250,["collected"]:false,["background"]:19}]; // 625
+  g.treasure7_falling = false; // 626
+  g.treasure7_x = random.randint(300,500); // 627
+  g.treasure7_y = (-100); // 628
+  g.treasure7_dx = 2; // 629
+  g.treasure7_direction = 1; // 630
+  g.treasures8 = [{["x"]:random.randint(300,500),["y"]:250,["collected"]:false,["background"]:20}]; // 631
+  g.treasure8_falling = false; // 632
+  g.treasure8_x = random.randint(300,500); // 633
+  g.treasure8_y = (-100); // 634
+  g.treasure8_dx = 2; // 635
+  g.treasure8_direction = 1; // 636
+  g.treasures9 = [{["x"]:random.randint(300,500),["y"]:250,["collected"]:false,["background"]:20}]; // 637
+  g.treasure9_falling = false; // 638
+  g.treasure9_x = random.randint(300,500); // 639
+  g.treasure9_y = (-100); // 640
+  g.treasure9_dx = 2; // 641
+  g.treasure9_direction = 1; // 642
+  g.treasures10 = [{["x"]:400,["y"]:300,["collected"]:false,["background"]:22}]; // 643
+  g.treasures11 = [{["x"]:400,["y"]:305,["collected"]:false,["background"]:23}]; // 644
+  g.snake = {["x"]:600,["y"]:400,["direction"]:(-1)}; // 647
+  g.nemico = {["x"]:600,["y"]:400,["alive"]:true,["bullets"]:[]}; // 648
+  g.nemico_bullet_velocity = (-5); // 649
+  g.mostro_scimmia_data = {["x"]:600,["y"]:150,["alive"]:true,["is_jumping"]:false,["jump_count"]:10}; // 650
+  g.amico_indiano_data = {["x"]:600,["y"]:400,["messages"]:["You are not with the red coats.","Impressive, you\u2019ve proven your strength","but beware, the treasure guards its light.","Take it, and something ancient will stir,","a force as old as the sun itself"],["current_message_index"]:0,["interacted"]:false}; // 651
+  g.woods = [{["x"]:400,["y"]:300},{["x"]:600,["y"]:250}]; // 660
+  g.duello_indiano1 = {["x"]:500,["y"]:400,["life"]:100,["alive"]:true,["width"]:80,["height"]:100,["attacking"]:false,["direction"]:1,["speed"]:2,["frame_index"]:0,["frame_delay"]:10,["frame_counter"]:0}; // 664
+  g.golem_data = {["x"]:600,["y"]:200,["alive"]:false,["speed"]:2,["direction"]:(-1),["life"]:100,["current_frame"]:0,["frame_delay"]:15,["frame_counter"]:0,["attacking"]:false,["attack_timer"]:0}; // 669
+  g.pipistrelli = [[650,80,0],[800,100,2500]].map(([$x,$y,$t])=>({["x"]:$x,["y"]:$y,["direction"]:(-1),["attacking"]:false,["attack_timer"]:$t,["alive"]:true,["speed"]:2})); // 674
+  g.BossKaru=class {constructor(){this.__init__()}
+    __init__(){
+      const $self=this;
+      $self.x = (g.WINDOW_WIDTH-220); // 679
+      $self.y = 200; // 680
+      $self.state = "idle"; // 681
+      $self.idle_images = [g.karu_idle1_image,g.karu_idle2_image]; // 682
+      $self.shoot_images = [g.karu_shoot_image,g.karu_shoot_release_image]; // 683
+      $self.aimup_images = [g.karu_aimup_image,g.karu_aimup_release_image]; // 684
+      $self.current_frame = 0; // 685
+      $self.frame_counter = 0; // 686
+      $self.frame_delay = 20; // 687
+      $self.attack_timer = (pygame.time.get_ticks()+random.randint(3000,5000)); // 688
+      $self.attack_phase = 0; // 689
+      $self.attack_start_time = 0; // 690
+      $self.life = 100; // 691
+      $self.can_be_hit = true; // 692
+      $self.arrows = []; // 693
+    }; // 678
+    *update(){
+      const $self=this;
+      let $arrow,$arrow_rect,$bullet,$bullet_rect,$jonny_rect,$karu_rect,$now,$x_vert;
+      $now = pygame.time.get_ticks(); // 696
+      if (($self.state==="idle")) {
+        $self.can_be_hit = true; // 698
+        $self.frame_counter = mod(($self.frame_counter+1),$self.frame_delay); // 699
+        if (($self.frame_counter===0)) {
+          $self.current_frame = (1-$self.current_frame); // 701
+        } // 700
+        if (($now>=$self.attack_timer)) {
+          $self.state = random.choice(["attack_horizontal","attack_vertical"]); // 703
+          $self.attack_phase = 0; // 704
+          $self.attack_start_time = $now; // 705
+          $self.can_be_hit = false; // 706
+        } // 702
+      } else {
+        $self.can_be_hit = false; // 708
+        if (($self.state==="attack_horizontal")) {
+          if ((($self.attack_phase===0) && (($now-$self.attack_start_time)>500))) {
+            $self.attack_phase = 1; // 711
+            $self.attack_start_time = $now; // 712
+          } else {
+            if (($self.attack_phase===1)) {
+              g.karu_attack_sound.stop(); // 714
+              g.karu_attack_sound.play(); // 715
+              py_append($self.arrows,{["x"]:$self.x,["y"]:($self.y+60),["dx"]:(-12),["dy"]:0,["image"]:g.freccia_karu_image}); // 716
+              $self.attack_phase = 2; // 717
+              $self.attack_start_time = $now; // 718
+            } else {
+              if ((($self.attack_phase===2) && (($now-$self.attack_start_time)>400))) {
+                $self.state = "idle"; // 720
+                $self.attack_timer = ($now+random.randint(1200,2000)); // 721
+              } // 719
+            } // 713
+          } // 710
+        } else {
+          if (($self.state==="attack_vertical")) {
+            if ((($self.attack_phase===0) && (($now-$self.attack_start_time)>500))) {
+              $self.attack_phase = 1; // 724
+              $self.attack_start_time = $now; // 725
+            } else {
+              if (($self.attack_phase===1)) {
+                g.karu_attack_sound.stop(); // 727
+                g.karu_attack_sound.play(); // 728
+                py_append($self.arrows,{["x"]:($self.x+40),["y"]:($self.y+30),["dx"]:(-12),["dy"]:(-6),["image"]:g.freccia_karu_diagonale_image}); // 729
+                $self.attack_phase = 2; // 736
+                $self.attack_start_time = $now; // 737
+              } else {
+                if ((($self.attack_phase===2) && (($now-$self.attack_start_time)>400))) {
+                  $self.state = "idle"; // 739
+                  $self.attack_timer = ($now+random.randint(1200,2000)); // 740
+                } // 738
+              } // 726
+            } // 723
+          } // 722
+        } // 709
+      } // 697
+      for ($arrow of $self.arrows.slice(0)) {
+        $arrow["x"] += py_get($arrow,"dx",0); // 743
+        $arrow["y"] += py_get($arrow,"dy",0); // 744
+        if (((py_get($arrow,"image")===g.freccia_karu_diagonale_image) && (($arrow["x"]<0) || ($arrow["y"]<0) || ($arrow["x"]>g.WINDOW_WIDTH) || ($arrow["y"]>g.WINDOW_HEIGHT)))) {
+          $x_vert = random.randint(0,(g.WINDOW_WIDTH-260)); // 749
+          py_append($self.arrows,{["x"]:$x_vert,["y"]:0,["dx"]:0,["dy"]:12,["image"]:g.freccia_karu_verticale_image}); // 750
+          py_remove($self.arrows,$arrow); // 757
+          continue; // 758
+        } // 746
+        if ((($arrow["x"]<(-50)) || ($arrow["y"]<(-50)) || ($arrow["x"]>(g.WINDOW_WIDTH+50)) || ($arrow["y"]>(g.WINDOW_HEIGHT+50)))) {
+          py_remove($self.arrows,$arrow); // 761
+        } // 760
+      } // 742
+      $jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 762
+      for ($arrow of $self.arrows.slice(0)) {
+        $arrow_rect = pygame.Rect($arrow["x"],$arrow["y"],40,20); // 764
+        if ($jonny_rect.colliderect($arrow_rect)) {
+          g.life -= ((py_get($arrow,"image")===g.freccia_karu_verticale_image)?20:10); // 767
+          py_remove($self.arrows,$arrow); // 768
+          if ((g.life<=0)) {
+            (yield* g.game_over()); // 770
+          } // 769
+        } // 765
+      } // 763
+      $karu_rect = pygame.Rect($self.x,($self.y+20),114,133); // 772
+      for ($bullet of g.bullets.slice(0)) {
+        $bullet_rect = pygame.Rect($bullet["x"],$bullet["y"],5,5); // 774
+        if (($karu_rect.colliderect($bullet_rect) && $self.can_be_hit)) {
+          $self.life -= DANNI.colpo.karu;
+          py_remove(g.bullets,$bullet); // 777
+          if (($self.life<=0)) {
+            $self.life = 0; // 779
+          } // 778
+        } // 775
+      } // 773
+    }; // 695
+    draw($screen){
+      const $self=this;
+      let $arrow,$bar_height,$bar_width,$bar_x,$bar_y,$current_health_width,$font,$img,$text_surface,$text_x,$text_y;
+      if (($self.state==="idle")) {
+        $img = $self.idle_images[$self.current_frame]; // 783
+      } else {
+        if (($self.state==="attack_horizontal")) {
+          $img = $self.shoot_images[(($self.attack_phase>=1)?1:0)]; // 785
+        } else {
+          if (($self.state==="attack_vertical")) {
+            $img = $self.aimup_images[(($self.attack_phase>=1)?1:0)]; // 787
+          } else {
+            $img = $self.idle_images[0]; // 789
+          } // 786
+        } // 784
+      } // 782
+      $screen.blit($img,[$self.x,$self.y]); // 790
+      for ($arrow of $self.arrows) {
+        $screen.blit($arrow["image"],[$arrow["x"],$arrow["y"]]); // 792
+      } // 791
+      $bar_width = 250; // 793
+      $bar_height = 20; // 794
+      $bar_x = ((g.WINDOW_WIDTH-$bar_width)-20); // 795
+      $bar_y = 10; // 796
+      pygame.draw.rect($screen,[255,0,0],[$bar_x,$bar_y,$bar_width,$bar_height],0); // 797
+      $current_health_width = int((($bar_width*$self.life)/100)); // 798
+      pygame.draw.rect($screen,[0,255,0],[$bar_x,$bar_y,$current_health_width,$bar_height],0); // 799
+      $font = pygame.font.Font(null,36); // 800
+      $text_surface = $font.render("Karu",true,[255,255,255]); // 801
+      $text_x = ($bar_x+Math.floor(($bar_width-$text_surface.get_width())/2)); // 802
+      $text_y = ($bar_y+Math.floor(($bar_height-$text_surface.get_height())/2)); // 803
+      $screen.blit($text_surface,[$text_x,$text_y]); // 804
+    }; // 781
+  }; // 677
+  g.boss_karu = new g.BossKaru(); // 806
+  g.pirana_list = [[200,350],[400,380],[600,400]].map(([$x,$h])=>({["x"]:$x,["y"]:650,["jumping"]:false,["jump_timer"]:0,["jump_height"]:$h})); // 809
+  g.crocodile_data = {["x"]:400,["y"]:400,["width"]:80,["height"]:110,["direction"]:1,["speed"]:2,["frame"]:0,["frame_delay"]:20,["frame_counter"]:0,["is_moving"]:true,["pause_timer"]:(pygame.time.get_ticks()+random.randint(2000,5000)),["pause_duration"]:random.randint(1000,3000)}; // 811
+  g.falco_data = {["x"]:700,["y"]:100,["direction"]:(-1),["speed"]:3,["frame_index"]:0,["frame_delay"]:10,["frame_counter"]:0,["alive"]:true}; // 819
+  g.condor_list = [[650,100],[850,180],[1050,140]].map(([$x,$y])=>({["x"]:$x,["y"]:$y,["direction"]:(-1),["dy"]:random.uniform(0.5,2.0),["speed"]:random.randint(6,10),["frame_index"]:0,["frame_counter"]:0,["frame_delay"]:8,["attacking"]:false,["attack_timer"]:(pygame.time.get_ticks()+random.randint(2500,5000)),["alive"]:true,["visible"]:true,["visibility_timer"]:pygame.time.get_ticks()})); // 820
+  g.nuvola_list = [[380,100],[100,150],[550,260]].map(([$x,$y])=>({["x"]:$x,["y"]:$y,["collided"]:false})); // 828
+  g.mostro_condor_frames = [g.mostro_condor1_image,g.mostro_condor2_image,g.mostro_condor3_image,g.mostro_condor4_image]; // 830
+  g.mostro_condor_data = {["x"]:600,["y"]:200,["alive"]:true,["attacking"]:false,["frame_index"]:0,["frame_counter"]:0,["frame_delay"]:10,["frames"]:g.mostro_condor_frames}; // 837
+  [g.last_whip_time,g.whip_cooldown] = [0,500]; // 849
+  g.falling_rocks = []; // 853
+  g.shake_screen = false; // 854
+  g.shake_intensity = 5; // 855
+  g.shake_duration = 2000; // 856
+  g.shake_start_time = 0; // 857
+  g.rocks_falling = false; // 858
+  g.rock_fall_start_time = 0; // 859
+  g.rock_spawn_interval = 700; // 860
+  g.last_rock_spawn_time = 0; // 861
+  g.transition_delay = 3000; // 864
+  g.transition_start_time = 0; // 865
+  g.allow_transition = false; // 866
+  g.attack_delay = 5000; // 869
+  g.last_attack_time = 0; // 870
+  g.falling_branches = []; // 873
+  g.branch_spawn_interval = 2000; // 874
+  g.last_branch_spawn_time = 0; // 875
+  g.jana_data = {["x"]:400,["y"]:410,["message"]:"HELP!",["interacted"]:false,["image"]:"normal",["profilo_offset"]:20}; // 878
+  g.show_intro_scene=function*(){
+    let $border_color,$event,$idx,$jungle_font,$line,$line_y,$offset_x,$offset_y,$running,$scroll_speed,$story,$text_color,$text_surface,$text_x,$text_y;
+    $jungle_font = pygame.font.Font(null,36); // 913
+    $text_color = [34,139,34]; // 914
+    $border_color = [0,0,0]; // 915
+    $story = ["Jonny, once again, follows the glowing sun,","chasing adventure, toward a treasure that can't be outrun.","A true explorer at heart, his journey has only just begun!"]; // 916
+    yield* scenetta(g,1,VERSI_LEGGENDA);
+  }; // 912
+  g.phase="intro";
+  if (!skipIntro) { (yield* g.show_intro_scene()); iniziaArrivo(g); } // 961
+  g.smooth_transition_to_background=function*($image,$screen,$clock,$duration=2){
+    let $alpha,$alpha_step,$event,$fade_surface;
+    $fade_surface = pygame.Surface([$screen.get_width(),$screen.get_height()]); // 965
+    $fade_surface.fill([0,0,0]); // 966
+    $alpha_step = Math.floor(255/($duration*60)); // 967
+    for ($alpha of range(0,256,$alpha_step)) {
+      for ($event of pygame.event.get()) {
+        if (($event.type===pygame.QUIT)) {
+          g.quit_game(); // 971
+        } // 970
+      } // 969
+      $screen.blit($image,[0,0]); // 972
+      $fade_surface.set_alpha((255-$alpha)); // 973
+      $screen.blit($fade_surface,[0,0]); // 974
+      pygame.display.update(); // 975
+      (yield 1000/60); // 976
+    } // 968
+  }; // 963
+  [g.canoa_x,g.canoa_y] = [500,380]; // 978
+  g.is_on_canoa = false; // 979
+  g.mostro_volante_alive = true; // 980
+  g.phase="play";
+  while (g.running) {
+    g.keys = pygame.key.get_pressed(); // 987
+    advanceBullets(g);
+    disegnaSfondo(g);
+    disegnaNemici(g);
+    if ((g.current_background===3) && aggiornaCovo(g)) (yield* g.game_over());
+    g.showing_scene5 = false; // 1057
+    if (g.current_background===7) drawTemple(g);
+    if ((g.current_background===7)) {
+      if (aggiornaGrotta(g)) (yield* g.game_over());
+      for (g.bullet of g.nemico["bullets"]) {
+        g.screen.blit(g.enemy_bullet_image,[g.bullet["x"],g.bullet["y"]]); // 1151
+        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1152
+        if (g.jonny_rect.colliderect(g.bullet_rect)) {
+          g.life -= 10; // 1154
+          py_remove(g.nemico["bullets"],g.bullet); // 1155
+          if ((g.life<=0)) {
+            (yield* g.game_over()); // 1157
+          } // 1156
+        } // 1153
+      } // 1150
+      if (g.jonny_x>g.WINDOW_WIDTH-120 && !g.showing_scene5) endQuake(g);
+      if (((g.jonny_x>(g.WINDOW_WIDTH-120)) && (!g.showing_scene5))) {
+        g.showing_scene5 = true; // 1160
+        yield* scenetta(g,5,["Deep in the jungle, shadows play,","Two golden pieces light the way.","Three letters bright, a hidden key,","Name the light, and you shall see."]);
+        g.current_background = 8; // 1224
+        g.jonny_x = 50; // 1225
+        g.showing_scene5 = false; // 1226
+      } // 1159
+    } // 1059
+    if ((g.current_background===8)) {
+      if (aggiornaEnigma(g)) (yield* g.game_over());
+      if (g.enigma.finito && due-g.enigma.finito>520) {
+        g.current_background = 9; // 1320
+        g.jonny_x = 100; // 1324
+        g.jonny_y = 400; // 1325
+        g.is_jumping = false; // 1326
+        g.jump_count = 15; // 1327
+      }
+    } // 1228
+    if ((g.current_background===2)) {
+      if (aggiornaAgguato(g)) (yield* g.game_over());
+      g.sentiero_arrivo = camminaSentiero(g);
+      g.house_center_x = Math.floor(g.WINDOW_WIDTH/2); // 1380
+      g.house_width = 150; // 1381
+      g.house_top_y = 250; // 1382
+      g.house_bottom_y = 450; // 1383
+      if (g.sentiero_arrivo) {
+        g.current_background = 3; // 1389
+        [g.jonny_x,g.jonny_y] = [165,400]; // 1390
+        g.font = pygame.font.Font(null,36); // 1391
+        g.story = "Through the jungle, Jonny pressed on,\nuntil a wooden house appeared at dawn.\nIs someone inside, where the sun hasn\u2019t shone?"; // 1392
+        yield* scenetta(g,2,g.story.split("\n"));
+        g.y_position = 100; // 1394
+        g.x_position = 150; // 1395
+        g.draw_text_with_border=function($screen,$text,$font,$text_color,$border_color,$x,$y){
+          let $border_surface,$dx,$dy,$offsets,$text_surface;
+          $offsets = [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]; // 1398
+          for ([$dx,$dy] of $offsets) {
+            $border_surface = $font.render($text,true,$border_color); // 1400
+            $screen.blit($border_surface,[($x+$dx),($y+$dy)]); // 1401
+          } // 1399
+          $text_surface = $font.render($text,true,$text_color); // 1402
+          $screen.blit($text_surface,[$x,$y]); // 1403
+        }; // 1397
+      } // 1384
+    } // 1336
+    if ((g.current_background!==2)) {
+      if (g.is_on_canoa) {
+        g.current_image = g.jonny_rema; // 1429
+        g.is_jumping = false; // 1431
+      } else {
+        if ((contains([18,19,20,21,22],g.current_background))) {
+          g.current_image = g.jonny_deltaplano_image; // 1433
+          g.is_jumping = false; // 1436
+          g.deltaplano_moving = false; // 1439
+          if (g.keys[pygame.K_LEFT]) {
+            g.jonny_x = max(0,(g.jonny_x-g.velocity)); // 1441
+            g.deltaplano_moving = true; // 1442
+          } // 1440
+          if (g.keys[pygame.K_RIGHT]) {
+            if ((g.current_background===17)) {
+              g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1448
+              if ((g.jonny_x<g.max_bridge_x)) {
+                g.jonny_x = min(g.max_bridge_x,(g.jonny_x+g.velocity)); // 1450
+              } else {
+                g.jonny_x = g.max_bridge_x; // 1452
+              } // 1449
+            } else {
+              g.jonny_x = min((g.WINDOW_WIDTH-80),(g.jonny_x+g.velocity)); // 1454
+            } // 1446
+            g.deltaplano_moving = true; // 1455
+          } // 1444
+          if (g.keys[pygame.K_UP]) {
+            g.jonny_y = max((-100),(g.jonny_y-g.velocity)); // 1457
+            g.deltaplano_moving = true; // 1458
+          } // 1456
+          if (g.keys[pygame.K_DOWN]) {
+            g.jonny_y = min(g.WINDOW_HEIGHT,(g.jonny_y+g.velocity)); // 1460
+            g.deltaplano_moving = true; // 1461
+          } // 1459
+          if (g.deltaplano_moving) {
+            g.current_image = g.jonny_deltaplano_move_image; // 1465
+          } else {
+            g.current_image = g.jonny_deltaplano_image; // 1467
+          } // 1464
+          if (((g.current_background===18) && (g.jonny_y>g.WINDOW_HEIGHT))) {
+            g.current_background = 19; // 1471
+            g.jonny_y = (-100); // 1472
+          } else {
+            if (((g.current_background===19) && (g.jonny_y>g.WINDOW_HEIGHT))) {
+              g.current_background = 20; // 1474
+              g.jonny_y = (-100); // 1475
+            } // 1473
+          } // 1470
+        } else {
+          if ((g.is_jumping && g.keys[pygame.K_a])) {
+            g.current_image = g.jonny_salta_spara; // 1479
+          } else {
+            if (g.is_jumping) {
+              g.current_image = g.jonny_salta; // 1481
+            } else {
+              if (g.keys[pygame.K_s]) {
+                g.current_image = g.jonny_frusta; // 1483
+              } else {
+                if (g.keys[pygame.K_a]) {
+                  g.current_image = g.jonny_spara; // 1485
+                } else {
+                  if ((g.keys[pygame.K_LEFT] || g.keys[pygame.K_RIGHT])) {
+                    g.frame_counter += 1; // 1487
+                    if ((g.frame_counter>=g.frame_delay)) {
+                      g.frame_counter = 0; // 1489
+                      g.frame_index = mod((g.frame_index+1),len(g.jonny_cammina_frames)); // 1490
+                    } // 1488
+                    g.current_image = g.jonny_cammina_frames[g.frame_index]; // 1491
+                  } else {
+                    g.current_image = g.jonny_fermo; // 1493
+                  } // 1486
+                } // 1484
+              } // 1482
+            } // 1480
+          } // 1478
+        } // 1432
+      } // 1428
+    } // 1427
+    if (prontoPassaggio(g)) (yield* passaggio(g,g.current_background)); // passaggi.js
+    if (g.keys[pygame.K_RIGHT]) {
+      g.jonny_x += g.velocity; // 1499
+      if (((g.current_background===9) && (g.jonny_x>370))) {
+        g.jonny_x = 370; // 1503
+      } else {
+        if ((g.current_background===17)) {
+          g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1507
+          if ((g.jonny_x>g.max_bridge_x)) {
+            g.jonny_x = g.max_bridge_x; // 1509
+          } // 1508
+        } else {
+          if ((((g.current_background===6) || ((g.current_background===10) && !g.ponte)) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+            g.jonny_x = (g.WINDOW_WIDTH-80); // 1513
+          } else {
+            if (((g.current_background===8) && (!g.treasures4[0]["collected"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+              g.jonny_x = (g.WINDOW_WIDTH-80); // 1517
+            } else {
+              if (((g.current_background===5) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) { // si esce solo dopo il Golem (passaggi.js)
+                g.jonny_x = (g.WINDOW_WIDTH-80); // 1521
+              } else {
+                if (((g.current_background===8) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                  g.jonny_x = (g.WINDOW_WIDTH-80); // 1525
+                } else {
+                  if (((g.current_background===4) && g.duello_indiano1["alive"] && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                    g.jonny_x = (g.WINDOW_WIDTH-80); // 1529
+                  } else {
+                    if (((g.current_background===22) && (!g.treasures10[0]["collected"]) && (g.jonny_x>int((g.WINDOW_WIDTH*0.75))))) {
+                      g.jonny_x = int((g.WINDOW_WIDTH*0.75)); // 1533
+                    } else {
+                      if (((g.current_background===11) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                        g.jonny_x = (g.WINDOW_WIDTH-80); // 1537
+                      } else {
+                        if (((g.current_background===4) && (!g.duello_indiano1["alive"]) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                          g.current_background = 5; // 1541
+                          g.jonny_x = 100; // 1542
+                          g.jonny_y = 400; // 1543
+                        } else {
+                          if ((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)) && !esceAlba(g)) {} else if (((g.current_background===23) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+                            g.credits_image_path = os.path.join(g.BACKGROUND_PATH,"Credits.png"); // 1548
+                            if (os.path.exists(g.credits_image_path)) {
+                              g.credits_image = load_image(g.credits_image_path,[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]); // 1550
+                              g.screen.blit(g.credits_image,[0,0]); // 1551
+                              (yield* g.show_final_credits_on_image(g.screen,g.credits_image)); // 1552
+                            } // 1549
+                            throw finished;
+                          } else {
+                            if ((g.jonny_x>(g.WINDOW_WIDTH-80))) {
+                              if (((g.current_background===14) && g.is_on_canoa)) {
+                                g.current_background = 15; // 1564
+                                g.canoa_x = 100; // 1565
+                                g.jonny_x = (g.canoa_x+65); // 1566
+                                g.jonny_y = (g.canoa_y-20); // 1567
+                              } else {
+                                if (((g.current_background===15) && g.is_on_canoa)) {
+                                  g.current_background = 16; // 1569
+                                  g.canoa_x = 100; // 1570
+                                  g.jonny_x = (g.canoa_x+65); // 1571
+                                  g.jonny_y = (g.canoa_y-20); // 1572
+                                } else {
+                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {
+                                    g.jonny_x = (g.WINDOW_WIDTH-80); // 1574
+                                  } else {
+                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));
+                                    g.current_background = mod((g.current_background+1),len(g.background_images)); // 1576
+                                    g.jonny_x = 100; // 1577
+                                  } // 1573
+                                } // 1568
+                              } // 1563
+                            } // 1562
+                          } // 1546
+                        } // 1540
+                      } // 1536
+                    } // 1532
+                  } // 1528
+                } // 1524
+              } // 1520
+            } // 1516
+          } // 1512
+        } // 1506
+      } // 1502
+    } // 1498
+    if (g.keys[pygame.K_LEFT]) {
+      g.jonny_x -= g.velocity; // 1581
+      if ((g.jonny_x<0)) {
+        g.jonny_x = 0; // 1583
+      } // 1582
+    } // 1580
+    if ((g.current_background===3)) {
+      if ((g.jonny_x>=(g.WINDOW_WIDTH-80))) {
+        g.current_background = 4; // 1587
+        [g.jonny_x,g.jonny_y] = [100,400]; // 1588
+      } // 1586
+    } // 1585
+    if ((g.current_background===6)) {
+      disegnaJana(g);
+      if (((!g.jana_data["interacted"]) && (abs((g.jonny_x-g.jana_data["x"]))>=100))) {
+        g.font = pygame.font.Font(null,28); // 1598
+        g.draw_speech_bubble(g.jana_data["message"],(g.jana_data["x"]+50),g.jana_data["y"],g.font,80,40); // 1599
+      } // 1597
+      if (((abs((g.jonny_x-g.jana_data["x"]))<100) && (abs((g.jonny_y-g.jana_data["y"]))<100))) {
+        g.jana_data["image"] = "profilo"; // 1610
+        g.font = pygame.font.Font(null,28); // 1611
+        g.draw_speech_bubble("Take the relic, follow the sun, and it\u2019ll guide you there",g.jana_data["x"],(g.jana_data["y"]-20),g.font,510); // 1612
+        if ((!g.jana_data["interacted"])) {
+          g.narration_lines = ["Jonny, with no map, lost in the jungle,","meets Princess Jana, her plea clear and humble.","Her father, the one who sent his best to fight,","is trapped in the temple, hidden from the light."]; // 1626
+          yield* scenetta(g,4,g.narration_lines);
+          g.jana_data["interacted"] = true; // 1657
+        } // 1619
+      } else {
+        g.jana_data["image"] = "normal"; // 1659
+      } // 1609
+      for (g.treasure3 of g.treasures3) {
+        if ((!g.treasure3["collected"])) {
+          disegnaTesoro(g,g.treasure3,(g.treasure3["x"]===550)?g.tesoro3_image:g.tesoro2_image);
+          if (((abs((g.jonny_x-g.treasure3["x"]))<50) && (abs((g.jonny_y-g.treasure3["y"]))<50))) {
+            g.treasure3["collected"] = true; // 1666
+            g.score += 50; // 1667
+            if (((g.treasure3["x"]===550) && (g.treasure3["y"]===200))) {
+              yield* risucchio(g);
+              g.current_background = 7; // 1679
+              [g.jonny_x,g.jonny_y] = [100,400]; // 1680
+            } // 1670
+          } // 1665
+        } // 1663
+      } // 1662
+    } // 1591
+    if ((g.current_background===5)) {
+      [g.legenda3_width,g.legenda3_height] = [180,120]; // 1684
+      g.legenda3_x = ((g.WINDOW_WIDTH-g.legenda3_width)-20); // 1685
+      g.legenda3_y = 20; // 1686
+      g.screen.blit(g.legenda3_image,[g.legenda3_x,g.legenda3_y]); // 1687
+      for (g.treasure2 of g.treasures2) {
+        if ((!g.treasure2["collected"])) {
+          disegnaTesoro(g,g.treasure2,g.tesoro2_image);
+          if (((abs((g.jonny_x-g.treasure2["x"]))<50) && (abs((g.jonny_y-g.treasure2["y"]))<50))) {
+            g.treasure2["collected"] = true; // 1693
+            g.score += 50; // 1694
+            if (all(g.treasures2.map(($t)=>($t["collected"])))) {
+              g.golem_data["alive"] = true; // 1696
+            } // 1695
+          } // 1692
+        } // 1690
+      } // 1689
+    } // 1682
+    if (g.golem_data["alive"]) {
+      if (aggiornaGolem(g)) (yield* g.game_over());
+      if (g.golem_data.life>0) barraGolem(g);
+      for (g.bullet of g.bullets.slice(0)) {
+        g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1775
+        if (golemSparato(g,g.bullet_rect)) {
+          py_remove(g.bullets,g.bullet); // 1778
+        } // 1776
+      } // 1774
+      if (golemCrollato(g)) {
+        g.golem_data["life"] = 0; // 1781
+        g.golem_data["alive"] = false; // 1782
+        g.font = pygame.font.Font(null,74); // 1792
+        g.draw_text_with_border=function($text,$font,$color,$border_color,$x,$y){
+          let $border_surface,$dx,$dy,$offsets,$text_surface;
+          $offsets = [[(-2),(-2)],[2,(-2)],[(-2),2],[2,2]]; // 1794
+          for ([$dx,$dy] of $offsets) {
+            $border_surface = $font.render($text,true,$border_color); // 1796
+            g.screen.blit($border_surface,[($x+$dx),($y+$dy)]); // 1797
+          } // 1795
+          $text_surface = $font.render($text,true,$color); // 1798
+          g.screen.blit($text_surface,[$x,$y]); // 1799
+        }; // 1793
+        yield* cuorePietra(g);
+        titolone(g,"MISSION COMPLETED");
+        pygame.display.update(); // 1802
+        (yield 2000); // 1803
+        g.narration_lines = ["Jonny moved through the jungle, brave and bold,","defeating the beast, guarding treasures of old.","With the sun as his guide, he pushed on ahead,","toward a village where others needed to be helped."]; // 1813
+        yield* scenetta(g,3,g.narration_lines);
+        g.life = 100; // 1844
+      } // 1780
+    } // 1698
+    if ((!contains(g,"duello_indiano1_last_bg"))) {
+      g.duello_indiano1_last_bg = null; // 1853
+    } // 1852
+    if (((g.current_background===4) && (g.duello_indiano1_last_bg!==4))) {
+      g.duello_indiano1["life"] = 100; // 1855
+      g.duello_indiano1["alive"] = !g.duello?.battuto;
+      g.duello_indiano1["attacking"] = false; // 1857
+      g.duello_indiano1["frame_index"] = 0; // 1858
+      g.duello_indiano1["frame_counter"] = 0; // 1859
+      g.duello_indiano1_last_bg = 4; // 1860
+    } else {
+      if ((g.current_background!==4)) {
+        g.duello_indiano1_last_bg = g.current_background; // 1862
+      } // 1861
+    } // 1854
+    if ((g.current_background===4)) {
+      [g.legenda2_width,g.legenda2_height] = [180,120]; // 1865
+      g.legenda2_x = ((g.WINDOW_WIDTH-g.legenda2_width)-20); // 1866
+      g.legenda2_y = 20; // 1867
+      g.screen.blit(g.legenda2_image,[g.legenda2_x,g.legenda2_y]); // 1868
+      disegnaAmico(g);
+      if (!presentazione(g)) g.duello_indiano1["x"] += (g.duello_indiano1["direction"]*(g.duello_indiano1["speed"]*2)); // 1870
+      if (((g.duello_indiano1["x"]<0) || (g.duello_indiano1["x"]>(g.WINDOW_WIDTH-g.duello_indiano1["width"])))) {
+        g.duello_indiano1["direction"] *= (-1); // 1873
+        g.duello_indiano1["x"] = max(0,min((g.WINDOW_WIDTH-g.duello_indiano1["width"]),g.duello_indiano1["x"])); // 1875
+      } // 1872
+      if (g.duello_indiano1["alive"]) {
+        if (presentazione(g)) {} else if (g.duello_indiano1["attacking"]) {
+          disegnaGuerriero(g,true);
+          g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1879
+          g.duello_indiano1_rect = pygame.Rect(g.duello_indiano1["x"],g.duello_indiano1["y"],80,100); // 1880
+          if (g.jonny_rect.colliderect(g.duello_indiano1_rect)) {
+            g.life -= 5; // 1882
+            if ((g.life<=0)) {
+              (yield* g.game_over()); // 1884
+            } // 1883
+          } // 1881
+        } else {
+          g.duello_indiano1["frame_counter"] += 1; // 1886
+          if ((g.duello_indiano1["frame_counter"]>=g.duello_indiano1["frame_delay"])) {
+            g.duello_indiano1["frame_counter"] = 0; // 1888
+            g.duello_indiano1["frame_index"] = mod((g.duello_indiano1["frame_index"]+1),len(g.duello_cammina_frames)); // 1889
+          } // 1887
+          g.current_frame = g.duello_cammina_frames[g.duello_indiano1["frame_index"]]; // 1890
+          disegnaGuerriero(g,false);
+        } // 1877
+        if (!presentazione(g)) barraNemico(g,g.duello_indiano1,g.duello_indiano1.x,g.duello_indiano1.y-20,100);
+        if (((abs((g.jonny_x-g.duello_indiano1["x"]))<100) && (!g.duello_indiano1["attacking"]))) {
+          g.duello_indiano1["attacking"] = true; // 1895
+          g.attack_timer = pygame.time.get_ticks(); // 1896
+        } else {
+          if (g.duello_indiano1["attacking"]) {
+            if (((pygame.time.get_ticks()-g.attack_timer)>1000)) {
+              g.duello_indiano1["attacking"] = false; // 1899
+            } // 1898
+          } // 1897
+        } // 1894
+        for (g.bullet of g.bullets.slice(0)) {
+          g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 1902
+          g.duello_indiano1_rect = pygame.Rect(g.duello_indiano1["x"],g.duello_indiano1["y"],g.duello_indiano1["width"],g.duello_indiano1["height"]); // 1903
+          if ((g.duello_indiano1["alive"] && g.duello_indiano1_rect.colliderect(g.bullet_rect))) {
+            g.duello_indiano1["life"] -= DANNI.colpo.guerriero;
+            if ((contains(g.bullets,g.bullet))) {
+              py_remove(g.bullets,g.bullet); // 1907
+            } // 1906
+            if ((g.duello_indiano1["life"]<=0)) {
+              g.duello_indiano1["alive"] = false; // 1909
+            } // 1908
+          } // 1904
+        } // 1901
+      } // 1876
+      if ((!g.duello_indiano1["alive"])) {
+        if (((abs((g.jonny_x-g.amico_indiano_data["x"]))<100) && (abs((g.jonny_y-g.amico_indiano_data["y"]))<100))) {
+          g.font = pygame.font.Font(null,28); // 1914
+          g.current_message = g.amico_indiano_data["messages"][g.amico_indiano_data["current_message_index"]]; // 1915
+          g.draw_speech_bubble(g.current_message,g.amico_indiano_data["x"],g.amico_indiano_data["y"],g.font,400); // 1916
+          for (g.event of pygame.event.get()) {
+            if (((g.event.type===pygame.KEYDOWN) && (g.event.key===pygame.K_RETURN))) {
+              if ((g.amico_indiano_data["current_message_index"]<(len(g.amico_indiano_data["messages"])-1))) {
+                g.amico_indiano_data["current_message_index"] += 1; // 1920
+              } else {
+                g.amico_indiano_data["interacted"] = true; // 1922
+              } // 1919
+            } // 1918
+          } // 1917
+        } // 1913
+      } // 1912
+    } // 1864
+    if ((!g.is_jumping)) {
+      if ((g.keys[pygame.K_SPACE] && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)))) {
+        g.is_jumping = true; // 1925
+        g.jump_sound.stop(); // 1926
+        g.jump_sound.play(); // 1927
+      } // 1924
+    } else {
+      if ((g.jump_count>=(-15))) {
+        g.neg = ((g.jump_count>0)?1:(-1)); // 1930
+        g.jonny_y -= (((g.jump_count**2)*0.2)*g.neg); // 1931
+        g.jump_count -= 1; // 1932
+      } else {
+        g.is_jumping = false; // 1934
+        g.jump_count = 15; // 1935
+      } // 1929
+    } // 1923
+    if (((g.current_background===17) && (g.jonny_y>330))) {
+      g.jonny_y = 330; // 1951
+    } // 1950
+    if (((g.current_background===2) && ((g.jonny_y+100)>480))) {
+      g.jonny_y = (480-100); // 1954
+    } // 1953
+    if (((g.current_background===0) && g.snake_alive)) {
+      g.snake["x"] += (g.snake["direction"]*2); // 1957
+      if (((g.snake["x"]<400) || (g.snake["x"]>700))) {
+        g.snake["direction"] *= (-1); // 1959
+      } // 1958
+      disegnaSerpente(g);
+      if (((abs((g.jonny_x-g.snake["x"]))<50) && (abs((g.jonny_y-g.snake["y"]))<50))) {
+        g.life -= 5; // 1963
+        if ((g.life<=0)) {
+          (yield* g.game_over()); // 1965
+          pygame.display.update(); // 1966
+        } // 1964
+      } // 1962
+    } // 1956
+    if ((g.current_background===0)) {
+      [g.legenda_width,g.legenda_height] = [180,120]; // 1970
+      g.legenda_x = ((g.WINDOW_WIDTH-g.legenda_width)-20); // 1971
+      g.legenda_y = 20; // 1972
+      g.screen.blit(g.legenda_image,[g.legenda_x,g.legenda_y]); // 1973
+      g.draw_scrolling_text(); // 1976
+    } // 1968
+    for (g.rock of g.rocks.slice(0)) {
+      g.rock["x"] += g.rock["dx"]; // 1983
+      g.rock["y"] += g.rock["dy"]; // 1984
+      disegnaRoccia(g,g.rock);
+      if ((g.rock["y"]>g.WINDOW_HEIGHT)) {
+        py_remove(g.rocks,g.rock); // 1987
+      } // 1986
+    } // 1982
+    g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 1988
+    for (g.rock of g.rocks.slice(0)) {
+      g.rock_rect = pygame.Rect(g.rock["x"],g.rock["y"],40,40); // 1990
+      if (g.jonny_rect.colliderect(g.rock_rect)) {
+        g.life -= 10; // 1992
+        py_remove(g.rocks,g.rock); // 1993
+        if ((g.life<=0)) {
+          (yield* g.game_over()); // 1995
+        } // 1994
+      } // 1991
+    } // 1989
+    drawPlayerAndFire(g);
+    if ((g.current_background===1)) {
+      [g.legenda1_width,g.legenda1_height] = [180,120]; // 2018
+      g.legenda1_x = ((g.WINDOW_WIDTH-g.legenda1_width)-20); // 2019
+      g.legenda1_y = 20; // 2020
+      g.screen.blit(g.legenda1_image,[g.legenda1_x,g.legenda1_y]); // 2021
+      for ([g.i,g.bush] of enumerate(g.bushes)) {
+        if ((!g.bush["cut"])) {
+          g.erbusto_img = ((mod(g.i,2)===0)?g.erbusto1:g.erbusto2); // 2025
+          g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2028
+          g.bush_rect = pygame.Rect(g.bush["x"],g.bush["y"],100,100); // 2029
+          if (g.jonny_rect.colliderect(g.bush_rect)) {
+            if ((g.jonny_x<g.bush["x"])) {
+              g.jonny_x = (g.bush["x"]-80); // 2032
+            } else {
+              if ((g.jonny_x>g.bush["x"])) {
+                g.jonny_x = (g.bush["x"]+100); // 2034
+              } // 2033
+            } // 2031
+          } // 2030
+        } // 2024
+      } // 2023
+      disegnaCespugli(g);
+      for (g.wood of g.woods) {
+        g.screen.blit(g.wood_image,[g.wood["x"],g.wood["y"]]); // 2043
+      } // 2042
+      if (g.mostro_scimmia_data["alive"]) {
+        muoviScimmia(g);
+        if ((g.mostro_scimmia_data["alive"] && (mod(pygame.time.get_ticks(),2000)<50))) {
+          g.angle = random.uniform((-0.7),0.3); // 2059
+          g.speed = random.randint(3,7); // 2060
+          py_append(g.rocks,{["x"]:g.mostro_scimmia_data["x"],["y"]:g.mostro_scimmia_data["y"],["dx"]:(g.speed*g.angle),["dy"]:g.speed}); // 2061
+        } // 2058
+        g.on_platform = false; // 2063
+        for (g.wood of g.woods) {
+          if ((((g.mostro_scimmia_data["y"]+120)>=g.wood["y"]) && ((g.mostro_scimmia_data["y"]+120)<=(g.wood["y"]+20)) && ((g.mostro_scimmia_data["x"]+50)>=g.wood["x"]) && (g.mostro_scimmia_data["x"]<=(g.wood["x"]+100)))) {
+            g.mostro_scimmia_data["y"] = (g.wood["y"]-115); // 2071
+            g.on_platform = true; // 2072
+            break; // 2073
+          } // 2065
+        } // 2064
+      } // 2045
+      for (g.bullet of g.bullets.slice(0)) {
+        if (g.mostro_scimmia_data["alive"]) {
+          g.bullet_rect = pygame.Rect(g.bullet["x"],g.bullet["y"],5,5); // 2077
+          g.scimmia_rect = pygame.Rect(g.mostro_scimmia_data["x"],g.mostro_scimmia_data["y"],100,120); // 2078
+          if (g.scimmia_rect.colliderect(g.bullet_rect)) {
+            g.mostro_scimmia_data["alive"] = false; // 2082
+            py_remove(g.bullets,g.bullet); // 2083
+            g.score += 400; // 2084
+          } // 2081
+        } // 2076
+      } // 2075
+    } // 2016
+    if ((g.current_background===1)) {
+      g.on_wood = false; // 2087
+      for ([g.idx,g.wood] of enumerate(g.woods)) {
+        if ((g.idx===1)) {
+          g.wood_width = 60; // 2091
+        } else {
+          g.wood_width = 100; // 2093
+        } // 2090
+        if ((((g.jonny_y+100)>=g.wood["y"]) && ((g.jonny_y+100)<=(g.wood["y"]+20)) && ((g.jonny_x+40)>=g.wood["x"]) && (g.jonny_x<=(g.wood["x"]+g.wood_width)))) {
+          if ((g.is_jumping && (g.jump_count<0))) {
+            g.is_jumping = false; // 2104
+            g.jump_count = 15; // 2105
+          } // 2103
+          g.jonny_y = (g.wood["y"]-90); // 2106
+          g.on_wood = true; // 2107
+          break; // 2108
+        } // 2096
+      } // 2088
+      if ((!g.on_wood)) {
+        if (((!g.is_jumping) && ((g.jonny_y+100)<500))) {
+          g.jonny_y += 18; // 2112
+        } // 2111
+        if (((g.jonny_y+100)>500)) {
+          g.jonny_y = (500-100); // 2114
+        } // 2113
+      } // 2109
+      for (g.treasure of g.treasures) {
+        if (((py_get(g.treasure,"background",g.current_background)===g.current_background) && (!g.treasure["collected"]))) {
+          if (((abs((g.jonny_x-g.treasure["x"]))<50) && (abs((g.jonny_y-g.treasure["y"]))<50))) {
+            g.treasure["collected"] = true; // 2120
+            g.score += 50; // 2121
+            g.jonny_treasure_sound.stop(); // 2122
+            g.jonny_treasure_sound.play(); // 2123
+          } else {
+            // disegnato una volta sola, piu' avanti
+          } // 2119
+        } // 2118
+      } // 2117
+    } // 2086
+    g.current_time = pygame.time.get_ticks(); // 2133
+    if ((g.keys[pygame.K_s] && ((g.current_time-g.last_whip_time)>g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && !machete(g) && puoFrustare(g))) {
+      g.last_whip_time = g.current_time; // 2135
+      g.jonny_whip_sound.stop(); // 2136
+      g.jonny_whip_sound.play(); // 2137
+    } // 2134
+    if ((g.current_background===3)) {
+      for (g.treasure1 of g.treasures1) {
+        if (((!g.treasure1["collected"]) && sulSoppalco(g) && gemmeGiu(g) && (abs((g.jonny_x-g.treasure1["x"]))<50) && (abs((g.jonny_y-g.treasure1["y"]))<50))) {
+          g.treasure1["collected"] = true; // 2144
+          g.score += 50; // 2145
+          g.jonny_treasure_sound.stop(); // 2146
+          g.jonny_treasure_sound.play(); // 2147
+        } else {
+          if ((!g.treasure1["collected"])) {
+            disegnaGemma(g,g.treasure1);
+          } // 2148
+        } // 2143
+      } // 2142
+    } // 2141
+    disegnaHud(g);
+    g.font = pygame.font.Font(null,36);
+    g.text_color = [0,255,0];
+    g.border_color = [0,0,0];
+    g.ground_height = ((g.current_background===2)?480:500); // 2180
+    if (((g.jonny_y+100)>g.ground_height)) {
+      g.jonny_y = (g.ground_height-100); // 2182
+    } // 2181
+    for (g.treasure of g.treasures) {
+      if (((py_get(g.treasure,"background",g.current_background)===g.current_background) && (!g.treasure["collected"]))) {
+        if (((abs((g.jonny_x-g.treasure["x"]))<50) && (abs((g.jonny_y-g.treasure["y"]))<50))) {
+          g.treasure["collected"] = true; // 2188
+          g.score += 50; // 2189
+          g.jonny_treasure_sound.stop(); // 2190
+          g.jonny_treasure_sound.play(); // 2191
+        } else {
+          disegnaTesoro(g,g.treasure,g.treasure_image);
+        } // 2187
+      } // 2186
+    } // 2185
+    if ((g.current_background===9)) {
+      if (aggiornaTrappola(g)) {
+        yield* cadutaInferi(g);
+        yield* scenetta(g,6,["Duskar stands tall, where sunlight dies,","The fading glow drowns in crimson skies,","Yet Jonny walks, defying fate's cries..."]);
+        g.current_background = 10; // 2302
+        [g.jonny_x,g.jonny_y] = [100,400];
+        [g.is_jumping,g.jump_count] = [false,15];
+      }
+    } // 2195
+    if ((g.current_background===10)) {
+      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2307
+      if (g.ponte) aggiornaPonte(g); else aggiornaDuskar(g);
+      if ((g.life<=0)) {
+        (yield* g.game_over()); // 2422
+      } // 2421
+      if ((duskarMorto(g) && (g.boss_state!=="completed"))) {
+        g.boss_state = "completed"; // 2425
+        g.boss_fermo_x = (-500); // 2426
+        g.boss_fermo_y = (-500); // 2427
+        g.life = 100; // 2428
+        yield* vittoriaDuskar(g);
+        yield* braceDuskar(g);
+        yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
+        iniziaPonte(g);
+      } // 2424
+    } // 2306
+    if ((g.current_background===11)) {
+      if (aggiornaTempio(g)) (yield* ascesaLuce(g));
+    } // 2508
+    if ((g.current_background===12)) {
+      if (aggiornaCitta(g)) (yield* scenetta(g,8,VERSI_JANA));
+    } // 2560
+    if ((g.current_background===13)) {
+      g.jonny_y = min(g.jonny_y,290); // 2697
+      g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2698
+      g.current_time = pygame.time.get_ticks(); // 2700
+      if ((g.life<=0)) (yield* g.game_over()); // 2719
+    } // 2696
+    if (((g.current_background===14) && (g.previous_background===13))) {
+      [g.jonny_x,g.jonny_y] = [100,350]; // 2722
+      g.is_on_canoa = false; // 2723
+    } // 2721
+    g.previous_background = g.current_background; // 2725
+    if ((g.current_background===14)) {
+      if (g.fiume?.pronta && due-g.fiume.pronta>260) (yield* cantiere(g));
+      if ((g.life<=0)) (yield* g.game_over());
+    } // 2727
+    if ((g.current_background===15)) {
+      if ((g.life<=0)) (yield* g.game_over());
+    } // 2745
+    if ((g.current_background===16)) {
+      if ((g.life<=0)) (yield* g.game_over());
+      if (((g.current_background===16) && (g.jonny_x>(g.WINDOW_WIDTH-80)))) {
+        g.current_background = 17; // 2910
+        g.jonny_x = 50; // 2911
+        g.jonny_y = 330; // 2912
+        g.is_on_canoa = false; // 2914
+        g.jonny_rect = pygame.Rect(g.jonny_x,g.jonny_y,80,100); // 2915
+        yield* scenetta(g,11,["Jonny steps off, the boat now still,","The sun disc points above the hill.","Through wooden steps and vines so tight,","He climbs to Karu, toward the light."]);
+        yield* torre(g); // la torre da scalare con la frusta (torre.js)
+        g.screen.blit(g.background_images[g.current_background],[0,0]); // 2963
+        pygame.display.update(); // 2964
+      } // 2909
+    } // 2825
+    if ((g.current_background===17)) {
+      if ((!contains(g,"mostro_dialogo_finito"))) {
+        g.mostro_dialogo_finito = false; // 2969
+        g.scena_mostrata = false; // 2970
+        g.dialogo_start_time = null; // 2971
+        g.mostro_volante_attivo = false; // 2972
+        g.mostro_volante_vita = 100; // 2973
+        g.mostro_volante_x = (g.WINDOW_WIDTH+100); // 2974
+        g.mostro_volante_y = 230; // 2975
+        g.mostro_volante_velocita = (-5); // 2976
+        g.life = 100; // 2977
+      } // 2968
+      if (g.current_background===17) aggiornaAlato(g);
+      if ((!g.mostro_dialogo_finito)) {
+        g.mostro_volante_x = 400; // 2981
+        g.mostro_volante_y = 230; // 2982
+      } // 2980
+      if (((!g.mostro_dialogo_finito) && (abs((g.jonny_x-g.mostro_volante_x))<100))) {
+        g.font = pygame.font.Font(null,32); // 2987
+        g.draw_speech_bubble("No one reaches Karu. Not past me!",330,168,g.font,400,45); // 2988
+        if ((g.dialogo_start_time===null)) {
+          g.dialogo_start_time = pygame.time.get_ticks(); // 2991
+        } // 2990
+        if (((pygame.time.get_ticks()-g.dialogo_start_time)>2000)) {
+          g.mostro_dialogo_finito = true; // 2994
+        } // 2993
+      } else {
+        if ((!g.mostro_dialogo_finito)) {
+          g.dialogo_start_time = null; // 2998
+        } // 2997
+      } // 2986
+      if ((g.mostro_dialogo_finito && (!g.scena_mostrata))) {
+        g.story = ["Jonny stands firm, his fate is bright,","A warrior waits, bathed in light.","No turning back, the path is set,","With fearless heart, he fears no threat."]; // 3007
+        yield* scenetta(g,10,g.story);
+        g.scena_mostrata = true; // 3046
+        g.current_background = 17; // 3048
+        g.jonny_x = 300; // 3049
+        g.jonny_y = 330; // 3050
+        g.is_jumping = false; // 3051
+        g.jump_count = 15; // 3052
+        g.mostro_attacco_start_time = pygame.time.get_ticks(); // 3053
+        g.mostro_volante_attivo = true; // 3054
+      } // 3000
+      if ((g.life<=0)) (yield* g.game_over()); // 3098
+      if (g.guerriero.vittoria && !g.guerriero.vinto) {
+        g.mostro_volante_attivo = false;
+        g.mostro_volante_alive = false; // 3107
+        titolone(g,"MISSION COMPLETED");
+        (yield 3000); // 3124
+        yield* scenetta(g,12,["The winged warrior fought in vain,","Jonny stands, his strength remains.","The jungle whispers, calm once more,","But Karu waits, where eagles soar."]);
+        g.guerriero.vinto = true;
+        [g.jonny_x,g.jonny_y,g.is_jumping,g.jump_count] = [200,330,false,15];
+      }
+      if (g.guerriero.preso) {
+        yield* dopoIlPonte(g);
+        g.current_background = 18; // 3198
+        [g.jonny_x,g.jonny_y] = [100,400]; // 3199
+        g.life = 100; // 3200
+        g.screen.blit(g.background_images[g.current_background],[0,0]); // 3203
+        g.screen.blit(g.jonny_deltaplano_image,[g.jonny_x,g.jonny_y]); // 3204
+      } // 3106
+    } // 2966
+    if (((g.current_background>=18) && (g.current_background<=21))) {
+      yield* volo(g);
+      g.life = g.vita = 100;
+      yield* scenetta(g,14,["Above the clouds, where silence grew,","Jonny meets Karu, fierce and true.","Many came for the golden feather.","None deserved it. No one, ever."]);
+      g.current_background = 22; // 3626
+      [g.jonny_x,g.jonny_y] = [100,400]; // 3627
+      g.screen.blit(g.background_images[g.current_background],[0,0]); // 3630
+      g.screen.blit(g.jonny_deltaplano_image,[g.jonny_x,g.jonny_y]); // 3631
+    } // 3580
+    if ((g.current_background===22)) {
+      if ((!g.treasures10[0]["collected"])) {
+        {
+          yield* karuVolo(g,g.karuFase);
+          g.karuFase = null;
+          g.life = g.vita = 100;
+          g.screen.blit(g.background_images[22],[0,0]);
+          yield* scenetta(g,15,["Karu bows, the storm is gone,","The golden feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
+          yield* portaleKaru(g);
+        } // 3687
+      } // 3683
+    } // 3633
+    if ((g.current_background===23)) {
+      if ((!contains(g,"life_regenerated_in_23"))) {
+        g.life_regenerated_in_23 = false; // 3796
+      } // 3795
+      if ((!g.life_regenerated_in_23)) {
+        g.life = 100; // 3798
+        g.life_regenerated_in_23 = true; // 3799
+      } // 3797
+      for (g.event of pygame.event.get()) {
+        if ((g.event.type===pygame.QUIT)) {
+          g.quit_game(); // 3804
+        } // 3803
+      } // 3802
+      if ((g.jonny_y>310)) {
+        g.jonny_y -= 10; // 3808
+        if ((g.jonny_y<310)) {
+          g.jonny_y = 310; // 3810
+        } // 3809
+      } // 3807
+      if (yield* aggiornaAlba(g)) {
+        g.credits_image = load_image(os.path.join(g.BACKGROUND_PATH,"Credits.png"),[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]);
+        yield* g.show_final_credits_on_image(g.screen,g.credits_image);
+        throw finished;
+      }
+    } // 3793
+    if (fineFotogramma(g)) continue;
+    pygame.display.update(); // 3868
+    (yield 1000/g.FPS); // 3869
+  } // 982
+  pygame.quit(); // 3870
+  sys.exit(); // 3871
+}

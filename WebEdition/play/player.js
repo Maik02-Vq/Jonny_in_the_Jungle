@@ -1,0 +1,436 @@
+'use strict';
+// Runtime for the subset of Python and Pygame used in the original game.
+const $=id=>document.getElementById(id), noop=()=>{}, restart=Symbol(),finished=Symbol();
+const {abs,min,max,trunc:int}=Math, math=Math, mod=(v,n)=>((v%n)+n)%n;
+const len=a=>a.length, enumerate=a=>Array.from(a.entries()), all=a=>a.every(Boolean);
+function range(a,b,d=1){if(b==null){b=a;a=0}let list=[];for(let i=a;d>0?i<b:i>b;i+=d)list.push(i);return list}
+const random={
+ random:Math.random,uniform:(a,b)=>a+Math.random()*(b-a),
+ randint:(a,b)=>Math.floor(a+Math.random()*(b+1-a)),
+ choice:a=>a[Math.floor(Math.random()*a.length)],
+ sample(a,n){a=a.slice();return range(n).map(()=>a.splice(random.randint(0,a.length-1),1)[0])}
+};
+const contains=(obj,k)=>Array.isArray(obj)||typeof obj==='string'?obj.includes(k):Object.hasOwn(obj,k);
+const py_get=(obj,k,d=null)=>Object.hasOwn(obj,k)?obj[k]:d, getattr=py_get, hasattr=(obj,k)=>k in obj;
+const py_setdefault=(obj,k,d)=>Object.hasOwn(obj,k)?obj[k]:(obj[k]=d);
+const py_append=(a,v)=>a.push(v),py_remove=(a,v)=>{let i=a.indexOf(v);if(i>=0)a.splice(i,1)};
+const py_pop=(a,i=-1)=>a.splice(i,1)[0], py_update=Object.assign,py_index=(a,v)=>a.indexOf(v),py_startswith=(s,p)=>s.startsWith(p);
+const __file__='',sys={exit(msg){if(msg)throw Error(msg);throw finished}},os={path:{join:(...parts)=>parts.at(-1),dirname:()=>'',exists:k=>k==='Testing_Sounds'||!!files[k.toLowerCase()]}};
+const color=([r,g,b,a=255])=>'rgba('+[r,g,b,a/255].join(',')+')';
+function Rect(x,y,w,h){
+ return {x:int(x),y:int(y),w:int(w),h:int(h),topleft:[int(x),int(y)],
+ colliderect(r){return this.w>0&&this.h>0&&r.w>0&&r.h>0&&this.x<r.x+r.w&&r.x<this.x+this.w&&this.y<r.y+r.h&&r.y<this.y+this.h}};
+}
+function blank(w,h){
+ const c=document.createElement('canvas');c.width=max(1,int(w));c.height=max(1,int(h));return c
+}
+class Surface {
+ constructor(image,w=image.width,h=image.height){this.img=image;this.w=w;this.h=h;this.alpha=255}
+ get ctx(){return this.context??=this.img.getContext('2d')}
+ get_width(){return this.w}
+ get_height(){return this.h}
+ get_alpha(){return this.alpha}
+ set_alpha(v){this.alpha=max(0,min(255,v??255))}
+ get_rect(mode,[x,y]){return mode==='center'?Rect(x-int(this.w/2),y-int(this.h/2),this.w,this.h):Rect(x,y,this.w,this.h)}
+ fill(col){let c=this.ctx;c.clearRect(0,0,this.w,this.h);c.fillStyle=color(col);c.fillRect(0,0,this.w,this.h)}
+ blit(src,p){
+  const [x,y]=p.topleft||p,c=this.ctx;
+  c.globalAlpha=src.alpha/255;c.imageSmoothingEnabled=false;
+  c.drawImage(src.img,int(x),int(y),src.w,src.h);c.globalAlpha=1;
+ }
+ copy(){let dest=new Surface(blank(this.w,this.h));dest.blit(this,[0,0]);return dest}
+}
+const images={},scale=(s,[w,h])=>new Surface(s.img,w,h);
+function load_image(path,size){
+ const s=images[path.toLowerCase()];if(!s)throw Error('Missing '+path);
+ return scale(s,size||[s.w,s.h])
+}
+function rotate(s,degrees){
+ const a=-degrees*Math.PI/180,cs=abs(Math.cos(a)),sn=abs(Math.sin(a));
+ const r=new Surface(blank(s.w*cs+s.h*sn,s.h*cs+s.w*sn));
+ r.ctx.translate(r.w/2,r.h/2);r.ctx.rotate(a);r.blit(s,[-s.w/2,-s.h/2]);return r
+}
+const textCache=new Map(),measure=blank(1,1).getContext('2d');
+function speech(t,x,y,font,w=250,h=60){
+ const left=min(795-w,max(5,x-int(w/2))),top=max(4,y-h-20);
+ pygame.draw.rect(screenSurface,[255,255,255],[left,top,w,h],0,10);
+ pygame.draw.rect(screenSurface,[0,0,0],[left,top,w,h],2,10);
+ const lines=t.split('\n'),lineHeight=min((h-12)/lines.length,font.size('Tg')[1]);
+ lines.forEach((line,i)=>{
+  const s=font.render(line,true,[0,0,0]);
+  screenSurface.blit(scale(s,[min(w-18,s.w),lineHeight]),[left+9,top+(h-lines.length*lineHeight)/2+i*lineHeight])
+ })
+}
+function Font(_,pt){
+ const style='bold '+Math.round(pt*.68)+'px Arial, sans-serif',h=Math.ceil(pt*.8);
+ function size(t){measure.font=style;return [min(744,Math.ceil(measure.measureText(t).width)+2),h]}
+ return {size,render(t,aa,col){
+  const key=JSON.stringify([pt,t,col]);
+  if(textCache.has(key))return textCache.get(key);
+  const s=new Surface(blank(...size(t))),ctx=s.ctx;
+  ctx.font=style;ctx.textBaseline='middle';ctx.fillStyle=color(col);ctx.fillText(t,1,h*.52,s.w-1);
+  if(textCache.size>=240)textCache.delete(textCache.keys().next().value);
+  textCache.set(key,s);return s
+ }}
+}
+const soundBank={},active=new Set();
+let muted=false,paused=false;
+// Use a fresh low-latency voice for each round. Never seek or interrupt the
+// previous attack. The HTML audio element remains as a compatibility fallback.
+let audioContext,shotBuffer,shotBus;
+async function preparePistol(){
+ if(!window.AudioContext)return;
+ try{
+  audioContext??=new AudioContext({latencyHint:'interactive'});
+  audioContext.resume().catch(noop);
+  if(!shotBuffer){
+   shotBus=audioContext.createGain();
+   shotBus.connect(audioContext.destination);
+   const bytes=Uint8Array.from(atob(files['jonny_shoot.mp3'].split(',')[1]),c=>c.charCodeAt(0));
+   shotBuffer=await audioContext.decodeAudioData(bytes.buffer);
+  }
+ }catch(err){console.warn('Using standard audio for shots',err)}
+}
+function playShot(){
+ if(paused||muted)return;
+ if(!shotBuffer||audioContext.state!=='running'){game.jonny_shoot_sound.play();return}
+ const voice=audioContext.createBufferSource();
+ voice.buffer=shotBuffer;
+ shotBus.gain.value=.11;
+ abbassaEffetti();
+ voice.connect(shotBus);
+ voice.start();
+}
+// Effetti brevi gia' decodificati in memoria: partono senza bloccare il gioco.
+// La musica, e gli effetti dove WebAudio manca, usano l'elemento audio normale.
+const effetti={};
+let effettiBus;
+// Tiene i picchi lontani dal massimo quando piu' effetti suonano insieme alla musica.
+function limitatore(contesto,ingresso){
+ const l=contesto.createDynamicsCompressor(),g=contesto.createGain();
+ l.threshold.value=-9;l.knee.value=6;l.ratio.value=12;l.attack.value=.003;l.release.value=.2;g.gain.value=.9;
+ ingresso.connect(l);l.connect(g);return g
+}
+async function preparaEffetto(key,url){
+ if(!audioContext||effetti[key])return;
+ try{
+  const dati=url.startsWith('data:')?Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0)).buffer:await(await fetch(url)).arrayBuffer();
+  effetti[key]=await audioContext.decodeAudioData(dati);
+  if(!effettiBus){effettiBus=audioContext.createGain();effettiBus.gain.value=muted?0:1;limitatore(audioContext,effettiBus).connect(audioContext.destination)}
+ }catch(err){console.warn('Using standard audio for '+key,err)}
+}
+// Lo sparo si sente anche mentre si raccoglie un tesoro: gli altri effetti si abbassano per un attimo.
+function abbassaEffetti(){
+ if(!effettiBus)return;
+ const g=effettiBus.gain,t=audioContext.currentTime;
+ g.cancelScheduledValues(t);g.setTargetAtTime(.32,t,.002);g.setTargetAtTime(1,t+.045,.023)
+}
+const voci=new Set(),fermaVoci=()=>{for(const v of voci)v.stop();voci.clear()};
+function Sound(name){
+ let audio,volume=1,chiave,voce;
+ const handle={
+  load(k){chiave=k.toLowerCase();audio=soundBank[chiave]},
+  set_volume(v){volume=v;if(audio)audio.volume=v},
+  set_endevent:noop,
+  play(loops=0){
+   if(!audio)return;
+   if(effetti[chiave]&&!loops&&audioContext.state==='running'){
+    handle.stop();
+    const v=voce=audioContext.createBufferSource(),g=audioContext.createGain();
+    g.gain.value=volume;v.buffer=effetti[chiave];v.connect(g);g.connect(effettiBus);
+    v.onended=()=>voci.delete(v);voci.add(v);v.start();return
+   }
+   audio.loop=loops===-1;audio.volume=volume;audio.muted=muted;
+   audio.currentTime=0;active.add(audio);audio.onended=()=>active.delete(audio);
+   if(!paused)audio.play().catch(noop)
+  },
+  stop(){if(voce&&voci.delete(voce))voce.stop();if(audio){audio.pause();active.delete(audio)}}
+ };
+ if(name)handle.load(name);return handle
+}
+const screenSurface=new Surface($('canvas'));
+screenSurface.context=$('canvas').getContext('2d',{alpha:false});
+const keys={},tap={},events=[];
+let now=0;
+const pygame={
+ init:noop,quit:noop,KEYDOWN:1,QUIT:2,USEREVENT:3,SRCALPHA:1,
+ K_LEFT:'ArrowLeft',K_RIGHT:'ArrowRight',K_UP:'ArrowUp',K_DOWN:'ArrowDown',
+ K_RETURN:'Enter',K_SPACE:'Space',K_a:'KeyA',K_s:'KeyS',K_k:'KeyK',K_p:'KeyP',
+ event:{get:()=>events.splice(0)},key:{get_pressed:()=>({...keys,...tap})},
+ display:{set_caption:noop,update:noop,set_mode:()=>screenSurface},
+ mixer:{init:noop,Sound,music:Sound()},time:{Clock:noop,get_ticks:()=>Math.floor(due)},
+ font:{Font},image:{load:load_image},transform:{scale,rotate},Rect,Surface:([w,h])=>new Surface(blank(w,h)),
+ draw:{
+  rect(s,col,[x,y,w,h],line=0,radius=0){
+   if(w<=0||h<=0)return;const c=s.ctx;c.fillStyle=c.strokeStyle=color(col);
+   if(!radius&&!line){c.fillRect(int(x),int(y),int(w),int(h));return}
+   c.beginPath();c.roundRect(x,y,w,h,radius);if(line){c.lineWidth=line;c.stroke()}else c.fill()
+  },
+  circle(s,col,[x,y],r){const c=s.ctx;c.fillStyle=color(col);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ }
+};
+function advanceBullets(g){
+ if(g.arrivo||presentazione(g))g.keys={};
+ tastiCapanna(g);
+ tastiEnigma(g);
+ tastiTrappola(g);
+ tastiPonte(g);
+ tastiRitorno(g);
+ tastiCanoa(g);
+ tastiAlato(g);
+ tastiFrusta(g);
+ tastiBalestra(g);
+ aggiornaScatto(g);
+ g.scenaDisegnata=g.current_background;
+ if(g.shotScene!==g.current_background){
+  g.bullets.length=0;g.shotScene=g.current_background;
+  g.nextShot=0;g.ultimoColpo=-1e9;g.pendingShot=-1;
+ }
+ for(let i=g.bullets.length-1;i>=0;i--){
+  const b=g.bullets[i];
+  b.x+=g.bullet_velocity*b.verso;
+  if(b.x>g.WINDOW_WIDTH||b.x<-5)g.bullets.splice(i,1);
+  else if(g.current_background===0&&g.snake_alive&&abs(b.x-g.snake.x)<60&&abs(b.y-g.snake.y)<60){
+   g.snake_alive=false;g.bullets.splice(i,1)
+  }
+ }
+}
+function drawPlayerAndFire(g){
+ const id=g.current_background,air=id>=18&&id<=22;
+ muoviCapanna(g);
+ muoviPonte(g);
+ controllaColpi(g);
+ const locked=!!g.arrivo||!!g.fuga?.morte||g.casa?.piano==='scala'||g.enigma?.fase==='sale'||g.trappola?.jonny||g.ponte?.volo||g.guerriero?.caduta||jonnyInScena(g)||furtoInCorso(g)||!!g.armeggia||presentazione(g)||frustaOccupata(g)||g.is_on_canoa||id===15||id===16||g.showing_light_portal||g.shotScene!==id;
+ // A tap survives a single short cooldown, never a scene or a pause.
+ if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
+ if(locked)g.pendingShot=-1;
+ // One round per key press: holding the key does not fire again.
+ const fire=!locked&&g.pendingShot>=due&&due+.01>=g.nextShot;
+ if(fire){
+  g.nextShot=due+CADENZA;
+  g.ultimoColpo=due;
+  g.pendingShot=-1;
+ }
+ const x=int(g.jonny_x),y=int(g.jonny_y);
+ if(g.arrivo)disegnaArrivo(g);
+ else if(g.fuga?.morte)disegnaTravolto(g,g.screen.ctx,x);
+ else if(air)disegnaAliante(g,x,y+Math.round(2*Math.sin(due/300)));
+ else if(scendeScala(g))disegnaDiscesa(g);
+ else if(g.trappola?.jonny||jonnyInScena(g)||g.nascosto); // lo disegnano trappola.js e ritorno.js
+ else if(g.ponte&&id===10){ // piu' piccolo sul ponte, che e' piu' lontano
+  const c=g.screen.ctx,k=scalaPonte(g);c.save();c.translate(x+34,y+PIEDI);c.scale(k,k);c.translate(-x-34,-y-PIEDI);disegnaJonny(g,x,y);c.restore()
+ }
+ else if(id===2)disegnaSentiero(g);
+ else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
+ else if(alQuadro(g))disegnaArmeggio(g,x,y);
+ else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
+ disegnaDavantiCapanna(g);
+ disegnaPallottole(g);
+ troncoVia(g);
+ disegnaDavantiEnigma(g);
+ disegnaDavantiPonte(g);
+ raccogliCanoa(g);
+ disegnaPiranha(g);
+ disegnaFiume(g);
+ pulisciTrappola(g);
+ pulisciRitorno(g);
+ if(fire){
+  // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
+  let shot;
+  if(id===2)shot=boccaSentiero(g);
+  else{
+   const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
+   const k=scalaPonte(g),avanti=verso>0?canna:63-canna;
+   shot={x:x+34+(avanti-34)*k,y:air?y+92:y+PIEDI-(PIEDI-37)*k,verso};
+  }
+  g.bullets.push(shot);
+  if(air){suono('fendente',.4);suono('legno_gira',.25)}else playShot(); // in volo la balestra, a terra la pistola
+ }
+ for(const b of g.bullets){
+  const c=g.screen.ctx;
+  if(air){c.globalAlpha=.4;c.fillStyle='#ff8a2a';c.fillRect(int(b.x-46),int(b.y),28,3);c.globalAlpha=1;pezzoVolo(c,'freccia',b.x,b.y+2,0,1.35,1.35);continue}
+  c.fillStyle='#ffae27';c.fillRect(b.verso>0?b.x-3:b.x+3,b.y+1,5,2);
+  g.screen.blit(g.bullet_image,[b.x,b.y]);
+  c.fillStyle='#fff9ab';c.fillRect(b.x+1,b.y+1,3,2);
+ }
+}
+// The simulation clock advances at the source frame rate, including during cutscenes.
+let game,run,due=0,last=0,playing=false,loading=false;
+function reset(skip){
+ game={restart_game:skip?{_has_reset:true}:{}};run=adventure(game,skip);now=0;due=0;events.length=0;
+ for(const a of active)a.pause();active.clear();fermaVoci();riavviaMusica();spostaTela(0,0)
+}
+function step(){
+ try{
+  riprendiDita();
+  const result=run.next();
+  segnaPunto(game);contaFine(game);
+  aggiornaMusica(game);
+  for(const key in tap)delete tap[key];
+  events.length=0;
+  if(result.done)throw finished;
+  if(!Number.isFinite(result.value))throw Error('Invalid timer');
+  due+=max(1,result.value)
+ }catch(e){
+  if(e===restart){riparti(game.punto);return} // si riprova dall'ultimo checkpoint
+  if(e===alMenu){stop();return}
+  if(e===finished){cancellaPartita();stop();return} // storia finita: non resta niente da riprendere
+  throw e
+ }
+}
+function tick(t){
+ if(!playing)return;
+ if(!paused){
+  // Al massimo due passi per volta: recuperarne di piu' allungherebbe lo scatto.
+  now+=last?min(34,t-last):0;
+  // rAF timestamps are rounded. A small tolerance prevents alternating
+  // duplicate and double steps on nominal 60 Hz displays.
+  try{while(playing&&due<=now+1)step()}catch(e){console.error(e);stop('Game interrupted. Press play to restart.');return}
+ }
+ last=t;if(playing)requestAnimationFrame(tick)
+}
+const message=document.querySelector('output'),bar=document.querySelector('progress');
+function stop(msg=''){
+ playing=false;loading=false;paused=false;last=0;$('stage').classList.remove('gioca','carica');
+ for(const a of active)a.pause();active.clear();fermaVoci();clearKeys();
+ $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
+ bar.hidden=true;$('play').hidden=false;message.textContent=msg;apriTitolo()
+}
+async function preload(){
+ const entries=Object.entries(files);
+ let count=0,current=0;
+ async function worker(){
+  while(current<entries.length){
+   const [key,file]=entries[current++],url=file.startsWith('data:')?file:'assets/'+file;
+   if(key.endsWith('.mp3')){
+    if(!soundBank[key]){const a=new Audio(url);a.preload='auto';soundBank[key]=a}
+    if(!key.startsWith('tema_'))await preparaEffetto(key,url)
+   }else if(!images[key]){
+    const img=new Image();
+    for(let attempt=0;;attempt++){
+     try{
+      if(img.decode){img.src=url;await img.decode()}
+      else await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});
+      break
+     }catch(error){
+      if(attempt||url.startsWith('data:'))throw error;
+      await new Promise(resolve=>setTimeout(resolve,200));
+     }
+    }
+    // Immagine gia' decodificata: nessuno scatto la prima volta che compare.
+    images[key]=new Surface(window.createImageBitmap?await createImageBitmap(img).catch(()=>img):img)
+   }
+   bar.value=++count/entries.length;message.textContent='LOADING  '+Math.round(bar.value*100)+'%'
+  }
+ }
+ const results=await Promise.allSettled(range(6).map(worker));
+ for(const result of results)if(result.status==='rejected')throw result.reason;
+ preparaJonny()
+}
+async function start(dalMenu,continua){
+ if(playing||loading)return;
+ titolo.scelta=menuOra().voci.indexOf(continua===true?'continua':'play'); // la barra di caricamento sta nel cartello scelto
+ loading=true;$('stage').classList.add('carica');$('play').hidden=true;bar.hidden=false;bar.value=0;
+ // Start media during the user gesture on browsers that restrict autoplay.
+ for(const [name,file] of Object.entries(files)){
+  if(!name.endsWith('.mp3'))continue;
+  const a=soundBank[name]??=new Audio(file.startsWith('data:')?file:'assets/'+file);
+  a.muted=true;a.play().catch(noop);a.pause();
+ }
+ try{
+  await preparePistol();await preload();
+  if(dalMenu===true)await chiudiTitolo();
+  if(continua===true&&partita)riparti(partita);else reset(false);
+  $('stage').classList.add('gioca');$('stage').classList.remove('carica');
+  $('cover').hidden=true;$('pause').disabled=false;
+  playing=true;loading=false;requestAnimationFrame(tick);
+  if(document.hidden)pause(true)
+ }catch(e){console.error(e);stop('Loading failed. Please try again.')}
+}
+function clearKeys(){
+ for(const key in keys)delete keys[key];for(const key in tap)delete tap[key];events.length=0
+}
+function pause(value){
+ if(!playing||paused===value)return;
+ clearKeys();paused=value;last=0;$('paused').hidden=!paused;
+ game.pendingShot=-1;
+ if(shotBus&&paused)shotBus.gain.value=0;
+ if(paused)audioContext?.suspend().catch(noop);else audioContext?.resume().catch(noop);
+ for(const a of active)if(paused)a.pause();else a.play().catch(noop)
+}
+function toggleSound(){
+ muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
+ if(muted&&shotBus)shotBus.gain.value=0;
+ if(effettiBus){effettiBus.gain.cancelScheduledValues(0);effettiBus.gain.value=muted?0:1}
+ for(const a of active)a.muted=muted
+}
+async function full(){
+ const stage=$('stage');
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(stage.classList.contains('expand')){stage.classList.remove('expand');return}
+ if(stage.requestFullscreen){try{await stage.requestFullscreen();return}catch{}}
+ stage.classList.toggle('expand')
+}
+function input(key,down){
+ if(!playing||paused)return;
+ if(down&&key==='Enter'&&game.phase==='intro')game.skipIntro=true;
+ if(down&&!keys[key]){toccoFreccia(game,key);events.push({type:1,key});tap[key]=true}
+ keys[key]=down
+}
+$('play').onclick=()=>start(true);$('continua').onclick=()=>start(true,true);$('resume').onclick=()=>pause(false);
+$('pause').onclick=()=>pause(!paused);$('sound').onclick=toggleSound;$('full').onclick=full;
+$('info').onclick=()=>{
+ pause(true);
+ $('credits').showModal();
+};
+document.addEventListener('keydown',e=>{
+ if($('credits').open)return;
+ if(e.code==='Escape')$('stage').classList.remove('expand');
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const key=e.code==='NumpadEnter'?'Enter':e.code;
+ if(!['KeyF','KeyM','KeyP','Enter','Space','KeyA','KeyS','KeyK','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(key))return;
+ if(!playing&&tastoTitolo(key,e)){e.preventDefault();return}
+ if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(key)&&e.target.matches(':focus-visible'))return;
+ e.preventDefault();if(e.repeat)return;
+ if(key==='KeyF')full();
+ else if(key==='KeyM')toggleSound();
+ else if(key==='KeyP')pause(!paused);
+ else if(key==='Enter'&&!playing)start();
+ else if(key==='Enter'&&paused)pause(false);
+ else input(key,true)
+});
+document.addEventListener('keyup',e=>input(e.code==='NumpadEnter'?'Enter':e.code,false));
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+// Pulsanti sullo schermo. Le dita appoggiate si rileggono per intero a ogni tocco (e.touches):
+// se un rilascio va perso il tasto non resta giu'. Il dito puo' scivolare da un pulsante all'altro.
+const pulsanti=[...document.querySelectorAll('[data-key]')],premuti=new Set;
+const MOVIMENTO=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+function sotto(x,y){ // il pulsante sotto il dito, o il piu' vicino entro 16 punti
+ let scelto=null,minimo=16;
+ for(const b of pulsanti){
+  const r=b.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+  if(d<minimo){minimo=d;scelto=b;if(!d)break}
+ }
+ return scelto
+}
+function dita(e){
+ if(e.cancelable)e.preventDefault(); // niente lente, selezione o doppio tocco di iOS
+ const ora=new Set;
+ for(const t of e.touches)if(t.target.closest?.('aside')){const b=sotto(t.clientX,t.clientY);if(b)ora.add(b)}
+ premi(ora)
+}
+function premi(ora){
+ for(const b of premuti)if(!ora.has(b)){premuti.delete(b);b.classList.remove('down');input(b.dataset.key,false)}
+ for(const b of ora)if(!premuti.has(b)){premuti.add(b);b.classList.add('down');input(b.dataset.key,true)}
+}
+// Dopo una scenetta o una pausa i tasti si azzerano: la freccia ancora sotto il dito riparte da sola.
+function riprendiDita(){for(const b of premuti)if(MOVIMENTO.includes(b.dataset.key))keys[b.dataset.key]=true}
+for(const tipo of ['touchstart','touchmove','touchend','touchcancel'])document.querySelector('aside').addEventListener(tipo,dita,{passive:false});
+pulsanti.forEach(b=>{
+ b.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();b.setPointerCapture(e.pointerId);premi(new Set([b]))};
+ b.onlostpointercapture=e=>{if(e.pointerType!=='touch')premi(new Set)};
+ b.oncontextmenu=e=>e.preventDefault()
+});
+window.addEventListener('blur',()=>pause(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+preparaTitolo();

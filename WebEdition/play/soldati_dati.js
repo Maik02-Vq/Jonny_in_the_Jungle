@@ -1,0 +1,2 @@
+// Generato da soldati.py
+const SOLDATI={"w": 150, "h": 130, "ox": 30, "oy": 24, "colonne": 8, "serie": {"riposo": [0, 4], "mira": [4, 2], "colpo": [6, 3], "mira_giu": [9, 2], "colpo_giu": [11, 3], "ricarica": [14, 4], "colpito": [18, 1], "asta": [19, 4], "corsa": [23, 8]}, "asta": [[55.0, 18, 52.0, 31], [56.0, 19, 51.0, 32], [55.0, 18, 52.0, 31], [54.0, 17, 53.0, 30]], "giu": 27, "bocca": [97, 53], "bocca_giu": [94, 82]};
