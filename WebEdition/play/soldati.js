@@ -78,7 +78,7 @@ function aggiornaAgguato(g){ // vero se Jonny muore
  let morto=false;
  a.pallottole=a.pallottole.filter(b=>{
   b.x+=b.vx;b.p+=abs(b.vx)*b.pende;
-  if(b.x<-10||b.x>810||b.p>640)return false;
+  if(b.x<-10||b.x>810||b.p>640||b.p<380)return false; // oltre la porta si perde tra le foglie
   if(!j.entra&&abs(b.x-j.x)<13&&abs(b.p-j.p)<13&&j.alto*scalaSentiero(j.p)*.55<34){morto=ferisceJonny(g,b.vx)||morto;return false}
   return true
  });
