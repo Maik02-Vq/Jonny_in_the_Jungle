@@ -10,16 +10,17 @@ function altezzaCorde(x){
 }
 const tempoDuello=g=>due-g.duello.da+(g.duello.corsa?0:SBARRA); // senza la corsa si comincia da chi sbarra la strada
 const presentazione=g=>g.current_background===4&&g.duello?.da!=null&&!g.duello.battuto&&tempoDuello(g)<SBARRA+SBARRA_MS;
-const scendeScala=g=>presentazione(g)&&g.duello.corsa&&tempoDuello(g)<SCENDE_MS;
+const scendeScala=g=>presentazione(g)&&g.duello.corsa&&!g.duello.aPiedi&&tempoDuello(g)<SCENDE_MS;
 const fiancoFerito=x=>x<560?x+ACCANTO:x-ACCANTO;
 // Chi riprende da un punto dopo il duello trova il guerriero gia' ferito, col saggio accanto.
 function duelloVinto(g){g.duello={battuto:true,quando:-1e9,x:430,verso:-1};g.duello_indiano1.alive=false;g.amico_indiano_data.x=fiancoFerito(430)}
 function entraDuello(g){
  const D=g.duello??={battuto:false},d=g.duello_indiano1;
  if(D.battuto)return;
- D.da=due;D.corsa=g.duello_indiano1_last_bg===3&&!D.vista; // solo arrivando dalla capanna, e una volta sola
+ D.da=due;D.corsa=(g.duello_indiano1_last_bg===3||!!g.inseguito)&&!D.vista; // solo arrivando dalla capanna, e una volta sola
  D.fatti={};
- if(D.corsa){D.vista=true;g.jonny_x=152;g.jonny_y=400;g.bullets.length=0}
+ D.aPiedi=!!g.inseguito;g.inseguito=false; // arriva di corsa dalla passerella, gia' a terra
+ if(D.corsa){D.vista=true;if(!D.aPiedi)g.jonny_x=152;g.jonny_y=400;g.bullets.length=0}
  d.x=DUELLO_X;d.direction=-1
 }
 // Sotto al ponte si vede il soldato solo fra le maglie: si ridisegnano corde e foglie davanti a lui.

@@ -267,6 +267,8 @@ cambia('g.current_background)) && puoFrustare(g))','g.current_background)) && !m
 cambia('          g.screen.blit(g.erbusto_img,[g.bush["x"],g.bush["y"]]); // 2026\n','')
 rimpiazza('      if (g.keys[pygame.K_s]) {\n        for (g.bush of g.bushes) {\n          if (((!g.bush["cut"])','      for (g.wood of g.woods) {','      disegnaCespugli(g);\n')
 rimpiazza('    if (g.keys[pygame.K_s]) {\n      for (g.bush of g.bushes) {\n        if ((py_get(g.bush,"background",1)','    g.current_time = pygame.time.get_ticks(); // 2133','')
+# Dalla scena 0 alla 1 e dalla capanna al ponte senza cambiare schermata (passaggi.js)
+cambia('                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    if (PASSAGGI[g.current_background]) (yield* passaggio(g,g.current_background));\n')
 # Fine del fiume: decide il blocco della scena 16 (vignetta della scalata, torre), non il passaggio generico alla scena dopo
 cambia('                                  if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);','                                  if ((g.current_background===16)) {} else if ((g.current_background===17)) {\n                                    g.jonny_x = (g.WINDOW_WIDTH-80);')
 rimpiazza('      for (g.pirana of g.pirana_list) {','    } // 2696','      if ((g.life<=0)) (yield* g.game_over()); // 2719\n')

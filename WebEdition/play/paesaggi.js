@@ -132,7 +132,8 @@ function disegnaPaesaggio(g){
  if(id===5)ondaTerra(g);
  if(ACQUE[id])disegnaAcqua(g);
  disegnaVento(g,id);
- paesaggi[id](g.screen.ctx)
+ paesaggi[id](g.screen.ctx);
+ if(id===1)disegnaRiva(g.screen.ctx)
 }
 
 // ---- Tesori ----------------------------------------------------------------

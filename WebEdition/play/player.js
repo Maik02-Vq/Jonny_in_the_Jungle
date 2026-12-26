@@ -225,6 +225,7 @@ function drawPlayerAndFire(g){
  else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaPallottole(g);
+ troncoVia(g);
  disegnaDavantiEnigma(g);
  disegnaDavantiPonte(g);
  raccogliCanoa(g);

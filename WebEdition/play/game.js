@@ -714,6 +714,7 @@ function* adventure(g,skipIntro){
                                     g.jonny_x = (g.WINDOW_WIDTH-80); // 1574
                                   } else {
                                     if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));
+                                    if (PASSAGGI[g.current_background]) (yield* passaggio(g,g.current_background));
                                     g.current_background = mod((g.current_background+1),len(g.background_images)); // 1576
                                     g.jonny_x = 100; // 1577
                                   } // 1573
