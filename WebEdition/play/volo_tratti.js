@@ -72,7 +72,7 @@ const MOSSE_V={
  muore(g,v,n,t){
   n.batte=.3;n.y+=.5+t/1400;n.a=tra(n.a,24,.02);n.x+=2*Math.sin(due/30);
   if(t>n.passo*140){n.passo++;const x=n.x+random.randint(-80,80),y=n.y+random.randint(-60,50);v.scoppi.push({x,y,da:due,k:random.uniform(.7,1.3),blu:n.passo%2});piumeV(v,x,y,5,TINTE_V.tuono,5);schegge(g,x,y,7,LAMPO,5);scuoti(g,5,160);suono('mostro_colpito',.4,120)}
-  if(t>2100){abbattiV(g,v,n);v.boss=null;v.fondoPrima=v.fondo;v.fondo=1;v.cambio=due;v.pioggia=0;lanciaPiuma(v,9,n.x,min(330,n.y))}
+  if(t>2100){abbattiV(g,v,n);v.boss=null;cambiaCielo(v,1,0);lanciaPiuma(v,9,n.x,min(330,n.y))}
  }
 };
 // Il condor ferito perde piume di luce (a 75, 50 e 25 per cento); una in piu', una volta sola, se Jonny e' agli sgoccioli.
@@ -189,7 +189,7 @@ function fineTratto(g,v){
  if(v.tratto===3){v.fine=due;v.cartello={da:due,ms:3300,y:120,righe};return}
  if(g.life<100){const p=min(100-g.life,40);g.life+=p;g.vita=g.life;righe.push(['GLIDER PATCHED +'+Math.round(p),3,'#ffffff','#7fe06a',900])}
  v.tratto++;v.evento=0;v.inizio=due+2600;v.attendo=null;g.current_background=18+v.tratto;const T=TRATTI_V[v.tratto];
- if(T.fondo!==v.fondo){v.fondoPrima=v.fondo;v.fondo=T.fondo;v.cambio=due+900}v.pioggia=T.pioggia??0;
+ if(T.fondo!==v.fondo)cambiaCielo(v,T.fondo,T.pioggia??0,900);else v.pioggia=T.pioggia??0;
  righe.push([T.nome,4,'#ffffff',T.tinta,2200]);v.cartello={da:due,ms:4600,y:110,righe}
 }
 const serpeV=(v,y,verso)=>{v.serpe=due;v.serpeY=y;v.serpeVerso=verso;suono('mostro_ruggito',.14);suono('voragine',.12)};

@@ -77,7 +77,7 @@ const FASI_K={
   void i
  },
  richiamo(g,v,k,t){ // Karu e' caduto: un fischio, un'ombra, e il serpente lo riprende al volo
-  if(volta(k,'fischio',t>200)){suono('guerriero_grido',.6);v.fondoPrima=v.fondo;v.fondo=2;v.cambio=due+500}
+  if(volta(k,'fischio',t>200)){suono('guerriero_grido',.6);cambiaCielo(v,2,0,500)}
   if(volta(k,'avviso',t>900)){suono('mostro_ruggito',.8);scuoti(g,8,1400);k.ombra=due;v.cartello={da:due,ms:2300,y:240,righe:[['WARNING!',8,'#ffffff','#ef3524',0]]};rattoppaK(g,v,k)}
   if(t>3400){k.fuoriMax=560;faseK(k,'serpente');nuovoPassaggio(g,v,k)}
  },
@@ -93,7 +93,7 @@ const FASI_K={
   if(s.passi>LUNGO_S*s.k+500&&!anelliS(s).some(p=>!fuoriS(p,60))){if(furia)faseK(k,'annuvola');else nuovoPassaggio(g,v,k)}
  },
  annuvola(g,v,k,t){
-  if(volta(k,'nubi',t>100)){k.s=null;v.fondoPrima=v.fondo;v.fondo=3;v.cambio=due;v.pioggia=1;suono('eruzione',.5);rattoppaK(g,v,k);v.cartello={da:due+500,ms:2900,y:220,righe:[['THE STORM OF KARU',6,'#ffffff','#6ad0ff',0]]}}
+  if(volta(k,'nubi',t>100)){k.s=null;cambiaCielo(v,3,1);suono('eruzione',.5);rattoppaK(g,v,k);v.cartello={da:due+500,ms:2900,y:220,righe:[['THE STORM OF KARU',6,'#ffffff','#6ad0ff',0]]}}
   if(t>1500&&!v.nubi.length)nubeK(v);
   if(t>3000){k.s=nuovoSerpente([[0,0],[1,1]],{k:.92,furia:true,crepe:0});k.testa={x:1180,y:250};k.fuoriMax=330;faseK(k,'tempesta');k.mossa={fatti:{},stato:'libra',da:due,n:0};v.consiglio=['SHOOT THROUGH THE CLOUD TO BREAK THE MASK!',5600];suono('mostro_ruggito',.7);scuoti(g,8,700)}
  },
@@ -282,7 +282,7 @@ function primoPianoK(ctx,k){ // l'inquadratura si stringe sul volto quando la ma
 }
 function* karuVolo(g,inizio){
  const v=g.volo=nuovoVolo(g),k=v.karu=nuovoKaru(),ctx=g.screen.ctx;
- v.entra=true;v.fondo=1;g.schegge=[];g.scossa=null;g.bullets.length=0;g.current_background=22;g.animazione=null;g.colpito=null;g.boss_karu.defeated=false;g.boss_karu.life=100;g.treasures10[0].collected=false;clearKeys();
+ v.entra=true;v.fondo=inizio==='tempesta'?2:1;g.schegge=[];g.scossa=null;g.bullets.length=0;g.current_background=22;g.animazione=null;g.colpito=null;g.boss_karu.defeated=false;g.boss_karu.life=100;g.treasures10[0].collected=false;clearKeys();
  if(inizio==='serpente'){faseK(k,'richiamo');k.life=70}else if(inizio==='tempesta'){faseK(k,'annuvola');k.life=40;k.perse=6}else if(inizio==='finale'){faseK(k,'finale');k.life=10;v.fondo=3;v.entra=false;v.x=150;v.y=200}
  while(k.fase!=='finale'){
   pygame.event.get();g.keys={...keys,...tap};

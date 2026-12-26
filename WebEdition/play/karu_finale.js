@@ -153,7 +153,7 @@ function* finaleKaru(g,v,k){
      schegge(g,gx,gy,70,['#ffffff','#ffe45c','#ff8a2a','#ef3524','#38d6ff'],13);piumeV(v,gx,gy,40,['#ffd84a','#ef5a32','#38c08a','#3a6cf0','#fffbe0'],9);v.scoppi.push({x:gx,y:gy,da:due,k:3});g.score+=1000;v.cartello={da:due+500,ms:2300,y:130,righe:[['FINAL BLOW!',9,'#fff3b0','#ff5a1a',0],['+1000',4,undefined,undefined,350]]}}
     p.x=gx-86;p.y=suoloF(p,p.cam+p.x-RIGA_F);p.spinto=tra(p.spinto??0,-60,.03);p.barcolla=.10*Math.sin(p.t/60)*max(0,1-(t-430)/700);p.bocca=t<1100?1:.1;p.inchino=fascia01(t,900,1900);
     jonnyF(g,ctx,p,'schianta',t<900?2:3);const [mx,my]=MANI.schianta[2];if(t<900){lineaFrusta(ctx,p.x-34+mx,p.y-94+my,gx,gy-4,4);disegnaPietra(ctx,gx,gy-6,0,2,1.35)}
-    if(t>1500){p.lento=1;const b=fascia01(t,1900,2500);if(b>0){ctx.fillStyle='rgba(255,255,255,'+b+')';ctx.fillRect(0,0,800,600)}if(t>2550){vaiF(p,'resa');p.calmo=true;v.fondo=1;v.cambio=null;v.pioggia=v.pioggiaOra=0;p.x=292;p.cam=LUNGA_F;p.inchino=.35;p.bocca=0;v.piume=[];p.onde=[]}}
+    if(t>1500){p.lento=1;const b=fascia01(t,1900,2500);if(b>0){ctx.fillStyle='rgba(255,255,255,'+b+')';ctx.fillRect(0,0,800,600)}if(t>2550){vaiF(p,'resa');p.calmo=true;v.fondo=1;v.pioggia=v.pioggiaOra=0;p.x=292;p.cam=LUNGA_F;p.inchino=.35;p.bocca=0;v.piume=[];p.onde=[]}}
    }
   }
   // ---- 5. La resa: Karu depone l'arco e dona l'ultima piuma; la sua luce ricompone la maschera

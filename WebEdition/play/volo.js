@@ -76,10 +76,23 @@ function saetta(ctx,x0,y0,x1,y1,seme,l=1){ // fulmine a spezzate, cambia ogni 45
  ctx.save();ctx.lineJoin='miter';for(const [w,c] of[[9*l,'rgba(70,150,255,.35)'],[4.5*l,'#8fd8ff'],[2*l,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let i=0;i<=n;i++){const u=i/n,q=i&&i<n?(caso(i*3+s)-.5)*34*l:0;ctx.lineTo(tra(x0,x1,u)+nx*q,tra(y0,y1,u)+ny*q)}ctx.stroke()}ctx.restore()
 }
 // --- Paesaggio
+// Il cielo cambia sempre per gradi. v.cieli = gli strati ancora in vista, dal piu' vecchio al piu' nuovo:
+// ognuno copre piano il precedente, anche se il cambio dopo comincia prima che questo sia finito.
+const CAMBIO_CIELO=3200;
+function cambiaCielo(v,fondo,pioggia,attesa=0){
+ cieliV(v).push({fondo,pioggia,da:due+attesa});v.fondo=fondo
+}
+function cieliV(v){
+ if(v.cieli?.at(-1).fondo!==v.fondo)v.cieli=[{fondo:v.fondo,da:-1e9}]; // cielo messo di colpo: inizio, o dietro un lampo bianco
+ return v.cieli
+}
+const quantoCielo=c=>fascia01(due-c.da,0,CAMBIO_CIELO);
+const cieloSereno=v=>cieliV(v).reduce((q,c)=>{const u=quantoCielo(c);return q*(1-u)+(c.fondo===1?u:0)},0);
 function fondoVolo(ctx,v){
- const u=v.cambio==null?1:min(1,(due-v.cambio)/3200);
- if(u<1)strisceV(ctx,v,v.fondoPrima);else v.cambio=null;
- ctx.globalAlpha=u;strisceV(ctx,v,v.fondo);ctx.globalAlpha=1
+ const strati=cieliV(v);
+ for(const c of strati)if(c.pioggia!=null&&due>=c.da){v.pioggia=c.pioggia;c.pioggia=null} // la pioggia va col suo cielo
+ while(strati.length>1&&quantoCielo(strati[1])>=1)strati.shift();
+ strati.forEach((c,i)=>{const u=i?quantoCielo(c):1;if(u>0){ctx.globalAlpha=u;strisceV(ctx,v,c.fondo)}});ctx.globalAlpha=1
 }
 function strisceV(ctx,v,quale){
  const im=images['volo_fondo'+quale+'.png'].img,{largo:L,righe,fasce}=FONDO_V,s=v.corsa,giu=(v.y-240)*.05;
@@ -90,7 +103,7 @@ function strisceV(ctx,v,quale){
  const sotto=fasce[3][1]-giu*1.55+4;if(sotto<600){ctx.fillStyle=quale===3?'#0c1626':'#0f2a26';ctx.fillRect(0,sotto,800,600-sotto)}
 }
 function davantiVolo(ctx,v){ // nuvole vicine e strisce d'aria
- if(v.fondo===1)for(let i=0;i<2;i++){const giro=Math.floor((v.corsa*2.3+i*900)/1900),x=1100-mod(v.corsa*2.3+i*900,1900),y=caso(giro*3+i)>.5?-18+20*caso(giro+i):604;ctx.globalAlpha=.92;pezzoVolo(ctx,'bianca2',int(x),int(y),0,2,2)}
+ const sereno=cieloSereno(v);if(sereno>0)for(let i=0;i<2;i++){const giro=Math.floor((v.corsa*2.3+i*900)/1900),x=1100-mod(v.corsa*2.3+i*900,1900),y=caso(giro*3+i)>.5?-18+20*caso(giro+i):604;ctx.globalAlpha=.92*sereno;pezzoVolo(ctx,'bianca2',int(x),int(y),0,2,2)}
  ctx.globalAlpha=.5;ctx.fillStyle='#f4fffb';for(let i=0;i<16;i++){const w=900+500*caso(i),x=900-mod(v.corsa*(3.2+2*caso(i+5))+caso(i+2)*1200,1200),l=26+60*caso(i+9)*v.passo;ctx.globalAlpha=.18+.25*caso(i+w%3);ctx.fillRect(int(x),int(60+caso(i+7)*500),int(l),2)}ctx.globalAlpha=1;pioggiaV(ctx,v)
 }
 // --- Regole
