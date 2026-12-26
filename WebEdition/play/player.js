@@ -264,7 +264,7 @@ function step(){
  try{
   riprendiDita();
   const result=run.next();
-  segnaPunto(game);
+  segnaPunto(game);contaFine(game);
   aggiornaMusica(game);
   for(const key in tap)delete tap[key];
   events.length=0;
