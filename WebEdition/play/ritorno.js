@@ -28,7 +28,7 @@ function frecciaDestra(ctx,x,y){ // dove andare
  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.moveTo(x+5,y-13);ctx.lineTo(x+28,y);ctx.lineTo(x+5,y+13);ctx.fill()
 }
 // Dialogo a nuvolette: le frasi si scrivono, Invio le completa e poi va avanti.
-const segnoEnter=(ctx,x,y)=>{if(due%900<600){const s=scritta('ENTER',2);ctx.drawImage(s,int(x-s.width/2),y)}};
+const segnoEnter=(ctx,x,y)=>{chiamaEnter=due;if(due%900<600){const s=scritta('ENTER',2);ctx.drawImage(s,int(x-s.width/2),y)}};
 function dialogo(g,d,frasi,x,y,punta){
  const ctx=g.screen.ctx;
  if(d.i>=frasi.length)return true;

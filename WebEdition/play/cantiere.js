@@ -228,6 +228,7 @@ function* cantiere(g){
    const b=scritta('+'+c.bonus,4);if(t>900)ctx.drawImage(b,int(400-b.width/2),278);
    if(t<1200)puntatore.premuto=false; // l'ultimo tocco del montaggio non vale
    else if(!c.via){ // si torna al molo solo con Enter, o toccando lo schermo
+    chiamaEnter=due;
     if(due%900<620){const s=scritta('PRESS ENTER',4,'#ffffff','#ffd84a');ctx.drawImage(s,int(400-s.width/2),320)}
     if(tap.Enter||puntatore.premuto){c.via=due;suono('presa',.4)}
    }

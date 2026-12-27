@@ -272,7 +272,7 @@ function step(){
   riprendiDita();
   const result=run.next();
   segnaPunto(game);contaFine(game);
-  aggiornaVoci(game);aggiornaMusica(game);
+  aggiornaVoci(game);aggiornaMusica(game);accendiEnter();
   for(const key in tap)delete tap[key];
   events.length=0;
   if(result.done)throw finished;
@@ -414,23 +414,43 @@ document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.
 // se un rilascio va perso il tasto non resta giu'. Il dito puo' scivolare da un pulsante all'altro.
 const pulsanti=[...document.querySelectorAll('[data-key]')],premuti=new Set;
 const MOVIMENTO=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
-function sotto(x,y){ // il pulsante sotto il dito, o il piu' vicino entro 16 punti
+function sotto(x,y){ // il pulsante a destra sotto il dito, o il piu' vicino entro 16 punti
  let scelto=null,minimo=16;
- for(const b of pulsanti){
+ for(const b of pulsanti){if(b.closest('.pad'))continue;
   const r=b.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
   if(d<minimo){minimo=d;scelto=b;if(!d)break}
  }
  return scelto
 }
+// La croce e' un pezzo solo: conta da che parte del centro sta il dito, anche se scivola fuori. In diagonale valgono due frecce.
+const croce=document.querySelector('.pad'),pulsante=k=>pulsanti.find(b=>b.dataset.key===k);
+function direzioni(x,y){
+ const r=croce.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,a=Math.abs(dx),b=Math.abs(dy);
+ if(Math.hypot(dx,dy)<r.width*.1)return [];
+ return [a>b*.58&&pulsante(dx>0?'ArrowRight':'ArrowLeft'),b>a*.58&&pulsante(dy>0?'ArrowDown':'ArrowUp')].filter(Boolean)
+}
 function dita(e){
  if(e.cancelable)e.preventDefault(); // niente lente, selezione o doppio tocco di iOS
- const ora=new Set;
- for(const t of e.touches)if(t.target.closest?.('aside')){const b=sotto(t.clientX,t.clientY);if(b)ora.add(b)}
- premi(ora)
+ const ora=new Set;let nuovo=false;
+ for(const t of e.touches){
+  if(t.target.closest?.('.pad'))direzioni(t.clientX,t.clientY).forEach(b=>ora.add(b));
+  else if(t.target.closest?.('aside')){const b=sotto(t.clientX,t.clientY);if(b)ora.add(b)}
+ }
+ for(const b of ora)if(!premuti.has(b))nuovo=true;
+ premi(ora);
+ if(nuovo)try{navigator.vibrate?.(10)}catch{} // Android; l'iPhone non lo permette alle pagine web
 }
 function premi(ora){
  for(const b of premuti)if(!ora.has(b)){premuti.delete(b);b.classList.remove('down');input(b.dataset.key,false)}
  for(const b of ora)if(!premuti.has(b)){premuti.add(b);b.classList.add('down');input(b.dataset.key,true)}
+ const c=k=>premuti.has(pulsante(k))?1:0; // la croce si inclina verso il dito
+ croce.style.setProperty('--x',c('ArrowRight')-c('ArrowLeft'));croce.style.setProperty('--y',c('ArrowDown')-c('ArrowUp'))
+}
+// Enter si illumina quando il gioco lo aspetta davvero (chiamaEnter: l'ultimo momento in cui lo ha chiesto).
+let chiamaEnter=-1e9,enterAcceso=false;
+function accendiEnter(){
+ const vuole=Math.abs(due-chiamaEnter)<150;
+ if(vuole!==enterAcceso)pulsante('Enter').classList.toggle('chiama',enterAcceso=vuole)
 }
 // Dopo una scenetta o una pausa i tasti si azzerano: la freccia ancora sotto il dito riparte da sola.
 function riprendiDita(){for(const b of premuti)if(MOVIMENTO.includes(b.dataset.key))keys[b.dataset.key]=true}

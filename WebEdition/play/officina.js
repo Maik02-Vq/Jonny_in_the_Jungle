@@ -281,6 +281,7 @@ function* officina(g){
    const t=due-o.uscita;cartaO(ctx,o,t);
    if(t<1300)puntatore.premuto=false;
    else if(!o.via){ // si va avanti solo con Enter o con un tocco
+    chiamaEnter=due;
     if(due%900<620){const s=scritta('PRESS ENTER',3,'#ffffff','#ffd84a');ctx.drawImage(s,int(400-s.width/2),326)}
     if(tap.Enter||puntatore.premuto){o.via=due;suono('presa',.4)}
    }
