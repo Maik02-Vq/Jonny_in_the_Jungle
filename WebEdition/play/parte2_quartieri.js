@@ -111,7 +111,7 @@ function vitaTetti(g,q,ctx,una,jx){
 }
 
 // --- Giardini: fioriere appese sotto l'ala, nel vuoto. Si passa dondolandosi con la frusta da un anello all'altro.
-const GIARDINI_L=2100,ANELLI_C=[[500,165],[1262,158],[1500,158]],CORDA_C=150,PRESA_C=205,PESO_C=1650;
+const GIARDINI_L=2100,ANELLI_C=[[500,165],[1262,158],[1500,158]],CORDA_C=150,PRESA_C=250,PESO_C=1650;
 const FIORIERE_C=[{n:'fioriera',x:692,h:12,m:92},{n:'fioriera_tonda',x:900,h:66,m:56,molla:true},{n:'fioriera',x:1100,h:30,m:92}],FIORI_C=[[622,292],[992,132],[1382,262]];
 const pianiGiardini=q=>[[-300,372,0],...FIORIERE_C.map((f,i)=>[f.x-f.m,f.x+f.m,f.h-(q?.giuF?.[i]??0)]),[1718,2400,0]];
 function fioreBlu(ctx,x,y,k,luce){
@@ -146,15 +146,21 @@ function vitaGiardini(g,q,ctx,una,jx){
  if(la&&q.cam>400===(la>1000)&&e.x!==la&&(la>1000||e.x-q.cam>900)){e.x=la;e.verso=e.casa=la>1000?-1:1;if(la>1000&&!e.arrivo){e.arrivo=true;e.detto=0;e.dice=['You swung all the way?!\nThere is a bridge, you know.','I still need three moonpetals.\nThe rings go both ways!']}}
  if(q.sopra!=null&&!FIORIERE_C[q.sopra-1]?.molla)q.salvo=q.sopra;
  const mx=()=>g.jonny_x+34+q.cam,my=()=>g.jonny_y+26,premeS=keys.KeyS||tap.KeyS,colpoS=premeS&&!q.sGiu;q.sGiu=premeS;
- // la frusta: in aria, S vicino a un anello
- let scelto=-1,meglio=PRESA_C;
- if(!q.appeso&&g.is_jumping&&!q.passa)ANELLI_C.forEach(([x,y],i)=>{const d=Math.hypot(x-mx(),y-my());if(d<meglio&&my()>y+24&&!(q.lasciato===i&&due-q.lascia<420)){meglio=d;scelto=i}});
+ // la frusta: S vicino a un anello, in aria o dall'orlo della fioriera. Fra due anelli vince quello verso cui si va;
+ // S premuto un attimo prima, o tenuto, vale appena l'anello e' a portata
+ let scelto=-1,meglio=1e9;const verso=(g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0);
+ if(!q.appeso&&!q.passa&&!g.inScena)ANELLI_C.forEach(([x,y],i)=>{
+  const dx=x-mx(),d=Math.hypot(dx,y-my()),contro=dx*(verso||(g.is_jumping?0:g.animazione?.verso??1))<0;
+  if(d>PRESA_C+(g.is_jumping?0:40)||my()<y-80||contro&&!g.is_jumping||q.lasciato===i&&due-q.lascia<420)return;
+  const voto=d+(contro?140:0);if(voto<meglio){meglio=voto;scelto=i}
+ });
  q.mira=scelto;
- if(colpoS&&!q.appeso){
+ if(colpoS&&!q.appeso)q.vuole=due;else if(!premeS&&due-(q.vuole??-1e9)>350)q.vuole=null;
+ if(q.vuole!=null&&!q.appeso){
   if(scelto>=0){
-   const [x,y]=ANELLI_C[scelto],dx=mx()-x,dy=my()-y,L=Math.hypot(dx,dy),v=((g.keys.ArrowRight?1:0)-(g.keys.ArrowLeft?1:0))*g.velocity+(q.slancio||0);
-   q.appeso={i:scelto,L,th:Math.atan2(dx,dy),om:v*60/L,da:due};q.sopra=null;q.slancio=0;q.usati=(q.usati||0)+1;g.jonny_whip_sound.stop();g.jonny_whip_sound.play();suono('corda',.6);schegge(g,x-q.cam,y+18,8,LAMPO,2.5)
-  }else if(due-g.last_whip_time>g.whip_cooldown){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
+   const [x,y]=ANELLI_C[scelto],dx=mx()-x,dy=my()-y,L=max(60,Math.hypot(dx,dy)),v=verso*g.velocity+(q.slancio||0),th=max(-1.3,min(1.3,Math.atan2(dx,dy)));
+   q.appeso={i:scelto,L,th,om:v*60/L,da:due,ox:dx-L*Math.sin(th),oy:dy-L*Math.cos(th)};q.vuole=null;q.sopra=null;q.slancio=0;q.usati=(q.usati||0)+1;g.jonny_whip_sound.stop();g.jonny_whip_sound.play();suono('corda',.6);schegge(g,x-q.cam,y+18,8,LAMPO,2.5)
+  }else if(colpoS&&due-g.last_whip_time>g.whip_cooldown){g.last_whip_time=due;g.jonny_whip_sound.stop();g.jonny_whip_sound.play()}
  }
  const a=q.appeso;
  if(a){
@@ -162,7 +168,8 @@ function vitaGiardini(g,q,ctx,una,jx){
   a.L+=max(-5,min(5,CORDA_C-a.L));a.om-=k*Math.sin(a.th)*dt;
   const ampio=Math.acos(max(-1,min(1,Math.cos(a.th)-a.om*a.om/(2*k)))); // fin dove arriva: si spinge da solo fino a un dondolio pieno
   if(ampio<1.02)a.om+=(Math.sign(a.om)||1)*(dir&&dir===Math.sign(a.om)?3.4:1.5)*dt;else if(ampio>1.12)a.om*=.985;
-  a.th+=a.om*dt;g.jonny_x=x+a.L*Math.sin(a.th)-34-q.cam;g.jonny_y=y+a.L*Math.cos(a.th)-26;q.alto=TERRA_P2-PIEDI-g.jonny_y;g.is_jumping=true;g.jump_count=-1;
+  a.th+=a.om*dt;a.ox*=.86;a.oy*=.86; // preso dall'alto: ci arriva senza saltare di posto
+  g.jonny_x=x+a.L*Math.sin(a.th)+a.ox-34-q.cam;g.jonny_y=y+a.L*Math.cos(a.th)+a.oy-26;q.alto=TERRA_P2-PIEDI-g.jonny_y;g.is_jumping=true;g.jump_count=-1;
   if(abs(a.th)<.12&&due-(a.fruscio??0)>500){a.fruscio=due;suono('fendente',.12)}
   if(due-a.da>170&&(tap.Space||colpoS)){q.appeso=null;q.lasciato=a.i;q.lascia=due;q.slancio=a.om*a.L/60*Math.cos(a.th);g.jump_count=a.th*a.om>-.2?12:7;suono('jonny_salto',.45)}
   if(q.appeso)lineaFrusta(ctx,g.jonny_x+34+6*Math.sign(a.om),g.jonny_y+22,x-q.cam,y+18,due-a.da<260?9*(1-(due-a.da)/260):0)
@@ -185,7 +192,7 @@ function vitaGiardini(g,q,ctx,una,jx){
   if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('ape',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
   const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
   ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
-  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('ape',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
+  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso)q.appeso.om*=.55;else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,6);q.slancio=verso*3;q.lasciato=null}suono('ape',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
  }
  // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
  if(!q.appeso&&q.alto<-150){
@@ -202,7 +209,7 @@ function davantiGiardini(ctx,q){ // nuvole davanti: nascondono chi cade
 function avvisoGiardini(g,q){
  if(q.portato&&due-q.portato<2600)return'THE WIND CARRIES YOU OVER';
  if(q.appeso)return(q.usati||0)<3&&due-q.appeso.da>500?'SPACE: LET GO':null;
- if(!q.usati&&g.jonny_x+34+q.cam>250)return g.is_jumping&&q.mira>=0?'S NOW!':'JUMP, THEN S NEAR THE RING';
+ if(!q.usati&&g.jonny_x+34+q.cam>250)return q.mira>=0?'S NOW!':'JUMP, THEN S NEAR THE RING';
  return null
 }
 function contaFiori(ctx,q){if(!q.favori.has('fiori')&&q.gente[0].detto)q.petali?.forEach((p,i)=>{ctx.globalAlpha=p.preso?1:.35;fioreBlu(ctx,400+i*36,32,.62,p.preso?.5:0)});ctx.globalAlpha=1}
