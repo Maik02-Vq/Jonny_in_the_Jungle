@@ -85,8 +85,22 @@ async function preparePistol(){
   audioContext??=new AudioContext({latencyHint:'interactive'});
   audioContext.resume().catch(noop);
   if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone col tasto silenzioso: la musica si sente come prima
+  tieniAudio(!muted);
   if(!shotBus){shotBus=audioContext.createGain();shotBus.connect(audioContext.destination)}
  }catch(err){console.warn('Using standard audio for shots',err)}
+}
+// Dentro una cornice (copia di test, itch.io) Safari ignora la riga di audioSession e il silenzioso spegne tutto.
+// Un elemento audio in funzione, anche se muto di contenuto, fa trattare la pagina come un lettore musicale.
+let ponteAudio;
+function tieniAudio(si){
+ if(!navigator.audioSession||navigator.audioSession.type==='playback')return;
+ if(!ponteAudio){
+  const n=160000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0)); // 20 secondi di silenzio, 8 kHz
+  t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);
+  let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  ponteAudio=new Audio('data:audio/wav;base64,'+btoa(s));ponteAudio.loop=true
+ }
+ if(si)ponteAudio.play().catch(noop);else ponteAudio.pause()
 }
 function playShot(){
  if(paused||muted)return;
@@ -298,7 +312,7 @@ function tick(t){
 }
 const message=document.querySelector('output'),bar=document.querySelector('progress');
 function stop(msg=''){
- playing=false;loading=false;paused=false;last=0;$('stage').classList.remove('gioca','carica');
+ playing=false;loading=false;paused=false;last=0;tieniAudio(false);$('stage').classList.remove('gioca','carica');
  for(const a of active)a.pause();active.clear();fermaVoci();azzeraVoci();fermaMusica();fermaFondo();clearKeys();
  $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
  bar.hidden=true;$('play').hidden=false;message.textContent=msg;apriTitolo()
@@ -363,10 +377,12 @@ function pause(value){
  game.pendingShot=-1;
  if(shotBus&&paused)shotBus.gain.value=0;
  if(paused)audioContext?.suspend().catch(noop);else audioContext?.resume().catch(noop);
+ tieniAudio(!paused&&!muted);
  for(const a of active)if(paused)a.pause();else a.play().catch(noop)
 }
 function toggleSound(){
  muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
+ tieniAudio(playing&&!paused&&!muted);
  if(muted&&shotBus)shotBus.gain.value=0;
  if(effettiBus){effettiBus.gain.cancelScheduledValues(0);effettiBus.gain.value=muted?0:1}
  if(busVoci)busVoci.gain.value=muted?0:VOLUME_VOCI;
@@ -414,10 +430,12 @@ document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.
 // se un rilascio va perso il tasto non resta giu'. Il dito puo' scivolare da un pulsante all'altro.
 const pulsanti=[...document.querySelectorAll('[data-key]')],premuti=new Set;
 const MOVIMENTO=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+let misure; // dove stanno i pulsanti: si misurano quando si appoggia un dito, non a ogni movimento
+const misura=()=>{misure={croce:croce.getBoundingClientRect(),azioni:pulsanti.filter(b=>!b.closest('.pad')).map(b=>[b,b.getBoundingClientRect()])}};
 function sotto(x,y){ // il pulsante a destra sotto il dito, o il piu' vicino entro 16 punti
  let scelto=null,minimo=16;
- for(const b of pulsanti){if(b.closest('.pad'))continue;
-  const r=b.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+ for(const [b,r] of misure.azioni){
+  const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
   if(d<minimo){minimo=d;scelto=b;if(!d)break}
  }
  return scelto
@@ -425,18 +443,20 @@ function sotto(x,y){ // il pulsante a destra sotto il dito, o il piu' vicino ent
 // La croce e' un pezzo solo: conta da che parte del centro sta il dito, anche se scivola fuori. In diagonale valgono due frecce.
 const croce=document.querySelector('.pad'),pulsante=k=>pulsanti.find(b=>b.dataset.key===k);
 function direzioni(x,y){
- const r=croce.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,a=Math.abs(dx),b=Math.abs(dy);
+ const r=misure.croce,dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,a=Math.abs(dx),b=Math.abs(dy);
  if(Math.hypot(dx,dy)<r.width*.1)return [];
  return [a>b*.58&&pulsante(dx>0?'ArrowRight':'ArrowLeft'),b>a*.58&&pulsante(dy>0?'ArrowDown':'ArrowUp')].filter(Boolean)
 }
 function dita(e){
  if(e.cancelable)e.preventDefault(); // niente lente, selezione o doppio tocco di iOS
  const ora=new Set;let nuovo=false;
+ if(e.type==='touchstart'||!misure)misura();
  for(const t of e.touches){
   if(t.target.closest?.('.pad'))direzioni(t.clientX,t.clientY).forEach(b=>ora.add(b));
   else if(t.target.closest?.('aside')){const b=sotto(t.clientX,t.clientY);if(b)ora.add(b)}
  }
  for(const b of ora)if(!premuti.has(b))nuovo=true;
+ if(!nuovo&&ora.size===premuti.size)return; // il dito trema ma i tasti sono gli stessi
  premi(ora);
  if(nuovo)try{navigator.vibrate?.(10)}catch{} // Android; l'iPhone non lo permette alle pagine web
 }
