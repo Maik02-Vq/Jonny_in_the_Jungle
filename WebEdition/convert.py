@@ -260,7 +260,7 @@ cambia('    if (((!g.golem_data["alive"]) && (g.jonny_x','    if (((g.current_ba
 cambia('                                    g.current_background = mod((g.current_background+1)','                                    if ((g.current_background===12)) (yield* scenetta(g,9,VERSI_CANOA));\n                                    g.current_background = mod((g.current_background+1)')
 # La frusta cresce (frusta.js): cuore di pietra dopo il Golem, brace dopo Duskar; S tenuto carica lo schianto.
 cambia('        titolone(g,"MISSION COMPLETED");\n        pygame.display.update(); // 1802','        yield* cuorePietra(g);\n        titolone(g,"MISSION COMPLETED");\n        pygame.display.update(); // 1802')
-cambia('        yield* vittoriaDuskar(g);\n','        yield* vittoriaDuskar(g);\n        yield* braceDuskar(g);\n')
+cambia('        yield* vittoriaDuskar(g);\n','        yield* cuoreDuskar(g);\n        yield* vittoriaDuskar(g);\n')
 cambia('g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background))','g.whip_cooldown) && (!g.is_on_canoa) && (!contains([18,19,20,21,22],g.current_background)) && puoFrustare(g)')
 # Scena 1: cespugli nuovi, tagliati col machete da vicino (machete.js); la frusta non li tocca piu'.
 cambia('g.current_background)) && puoFrustare(g))','g.current_background)) && !machete(g) && puoFrustare(g))')

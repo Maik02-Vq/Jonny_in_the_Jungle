@@ -60,9 +60,7 @@ function colpisciConFrusta(g,area,chi,d,verso,centro=null){
  const i=g.duello_indiano1;
  if(id===4&&i.alive&&colpita('guerriero',i.x,i.y,i.width,i.height,d.guerriero)){i.life-=d.guerriero;if(i.life<=0)i.alive=false}
  if(id===5&&g.golem_data.alive)golemFrustato(g,colpita);
- if(id===10&&g.boss_life>0&&g.duskar?.stato!=='ritorna'&&colpita('duskar',g.boss_fermo_x+70,g.boss_fermo_y+40,160,310,d.duskar)){
-  g.boss_life-=d.duskar;if(centro!=null)g.duskar.spinta={da:due,v:(g.duskar.x<g.jonny_x+34?-1:1)*5}
- }
+ if(id===10&&g.duskar&&!g.ponte)duskarFrustato(g,colpita,d.duskar,centro);
  if(g.mostro_volante_attivo&&g.mostro_volante_vita>0&&(id===11||id===17)&&colpita('volante',g.mostro_volante_x,g.mostro_volante_y,205,200,d.volante)){
   g.mostro_volante_vita-=d.volante;if(g.pietra>1)accendi(g)
  }

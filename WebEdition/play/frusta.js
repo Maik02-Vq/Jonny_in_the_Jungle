@@ -287,29 +287,3 @@ function* cuorePietra(g){
  });
  g.pietra=max(1,g.pietra||0)
 }
-// Le braci di Duskar volano nella pietra e la rendono incandescente.
-function* braceDuskar(g){
- const ctx=g.screen.ctx,dx=max(90,min(710,g.duskar?.x??560)),x=int(max(130,min(600,g.jonny_x)));
- g.jonny_x=x;g.pietra=1;if(g.animazione)g.animazione.verso=dx<x+34?-1:1;
- yield* scenaFrusta(g,4900,(t,una,f)=>{
-  if(una('via',true)){f.gira=due;f.fase=0;f.piena=due-1e4;suono('corsa_fuoco',.45)}
-  const buio=fascia01(t,0,400)*(1-fascia01(t,2300,3000));
-  ctx.fillStyle='rgba(14,2,12,'+.5*buio+')';ctx.fillRect(0,0,800,600);
-  const resti=1-fascia01(t,900,1900);if(resti>.05)for(let i=-1;i<2;i++)fuochino(ctx,due+i*80,dx+i*34,TERRA_D,1.3*resti,i*9+20);
-  if(una('accesa',t>1900)){g.pietra=2;f.scia=[];suono('duskar_emerge',.7);scuoti(g,8,500);const [X,Y]=f.dove;schegge(g,X,Y,34,['#fffbe0','#ffe45c','#ff8a2a','#ef3524'],6)}
-  if(una('gira2',t>3100)){f.gira=null;lanciaPietra(g,f,1)}
-  if(una('urto',t>3100+CADE_PIETRA)){f.schianto.x=g.jonny_x+34+f.schianto.verso*LUNGO_SCHIANTO;impattoPietra(g,f,f.schianto.x,1);suono('duskar_impatto',.5)}
-  if(f.schianto&&due-f.schianto.da>SCHIANTO_MS)f.schianto=null;
-  ondeFrusta(ctx,f);
-  if(t>1900&&t<3000)raggiera(ctx,x+34,396,t,.14*(1-fascia01(t,2500,3000)),'#ff9a3a',16,60,620);
-  disegnaJonny(g,x,400);
-  if(t<2000)for(let i=0;i<64;i++){ // braci risucchiate a spirale
-   const u=(t-250-900*caso(i))/(620+250*caso(i+5));if(u<0||u>1)continue;
-   const [X,Y]=f.dove??[x+34,380],e=u*u,a=caso(i+9)*7+u*6,r=70*Math.sin(u*Math.PI)*caso(i+3),l=int(3+4*(1-u)+2*caso(i+1));
-   ctx.fillStyle=FUOCO[int(caso(i+2)*4)];ctx.fillRect(int(tra(dx+(caso(i+7)-.5)*130,X,e)+Math.cos(a)*r),int(tra(TERRA_D-20*caso(i+4),Y,e)+Math.sin(a)*r-60*Math.sin(u*Math.PI)),l,l)
-  }
-  if(t>1900&&t<2150){ctx.fillStyle='rgba(255,220,150,'+.7*(1-(t-1900)/250)+')';ctx.fillRect(0,0,800,600)}
-  if(t>2000)fasciaTitolo(ctx,t-2000,'DUSKAR\u2019S EMBER','YOUR WHIP NOW BURNS','#ff5a1a')
- });
- g.pietra=2
-}

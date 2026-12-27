@@ -31,7 +31,7 @@ function caricaBrano(nome){
 function bossInCorso(g){
  const id=g.current_background;
  if(id===5)return g.golem_data.nato!=null&&g.golem_data.life>0;
- if(id===10)return !g.ponte&&g.boss_state!=='completed'&&g.duskar?.stato!=='morte';
+ if(id===10)return !g.ponte&&g.duskar?.stato!=='morte'; // fino a quando esplode
  if(id===17)return !!g.mostro_volante_attivo&&g.mostro_volante_vita>0;
  if(id===21)return g.mostro_condor_data.alive;
  return id===22&&!g.boss_karu.defeated&&g.boss_karu.life>0
@@ -48,7 +48,11 @@ function temaGiusto(g){
  const fin=id===22?g.volo?.karu?.fin:null; // l'ultima fase di Karu ha un brano suo, che tace quando si arrende
  if(fin?.tappa==='resa')return 'giungla';
  if(bossInCorso(g))return fin?'karu':'boss';
- if(id===9&&(musica.ora==='silenzio'||FASI_T.indexOf(g.trappola?.fase)>2))return 'silenzio'; // l'arrivo di Duskar zittisce la giungla
+ if(id===9){ // "he is HERE!" zittisce la giungla; dall'atterraggio di Duskar il suo brano, che non si ferma piu' fino alla fine dello scontro
+  const f=FASI_T.indexOf(g.trappola?.fase);
+  if(f>=FASI_T.indexOf('arrivo')||!g.trappola&&musica.ora==='boss')return 'boss'; // senza trappola: cade nella voragine
+  if(f>=FASI_T.indexOf('libero'))return 'silenzio'
+ }
  return id===10&&!g.ponte?'silenzio':'giungla'
 }
 function branoDopo(g,ora){ // quello da tenere pronto

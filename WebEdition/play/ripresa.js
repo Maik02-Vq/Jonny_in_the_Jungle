@@ -21,6 +21,7 @@ const PUNTI=[
  {id:'8',scena:8,nome:'THE RIDDLE',x:50},
  {id:'9',scena:9,nome:'THE TRAP'},
  {id:'duskar',scena:10,nome:'DUSKAR'},
+ {id:'duskar_2',scena:10,nome:'DUSKAR, BURNING',prepara:g=>{g.duskarMeta=true}},
  {id:'ponte',scena:10,nome:'THE LAVA BRIDGE',prepara:g=>{Object.assign(g,{boss_state:'completed',boss_life:0,boss_fermo_x:-500,boss_fermo_y:-500});iniziaPonte(g)}},
  {id:'11',scena:11,nome:'THE TEMPLE'},
  {id:'12',scena:12,nome:"JANA'S CITY",x:118},
@@ -73,7 +74,7 @@ function puntoOra(g){
  if(id===3)return covoVinto(g)?'gemme':'3';
  if(id===5&&g.treasures2.every(t=>t.collected))return g.golem_data.alive?['golem','golem','golem_2','golem_3'][g.golem_data.stadio??1]:g.pietra?'golem_vinto':null;
  if(id===7&&g.fuga)return'fuga';
- if(id===10)return g.ponte?'ponte':g.boss_state==='completed'?null:'duskar';
+ if(id===10)return g.ponte?'ponte':g.boss_state==='completed'||g.duskar?.stato==='cuore'?null:g.duskar?.giro===2?'duskar_2':'duskar';
  if(id===14&&g.canoa?.riparata)return'canoa';
  if(id===17){
   if(g.torre)return g.torre.salvo>=TORRE_META?'torre_meta':'torre';

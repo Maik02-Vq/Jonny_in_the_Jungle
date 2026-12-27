@@ -76,13 +76,97 @@ sasso = Image.fromarray(np.dstack([pietra, sagoma*255]))
 PEZZI = dict(testa=(pulisci(testa, 6), (168, 100)), viso=(viso, (168, 100)), braccio_s=(pulisci(braccio_s), (130, 130)), braccio_d=(pulisci(braccio_d), (226, 112)),
              gamba_s=(pulisci(gamba_s), (150, 224)), gamba_d=(pulisci(gamba_d), (214, 224)), tronco=(pulisci(tronco), (170, 210)),
              padre_busto=(busto, (70, 91)), padre_base=(base, (70, 91)), sasso=(sasso, (70, 91)))
-foglio, posti, x, y, alto = Image.new('RGBA', (560, 900)), {}, 0, 0, 0
+
+# ---- La crosta di lava indurita: lastre di roccia sopra il corpo, in due meta' (1 e 2) che si rompono una alla volta,
+# e le fessure che brillano (k). Le parti che bruciano restano scoperte.
+ROCCIA = [(198, 184, 172), (158, 143, 136), (118, 104, 104), (82, 69, 76), (52, 40, 52)]
+caso = np.random.default_rng(21)
+def lastre(sagoma, passo, chiaro=0):                 # roccia a lastre dentro una sagoma: colori, lastra di ogni punto, fessure
+    h, w = sagoma.shape
+    yy, xx = np.mgrid[:h, :w]
+    semi = np.array([(x+caso.uniform(-.42, .42)*passo, y+caso.uniform(-.42, .42)*passo) for y in np.arange(0, h+passo, passo) for x in np.arange(0, w+passo, passo)])
+    d = np.stack([np.abs(xx-a)*.62+np.hypot(xx-a, yy-b)*.6 for a, b in semi])
+    ordine = np.sort(d, axis=0); quale = d.argmin(0)
+    fessura = ordine[1]-ordine[0] < 1.5
+    dentro = cv2.erode(sagoma.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0) > 0
+    tono = caso.uniform(-.5, .8, len(semi))[quale]+((xx-semi[quale, 0])+1.5*(yy-semi[quale, 1]))/passo*1.5+caso.uniform(-.45, .45, (h, w))+1.5-chiaro
+    # luce sul bordo in alto a sinistra di ogni lastra
+    su = np.roll(np.roll(fessura | ~dentro, 1, 0), 1, 1) & ~fessura
+    tono = np.where(su, tono-1.3, tono)
+    col = np.array(ROCCIA)[np.clip(np.round(tono), 0, 4).astype(int)]
+    col[fessura] = (30, 16, 26); col[~dentro] = (24, 10, 24)
+    return col.astype(np.uint8), quale, fessura & dentro
+def crosta(im):
+    a = np.array(im).astype(int)
+    scuro = (a[..., 3] > 120) & (a[..., :3].sum(2) < 235)
+    m = cv2.morphologyEx(scuro.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    return m > 0
+pezzi_crosta = {}
+corpo = dict(tronco=pulisci(tronco), braccio_s=pulisci(braccio_s), braccio_d=pulisci(braccio_d), gamba_s=pulisci(gamba_s), gamba_d=pulisci(gamba_d))
+for nome, im in corpo.items():
+    m = crosta(im)
+    if nome == 'tronco':                             # la cintura resta fuori, sotto e' stoffa
+        m[196:] = False
+    if nome == 'braccio_s':                          # le dita restano libere
+        m[:, :58] = False
+    if nome == 'braccio_d':
+        m[182:] = False
+    if nome.startswith('gamba'):
+        m[290:] = False
+    col, quale, fessura = lastre(m, 25 if nome == 'tronco' else 20)
+    meta = caso.random(quale.max()+1) < .5
+    for k in (1, 2):
+        sua = m & (meta[quale] == (k == 1))
+        bordo = sua & ~(cv2.erode(sua.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0) > 0)
+        c = col.copy(); c[bordo] = (28, 14, 26)
+        pezzi_crosta[f'c{k}_{nome}'] = (Image.fromarray(np.dstack([c, sua*255]).astype(np.uint8)), PEZZI[nome][1])
+    largo = cv2.dilate(fessura.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0
+    brace = np.zeros((*m.shape, 4), np.uint8)
+    brace[largo & m] = (255, 106, 26, 255); brace[fessura] = (255, 214, 110, 255)
+    pezzi_crosta['k_'+nome] = (Image.fromarray(brace), PEZZI[nome][1])
+def sasso_lava(l):
+    yy, xx = np.mgrid[:l+8, :l+8]; c = (l+7)/2
+    g = np.arctan2(yy-c, xx-c); r = l/2*(.86+.09*np.sin(3*g+l)+.07*np.sin(5*g+2*l))
+    m = np.hypot(xx-c, yy-c) < r
+    col = lastre(m, l/2.6, .3)[0]
+    out = np.dstack([col, m*255]).astype(np.uint8)
+    return Image.fromarray(out), (c, c)
+for i, l in enumerate((15, 22, 28)):
+    pezzi_crosta[f'scoria{i}'] = sasso_lava(l)
+# Il pezzo rovente si deve leggere al volo sul fondale di lava: palla di fuoco chiara, poche placche scure, contorno nero
+def pezzo_rovente(l=52):
+    n = l+8; yy, xx = np.mgrid[:n, :n]; c = (n-1)/2
+    g, d = np.arctan2(yy-c, xx-c), np.hypot(xx-c, yy-c); r = l/2*(.9+.06*np.sin(3*g+1)+.05*np.sin(5*g+2))
+    out = np.zeros((n, n, 4), np.uint8); out[d < r] = (34, 8, 16, 255)
+    for q, t in ((3, (236, 82, 24)), (6, (255, 146, 36)), (10, (255, 206, 78)), (16, (255, 246, 190))):
+        out[d < r-q] = (*t, 255)
+    for x, y, q in ((-13, -9, 7), (9, -14, 6), (15, 6, 7), (-3, 15, 7), (-17, 8, 5)):
+        placca = (np.abs(xx-c-x)+np.abs(yy-c-y)*1.2 < q) & (d < r-3)
+        out[placca] = (92, 40, 38, 255); out[placca & (yy-c-y < -q*.3)] = (142, 74, 56, 255)
+    return Image.fromarray(out), (c, c)
+pezzi_crosta['rovente'] = pezzo_rovente()
+# Il cuore di brace: un cristallo di fuoco a sfaccettature
+def cuore_brace():
+    l = 40; im = Image.new('RGBA', (l, l)); d = ImageDraw.Draw(im)
+    giro = [(15, 37), (5, 28), (3, 14), (11, 4), (24, 2), (35, 9), (37, 23), (29, 35)]
+    d.polygon(giro, fill=(220, 54, 22, 255))
+    for f, t in (([(3, 14), (11, 4), (15, 13), (11, 23)], (255, 150, 50)), ([(11, 4), (24, 2), (25, 12), (15, 13)], (255, 212, 100)), ([(24, 2), (35, 9), (25, 12)], (255, 172, 60)),
+                 ([(35, 9), (37, 23), (28, 24), (25, 12)], (236, 92, 28)), ([(3, 14), (11, 23), (5, 28)], (246, 118, 36)), ([(5, 28), (11, 23), (20, 27), (15, 37)], (206, 58, 28)),
+                 ([(20, 27), (28, 24), (37, 23), (29, 35), (15, 37)], (150, 26, 28)), ([(15, 13), (25, 12), (28, 24), (20, 27), (11, 23)], (255, 190, 80)), ([(17, 15), (24, 14), (24, 20), (17, 21)], (255, 250, 214))):
+        d.polygon(f, fill=(*t, 255))
+    d.line(giro+[giro[0]], fill=(44, 10, 18, 255), width=2)
+    return im, (20, 20)
+pezzi_crosta['cuore'] = cuore_brace()
+PEZZI.update(pezzi_crosta)
+foglio, posti, x, y, alto = Image.new('RGBA', (560, 1400)), {}, 0, 0, 0
 for nome, (im, (px, py)) in PEZZI.items():
     x0, y0, x1, y1 = im.getbbox()
     if x+x1-x0 > foglio.width:
         x, y, alto = 0, y+alto+2, 0
     foglio.paste(im.crop((x0, y0, x1, y1)), (x, y))
-    posti[nome] = [x, y, x1-x0, y1-y0, px-x0, py-y0, px, py]
+    posti[nome] = [x, y, x1-x0, y1-y0, round(px-x0), round(py-y0), round(px), round(py)]
     x, alto = x+x1-x0+2, max(alto, y1-y0)
 foglio = foglio.crop((0, 0, foglio.width, y+alto))
 foglio.save(assets/'duskar_pezzi.png', optimize=True)

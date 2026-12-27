@@ -1131,8 +1131,8 @@ function* adventure(g,skipIntro){
         g.boss_fermo_x = (-500); // 2426
         g.boss_fermo_y = (-500); // 2427
         g.life = 100; // 2428
+        yield* cuoreDuskar(g);
         yield* vittoriaDuskar(g);
-        yield* braceDuskar(g);
         yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
         iniziaPonte(g);
       } // 2424

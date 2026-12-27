@@ -128,6 +128,14 @@ const botScene={
   const dx=d.x-g.jonny_x-34;
   if(d.stato==='carica'&&abs(dx)<190||d.vampe?.some(v=>abs(v.x-g.jonny_x-34)<60))vuole.add('Space');
   else if(d.stato==='pugno'&&abs(dx)<215)vuole.add(dx>0?'ArrowLeft':'ArrowRight');
+  const verso=x=>{const q=x-g.jonny_x-34;if(abs(q)>12)vuole.add(q>0?'ArrowRight':'ArrowLeft')},guarda=dx*(g.animazione?.verso??1)>0;
+  if(d.massi?.some(m=>m.vx*(g.jonny_x+34-m.x)>0&&abs(m.x-g.jonny_x-34)<125&&m.y>380))vuole.add('Space');
+  if(d.stato==='ansima'||d.stato==='emerge'){ // si avvicina girando la pietra, e la lascia quando e' carica
+   if(abs(dx)>150)verso(d.x);else if(!guarda)vuole.add(dx>0?'ArrowRight':'ArrowLeft');
+   if(d.stato==='ansima'&&!(g.frusta?.gira!=null&&due-g.frusta.gira>=GIRA_PIENA+40&&abs(dx)<190))vuole.add('KeyS');return
+  }
+  if(d.stato==='scoperto'){if(abs(dx)>260)verso(d.x);else if(!guarda)vuole.add(dx>0?'ArrowRight':'ArrowLeft');ogni(20,'KeyA');return}
+  if(d.stato==='cuore'){if(abs(dx)>220)verso(d.x);else ogni(40,'KeyS');return}
   if(['cammina','pugno'].includes(d.stato)){
    if(abs(dx)<240&&g.jonny_x>25&&g.jonny_x<690)vuole.add(dx>0?'ArrowLeft':'ArrowRight');
    else if(dx*(g.animazione?.verso??1)<0)vuole.add(dx>0?'ArrowRight':'ArrowLeft');
