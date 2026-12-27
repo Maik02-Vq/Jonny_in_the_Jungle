@@ -4,7 +4,7 @@
 const TEMPI_COLPO=[45,90,150],MIRA_MS=380,TEMPI_FRUSTA=[70,130,180,270,350,430];
 
 function fotogramma(serie,i,ctx,x,y,verso=1,perno=34){
- const A=ANIM.serie[serie]?ANIM:ANIMALI,n=A.serie[serie][0]+i,{w,h,ox,oy,colonne}=A;
+ const A=ANIM.serie[serie]?ANIM:ANIM_FUCILE.serie[serie]?ANIM_FUCILE:ANIMALI,n=A.serie[serie][0]+i,{w,h,ox,oy,colonne}=A;
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.translate(x+perno,y);ctx.scale(verso,1);
  ctx.drawImage(images[A.foglio].img,n%colonne*w,Math.floor(n/colonne)*h,w,h,-perno-ox,-oy,w,h);
@@ -66,7 +66,7 @@ function disegnaJonny(g,x,y){
  if(disegnaMachete(g,ctx,x,y,a.verso,base,i))return; // machete.js
  if(pietraInMano(g,ctx,x,y,a.verso,base,i))return; // frusta.js
  if(balestraInMano(g,ctx,x,y,a.verso,base,i))return; // alba.js
- if(spara&&fucileInMano(g,ctx,x,y,a.verso,base,i))return; // baratti.js
+ if(!frusta&&fucileInMano(g,ctx,x,y,a.verso,base,i))return; // baratti.js
  if(spara||frusta){
   const n=spara?passo(TEMPI_COLPO,colpo):passo(TEMPI_FRUSTA,frustata),azione=spara?'spara':'frusta';
   if(base==='fermo')fotogramma(azione,n,ctx,x,y,a.verso);

@@ -68,7 +68,7 @@ def build():
             manifest[name]=dest.name
         browser.close()
     web_audio(files, manifest)
-    for nome in ['jonny_animazioni.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
+    for nome in ['jonny_animazioni.png','jonny_fucile.png','animali_animati.png','golem_pezzi.png']:manifest[nome]=nome # creati da animazioni.py
     manifest['mappa_tesoro.png']='mappa_tesoro.png' # creato da mappa.py
     manifest['cespugli.png']='cespugli.webp' # creato da cespugli.py
     for nome in ['passaggio_0','passaggio_3','passaggio_4','passaggio_5','passaggio_pezzi','rocce','ragno','villaggio','baratti']:manifest[nome+'.png']=nome+'.webp' # creati da passaggi.py e baratti.py

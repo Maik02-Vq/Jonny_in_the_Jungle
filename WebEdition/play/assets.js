@@ -147,6 +147,7 @@ const files = {
   "jump_sound.mp3": "jump_sound.mp3",
   "karu_attack_sound.mp3": "karu_attack_sound.mp3",
   "jonny_animazioni.png": "jonny_animazioni.png",
+  "jonny_fucile.png": "jonny_fucile.png",
   "animali_animati.png": "animali_animati.png",
   "vento_0.png": "vento_0.webp",
   "vento_1.png": "vento_1.webp",

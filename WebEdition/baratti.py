@@ -24,8 +24,9 @@ def riduci(box, alto=None, largo=None, luce=1, contorno=(38, 18, 44)):
     return Image.fromarray(np.dstack([np.where(m[..., None], rgb, contorno), orlo*255]).astype(np.uint8))
 PANE, FIASCA, POLVERE, FUCILE, COLPO = (90, 120, 500, 520), (600, 100, 960, 530), (1060, 190, 1450, 535), (40, 660, 1045, 880), (1095, 620, 1175, 885)
 fatti = [('pane', riduci(PANE, 40)), ('fiasca', riduci(FIASCA, 46)), ('polvere', riduci(POLVERE, 40)), ('fucile', riduci(FUCILE, largo=88)),
-         ('fiasca_p', riduci(FIASCA, 25)), ('fucile_p', riduci(FUCILE, largo=52, luce=1.7, contorno=(214, 170, 104))),  # sul riquadro scuro della barra: piu' chiaro
-         ('colpo_p', riduci(COLPO, 19))]
+         ('fiasca_p', riduci(FIASCA, 25, luce=1.25)), ('fucile_p', riduci(FUCILE, largo=52, luce=1.7, contorno=(214, 170, 104))),  # sul riquadro scuro della barra: piu' chiaro
+         ('colpo_p', riduci(COLPO, 19)),
+         ('polvere_i', riduci(POLVERE, 24, luce=1.3)), ('fucile_i', riduci(FUCILE, largo=44, luce=1.5, contorno=(214, 170, 104)))]
 foglio, x, posti = Image.new('RGBA', (sum(p.width+2 for _, p in fatti), 48)), 0, {}
 for nome, p in fatti: foglio.paste(p, (x, 0)); posti[nome] = [x, 0, *p.size]; x += p.width+2
 foglio.save(Path(__file__).parent/'play'/'assets'/'baratti.webp', lossless=True, method=6)

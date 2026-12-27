@@ -944,6 +944,55 @@ def in_mira(nome, passi):
 def spostato(p, punto):                              # segue anca e busto, come in figura()
     (ax, ay), (bx, by) = p['anca'], p.get('busto', (0, 0))
     return [round(ax+bx+punto[0]), round(ay+by+punto[1])]
+# ---- Fucile dei soldati (baratti.js): calcio alla spalla, guancia sul legno. 0 vampa, 1 rinculo, 2 torna giu', 3 tira l'otturatore, 4 mira.
+LEGNO, ACCIAIO = [(214, 138, 74), (164, 92, 48), (104, 54, 38)], [(206, 214, 226), (128, 138, 160), (70, 76, 100)]
+def fucile(aperto=False):
+    """Il fucile da solo: calcio in 0, bocca in 74, asse della canna sulla riga 0. Restituisce l'immagine e il suo punto 0,0."""
+    im, ox, oy = Image.new('RGBA', (84, 26)), 4, 7
+    def riga(x, y0, y1, tinte):                      # una colonna di pixel, dal chiaro in alto allo scuro in basso
+        for y in range(y0, y1+1):
+            q = (y-y0)/max(1, y1-y0)
+            im.putpixel((x+ox, y+oy), tuple(tinte[0 if q < .3 else 1 if q < .75 else 2])+(255,))
+    for x in range(0, 20): riga(x, round(1.6-x*.05), round(11-x*.27), LEGNO)      # calcio
+    for x in range(20, 28): riga(x, 0, 5 if x < 25 else 4, LEGNO)                 # impugnatura
+    for x in range(28, 57): riga(x, 1, 4 if x < 50 else 3, LEGNO)                 # astina
+    for x in (0, 1): riga(x, 2, 11, ACCIAIO)                                      # calciolo
+    for x in range(25, 39): riga(x, -2, 1, ACCIAIO)                               # castello
+    for x in range(39, 74): riga(x, -1, 0, ACCIAIO)                               # canna
+    for x in (45, 46, 56, 57): riga(x, -1, 4 if x < 50 else 3, ACCIAIO)           # fascette
+    for x, y in ((38, -3), (37, -3), (71, -2), (71, -3)): riga(x, y, y, ACCIAIO[2:]*3)
+    for x, y in ((27, 6), (27, 7), (28, 8), (29, 8), (30, 8), (31, 8), (32, 7), (32, 6), (32, 5)): riga(x, y, y, ACCIAIO[1:]*2)
+    if aperto:
+        for x in range(17, 25): riga(x, -2, -1, ACCIAIO)
+    a = im.getchannel('A'); orlo = Image.new('L', im.size)
+    for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        orlo.paste(255, (dx, dy), a)
+    f = Image.new('RGBA', im.size, CONTORNO); f.putalpha(orlo); f.alpha_composite(im)
+    return f, (ox, oy)
+# arretra, alza (gradi), busto indietro, otturatore aperto, mano destra (sul fucile: 26,5 l'impugnatura)
+IMBRACCIA = [(4, -3, -1, False, (26, 5)), (6, -9, -3, False, (26, 5)), (2, -4, -1, False, (26, 5)), (0, 2, 0, True, (19, 0)), (0, 0, 0, False, (26, 5))]
+def col_fucile(p, n):
+    dietro, gradi, schiena, aperto, tiro = IMBRACCIA[n]
+    p = {k: v for k, v in p.items() if k not in ('lontano', 'vicino')}
+    (ax, ay), (bx, by), (tx, ty) = p['anca'], p.get('busto', (0, 0)), p.get('testa', (0, 0))
+    p['busto'] = (bx+schiena, by); X, Y = ax+bx+schiena, ay+by
+    cx, cy, r = 25-dietro+X, 47+Y, math.radians(gradi)
+    def sul(x, y): return cx+x*math.cos(r)-y*math.sin(r), cy+x*math.sin(r)+y*math.cos(r)
+    sin, des = sul(43, 6), sul(*tiro)
+    t = Tela(); t.im = figura(**{**p, 'testa': (tx+2, ty+2)}, vicino=None, sferza=((53, 61), (sin[0]-X, sin[1]-Y), []))
+    f, (ox, oy) = fucile(aperto); s = Image.new('RGBA', (200, 200)); s.alpha_composite(f, (100-ox, 100-oy))
+    t.incolla(ruota(s, gradi, (100, 100)), cx-100, cy-100)
+    for i in range(3):                               # le dita della mano davanti chiudono sul legno
+        x, y = sul(40.5+2.4*i, 3.6)
+        for j in range(3): t.punto(x, y+j, PELLE[0 if j < 1 else 1]); t.punto(x+1, y+j, PELLE[1 if j < 2 else 2])
+    g = (27+X-dietro*.4, 60+Y) if not aperto else (22+X, 58+Y)
+    t.arto([(18+X, 53+Y), g, des], [2.8, 2.7, 2.4], PELLE); t.arto([des, (des[0]+.6, des[1]+.6)], [3.1, 3.1], PELLE)
+    return t.im, [round(v) for v in sul(75, 0)]
+armati, bocca = {}, {}                              # foglio a parte: quello di Jonny e' gia' alto quasi 8192, il limite di molti telefoni
+def imbraccia(nome, passi):
+    for n in range(len(IMBRACCIA)):
+        fatti = [col_fucile(p, n) for p in passi]
+        armati[f'{nome}{n}'] = [im for im, _ in fatti]; bocca[f'{nome}{n}'] = [b for _, b in fatti]
 # ---- Scena 3 (capanna.js): di spalle sposta il quadro, poi gira la manovella dell'ingranaggio (centro 64,8; raggio 11).
 def alla_manovella(i):
     a = i/8*2*math.pi
@@ -954,12 +1003,16 @@ fogli['manovella'] = [alla_manovella(i) for i in range(8)]
 mani = {k: [spostato(p, p['sferza'][1]) for p in v] for k, v in pose.items()}
 in_mira('arco', [IN_GUARDIA, {**IN_GUARDIA, 'busto': (-3, 0)}]); in_mira('corsa_arco', [corsa(i) for i in range(PASSI)]); in_mira('salto_arco', SALTO)
 mani.update(grilletto)
+imbraccia('fucile', [IN_GUARDIA]); imbraccia('corsa_fucile', [corsa(i) for i in range(PASSI)]); imbraccia('salto_fucile', SALTO)
+mani.update(bocca)                                   # qui "la mano" e' la bocca della canna
+_solo = Tela(); _solo.incolla(fucile()[0], 34-41, 50-9); armati['fucile_solo'] = [_solo.im]   # buttato via: gira attorno a 34,50
 punte = {'frusta': [spostato({**MIRA, 'busto': ([-2, -2, 0, 2, 2, 0][n], 0)}, f[2][-1]) for n, f in enumerate(FRUSTA)]}
 for n, f in enumerate(FRUSTA):
     punte[f'corsa_frusta{n}'] = [spostato(corsa(i), f[2][-1]) for i in range(PASSI)]
     punte[f'salto_frusta{n}'] = [spostato(p, f[2][-1]) for p in SALTO]
 
 righe = salva(fogli, 12, 'jonny_animazioni.png', 'ANIM')
+righe += salva(armati, 12, 'jonny_fucile.png', 'ANIM_FUCILE')
 righe += f'const MANI={json.dumps(mani)},PUNTE={json.dumps(punte)};\n'
 
 # ==== Serpente (scena 0) e scimmia (scena 1): celle piu' grandi, guardano a sinistra

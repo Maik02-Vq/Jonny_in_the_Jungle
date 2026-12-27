@@ -3,7 +3,7 @@
 // Niente menu e niente pause: vicino a chi baratta compare l'oggetto col prezzo, S per accettare. Tutto facoltativo.
 // g.baratti = scambi fatti; g.fiasca = ancora piena; g.colpiFucile = colpi rimasti; g.polvereSole = vita massima piu' alta.
 // Stato e tesori presi nei tratti fra le scene vanno nei checkpoint (ripresa.js).
-const PEZZI_BARATTI={pane:[0,0,42,42],fiasca:[44,0,41,48],polvere:[87,0,46,42],fucile:[135,0,90,20],fiasca_p:[227,0,23,27],fucile_p:[252,0,54,13],colpo_p:[308,0,6,21]};
+const PEZZI_BARATTI={pane:[0,0,42,42],fiasca:[44,0,41,48],polvere:[87,0,46,42],fucile:[135,0,90,20],fiasca_p:[227,0,23,27],fucile_p:[252,0,54,13],colpo_p:[308,0,6,21],polvere_i:[316,0,28,26],fucile_i:[346,0,46,11]};
 const COLPI_FUCILE=10,CADENZA_FUCILE=420,VITA_SOLE=150,VITA_FIASCA=50,PANE_BARATTI='You beat the stone giant!\nHere, eat. Mama made it.';
 const BARATTI={ // chi, che cosa da', prezzo, che cosa dice
  vasaio:{da:'fiasca',prezzo:['tesori',4],offre:'Good clay, strong medicine.\nFour treasures.',fatto:"Keep it close.\nIt'll save you once.",poco:'Not enough, friend.\nLook around the village.'},
@@ -75,7 +75,9 @@ function baratti(g,s,ctx){ // davanti alla gente: cartelli, monete che volano, p
  muoviBimba(g,v,v.bimba.x+o);cresceLaVita(g);
  if(vicino&&!v.detto[vicino.n]&&!v.voce){v.detto[vicino.n]=true;diceVilla(v,vicino.n,vicino.o.offre)}
  for(const [n,x] of GENTE_VILLAGGIO){
-  const b=BARATTI[n];if(!b||g.baratti?.[b.da]||x+o<-90||x+o>890)continue;
+  const b=BARATTI[n];if(!b||x+o<-90||x+o>890)continue;
+  const fatto=!!g.baratti?.[b.da],lontano=abs(g.jonny_x+34-x-o)>150;
+  if(fatto||lontano){if(v.voce?.chi!==n)iconaBaratto(ctx,b,x+o-4,n==='macina'?362:352,fatto);continue} // il cartello col prezzo solo da vicino
   cartelloBaratto(g,ctx,b,x+o,vicino?.n===n,vicino?.n===n&&v.no&&due-v.no<360?Math.round(5*Math.sin((due-v.no)/22)):0)
  }
  v.voli=v.voli.filter(f=>{
@@ -98,6 +100,14 @@ function paroleVilla(g,s,ctx){ // sopra a tutto
  const t=due-f.da,x=(f.chi==='bimba'?v.bimba.x:GENTE_VILLAGGIO.find(p=>p[0]===f.chi)[1])+800-s.cam;
  if(t>f.ms||x<-160||x>960){v.voce=null;return}
  const righe=f.testo.split('\n').length;nuvoletta(ctx,f.testo,max(190,min(610,x-20)),236-righe*24,t/26,[max(30,min(770,x-6)),f.chi==='macina'?392:382])
+}
+const ICONE_BARATTI={fiasca:'fiasca_p',polvere:'polvere_i',fucile:'fucile_i'};
+function iconaBaratto(ctx,b,x,y,fatto){ // sopra la testa: che cosa vende, o che cosa ha gia' venduto (con la spunta)
+ const nome=ICONE_BARATTI[b.da],l=PEZZI_BARATTI[nome][2]+14,X=int(x),Y=int(y+1.5*Math.sin(due/420+x*.01));
+ ctx.fillStyle='#1a0d14';ctx.fillRect(X-5,Y+17,10,4);ctx.fillRect(X-3,Y+21,6,3);
+ cornice(ctx,X-int(l/2),Y-18,l,36);ctx.fillStyle='#8a5a1e';ctx.fillRect(X-3,Y+17,6,2);
+ pezzoBaratto(ctx,nome,X,Y);
+ if(fatto){const sx=X+int(l/2)-5,sy=Y+12;for(const [t,d] of[['#1a0d14',1],['#7fe06a',0]]){ctx.fillStyle=t;for(const [i,j] of[[-3,0],[-2,1],[-1,2],[0,1],[1,0],[2,-1],[3,-2],[4,-3]])ctx.fillRect(sx+i*2-d*2,sy+j*2-d*2,2+d*4,4+d*4)}}
 }
 function cartelloBaratto(g,ctx,b,x,qui,trema){ // tavoletta appesa accanto a chi baratta: l'oggetto, il prezzo e, da vicino, il tasto
  const [tipo,quanti]=b.prezzo,[,,w]=PEZZI_BARATTI[b.da],l=max(74,w+16),X=int(x+30+l/2+trema),Y=300+Math.round(2*Math.sin(due/420+x*.01));
@@ -126,18 +136,22 @@ function borsaHud(g,c){
 // --- Il fucile dei soldati: prende il posto della pistola finche' ha colpi, poi Jonny lo butta
 const haFucile=g=>g.colpiFucile>0&&g.current_background!==2&&!(g.current_background>=18&&g.current_background<=22);
 function sparaFucile(g,shot){ // da drawPlayerAndFire
- shot.fucile=true;shot.x+=shot.verso*(g.is_jumping?16:10);g.colpiFucile--;g.nextShot=due+CADENZA_FUCILE;
+ shot.fucile=true;shot.x+=shot.verso*(g.is_jumping?16:10);shot.y+=5;g.colpiFucile--;g.nextShot=due+CADENZA_FUCILE;
  suono('soldato_sparo',.62);scuoti(g,3.5,130);schegge(g,shot.x,shot.y,7,LAMPO,3.2);
  if(!g.colpiFucile)g.fucileVia={da:due+430}
 }
+const TEMPI_FUCILE=[60,140,210,320]; // vampa, rinculo, torna giu', otturatore; poi resta in mira
 function fucileInMano(g,ctx,x,y,verso,base,i){ // da disegnaJonny: vero se lo ha disegnato lei
- const t=due-(g.colpoFucile??-1e9);if(t>=430||t<0||g.colpoFucile!==g.ultimoColpo)return false;
- const serie=(base==='fermo'?'arco':base==='salto'?'salto_arco':'corsa_arco')+0,n=base==='fermo'?0:base==='salto'?min(i,4):i%12,[mx,my]=MANI[serie][n];
- const dietro=t<200?Math.round(7*(1-t/200)):0,alza=t<240?-.16*(1-t/240):0,X=x+34+verso*(mx-34-dietro),Y=y+my-3;
- fotogramma(serie,n,ctx,x-verso*Math.round(dietro/2),y,verso);
- pezzoBaratto(ctx,'fucile',X+verso*14,Y,1,alza,verso);
- if(t<70){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+verso*62,Y-7,30,'255,190,70',.9);ctx.restore();ctx.fillStyle='#fffbe0';for(let j=0;j<5;j++){const a=(j-2)*.42,l=[10,16,22,16,10][j];for(let r=2;r<l;r+=3)ctx.fillRect(int(X+verso*(59+Math.cos(a)*r))-1,int(Y-7+Math.sin(a)*r)-1,4,3)}}
- fotogramma(serie+'_d',n,ctx,x-verso*Math.round(dietro/2),y,verso);
+ const t=due-(g.colpoFucile??-1e9);if(t>=700||t<0||g.colpoFucile!==g.ultimoColpo||g.fucileVia&&due>=g.fucileVia.da)return false;
+ const n=passo(TEMPI_FUCILE,t),serie=(base==='fermo'?'':base==='salto'?'salto_':'corsa_')+'fucile'+n,k=base==='fermo'?0:base==='salto'?min(i,4):i%12;
+ fotogramma(serie,k,ctx,x,y,verso);
+ const [bx,by]=MANI[serie][k],X=x+34+verso*(bx-34),Y=y+by;
+ if(n===0){
+  ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+verso*8,Y,34,'255,190,70',.9);ctx.restore();
+  for(const [tinta,q] of[['#ff8a2a',1],['#ffe45c',.72],['#fffbe0',.45]]){ctx.fillStyle=tinta;for(let j=0;j<5;j++){const a=(j-2)*.5,l=[11,14,26,14,11][j]*q;for(let r=0;r<l;r+=2)ctx.fillRect(int(X+verso*Math.cos(a)*r)-2,int(Y+Math.sin(a)*r)-2,4,4)}}
+ }else if(n<3)for(let j=0;j<3;j++){ctx.globalAlpha=.55*(1-t/210);ctx.fillStyle='#e8e6ea';ctx.fillRect(int(X+verso*(4+j*6)),int(Y-3-t/22-j*3),6-j,6-j)} // fumo
+ ctx.globalAlpha=1;
+ if(n===3&&g.bossolo!==g.colpoFucile){g.bossolo=g.colpoFucile;schegge(g,x+34+verso*14,Y-2,2,['#ffd84a','#c98a2a'],3.4)}
  return true
 }
 function fucileBrutto(g,ctx){ // scarico: vola via girando
@@ -146,7 +160,7 @@ function fucileBrutto(g,ctx){ // scarico: vola via girando
  if(f.x==null){Object.assign(f,{x:g.jonny_x+34+verso*16,y:g.jonny_y+44,vx:-verso*3.4,vy:-6.5,a:0,scena:g.current_background});suono('legno_no',.45);g.avvisoFucile=due}
  if(t>1500||f.scena!==g.current_background){g.fucileVia=null;return}
  f.vy+=.42;f.x+=f.vx;f.y+=f.vy;f.a-=.2*verso;if(f.y>488&&f.vy>0){f.y=488;f.vy*=-.35;f.vx*=.5;if(abs(f.vy)>1)suono('legno_no',.2,120)}
- if(t<1000||Math.floor(due/70)%2)pezzoBaratto(ctx,'fucile',f.x,f.y,1,f.a,verso);
+ if(t<1000||Math.floor(due/70)%2){ctx.save();ctx.translate(int(f.x),int(f.y));ctx.rotate(f.a);fotogramma('fucile_solo',0,ctx,-34,-50,verso);ctx.restore()}
  const s=scritta('EMPTY!',3,'#ffffff','#ef3524');ctx.globalAlpha=1-fascia01(t,900,1400);ctx.drawImage(s,int(max(6,min(794-s.width,g.jonny_x+34-s.width/2))),int(g.jonny_y-34-24*min(1,t/600)));ctx.globalAlpha=1
 }
 
