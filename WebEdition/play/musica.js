@@ -74,8 +74,44 @@ function livelloMusica(){ // piano mentre qualcuno parla, zero senza audio
  const vuole=muted?0:VOLUME_MUSICA*(voceInCorso()?.42:1);
  if(musica.livello!==vuole){musica.livello=vuole;busMusica.gain.cancelScheduledValues(0);busMusica.gain.setTargetAtTime(vuole,audioContext.currentTime,vuole&&vuole<VOLUME_MUSICA?.06:muted?.005:.25)}
 }
+// ---- Sottofondo di giungla: uccelli, insetti e foglie, piano sotto alla musica. Solo all'aperto -------------
+const FONDI={giungla:.8,strana:.65},ALL_APERTO=[0,1,2,3,4,5,6,12,13,14,15,16,17],fondiPronti={};
+let fondo={nome:null},busFondo,passoScenetta=-9;
+function fondoGiusto(g){
+ const id=g.current_background;
+ if(id==null||g.phase==='intro'||passoScenetta>=passoVoci-1)return null; // nelle scenette c'e' il narratore
+ if(id===SCENA_P2)return ['strana','ragno','guida','ponte','cima'].includes(g.parte2?.tappa)?'strana':null;
+ return ALL_APERTO.includes(id)?'giungla':null
+}
+function fermaFondo(ms=SFUMA_MS){
+ const {nodo,volume}=fondo;fondo={nome:null};if(!nodo)return;
+ const t=audioContext.currentTime,g=volume.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+ms/1000);nodo.stop(t+ms/1000+.02)
+}
+function livelloFondo(g){
+ if(!busFondo)return;
+ const vuole=muted?0:(voceInCorso()?.42:1)*(g?.current_background===3&&!g.passaggio?.4:1); // dentro la capanna arriva dalle finestre
+ if(busFondo.livello!==vuole){busFondo.livello=vuole;busFondo.gain.cancelScheduledValues(0);busFondo.gain.setTargetAtTime(vuole,audioContext.currentTime,muted?.005:.2)}
+}
+function aggiornaFondo(g){
+ if(!audioContext)return;
+ if(!busFondo){busFondo=audioContext.createGain();busFondo.gain.value=0;busFondo.connect(audioContext.destination)}
+ const vuole=fondoGiusto(g);
+ if(vuole!==fondo.nome){fermaFondo();fondo.nome=vuole}
+ for(const n in fondiPronti)if(vuole&&n!==vuole)delete fondiPronti[n];
+ livelloFondo(g);if(!vuole||fondo.nodo)return;
+ let b=fondiPronti[vuole];
+ if(!b||b.errore&&performance.now()-b.errore>5000){
+  b=fondiPronti[vuole]={};const n=b;
+  leggiAudio('fondo_'+vuole,'fondo_'+vuole,HZ_MUSICA).then(s=>{n.suono=s},e=>{n.errore=performance.now();console.warn('Ambience not loaded',e)})
+ }
+ if(!b.suono)return;
+ const nodo=audioContext.createBufferSource(),volume=audioContext.createGain(),t=audioContext.currentTime;
+ nodo.buffer=b.suono;nodo.loop=true;[nodo.loopStart,nodo.loopEnd]=CICLI_FONDO[vuole];
+ volume.gain.setValueAtTime(0,t);volume.gain.linearRampToValueAtTime(FONDI[vuole],t+1.2);
+ nodo.connect(volume);volume.connect(busFondo);nodo.start(0,nodo.loopStart);Object.assign(fondo,{nodo,volume})
+}
 function aggiornaMusica(g){
- preparaBusMusica();if(!busMusica)return;
+ aggiornaFondo(g);preparaBusMusica();if(!busMusica)return;
  const vuole=g.current_background==null||g.phase==='intro'?'giungla':temaGiusto(g);
  if(vuole!==musica.ora){fermaMusica();musica.ora=vuole}
  const poi=branoDopo(g,vuole);

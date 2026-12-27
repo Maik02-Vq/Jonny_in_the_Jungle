@@ -1,13 +1,28 @@
 'use strict';
 // ---- Voci e rumori dei nemici -------------------------------------------------
-// Gli effetti (creati da suoni.py) partono quando lo stato di un nemico cambia:
+// Gli effetti (creati da suoni.py ed effetti_suno.py) partono quando lo stato di un nemico cambia:
 // qui si confronta ogni fotogramma con il precedente, senza toccare il gioco.
-const suoniPronti={},ultimoSuono={};
+const suoniPronti={},ultimoSuono={},ultimaVariante={};
+// Effetti di Suno (effetti_suno.py). Per ognuno: il volume chiesto dal gioco nel suo uso principale, poi i file col volume
+// giusto per quell'uso. Dove il gioco chiede piu' o meno forte, la proporzione resta.
+const VARIANTI={
+ revolver:[1,['revolver_1',.37],['revolver_2',.37],['revolver_3',.38]],
+ soldato_sparo:[.4,['fucile_1',.23],['fucile_2',.25]],
+ scimmia_verso:[.34,['scimmia_verso_1',.19],['scimmia_verso_2',.18],['scimmia_verso_3',.21]],
+ scimmia_lancio:[.38,['scimmia_lancio',.2]],scimmia_morte:[.5,['scimmia_morte',.31]],
+ golem_ruggito:[.6,['golem_ruggito',.66]],golem_sorge:[.85,['golem_sorge',.83]]
+};
+function variante(nome,volume){ // il file da suonare e il suo volume: mai lo stesso due volte di fila
+ const v=VARIANTI[nome];if(!v)return ['s_'+nome+'.mp3',volume];
+ const [chiesto,...tutti]=v,altri=tutti.length>1?tutti.filter(t=>t[0]!==ultimaVariante[nome]):tutti;
+ const [file,suo]=altri[Math.floor(Math.random()*altri.length)];
+ ultimaVariante[nome]=file;return ['s_'+file+'.mp3',volume*suo/chiesto]
+}
 function suono(nome,volume=.5,pausa=0){
  if(due-(ultimoSuono[nome]??-1e9)<pausa&&due>=ultimoSuono[nome])return;
  ultimoSuono[nome]=due;
- const s=suoniPronti[nome]??=Sound('s_'+nome+'.mp3');
- s.set_volume(volume);s.play()
+ const [file,forte]=variante(nome,volume),s=suoniPronti[file]??=Sound(file);
+ s.set_volume(Math.min(1,forte));s.play()
 }
 // Vero nel fotogramma in cui il valore cambia, dopo la prima volta che lo si vede.
 function cambiato(u,chiave,valore){

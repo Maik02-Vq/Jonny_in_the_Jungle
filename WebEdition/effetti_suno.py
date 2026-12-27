@@ -1,0 +1,29 @@
+"""Mette nel gioco gli effetti sonori creati con Suno e i due sottofondi di giungla.
+
+Uso: python3 effetti_suno.py <cartella con gli MP3 gia' tagliati>
+Scrive play/assets/s_*.mp3, play/assets/fondo_*.mp3 e play/fondo_dati.js (secondi di inizio e fine del ciclo).
+I volumi stanno in play/suoni.js (VARIANTI) e in play/musica.js (FONDI).
+"""
+import json, shutil, subprocess, sys
+from pathlib import Path
+import numpy as np
+
+SR, PRIMA, DOPO = 44100, .3, .5
+EFFETTI = ['revolver_1', 'revolver_2', 'revolver_3', 'fucile_1', 'fucile_2', 'scimmia_verso_1', 'scimmia_verso_2', 'scimmia_verso_3',
+           'scimmia_lancio', 'scimmia_morte', 'golem_ruggito', 'golem_sorge']
+FONDI = {'giungla': 'giungla_1', 'strana': 'giungla_2'}
+play = Path(__file__).parent/'play'
+
+if __name__ == '__main__':
+    da = Path(sys.argv[1])
+    for n in EFFETTI: shutil.copyfile(da/f'{n}.mp3', play/'assets'/f's_{n}.mp3')
+    dati = {}
+    for nome, file in FONDI.items():
+        p = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(da/f'{file}.mp3'), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
+        x = np.frombuffer(p.stdout, np.float32).reshape(-1, 2)
+        # Il ciclo e' gia' chiuso: se ne ripete un pezzo prima e uno dopo, cosi' il silenzio che l'MP3 aggiunge ai bordi resta fuori.
+        y = np.concatenate([x[-int(PRIMA*SR):], x, x[:int(DOPO*SR)]])
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '112k', str(play/'assets'/f'fondo_{nome}.mp3')], input=y.astype('<f4').tobytes(), check=True)
+        dati[nome] = [PRIMA, round(PRIMA+len(x)/SR, 5)]
+        print(nome, dati[nome], (play/'assets'/f'fondo_{nome}.mp3').stat().st_size//1024, 'KB')
+    (play/'fondo_dati.js').write_text('// Creato da effetti_suno.py: secondi di inizio e fine del ciclo dei sottofondi.\nconst CICLI_FONDO = '+json.dumps(dati)+';\n')

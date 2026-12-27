@@ -27,13 +27,7 @@ def render(effect, duration, level):
         return -np.expm1(-u/attack)*np.exp(-u/decay)
 
     sin = np.sin
-    if effect == 'jonny_shoot':
-        # Bright crack, descending body, short mechanical return.
-        x = 1.45*band(1200, 7700)*burst(0, .0003, .012)
-        x += (.72*band(210, 1350)+sin(phase(170+350*np.exp(-t/.008))))*burst(0,.001,.025)
-        x += .24*band(650, 3100)*burst(.036,.0007,.009)
-        x = np.tanh(x*.88)
-    elif effect == 'jonny_treasure':
+    if effect == 'jonny_treasure':
         # A soft latch and a rising major arpeggio with bell partials.
         x = .38*band(190, 1600)*burst(0,.001,.042)
         x += .55*sin(phase(97+88*np.exp(-t/.045)))*burst(0,.012,.27)
@@ -74,7 +68,6 @@ def render(effect, duration, level):
 
 # Logical keys remain compatible with the original Python game.
 EFFECTS = {
-    'jonny_shoot': (.108, .155),
     'jonny_treasure': (1.24, .148),
     'duskar_attack_sound': (.885, .0091),
     'golem_attack_sound': (.78, .102),

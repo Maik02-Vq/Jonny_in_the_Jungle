@@ -1,7 +1,7 @@
 """Build a case-normalized bundle at the game's actual display sizes."""
 import ast, json, shutil
 from pathlib import Path
-from base64 import b64decode,b64encode
+from base64 import b64decode
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ def sizes():
 def web_audio(files, manifest):
     from effects import EFFECTS, render
     for name,file in files.items():
-        if name.endswith('.mp3') and name[:-4] not in EFFECTS and name!='indie_1.mp3': # sostituita da musica.py
+        if name.endswith('.mp3') and name[:-4] not in EFFECTS and name not in ('indie_1.mp3','jonny_shoot.mp3'): # musica e sparo ora sono altri file
             shutil.copyfile(file, assets/name)
             manifest[name]=name
     for key, params in EFFECTS.items():
@@ -40,11 +40,8 @@ def web_audio(files, manifest):
         sample = render(key, *params)
         # Do not ship an old, unreferenced MP3 in the static site.
         (assets/name).unlink(missing_ok=True)
-        if key == 'jonny_shoot':
-            manifest[name]='data:audio/wav;base64,'+b64encode(sample).decode()
-        else:
-            (assets/(key+'.wav')).write_bytes(sample)
-            manifest[name]=key+'.wav'
+        (assets/(key+'.wav')).write_bytes(sample)
+        manifest[name]=key+'.wav'
 
 
 def build():
@@ -100,7 +97,8 @@ def build():
     manifest|={'torre.png':'torre.webp','torre_cielo.png':'torre_cielo.webp','torre_pezzi.png':'torre_pezzi.png'} # create da torre.py
     manifest['ringhiera.png']='ringhiera.png' # creata da paesaggi.py
     manifest.pop('indie_1.mp3',None) # musica e voci non stanno qui: si caricano quando servono (musica_suno.py, voci.py)
-    for f in sorted(assets.glob('s_*.mp3')):manifest[f.name]=f.name # creati da suoni.py
+    for f in sorted(assets.glob('s_*.mp3')):
+        if f.stem not in ('s_motosega','s_metallo','s_vapore'):manifest[f.name]=f.name # questi tre sono della parte 2; gli altri creati da suoni.py ed effetti_suno.py
     (out/'assets.js').write_text('const files = '+json.dumps(manifest,indent=2)+';\n')
     print(len(manifest),sum(p.stat().st_size for p in assets.iterdir()))
 if __name__=='__main__':build()

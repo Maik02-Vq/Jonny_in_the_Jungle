@@ -78,30 +78,26 @@ const soundBank={},active=new Set();
 let muted=false,paused=false;
 // Use a fresh low-latency voice for each round. Never seek or interrupt the
 // previous attack. The HTML audio element remains as a compatibility fallback.
-let audioContext,shotBuffer,shotBus;
+let audioContext,shotBus;
 async function preparePistol(){
  if(!window.AudioContext)return;
  try{
   audioContext??=new AudioContext({latencyHint:'interactive'});
   audioContext.resume().catch(noop);
   if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone col tasto silenzioso: la musica si sente come prima
-  if(!shotBuffer){
-   shotBus=audioContext.createGain();
-   shotBus.connect(audioContext.destination);
-   const bytes=Uint8Array.from(atob(files['jonny_shoot.mp3'].split(',')[1]),c=>c.charCodeAt(0));
-   shotBuffer=await audioContext.decodeAudioData(bytes.buffer);
-  }
+  if(!shotBus){shotBus=audioContext.createGain();shotBus.connect(audioContext.destination)}
  }catch(err){console.warn('Using standard audio for shots',err)}
 }
 function playShot(){
  if(paused||muted)return;
- if(!shotBuffer||audioContext.state!=='running'){game.jonny_shoot_sound.play();return}
- const voice=audioContext.createBufferSource();
- voice.buffer=shotBuffer;
- shotBus.gain.value=.11;
+ if(!effetti['s_revolver_1.mp3']||audioContext.state!=='running'){suono('revolver',1);return}
+ const [file,volume]=variante('revolver',1),voice=audioContext.createBufferSource(),b=voice.buffer=effetti[file];
+ // Alcuni browser lasciano il silenzio che l'MP3 mette all'inizio: si parte da dove comincia il colpo.
+ if(b.inizio==null){const i=b.getChannelData(0).findIndex(v=>Math.abs(v)>.01);b.inizio=Math.max(0,i)/b.sampleRate}
+ shotBus.gain.value=volume;
  abbassaEffetti();
  voice.connect(shotBus);
- voice.start();
+ voice.start(0,b.inizio);
 }
 // Effetti brevi gia' decodificati in memoria: partono senza bloccare il gioco.
 // Dove WebAudio manca si usa l'elemento audio normale. Musica e voci: musica.js e voci.js.
@@ -294,7 +290,7 @@ function tick(t){
 const message=document.querySelector('output'),bar=document.querySelector('progress');
 function stop(msg=''){
  playing=false;loading=false;paused=false;last=0;$('stage').classList.remove('gioca','carica');
- for(const a of active)a.pause();active.clear();fermaVoci();azzeraVoci();fermaMusica();clearKeys();
+ for(const a of active)a.pause();active.clear();fermaVoci();azzeraVoci();fermaMusica();fermaFondo();clearKeys();
  $('paused').hidden=true;$('pause').disabled=true;$('cover').hidden=false;
  bar.hidden=true;$('play').hidden=false;message.textContent=msg;apriTitolo()
 }
@@ -365,7 +361,7 @@ function toggleSound(){
  if(muted&&shotBus)shotBus.gain.value=0;
  if(effettiBus){effettiBus.gain.cancelScheduledValues(0);effettiBus.gain.value=muted?0:1}
  if(busVoci)busVoci.gain.value=muted?0:VOLUME_VOCI;
- livelloMusica();
+ livelloMusica();livelloFondo(game);
  for(const a of active)a.muted=muted
 }
 async function full(){

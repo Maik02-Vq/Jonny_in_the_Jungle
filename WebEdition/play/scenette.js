@@ -52,7 +52,7 @@ function* scenetta(g,numero,frasi){
   const td=linea(t);scartoScena=t-td;SCENETTA[numero](ctx,td,stato,frasi,tempi);scartoScena=0;
   ctx.restore();ctx.imageSmoothingEnabled=false;
   const i=tempi.findLastIndex(v=>t>=v);
-  if(i>=0)parla(frasi[i]);
+  passoScenetta=passoVoci;if(i>=0)parla(frasi[i]);
   if(i>=0&&numero!==5)didascalia(ctx,frasi[i],Math.floor((t-tempi[i])/tempi.passo[i]),IN_ALTO.includes(numero));
   if(t>1500){ctx.globalAlpha=.55+.25*onda(t,4);const s=scritta('ENTER > SKIP',1,'#ffffff','#d8c9a0');ctx.drawImage(s,int(792-s.width*1.5),IN_ALTO.includes(numero)?580:8,s.width*1.5,s.height*1.5);ctx.globalAlpha=1}
   const buio=max(1-t/700,(t-fine+600)/600);
