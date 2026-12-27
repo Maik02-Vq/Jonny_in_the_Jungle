@@ -106,7 +106,6 @@ function aggiornaTrappola(g){
  if(e.fase==='legato'){
   disegnaPadre(ctx,e,due-e.da);
   if(due-e.da>700)nuvoletta(ctx,'Do not free me\u2026 It\u2019s a trap.\nHe wants this to happen!',430,226,(due-e.da-700)/32,[466,386]);
-  if(Math.floor((due-e.da)/3100)!==e.gemito){e.gemito=Math.floor((due-e.da)/3100);suono('padre_sforzo',.3)}
   if(vicinoAlPadre(g)){
    tastoLettera(ctx,'S',500,345,due%700<200);const s=scritta('FREE HIM',2);ctx.drawImage(s,530,int(345-s.height/2))
   }

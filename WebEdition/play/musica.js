@@ -39,6 +39,7 @@ function bossInCorso(g){
 function branoP2(q){ // la seconda parte
  if(!q)return 'strana';
  if(q.tappa==='attacco'||q.tappa==='guida'||q.tappa==='drago'&&q.fase==='lotta'||q.tappa==='ragno'&&!q.ragno?.aperto)return 'battaglia';
+ if(q.brano)return q.brano; // dalla scenetta delle lanterne: silenzio, poi battaglia quando sale il dirigibile
  if(q.quart!=null)return q.quart===3?'belvedere':'citta';
  return q.tappa==='drago'&&q.fase==='citta'?'citta':'strana'
 }
@@ -57,7 +58,7 @@ function temaGiusto(g){
 }
 function branoDopo(g,ora){ // quello da tenere pronto
  const id=g.current_background,q=g.parte2;
- if(id===SCENA_P2&&q)return ora==='battaglia'?q.tappa==='drago'?'citta':'strana':ora==='citta'?'belvedere':ora==='belvedere'||q.tappa==='strana'||q.tappa==='cima'||q.tappa==='drago'?'battaglia':null;
+ if(id===SCENA_P2&&q)return ora==='battaglia'?q.tappa==='drago'?'citta':'strana':ora==='citta'?'belvedere':ora==='belvedere'||ora==='silenzio'||q.tappa==='strana'||q.tappa==='cima'||q.tappa==='drago'?'battaglia':null;
  if(ora==='boss')return id===22?'karu':'giungla';
  if(ora==='karu')return 'giungla';
  if(id===23)return PARTE2?'strana':null;

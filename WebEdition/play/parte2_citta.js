@@ -154,6 +154,7 @@ function* cittaP2(g,q,parti=0){
   yield* chiudiQuadroP2(g,q,ctx,()=>{
    Q.davanti?.(ctx,q);piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
    if(saluto){const l=fascia01(t,CANNONE_C+200,CANNONE_C+800);if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
+   if(saluto)q.velo=t<SCENETTA_C?fascia01(t,SCENETTA_C-450,SCENETTA_C-30):1-fascia01(t,SCENETTA_C,SCENETTA_C+600); // buio prima e dopo la scenetta
    else if(!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
@@ -170,6 +171,10 @@ function* cittaP2(g,q,parti=0){
    if(buio>0){ctx.fillStyle='rgba(30,12,40,'+buio+')';ctx.fillRect(0,0,800,600)}
   });
   if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
+  if(saluto&&t>SCENETTA_C-30&&una('scenetta',true)){ // le lanterne si vedono da lontano: poi si riprende da qui, anche con Invio
+   const prima=due;g.colpito=null;yield* scenetta(g,16,VERSI_LANTERNE);
+   q.brano='silenzio';q.frase=null;q.da+=due-prima;for(const s of q.gente)s.parlato+=due-prima;clearKeys();spostaTela(0,0)
+  }
   if(q.fase==='saluto'&&due-q.da>CANNONE_C+1000)return
  }
 }

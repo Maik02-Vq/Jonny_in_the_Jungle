@@ -109,7 +109,6 @@ SCENETTA[8]=(ctx,t,st)=>{
  ctx.globalAlpha=1;ctx.restore();
  ctx.fillStyle='#0e0712';ctx.fillRect(0,FASCIA_Y,800,600-FASCIA_Y);
  if(volta2(st,'musica',t>300))suono('abbraccio',.5);
- if(volta2(st,'gioia',t>5200))suono('jana_gioia',.35)
 };
 // Fondo scuro dietro un viso che si muove: niente cielo fra mento e collo.
 function ombraCollo(ctx,tinta,punti,dx){ctx.fillStyle=tinta;ctx.beginPath();for(const [x,y] of punti)ctx.lineTo(x+dx,y);ctx.fill()}

@@ -10,6 +10,7 @@ import numpy as np
 SR = 24000
 src, play = Path(sys.argv[1]), Path(__file__).parent/'play'
 GRUPPI = [  # si caricano un gruppo alla volta, quello delle scene in corso
+    ('e', 'narratore_16'),
     ('a', 'saggio|guerriero_0|soldato_0[1-3]|jana_0[12]|narratore_0[1-5]'),
     ('b', 'akamu|duskar|jana|narratore_0'),
     ('c', 'guerriero_alato|karu_0[1-3]|narratore'),

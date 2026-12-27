@@ -744,5 +744,25 @@ const VOCI = {
 "narratore_15_4",
 4160,
 "c"
+],
+"thelanternsrisethepeoplesing": [
+"narratore_16_1",
+4100,
+"e"
+],
+"andjonnyrestsbeneathawing": [
+"narratore_16_2",
+3200,
+"e"
+],
+"herspiesaregonehereyesareblind": [
+"narratore_16_3",
+4410,
+"e"
+],
+"butgoldenlightsareeasytofind": [
+"narratore_16_4",
+4370,
+"e"
 ]
 };

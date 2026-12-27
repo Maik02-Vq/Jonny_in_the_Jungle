@@ -17,11 +17,12 @@ const VARIANTI={
  pipistrello_picchia:[.34,['pipistrello_1',.59],['pipistrello_2',.59],['pipistrello_3',.59]],
  legno_spezza:[.5,['legno_1',.59],['legno_2',.59],['legno_3',.59]],
  masso:[.4,['masso_1',.75],['masso_2',.74],['masso_3',.75]],
+ rombo:[.5,['rombo_1',.5],['rombo_2',.5]], // due, perche' uno si accavalli all'altro
  volante:[1,['volante_1',.94],['volante_2',.94],['volante_3',.94]],
  soldato_esce:[.4,['soldato_hey',.28],['soldato_there',.24],['soldato_gethim',.27],['soldato_stop',.23]],soldato_allarme:[.4,['soldato_hey',.28],['soldato_there',.24]],
  soldato_colpito:[.4,['soldato_colpito_1',.31],['soldato_colpito_2',.26]],soldato_morte:[.5,['soldato_morte_1',.33],['soldato_morte_2',.38],['soldato_morte_3',.26]],soldato_ride:[.5,['soldato_ride',.28]]
 };
-const GRIDA=['soldato_esce','soldato_allarme','soldato_ride'];
+const GRIDA=['soldato_esce','soldato_allarme','soldato_ride','duskar_risata'];
 const A_RAFFICA=['masso','legno_spezza']; // suoni lunghi che nei crolli partono uno sull'altro
 function variante(nome,volume){ // il file da suonare e il suo volume: mai lo stesso due volte di fila
  const v=VARIANTI[nome];if(!v)return ['s_'+nome+'.mp3',volume];

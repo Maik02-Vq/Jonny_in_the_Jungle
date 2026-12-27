@@ -224,10 +224,14 @@ S['motosega'] = stanza((passa(lama(.75, _f), 2600)*.7+banda(rumore(.75), 2200, 6
 S['metallo'] = stanza(metti(.7, (0, sum(np.sin(2*np.pi*f*T(.6)+f)*np.exp(-T(.6)*d)*g for f, d, g in ((411, 9, 1), (873, 11, .8), (1391, 14, .6), (2217, 18, .4), (3310, 24, .25))), 1), (0, sasso(900, .06), .8), (0, tonfo(80, .2), .7)), .5, .2, 5000)
 S['vapore'] = stanza(banda(rumore(1.5), 1500, 7000)*curva(1.5, (0, 0), (.04, 1), (.35, .7), (1.5, 0))+passa(rumore(1.5), 300)*curva(1.5, (0, 0), (.1, .8), (.6, 0), (1.5, 0)), .4, .15)
 S['ape'] = S['pipistrello_verso']  # le api giganti della parte 2 tengono il verso che avevano i pipistrelli
+for i in (1, 2):                                      # rombo lontano del dirigibile: entra e sfuma piano, i due si danno il cambio
+    S[f'rombo_{i}'] = (passa(np.cumsum(passa(rumore(6.4), 20, 'high')), 210)/40+.35*banda(rumore(6.4), 70, 190))*(1+.35*np.sin(2*np.pi*5*T(6.4)))*curva(6.4, (0, 0), (1.9, 1), (4.4, 1), (6.4, 0))
 # Questi oggi sono registrazioni (effetti_suno.py): restano qui perche' toglierli cambierebbe il caso di tutti gli altri.
 REGISTRATI = {'scimmia_verso', 'scimmia_lancio', 'scimmia_morte', 'soldato_sparo', 'golem_sorge', 'golem_ruggito',
               'guerriero_grido', 'serpente_sibilo', 'pipistrello_verso', 'pipistrello_picchia', 'legno_spezza', 'masso',
               'soldato_allarme', 'soldato_morte', 'soldato_voce_1', 'soldato_voce_2'}
+# Versi finti tolti il 27/12/2026: chi parla ha una voce vera (voci.py)
+REGISTRATI |= {n for n in S if n.startswith(('padre_', 'jana_', 'duskar_voce'))} | {'guerriero_festa'}
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

@@ -80,11 +80,10 @@ function aggiornaTempio(g){
  const t=due-c.da,vicino=abs(g.jonny_x-MASSO_P[0])<190;
  g.jonny_x=min(g.jonny_x,548);
  if(!c.parla&&vicino&&!g.is_jumping)c.parla=true;
- if(volta(c,'ciao',t>250))suono('padre_ride',.45);
  const umore=c.disco?(c.disco.d.parla?'parla':'calmo'):c.parla&&c.d.i<PADRE_DICE.length?(c.d.parla&&c.d.i>0?'parla':c.d.parla?'grazie':'calmo'):'grazie';
  disegnaPadreSeduto(ctx,due,umore);
  if(c.parla&&c.d.i<PADRE_DICE.length){
-  if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356])){c.r={da:due};suono('reliquia_appare',.8);suono('padre_ride',.4)}
+  if(dialogo(g,c.d,PADRE_DICE,560,236,[646,356])){c.r={da:due};suono('reliquia_appare',.8)}
  }else if(!c.parla&&t>1500){ // freccia verso il padre
   frecciaDestra(ctx,540,415)
  }
@@ -221,7 +220,6 @@ function aggiornaCitta(g){
   colonnaLuce(ctx,g.jonny_x+34,439,170,f);colonnaLuce(ctx,562,439,150,f);
   disegnaPadrePiedi(ctx,532,320-130*giu,due-c.da,'grazie');fotogramma(t<800?'salto':'esulta',t<800?3:Math.floor(t/140)%6,ctx,int(g.jonny_x),int(CITTA_Y-130*giu));
   fotogramma('citta_festa',Math.floor(t/130)%6,ctx,JANA_X,CITTA_Y);
-  if(volta(c,'gioia',t>900)){suono('jana_gioia',.45);suono('guerriero_festa',.35)}
   if(t<500){ctx.fillStyle='rgba(255,248,214,'+(1-t/500)+')';ctx.fillRect(0,0,800,600)}
   if(t>1700)fase('attesa');
   return false
@@ -237,7 +235,6 @@ function aggiornaCitta(g){
   if(dialogo(g,c.d,JANA_DICE,440,234,[474,350]))fase('corre')
  }else if(c.fase==='corre'){
   const u=min(1,t/420);fotogramma('citta_corre',Math.floor(t/45)%12,ctx,int(tra(JANA_X,g.jonny_x+38,u)),CITTA_Y);
-  if(volta(c,'corre',true))suono('jana_gioia',.45);
   if(u>=1){fase('abbraccio');suono('abbraccio',.6)}
  }else if(c.fase==='abbraccio'){
   const su=6*max(0,Math.sin(min(t,900)/900*Math.PI)),x=int(g.jonny_x);
@@ -249,7 +246,6 @@ function aggiornaCitta(g){
   if(t>3250){fase('dopo');return true}
  }else{
   fotogramma('citta_festa',Math.floor(due/140)%6,ctx,JANA_X,CITTA_Y);coriandoli(ctx,due,34);
-  if(cambiato(c,'evviva',Math.floor(t/4200)))suono('guerriero_festa',.3);
   if(t>600&&g.jonny_x<640){frecciaDestra(ctx,735,CITTA_Y+40);if(t<6000)avviso(g,'TO THE RIVER!',150,3)}
  }
  return false

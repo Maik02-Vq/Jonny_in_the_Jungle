@@ -25,8 +25,8 @@ function didascalia(ctx,frase,quante,alto){
 }
 function* scenetta(g,numero,frasi){
  // Ogni verso dura quanto la voce del narratore, e si scrive col suo passo. Le scenette con i tempi fissi (tutte
- // tranne la 1 e la 5, che seguono i versi) si disegnano su una linea del tempo che rallenta insieme ai versi.
- const ctx=g.screen.ctx,tempi=[],prima=[],conVersi=numero===1||numero===5;
+ // tranne la 1, la 5 e la 16, che seguono i versi) si disegnano su una linea del tempo che rallenta insieme ai versi.
+ const ctx=g.screen.ctx,tempi=[],prima=[],conVersi=[1,5,16].includes(numero);
  let fine=900,finePrima=900;
  tempi.passo=[];
  frasi.forEach((f,i)=>{

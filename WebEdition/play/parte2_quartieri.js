@@ -101,7 +101,7 @@ function vitaTetti(g,q,ctx,una,jx){
  if(u.stato==='pala'){
   const a=due/980+Math.PI/4;u.x=PERNO_C[0]+128*Math.cos(a);u.y=PERNO_C[1]+128*Math.sin(a);
   uccelloC(ctx,schermoC(q,u.x),u.y,2,a-Math.PI/2,.45+.2*Math.sin(due/160));if(onda(due,1.1)>.5)stella(ctx,schermoC(q,u.x)+12,u.y-12,7);
-  q.frustate=colpita=>{if(u.stato==='pala'&&colpita(u,schermoC(q,u.x)-26,u.y-26,52,60)){Object.assign(u,{stato:'libero',da:due,x0:u.x,y0:u.y});q.frustate=null;suono('legno_spezza',.4);suono('jana_gioia',.4);schegge(g,schermoC(q,u.x),u.y,14,['#ffffff','#ffe45c','#7fd0ff'],4)}}
+  q.frustate=colpita=>{if(u.stato==='pala'&&colpita(u,schermoC(q,u.x)-26,u.y-26,52,60)){Object.assign(u,{stato:'libero',da:due,x0:u.x,y0:u.y});q.frustate=null;suono('legno_spezza',.4);schegge(g,schermoC(q,u.x),u.y,14,['#ffffff','#ffe45c','#7fd0ff'],4)}}
  }else{ // un giro nel cielo, poi giu' dalla bambina, che gli corre incontro
   const t=due-u.da,k=min(1,t/3000),e=dolce(k);if(b.va==null&&k<.1){b.va=900;b.vel=3.6}
   const x=tra(u.x0,b.x+16,e)-150*Math.sin(k*Math.PI*2)*(1-k),y=tra(u.y0,TERRA_P2-48,e*e)-70*Math.sin(k*Math.PI);
@@ -253,12 +253,19 @@ function vitaBelvedere(g,q,ctx,una,jx){
  if(una('saluto',q.favori.has('spie')&&(!S||due-S.fine>4500)&&jx>870&&!g.is_jumping)){q.fase='saluto';q.da=due;g.inScena=true;clearKeys();q.frase=null}
 }
 // L'incontro: Jonny alza la piuma, l'albatros socchiude gli occhi, la citta' fa salire le lanterne (di piu', con piu' favori)
-function lanterneC(ctx,q,t){
- const n=10+9*q.favori.size;for(let i=0;i<n;i++){const s=t-i*170-400*caso(i);if(s<0)continue;const k=.5+.8*caso(i+40),y=640-s*(.05+.035*caso(i+9))*k*1.3;if(y<-40)continue;const x=820*caso(i+20)-10+16*Math.sin(s/900+i);
-  ctx.save();ctx.translate(int(x),int(y));ctx.scale(k,k);ctx.globalCompositeOperation='lighter';alone(ctx,0,0,44+4*Math.sin(due/110+i),'255,160,60',.55);ctx.globalCompositeOperation='source-over';
+function lanterneC(ctx,q,t){ // dopo la scenetta si spengono una a una
+ const n=10+9*q.favori.size;for(let i=0;i<n;i++){const s=t-i*170-400*caso(i);if(s<0)continue;const k=.5+.8*caso(i+40),y=640-s*(.05+.035*caso(i+9))*k*1.3;if(y<-40)continue;const x=820*caso(i+20)-10+16*Math.sin(s/900+i),spenta=t-(SPENTE_C-8600)-2100*caso(i+70);if(spenta>1100)continue;
+  ctx.save();ctx.translate(int(x),int(y));ctx.scale(k,k);
+  if(spenta>0){ // resta la carta scura, un filo di fumo, poi piu' niente
+   if(volta(q,'spenta'+i,true)&&i%3===0)suono('vapore',.05);
+   ctx.globalAlpha=1-spenta/1100;ctx.fillStyle='#24101c';ctx.fillRect(-11,-15,22,28);ctx.fillStyle='#4a2230';ctx.fillRect(-9,-13,18,24);if(spenta<160){ctx.fillStyle='#ff9a3a';ctx.fillRect(-3,4,6,6)}
+   ctx.fillStyle='#9a88a8';for(let j=0;j<3;j++)ctx.fillRect(int(4*Math.sin(spenta/130+j*2)),int(-20-spenta/28-j*9),4,5);ctx.restore();continue
+  }
+  ctx.globalCompositeOperation='lighter';alone(ctx,0,0,44+4*Math.sin(due/110+i),'255,160,60',.55);ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#7a2c14';ctx.fillRect(-11,-15,22,28);ctx.fillStyle='#ffb347';ctx.fillRect(-9,-13,18,24);ctx.fillStyle='#ffe49a';ctx.fillRect(-6,-2,12,12);ctx.fillStyle='#fffbe0';ctx.fillRect(-3,4,6,6);ctx.restore()}
 }
-const CANNONE_C=19500; // il primo colpo, quando l'anziana ha finito di gridare
+const SCENETTA_C=12600,SPENTE_C=SCENETTA_C+700,NAVE_C=SCENETTA_C+3500; // le lanterne salgono, scenetta 16, si spengono, arriva il dirigibile
+const CANNONE_C=NAVE_C+7500; // il primo colpo, quando l'anziana ha finito di gridare
 function salutoC(g,q,ctx,una,t){
  const a=q.gente.find(s=>s.n==='anziana'),x=g.jonny_x+34,y=g.jonny_y-20,p=g.tesoro10_image?.img;
  if(una('attende',t>200))diceP2(q,'It carries us all.\nShow it the golden feather.',2400,boccaC(q,a));
@@ -268,10 +275,12 @@ function salutoC(g,q,ctx,una,t){
  if(una('parla',t>8100))diceP2(q,'IT SAYS: YOU ARE HOME, JONNY.',2800,boccaC(q,a));
  if(una('lanterne',t>8600))suono('arrivo_luce',.45);
  if(t>8600)lanterneC(ctx,q,t-8600);
- if(t>12000){ // sale dalle nuvole il dirigibile del Capitano
-  const n=q.nave,s=fascia01(t,12000,13400);ctx.fillStyle='rgba(20,6,30,'+.4*s+')';ctx.fillRect(0,0,800,600);Object.assign(n,{x:tra(250,330,dolce((t-12000)/3600)),y:tra(760,190,dolce((t-12000)/3600)),k:2.6,rotta:null});ctx.save();ctx.beginPath();ctx.rect(0,0,800,534);ctx.clip();disegnaNaveP2(ctx,n);ctx.restore();ctx.drawImage(disP2('ringhiera'),int(q.cam),0,800,67,0,470,800,67);
-  if(una('sale',true)){suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
-  if(una('allarme',t>12800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a))}
+ if(t>SPENTE_C){ctx.fillStyle='rgba(20,6,30,'+.26*fascia01(t,SPENTE_C,NAVE_C)+')';ctx.fillRect(0,0,800,600)}
+ if(t>SCENETTA_C&&t<NAVE_C+1500)suono('rombo',.45,4300);
+ if(t>NAVE_C){ // sale dalle nuvole il dirigibile del Capitano
+  const n=q.nave,s=fascia01(t,NAVE_C,NAVE_C+1400);ctx.fillStyle='rgba(20,6,30,'+.2*s+')';ctx.fillRect(0,0,800,600);Object.assign(n,{x:tra(250,330,dolce((t-NAVE_C)/3600)),y:tra(760,190,dolce((t-NAVE_C)/3600)),k:2.6,rotta:null});ctx.save();ctx.beginPath();ctx.rect(0,0,800,534);ctx.clip();disegnaNaveP2(ctx,n);ctx.restore();ctx.drawImage(disP2('ringhiera'),int(q.cam),0,800,67,0,470,800,67);
+  if(una('sale',true)){q.brano='battaglia';suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
+  if(una('allarme',t>NAVE_C+800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a))}
   if(una('cannone',t>CANNONE_C)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
  }
 }
