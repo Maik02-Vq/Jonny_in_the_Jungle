@@ -117,7 +117,7 @@ const FASI_K={
   const volto=s.cav?.volto;if(volto)for(const d of v.dardi)if(d.elettrica&&d.x<volto[0]-10&&d.x>volto[0]-430){const w=Math.atan2(volto[1]-d.y,volto[0]-d.x-14);d.vy=tra(d.vy,Math.sin(w)*17,.16)}
  },
  spaccata(g,v,k,t){ // la maschera va in pezzi: per un attimo tutto si ferma sul volto di Karu
-  const h=k.testa;k.posa='volto';h.x=tra(h.x,560,.05);h.y=tra(h.y,250,.05);cobraK(k.s,h);k.s.bocca=tra(k.s.bocca,t>1900?1:.1,.08);
+  const h=k.testa;k.posa='volto';h.x=tra(h.x,500,.05);h.y=tra(h.y,250,.05);cobraK(k.s,h);k.s.bocca=tra(k.s.bocca,t>1900?1:.1,.08);
   if(volta(k,'urlo',t>2100)){suono('mostro_ruggito',.9);scuoti(g,10,900)}
   if(volta(k,'colpo',t>2500)){k.saettaDa=due;suono('eruzione',.7);suono('raggio',.8);suono('legno_spezza',.9);scuoti(g,14,700);v.feritoDa=due;const [cx,cy]=centroV(v);schegge(g,cx,cy-30,40,['#7fc742','#4c9a3a','#ffffff','#9fe4ff','#8a4a24'],8);piumeV(v,cx,cy-30,14,['#7fc742','#4c9a3a','#a7d95a'],6)}
   if(t>2900)faseK(k,'finale')
@@ -127,7 +127,7 @@ const nubeK=(v,cy=250)=>{v.karu.nubeDa=due;nubeV(v,max(120,min(430,cy+random.cho
 function cobraK(s,h){ // collo alzato come un cobra: la strada si rifa' a ogni fotogramma, dalla coda alla testa
  const o=t=>Math.sin(due/520+t),P=[[900,800],[850+16*o(0),640],[800+22*o(.7),500],[858+16*o(1.4),h.y+150],[800+10*o(2),h.y+16],[tra(h.x,800,.55),h.y-20],[h.x,h.y]],n=P.length-1;
  s.strada=stradaS(u=>{const f=min(n-1e-6,u*n),i=Math.floor(f),q=f-i,a=P[max(0,i-1)],b=P[i],c=P[i+1],d=P[min(n,i+2)],w=j=>.5*(2*b[j]+(c[j]-a[j])*q+(2*a[j]-5*b[j]+4*c[j]-d[j])*q*q+(3*b[j]-a[j]-3*c[j]+d[j])*q**3);return[w(0),w(1),0]},190);
- s.passi=(s.strada.length-1)*PUNTO_S+26*s.k
+ s.passi=(s.strada.length-2)*PUNTO_S+s.strada.resto+30*s.k // la lunghezza vera, non a scatti di un punto: se no testa e Karu saltellano
 }
 function nuovoPassaggio(g,v,k){
  const n=k.giro++,[,cy]=centroV(v),tipo=['onda','cerchi','dietro','cerchi'][n%4],o={vel:6.6+k.perse*.62,scorre:0,piume:k.piume,parte:due+(tipo==='dietro'?1550:1150)};
@@ -276,9 +276,10 @@ function ombraSerpente(ctx,u,y=210,forza=.42,verso=1){
  const c=ombraS.tela??=blank(400,200),x=c.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,400,200);x.save();x.scale(.5,.5);x.translate(0,200-y);disegnaSerpentone(x,s);x.restore();x.globalCompositeOperation='source-in';x.fillStyle='#123048';x.fillRect(0,0,400,200);
  ctx.save();ctx.globalAlpha=forza*min(1,Math.sin(u*Math.PI)*2);ctx.imageSmoothingEnabled=false;if(verso<0){ctx.translate(800,0);ctx.scale(-1,1)}ctx.drawImage(c,0,y-200,800,400);ctx.restore()
 }
-function primoPianoK(ctx,k){ // l'inquadratura si stringe sul volto quando la maschera cade
- const t=due-k.faseDa,z=1+1.25*fascia01(t,150,650)*(1-fascia01(t,1750,2150)),p=k.s?.cav?.volto;if(z<1.01||!p)return;
- const o=k.lente??=blank(800,600),x=o.getContext('2d'),w=800/z,h=600/z;x.drawImage(ctx.canvas,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(o,max(0,min(800-w,p[0]-w*.55)),max(0,min(600-h,p[1]-h*.42)),w,h,0,0,800,600)
+function primoPianoK(ctx,k,fermo){ // l'inquadratura si stringe sul volto quando la maschera cade (da chiamare prima di disegnare)
+ const t=due-k.faseDa,z=1+1.25*fascia01(t,150,650)*(1-fascia01(t,1750,2150)),p=k.s?.cav?.volto;if(!p)return;
+ const c=k.lente??=[...p];if(!fermo){c[0]=tra(c[0],p[0],.2);c[1]=tra(c[1],p[1],.2)} // lo segue morbida
+ const w=800/z,h=600/z;ctx.scale(z,z);ctx.translate(-max(0,min(800-w,c[0]-w*.55)),-max(0,min(600-h,c[1]-h*.42)))
 }
 function* karuVolo(g,inizio){
  const v=g.volo=nuovoVolo(g),k=v.karu=nuovoKaru(),ctx=g.screen.ctx;
@@ -293,8 +294,7 @@ function* karuVolo(g,inizio){
    scoccaV(g,v);muoviIsoleK(g,v,k);FASI_K[k.fase](g,v,k,due-k.faseDa);
    for(const c of v.nubi)muoviNube(g,v,c);v.nubi=v.nubi.filter(c=>!c.via);frecceK(g,v,k);urtiV(g,v)
   }
-  [g.jonny_x,g.jonny_y]=[v.x,v.y];disegnaVolo(g,v);
-  if(k.fase==='spaccata')primoPianoK(ctx,k);
+  [g.jonny_x,g.jonny_y]=[v.x,v.y];ctx.save();if(k.fase==='spaccata')primoPianoK(ctx,k,v.gelo>0);disegnaVolo(g,v);ctx.restore();
   const buio=1-(due-v.da)/500;if(buio>0){ctx.fillStyle='rgba(0,0,0,'+min(1,buio)+')';ctx.fillRect(0,0,800,600)}
   applicaScossa(g);yield 1000/60;
   if(g.life<=0){spostaTela(0,0);yield* g.game_over()}

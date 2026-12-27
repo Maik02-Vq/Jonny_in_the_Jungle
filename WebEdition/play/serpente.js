@@ -15,7 +15,7 @@ function stradaS(curva,fini=1500){
   while(fatto<=d){const u=fatto/d;p.push([tra(prima[0],q[0],u),tra(prima[1],q[1],u),tra(prima[2]??0,q[2]??0,u)]);fatto+=PUNTO_S}
   resto=(resto+d)%PUNTO_S;prima=q
  }
- return p
+ p.resto=resto;return p // resto: quanto manca dall'ultimo punto alla fine vera della curva
 }
 // Quanto e' grosso ogni anello: collo snello, pancia piena, coda sottile.
 const grossoS=i=>i<9?tra(.7,1,dolce(i/9)):i<ANELLI_S*.55?1:tra(1,.3,((i-ANELLI_S*.55)/(ANELLI_S*.45))**1.15);
