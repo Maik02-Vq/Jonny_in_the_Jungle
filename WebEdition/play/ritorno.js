@@ -185,15 +185,15 @@ function disegnaGuerrieroFesta(ctx,x,y,t,festa){
  pezzoRitorno(ctx,'guerriero_testa',festa?6*Math.sin(t/210):2.5*Math.sin(t/800),0,-1.4*r);
  ctx.restore()
 }
+const PERNI_SCIMMIA={s_giu:30,s_su:32,s_cima:31,s_atterra:30,s_batte_1:28,s_batte_2:28,s_ferma:28,s_saluta:31};
+// In festa salta e batte le mani; se no sta ferma, ogni tanto un saltello e un saluto (disegni nel foglio del villaggio, passaggi.py)
 function disegnaScimmietta(ctx,t,festa){
- const c=t%2600,salta=festa||c<1500,u=(t%430)/430,alto=salta?26*4*u*(1-u):0,schiaccia=salta?(u<.12||u>.9?.9:1.05):1+.02*Math.sin(t/300);
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(10,30,10,.35)';ctx.beginPath();ctx.ellipse(53,442,18-alto*.25,4,0,0,7);ctx.fill();
- ctx.translate(20,370-alto);ctx.translate(33,72);ctx.scale(1/Math.sqrt(schiaccia),schiaccia);ctx.translate(-33,-72);
- const giro=salta?26*Math.sin(t/70):8*Math.sin(t/300);
- pezzoRitorno(ctx,'zampa_su',-12+giro,18,10);pezzoRitorno(ctx,salta?'zampa_su':'zampa_giu',salta?22-giro:giro,36,10,salta?-1:1,1);
- pezzoRitorno(ctx,'scimmia',salta?5*Math.sin(t/215):2*Math.sin(t/500));
- ctx.restore();
- if(salta)for(let i=0;i<2;i++){const v=(t/800+i/2)%1;ctx.globalAlpha=1-v;ctx.fillStyle='#fff3b0';ctx.fillRect(int(26+i*50),int(392-alto-20*v),3,8);ctx.globalAlpha=1}
+ const c=t%5200,salta=festa?c%2600<1720:c<860,u=(t%430)/430,alto=salta?30*4*u*(1-u):0;let n='s_ferma',piega=v=>(1-v)*1.4*Math.sin(t/420);
+ if(salta)n=u<.12||u>.93?'s_giu':u<.36?'s_su':u<.7?'s_cima':'s_atterra';
+ else if(festa)n=t%260<130?'s_batte_1':'s_batte_2';
+ else if(c>2600&&c<4300){n='s_saluta';piega=v=>v<.55?2.4*Math.sin(t/95)*(1-v):0}
+ ctx.save();ctx.fillStyle='rgba(10,30,10,.35)';ctx.beginPath();ctx.ellipse(53,442,19-alto*.25,4,0,0,7);ctx.fill();ctx.restore();
+ piegato(ctx,n,53,444-alto,salta?()=>0:piega,1,PERNI_SCIMMIA[n])
 }
 function coriandoli(ctx,t,n=60){ // petali e foglie lanciati in festa
  const tinte=['#ff5a7a','#ffd84a','#7fd64a','#5ac8ff','#ff9a3a'];

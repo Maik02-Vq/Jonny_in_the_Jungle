@@ -9,7 +9,7 @@ const PASSAGGI={
  3:{verso:4,largo:1300,sinistra:'muro',fuga:true},
  4:{verso:5,largo:1570,sinistra:'tronco',tremori:[1250,1620,2000],tesori:[[1385,205],[1965,205]],piante:[[1530,3],[2095,2]],
   massi:[['basso',980],['medio',1165],['alto',1335],['basso',1700],['alto',1890]],sassi:[1105,1480,1655,2235]},
- 5:{verso:6,largo:1600,sinistra:'tronco',tesori:[[1390,255],[2130,215]],piante:[[1640,3]]}
+ 5:{verso:6,largo:3652,sinistra:'tronco',tronchi:[2592],villaggio:true,tesori:[[1545,235],[3110,225],[3985,215]],piante:[[2100,3],[4020,2]]}
 };
 const PEZZI_ROCCE={basso:[0,0,202,69],medio:[204,0,182,94],alto:[388,0,165,133],sassi:[0,292,101,55]},ORLO_MASSO=9; // l'erba in cima arriva sopra i piedi
 const PEZZI_PASSAGGIO={tronco:[0,0,288,635],muro:[290,0,112,633],riva:[404,0,555,127],botte:[402,140,56,57],rotta:[460,140,66,69]};
@@ -85,6 +85,47 @@ function cadonoSassolini(ctx,s,dx){
   ctx.fillStyle='#26122c';ctx.fillRect(int(p.x)-1,int(p.y)-1,p.l+2,p.l+2);ctx.fillStyle=p.c;ctx.fillRect(int(p.x),int(p.y),p.l,p.l);return true
  })
 }
+// Il villaggio Maya fra il Golem e Jana: stoffe stese, fuoco sotto la pentola, fumo, gente che saluta e festeggia quando Jonny libera la strada dai rovi.
+// Le x sono quelle del disegno (mondo-800); 'gira' = da che parte guarda la figura disegnata, 0 = non si volta
+const PEZZI_VILLAGGIO={anziano:[0,0,44,95],donna:[46,0,40,96],bimbo:[88,0,54,80],vasaio:[144,0,44,98],macina:[190,0,70,86],bimba:[262,0,42,77],rossa:[306,0,59,82],gialla:[367,0,58,83],verde:[427,0,59,80],
+ s_giu:[488,0,63,57],s_su:[553,0,62,74],s_cima:[617,0,54,61],s_atterra:[673,0,60,64],s_batte_1:[735,0,55,72],s_batte_2:[792,0,52,71],s_ferma:[846,0,53,71],s_saluta:[901,0,61,71]}; // s_ = la scimmietta della scena 12
+const GENTE_VILLAGGIO=[['vasaio',782,-1],['bimbo',905,0],['anziano',1030,1],['donna',2235,-1],['macina',2700,0],['bimba',3010,-1]];
+const STOFFE_VILLAGGIO=[['rossa',1571,311],['gialla',1639,319],['verde',1704,314]],FUMI_VILLAGGIO=[[446,112,1.25],[2524,362,.7],[2830,132,1.1]],PIEDI_VILLAGGIO=486;
+// A strisce, dal fermo al mobile: 'piega' dice di quanto si sposta la striscia alta v (0 in alto, 1 in basso)
+function piegato(ctx,nome,x,y,piega,verso=1,perno=null){
+ const [a,b,w,h]=PEZZI_VILLAGGIO[nome],sin=-(perno??w/2),im=images['villaggio.png'].img;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(int(x),int(y));ctx.scale(verso,1);
+ for(let r=0;r<h;r+=4){const q=min(4,h-r);ctx.drawImage(im,a,b+r,w,q,Math.round(sin+piega(r/h)),r-h,w,q)}
+ ctx.restore()
+}
+function disegnaVillaggio(g,s,ctx){
+ const o=800-s.cam,vede=(x,m)=>x+o>-m&&x+o<800+m,liberi=s.piante.filter(b=>b.cut).length;
+ if(liberi!==(s.liberi??0)){s.liberi=liberi;s.festa=due}
+ const festa=s.festa!=null&&due-s.festa<2600;
+ ctx.save();
+ for(const [x,y,k] of FUMI_VILLAGGIO)if(vede(x,120))for(let i=0;i<7;i++){ // sbuffi quadrati, piu' larghi e chiari salendo
+  const u=(due/5200+i/7)%1,l=int((5+17*u)*k);ctx.globalAlpha=.34*min(1,u*7)*(1-u);ctx.fillStyle=u<.4?'#dfe6ea':'#f4f8fa';
+  ctx.fillRect(int(x+o+k*(26*u*u+5*Math.sin(u*9+i))-l/2),int(y-96*k*u-l/2),l,l)
+ }
+ ctx.globalAlpha=1;
+ if(vede(2524,80)){ // fiamme fra la legna
+  for(let i=0;i<7;i++){const h=9+7*Math.sin(due/95+i*2.1)+5*Math.sin(due/61+i*3.7),x=2524+o-36+i*11;for(const [c,k,l] of [['#e2471c',1,8],['#ff9a2b',.66,6],['#ffe27a',.34,4]]){const q=max(2,int(h*k));ctx.fillStyle=c;ctx.fillRect(int(x+4-l/2),429-q,l,q)}}
+ }
+ for(const [i,[n,x,y]] of STOFFE_VILLAGGIO.entries())if(vede(x,80)){ // appese in alto: si muove l'orlo
+  const [,,w,h]=PEZZI_VILLAGGIO[n],f=due/620-i*.8;piegato(ctx,n,x+o+w/2,y+h,v=>v*v*(4.5*Math.sin(f-v*1.6)+1.5*Math.sin(f*2.3)))
+ }
+ ctx.restore();
+ for(const [i,[n,x,gira]] of GENTE_VILLAGGIO.entries())if(vede(x,60)){
+  const X=x+o,verso=gira&&abs(g.jonny_x+34-X)<330?((g.jonny_x+34>X?1:-1)*gira):1,t=due+i*730;
+  let salto=0,piega=v=>(1-v)*1.6*Math.sin(t/760); // respira
+  if(n==='macina')piega=v=>v<.62?(1-v)*7*Math.sin(t/250):0;
+  else if(n==='bimbo'||n==='bimba'&&festa){salto=(festa?17:7)*abs(Math.sin(t/(festa?150:210)));piega=v=>v<.45?3*Math.sin(t/120)*(1-v):0}
+  else if(festa)salto=5*abs(Math.sin(t/170));
+  if(n==='anziano'){salto=0;if(abs(g.jonny_x+34-X)<150)piega=v=>v<.42?5+3*Math.sin(due/330):v<.6?3:0} // china il capo a chi passa
+  ctx.fillStyle='rgba(60,30,20,.28)';ctx.fillRect(int(X-19),PIEDI_VILLAGGIO-3,38,5);
+  piegato(ctx,n,X,PIEDI_VILLAGGIO-salto,piega,verso)
+ }
+}
 // Vero quando Jonny, andando a destra, deve lasciare la scena: a meta' schermo se li' non c'e' piu' niente da fare, se no al bordo
 function prontoPassaggio(g){
  const id=g.current_background;if(!PASSAGGI[id]||!g.keys.ArrowRight||g.casa&&g.casa.piano!=='terra')return false;
@@ -131,6 +172,7 @@ function* passaggio(g,da){
    const x=int(744-cam+56*max(0,1-cam/40));if(x>-120&&x<800){ctx.fillStyle='rgba(28,15,18,.62)';ctx.fillRect(x+8,376,96,122);const [m,n,w,h]=PEZZI_PASSAGGIO.muro,im=images['passaggio_pezzi.png'].img;
     ctx.drawImage(im,m,n,w,384,x,-6,w,384);ctx.drawImage(im,m,n+500,w,110,x,494,w,110);ctx.fillStyle='#26122c';ctx.fillRect(x+2,372,108,14);ctx.fillStyle='#a8682e';ctx.fillRect(x+4,374,104,9);ctx.fillStyle='#d99a54';ctx.fillRect(x+4,374,104,3)}
   }
+  if(P.villaggio)disegnaVillaggio(g,s,ctx);
   if(P.tremori&&s.tremori<P.tremori.length&&s.x>P.tremori[s.tremori])tremaPassaggio(g,s,++s.tremori);
   for(const m of massi)pezzoRoccia(ctx,m.n,m.x-cam,SUOLO_PASSAGGIO);
   for(const v of P.sassi??[])pezzoRoccia(ctx,'sassi',v-cam,SUOLO_PASSAGGIO+6);
@@ -145,6 +187,7 @@ function* passaggio(g,da){
   drawPlayerAndFire(g);aggiornaFrusta(g);muoviRagni(g,s,ctx);disegnaSchegge(g);cadonoSassolini(ctx,s,dx);
   // i tronchi in primo piano coprono le giunte: il primo entra da destra, l'ultimo esce a sinistra a scena gia' ripresa (troncoVia)
   if(P.sinistra==='tronco'&&cam<960)pezzoPassaggio(ctx,'tronco',656-cam+144*max(0,1-cam/60),-14);
+  for(const x of P.tronchi??[])if(x-cam>-150&&x-cam<950)pezzoPassaggio(ctx,'tronco',x-cam-144,-14); // copre la giunta fra due disegni
   if(fine-cam<960)pezzoPassaggio(ctx,'tronco',fine-cam-144,-14);
   if(P.fuga&&s.cam<900&&s.fuga?.corre)s.avviso='AFTER HIM!';
   if(s.avviso){s.scrive=true;consiglio(g,s.avviso);s.scrive=false;s.avviso=null}

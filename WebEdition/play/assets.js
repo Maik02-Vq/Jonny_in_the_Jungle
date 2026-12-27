@@ -308,6 +308,7 @@ const files = {
   "passaggio_pezzi.png": "passaggio_pezzi.webp",
   "rocce.png": "rocce.webp",
   "ragno.png": "ragno.webp",
+  "villaggio.png": "villaggio.webp",
   "torre.png": "torre.webp",
   "torre_cielo.png": "torre_cielo.webp",
   "torre_pezzi.png": "torre_pezzi.png",

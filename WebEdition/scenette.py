@@ -325,6 +325,24 @@ def orizzonte(dietro):
         a[164:188, 197+k:198+k] = np.where(q[..., None], a[164:188, 212+k:213+k], a[164:188, 197+k:198+k])
     dietro[:] = a.repeat(2, 0).repeat(2, 1)
 
+def aggiunte_padre(rgb):
+    """Scenetta 8: il sorriso del padre (la bocca dipinta con gli angoli tirati su) e i due colli dietro le teste che si muovono."""
+    yy, xx = np.indices(rgb.shape[:2], np.float32)
+    vicino = lambda x, y, sx, sy: np.exp(-((xx-x)/sx)**2-((yy-y)/sy)**2)
+    s, d = vicino(479, 197, 7, 6), vicino(515, 191, 8, 6)                       # angoli della bocca
+    nuovo = cv2.remap(rgb, (xx+1.5*s-1.5*d).astype(np.float32), (yy+3.6*s+4*d-1.6*vicino(496, 197, 9, 7)).astype(np.float32), cv2.INTER_LINEAR)
+    b = (464, 176, 532, 214)
+    morbido = np.clip(np.minimum(np.minimum(xx-b[0], b[2]-1-xx), np.minimum(yy-b[1], b[3]-1-yy))*51, 0, 255)
+    fuori = [('sorriso', Image.fromarray(np.dstack([nuovo, morbido]).astype(np.uint8)).crop(b), b[0], b[1], 505, 240)]
+    for chi, punti in (('collo_padre', [(456, 192), (466, 204), (474, 215), (484, 222), (500, 224), (528, 215), (534, 252), (520, 264), (456, 264)]),
+                       ('collo_jana', [(248, 238), (262, 263), (275, 271), (290, 274), (306, 271), (320, 262), (334, 250), (346, 290), (340, 302), (252, 302)])):
+        m, a = poligono(punti), rgb.copy()
+        for x in np.flatnonzero(m.any(0)):              # sotto il mento la pelle continua in su: la testa puo' alzarsi
+            y = m[:, x].argmax(); a[y-9:y, x] = a[y, x]; m[y-9:y, x] = 1
+        x, y, w, h = cv2.boundingRect(m)
+        fuori.append((chi, Image.fromarray(np.dstack([a, m*255])[y:y+h, x:x+w]), x, y, x, y))
+    return fuori
+
 def scena(voce):
     numero, (nome, pezzi) = voce
     cv2.setRNGSeed(1)
@@ -475,6 +493,12 @@ def scena(voce):
         px, py = pezzi[chi][1]
         posti[chi] = [x, y, bw, bh, px-bx, py-by, px, py]
         x, alto = x+bw+2, max(alto, bh)
+    for chi, pezzo, bx, by, px, py in (aggiunte_padre(rgb) if numero == 8 else ()):
+        if x+pezzo.width+2 > 800:
+            x, y, alto = 0, y+alto+2, 0
+        atlante.paste(pezzo, (x, y))
+        posti[chi] = [x, y, *pezzo.size, px-bx, py-by, px, py]
+        x, alto = x+pezzo.width+2, max(alto, pezzo.height)
     atlante.crop((0, 0, 800, y+alto)).save(assets/f'scenetta_{numero}.webp', lossless=True, method=5)
     if len(sys.argv) > 1:
         k = img.copy()

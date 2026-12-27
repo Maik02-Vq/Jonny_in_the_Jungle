@@ -84,18 +84,20 @@ SCENETTA[8]=(ctx,t,st)=>{
  const r=onda(t,1.7),r2=onda(t,1.5,1.2),vicini=fascia01(t,4800,6600)*4+fascia01(t,10000,11500)*3;
  // Il padre: penne al vento, sguardo alla figlia.
  ombraCollo(ctx,'#120d18',[[455,190],[560,190],[566,285],[462,292]],-vicini);
+ pezzoScena(ctx,8,'collo_padre',0,-vicini);
  pezzoScena(ctx,8,'padre',0,-vicini,0,1+.0015*r2,1+.005*r2);
  const px=-vicini,py=-1.9*r2-1.9,ta=onda(t,.9)*.9-2.6*fascia01(t,4300,5600);
  pezzoScena(ctx,8,'piume',ta,px,py,1+.006*onda(t,2.3),1+.004*onda(t,2));
+ if(t>1300){ctx.save();ctx.globalAlpha*=fascia01(t,1300,2100);pezzoScena(ctx,8,'sorriso',ta,px,py,1+.006*onda(t,2.3),1+.004*onda(t,2));ctx.restore()}
  ctx.save();ctx.translate(505+px,240+py);ctx.rotate(ta*RAD);ctx.translate(-505,-240);
  if(t%3700<130||t>1500&&t<1620)palpebre(ctx,[[471,163,11],[511,159,12]],'#9c6038');
- if(t>1300)sorriso(ctx,487,199,fascia01(t,1300,1900));
  ctx.restore();
  // Jana: foglie, capelli, corpo e viso su tempi diversi.
  const jx=vicini,jy=-1.7*r-1.7,tb=onda(t,1.05,.5)*1.1+3*fascia01(t,5000,6400);
  pezzoScena(ctx,8,'foglie',onda(t,1.25)*1.5+tb,jx,jy,1+.008*onda(t,2.6),1+.008*onda(t,2.1));
  ombraCollo(ctx,'#64351c',[[284,182],[256,192],[236,210],[224,240],[222,272],[262,276]],jx);
  ombraCollo(ctx,'#2a0f12',[[262,232],[340,240],[346,276],[334,292],[266,290]],jx);
+ pezzoScena(ctx,8,'collo_jana',0,jx);
  ctx.save();ctx.translate(jx,jy);pezzoAlVento(ctx,8,'chioma',t,11);ctx.restore();
  pezzoScena(ctx,8,'jana',0,jx,0,1+.0015*r,1+.0055*r);
  ctx.save();ctx.translate(296+jx,272+jy);ctx.rotate(tb*RAD);ctx.translate(-296,-272);
@@ -114,9 +116,6 @@ SCENETTA[8]=(ctx,t,st)=>{
 function ombraCollo(ctx,tinta,punti,dx){ctx.fillStyle=tinta;ctx.beginPath();for(const [x,y] of punti)ctx.lineTo(x+dx,y);ctx.fill()}
 function palpebre(ctx,occhi,tinta){
  for(const [x,y,l] of occhi){ctx.fillStyle=tinta;ctx.beginPath();ctx.ellipse(x,y,l,4.8,0,0,7);ctx.fill();ctx.strokeStyle='#2c1210';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-l,y+1);ctx.quadraticCurveTo(x,y+6,x+l,y+1);ctx.stroke()}
-}
-function sorriso(ctx,x,y,k){ // gli angoli della bocca salgono
- ctx.strokeStyle='rgba(70,24,18,'+.85*k+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x-17,y-5*k);ctx.quadraticCurveTo(x,y+5,x+19,y-6*k);ctx.stroke()
 }
 
 // Jonny in piedi, scenette 9 e 10: respira, gira la testa, foulard al vento, batte le ciglia.

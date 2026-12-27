@@ -2,15 +2,27 @@
 Uso: python3 passaggi.py <cartella dei disegni interi>"""
 import sys
 from pathlib import Path
+import cv2
 import numpy as np
 from PIL import Image
 
 qui, dis = Path(__file__).parent/'play/assets', Path(sys.argv[1])
 # fondali: (file, scala, spostamento in basso, larghezza finale); il suolo cade a y=494
-for n, f, k, su, largo in ((0, 'passaggio-0-giungla', .66, -14, 1000), (3, 'passaggio-3-passerella', .86, -13, 1300), (4, 'passaggio-4-rocce', .88, 0, 1570), (5, 'passaggio-5-rovine', .93, 0, 1600)):
+for n, f, k, su, largo in ((0, 'passaggio-0-giungla', .66, -14, 1000), (3, 'passaggio-3-passerella', .86, -13, 1300), (4, 'passaggio-4-rocce', .88, 0, 1570)):
     im = Image.open(dis/f'{f}.png').convert('RGB')
     im = im.resize((round(im.width*k), round(im.height*k)), Image.LANCZOS).crop((0, -su, largo, 600-su))
     im.save(qui/f'passaggio_{n}.webp', quality=90, method=6)
+
+# 5: il villaggio Maya, due disegni in fila (la giunta sta dietro un tronco). Le tre stoffe stese si muovono: via dal fondale, vanno in 'villaggio'
+STOFFE = {'rossa': (1571, 311, 59, 82), 'gialla': (1639, 319, 58, 83), 'verde': (1704, 314, 59, 80)}
+casa = Image.open(dis/'passaggio-5-villaggio-a.png').convert('RGB')
+muro = np.asarray(casa).copy(); buco = np.zeros(muro.shape[:2], np.uint8)
+for x, y, w, h in STOFFE.values(): buco[y+3:y+h, x:x+w] = 255   # il filo resta
+muro = Image.fromarray(cv2.inpaint(muro, buco, 5, cv2.INPAINT_TELEA))
+fine = Image.open(dis/'passaggio-5-villaggio-b.png').convert('RGB')
+fine = fine.resize((round(fine.width*1.06), round(fine.height*1.06)), Image.LANCZOS)
+lungo = Image.new('RGB', (muro.width+1860, 600)); lungo.paste(muro, (0, 0)); lungo.paste(fine, (muro.width, 0))
+lungo.save(qui/'passaggio_5.webp', quality=90, method=6)
 
 def riduci(im, k):                                   # senza aloni ai bordi
     a = np.asarray(im).astype(np.float32); al = a[..., 3:]/255
@@ -52,3 +64,24 @@ scheda('rocce', 'rocce-e-piante', [
 scheda('ragno', 'ragno', [
     ('chiuso', (88, 40, 271, 435), .26), ('aperto', (507, 40, 523, 475), .26), ('mezzo', (1136, 40, 338, 416), .26),
     ('morto', (572, 608, 407, 351), .26), ('tela', (1070, 528, 433, 453), .33)], 480)
+
+def intero(m):                                       # solo il pezzo piu' grande
+    _, et, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); return et == 1+st[1:, 4].argmax()
+def stoffa(x, y, w, h):                              # il riquadro senza lo scuro della casa attorno
+    a = np.asarray(casa.crop((x, y, x+w, y+h))).astype(int); chiaro = ((a.max(2) > 95) & (a.max(2)-a.min(2) > 55) | (a.min(2) > 150)).astype(np.uint8)
+    pieno = cv2.morphologyEx(np.pad(chiaro, 9), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))[9:-9, 9:-9]
+    return Image.fromarray(np.dstack([a, intero(pieno)*255]).astype(np.uint8))
+def persona(a, b, w, h, da=None, k=.212):
+    p = np.asarray(riduci((da or gente).crop((a, b, a+w, b+h)), k)).copy(); p[~intero(p[..., 3] > 0)] = 0
+    return Image.fromarray(p)
+gente = Image.open(dis/'abitanti-villaggio.png').convert('RGBA')
+GENTE = [('anziano', (18, 266, 208, 450)), ('donna', (298, 262, 188, 453)), ('bimbo', (497, 340, 257, 376)), ('vasaio', (766, 254, 208, 462)),
+         ('macina', (993, 314, 332, 406)), ('bimba', (1308, 354, 198, 362))]
+fatti = [(n, persona(*r)) for n, r in GENTE]+[(n, stoffa(*r)) for n, r in STOFFE.items()]
+scimmie = Image.open(dis/'scimmietta-festa.png').convert('RGBA')                          # la scimmietta della scena 12 (ritorno.js)
+SCIMMIE = [('giu', (59, 182, 306, 279)), ('su', (434, 80, 304, 359)), ('cima', (795, 71, 263, 300)), ('atterra', (1164, 155, 292, 313)), ('batte_1', (59, 564, 268, 353)),
+           ('batte_2', (435, 569, 254, 348)), ('ferma', (799, 571, 258, 347)), ('saluta', (1168, 570, 298, 348))]
+fatti += [('s_'+n, persona(*r, scimmie, .205)) for n, r in SCIMMIE]
+foglio, x, posti = Image.new('RGBA', (sum(p.width+2 for _, p in fatti), max(p.height for _, p in fatti))), 0, {}
+for n, p in fatti: foglio.paste(p, (x, 0)); posti[n] = [x, 0, *p.size]; x += p.width+2
+foglio.save(qui/'villaggio.webp', lossless=True, method=6); print('villaggio', posti)
