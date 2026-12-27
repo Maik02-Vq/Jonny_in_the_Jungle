@@ -106,7 +106,7 @@ function ferisciP2(g,q,s,danno,x,y){
  if(s.spia){scoppiaSpia(g,q,s,x,y);return}
  if(s.scudo){parataA(g,q,s,x,y);return} // lo prende solo Karu (parte2_attacco.js)
  s.vita-=danno;s.colpito=due;schegge(g,x,y,10,['#ffffff','#ffe45c','#ff9a2a','#a03028'],3);
- if(s.vita>0){suono('soldato_allarme',.35,200);return}
+ if(s.vita>0){suono('soldato_colpito',.35,200);return}
  s.vita=0;s.morto=due;s.lato=x<s.x+(s.vola?0:PERNO_S)?1:-1;g.score+=s.vola?80:60;suono('soldato_morte',.5);scuoti(g,3,120);
  lasciaGemme(q,s.x+(s.vola?0:PERNO_S),s.y+(s.vola?10:50),s.vola?2:1+s.i%2)
 }

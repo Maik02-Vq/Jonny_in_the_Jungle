@@ -44,7 +44,7 @@ function muoviFuga(g,s,P){
  if(f.y<400){f.vy+=.9;f.y=min(400,f.y+f.vy);if(f.y>=400){suono('golem_passo',.35);scuoti(g,4,180);f.corre=due}return}
  if(f.sale==null){
   f.x+=due-f.corre<380?0:max(g.scatto?5.6:3.4,min(8,(s.x+330-f.x)*.09));
-  if(f.botti<2&&f.x>[1330,1690][f.botti]){f.botti++;s.botti.push({x:f.x-10,vx:-2.6-.5*f.botti,y:0,vy:3.4,a:0});suono('legno_no',.5);if(f.botti===1)suono('soldato_voce_2',.5)}
+  if(f.botti<2&&f.x>[1330,1690][f.botti]){f.botti++;s.botti.push({x:f.x-10,vx:-2.6-.5*f.botti,y:0,vy:3.4,a:0});suono('legno_no',.5);if(f.botti===1)suono('soldato_ride',.5)}
   if(f.x>=piede)f.sale=due
  }
 }

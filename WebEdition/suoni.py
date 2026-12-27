@@ -226,7 +226,8 @@ S['vapore'] = stanza(banda(rumore(1.5), 1500, 7000)*curva(1.5, (0, 0), (.04, 1),
 S['ape'] = S['pipistrello_verso']  # le api giganti della parte 2 tengono il verso che avevano i pipistrelli
 # Questi oggi sono registrazioni (effetti_suno.py): restano qui perche' toglierli cambierebbe il caso di tutti gli altri.
 REGISTRATI = {'scimmia_verso', 'scimmia_lancio', 'scimmia_morte', 'soldato_sparo', 'golem_sorge', 'golem_ruggito',
-              'guerriero_grido', 'serpente_sibilo', 'pipistrello_verso', 'pipistrello_picchia', 'legno_spezza', 'masso'}
+              'guerriero_grido', 'serpente_sibilo', 'pipistrello_verso', 'pipistrello_picchia', 'legno_spezza', 'masso',
+              'soldato_allarme', 'soldato_morte', 'soldato_voce_1', 'soldato_voce_2'}
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')

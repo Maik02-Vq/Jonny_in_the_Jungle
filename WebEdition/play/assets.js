@@ -264,11 +264,7 @@ const files = {
   "s_scimmietta.mp3": "s_scimmietta.mp3",
   "s_serpente_morso.mp3": "s_serpente_morso.mp3",
   "s_serpente_morte.mp3": "s_serpente_morte.mp3",
-  "s_soldato_allarme.mp3": "s_soldato_allarme.mp3",
-  "s_soldato_morte.mp3": "s_soldato_morte.mp3",
   "s_soldato_ricarica.mp3": "s_soldato_ricarica.mp3",
-  "s_soldato_voce_1.mp3": "s_soldato_voce_1.mp3",
-  "s_soldato_voce_2.mp3": "s_soldato_voce_2.mp3",
   "s_sole.mp3": "s_sole.mp3",
   "s_teletrasporto.mp3": "s_teletrasporto.mp3",
   "s_terremoto.mp3": "s_terremoto.mp3",
@@ -354,5 +350,15 @@ const files = {
   "s_serpente_3.mp3": "s_serpente_3.mp3",
   "s_volante_1.mp3": "s_volante_1.mp3",
   "s_volante_2.mp3": "s_volante_2.mp3",
-  "s_volante_3.mp3": "s_volante_3.mp3"
+  "s_volante_3.mp3": "s_volante_3.mp3",
+  "s_soldato_colpito_1.mp3": "s_soldato_colpito_1.mp3",
+  "s_soldato_colpito_2.mp3": "s_soldato_colpito_2.mp3",
+  "s_soldato_gethim.mp3": "s_soldato_gethim.mp3",
+  "s_soldato_hey.mp3": "s_soldato_hey.mp3",
+  "s_soldato_morte_1.mp3": "s_soldato_morte_1.mp3",
+  "s_soldato_morte_2.mp3": "s_soldato_morte_2.mp3",
+  "s_soldato_morte_3.mp3": "s_soldato_morte_3.mp3",
+  "s_soldato_ride.mp3": "s_soldato_ride.mp3",
+  "s_soldato_stop.mp3": "s_soldato_stop.mp3",
+  "s_soldato_there.mp3": "s_soldato_there.mp3"
 };

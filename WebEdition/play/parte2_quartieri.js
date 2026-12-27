@@ -264,7 +264,7 @@ function salutoC(g,q,ctx,una,t){
  if(t>12000){ // sale dalle nuvole il dirigibile del Capitano
   const n=q.nave,s=fascia01(t,12000,13400);ctx.fillStyle='rgba(20,6,30,'+.4*s+')';ctx.fillRect(0,0,800,600);Object.assign(n,{x:tra(250,330,dolce((t-12000)/3600)),y:tra(760,190,dolce((t-12000)/3600)),k:2.6,rotta:null});ctx.save();ctx.beginPath();ctx.rect(0,0,800,534);ctx.clip();disegnaNaveP2(ctx,n);ctx.restore();ctx.drawImage(disP2('ringhiera'),int(q.cam),0,800,67,0,470,800,67);
   if(una('sale',true)){suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
-  if(una('allarme',t>12800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a));suono('soldato_allarme',.5)}
+  if(una('allarme',t>12800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a))}
   if(una('cannone',t>CANNONE_C)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
  }
 }

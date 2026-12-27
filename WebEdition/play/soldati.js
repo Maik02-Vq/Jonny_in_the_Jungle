@@ -52,12 +52,12 @@ function aggiornaAgguato(g){ // vero se Jonny muore
  const vivi=a.soldati.filter(s=>s.vita>0);
  if(!vivi.length&&!a.vinto){a.vinto=due;suono('quadro',.6)}
  if(a.coppia===0&&!vivi.some(s=>s.coppia===0)){ // battuti i primi, si sporgono quelli dietro i massi
-  a.coppia=1;a.soldati[2].prossimo=due+900;a.soldati[3].prossimo=due+2100;suono('soldato_allarme',.4)
+  a.coppia=1;a.soldati[2].prossimo=due+900;a.soldati[3].prossimo=due+2100;suono('soldato_esce',.4)
  }
  for(const s of a.soldati){
   const t=due-s.da,k=scalaSentiero(s.p);
   if(s.vita>0&&s.coppia===a.coppia&&!j.entra)switch(s.stato){
-   case'nascosto':if(due>=s.prossimo){statoSoldato(s,'esce');suono(a.fatti['voce'+s.i]?'legno_gira':'soldato_allarme',.4);a.fatti['voce'+s.i]=true}break;
+   case'nascosto':if(due>=s.prossimo){statoSoldato(s,'esce');suono(a.fatti['voce'+s.i]?'legno_gira':'soldato_esce',.4);a.fatti['voce'+s.i]=true}break;
    case'esce':s.fuoriU=dolce(t/240);if(t>=240){s.fuoriU=1;statoSoldato(s,'mira');
     // mira dove sta Jonny adesso: chi si sposta o salta lo evita
     const [bx]=boccaSoldato(s.fuori-PERNO_S,0,-s.lato,k),dx=(j.x-bx)*-s.lato;s.pende=dx>24?max(-.8,min(.8,(j.p-s.p)/dx)):0}break;
@@ -151,7 +151,7 @@ function ferisciSoldato(g,s,danno,x,y){
  if(s.vita<=0){
   s.vita=0;s.morto=due;if(s.gemma&&MAPPA_RUBATA&&g.covo.soldati.every(o=>o.vita<=0))s.stordito=true; // l'ultimo resta a terra sul soppalco
   g.score+=s.gemma?100:150;suono('soldato_morte',.55);scuoti(g,4,150);Object.assign(s,{cx:s.x,cy:s.y,vx:s.gemma?(g.jonny_x<s.x?1.5:-1.5):0,vy:s.gemma?-5.5:0,gira:0,aTerra:null})}
- else{suono('soldato_allarme',.4,200);if(!g.covo.allarme&&due-g.covo.da>900)g.covo.allarme=due}
+ else{suono('soldato_colpito',.4,200);if(!g.covo.allarme&&due-g.covo.da>900)g.covo.allarme=due}
 }
 function aggiornaCovo(g){ // vero se Jonny muore
  if(!g.covo)preparaCovo(g);
