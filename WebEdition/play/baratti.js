@@ -115,11 +115,12 @@ const borsaVisibile=g=>!!(g.colpiFucile>0||g.fiasca||g.passaggio&&PASSAGGI[g.cur
 function borsaHud(g,c){
  if(!borsaVisibile(g))return;
  const pezzi=[],a=g.avvisoBorsa,salta=n=>a?.cosa===n&&due-a.da<500?-Math.round(7*Math.sin((due-a.da)/500*Math.PI)):0;
- if(g.passaggio&&PASSAGGI[g.current_background]?.villaggio){const b=borsaBaratti(g);for(const t of['tesori','gemme'])pezzi.push([60,x=>{moneta(g,c,t,x+13,106,24);const s=scritta('X'+b[t],2);c.drawImage(s,x+28,97)}])}
- if(g.colpiFucile>0)pezzi.push([102,x=>{pezzoBaratto(c,'fucile_p',x+29,106+salta('fucile'));const s=scritta('X'+g.colpiFucile,2,g.colpiFucile>3?'#fff3b0':'#ffb0a0',g.colpiFucile>3?'#f2a51f':'#ef3524');c.drawImage(s,x+60,97)}]);
- if(g.fiasca)pezzi.push([32,x=>pezzoBaratto(c,'fiasca_p',x+15,105+salta('fiasca'))]);
- let x=20;const l=pezzi.reduce((n,p)=>n+p[0],0)+4;cornice(c,x-4,90,l,32);
- for(const [w,f] of pezzi){f(x);x+=w}
+ if(g.passaggio&&PASSAGGI[g.current_background]?.villaggio){const b=borsaBaratti(g);for(const t of['tesori','gemme']){const s=scritta('X'+b[t],2);pezzi.push([28+s.width,x=>{moneta(g,c,t,x+13,106,24);c.drawImage(s,x+28,97)}])}}
+ if(g.colpiFucile>0){const s=scritta('X'+g.colpiFucile,2,g.colpiFucile>3?'#fff3b0':'#ffb0a0',g.colpiFucile>3?'#f2a51f':'#ef3524');pezzi.push([60+s.width,x=>{pezzoBaratto(c,'fucile_p',x+29,106+salta('fucile'));c.drawImage(s,x+60,97)}])}
+ if(g.fiasca)pezzi.push([27,x=>pezzoBaratto(c,'fiasca_p',x+15,105+salta('fiasca'))]);
+ const aria=14; // fra un oggetto e l'altro, anche coi numeri a due cifre
+ let x=20;const l=pezzi.reduce((n,p)=>n+p[0]+aria,0)-aria+12;cornice(c,x-4,90,l,32);
+ for(const [w,f] of pezzi){f(x);x+=w+aria}
 }
 
 // --- Il fucile dei soldati: prende il posto della pistola finche' ha colpi, poi Jonny lo butta
