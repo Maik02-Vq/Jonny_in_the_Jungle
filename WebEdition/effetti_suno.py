@@ -1,4 +1,4 @@
-"""Mette nel gioco gli effetti sonori creati con Suno e i due sottofondi di giungla.
+"""Mette nel gioco gli effetti sonori registrati (Suno e raccolte CC0 di OpenGameArt) e i due sottofondi di giungla.
 
 Uso: python3 effetti_suno.py <cartella con gli MP3 gia' tagliati>
 Scrive play/assets/s_*.mp3, play/assets/fondo_*.mp3 e play/fondo_dati.js (secondi di inizio e fine del ciclo).
@@ -10,7 +10,8 @@ import numpy as np
 
 SR, PRIMA, DOPO = 44100, .3, .5
 EFFETTI = ['revolver_1', 'revolver_2', 'revolver_3', 'fucile_1', 'fucile_2', 'scimmia_verso_1', 'scimmia_verso_2', 'scimmia_verso_3',
-           'scimmia_lancio', 'scimmia_morte', 'golem_ruggito', 'golem_sorge']
+           'scimmia_lancio', 'scimmia_morte', 'golem_ruggito', 'golem_sorge',
+           'guerriero_grido_1', 'guerriero_grido_2', *[f'{n}_{i}' for n in ('serpente', 'pipistrello', 'legno', 'masso', 'volante') for i in (1, 2, 3)]]
 FONDI = {'giungla': 'giungla_1', 'strana': 'giungla_2'}
 play = Path(__file__).parent/'play'
 

@@ -223,8 +223,10 @@ _f = curva(.75, (0, 120), (.12, 330), (.5, 360), (.75, 150))
 S['motosega'] = stanza((passa(lama(.75, _f), 2600)*.7+banda(rumore(.75), 2200, 6500)*(.6+.4*np.sin(2*np.pi*np.cumsum(_f*.25)/SR)))*curva(.75, (0, 0), (.06, 1), (.5, .8), (.75, 0)), .3, .12)
 S['metallo'] = stanza(metti(.7, (0, sum(np.sin(2*np.pi*f*T(.6)+f)*np.exp(-T(.6)*d)*g for f, d, g in ((411, 9, 1), (873, 11, .8), (1391, 14, .6), (2217, 18, .4), (3310, 24, .25))), 1), (0, sasso(900, .06), .8), (0, tonfo(80, .2), .7)), .5, .2, 5000)
 S['vapore'] = stanza(banda(rumore(1.5), 1500, 7000)*curva(1.5, (0, 0), (.04, 1), (.35, .7), (1.5, 0))+passa(rumore(1.5), 300)*curva(1.5, (0, 0), (.1, .8), (.6, 0), (1.5, 0)), .4, .15)
-# Questi oggi vengono da Suno (effetti_suno.py): restano qui perche' toglierli cambierebbe il caso di tutti gli altri.
-DA_SUNO = {'scimmia_verso', 'scimmia_lancio', 'scimmia_morte', 'soldato_sparo', 'golem_sorge', 'golem_ruggito'}
+S['ape'] = S['pipistrello_verso']  # le api giganti della parte 2 tengono il verso che avevano i pipistrelli
+# Questi oggi sono registrazioni (effetti_suno.py): restano qui perche' toglierli cambierebbe il caso di tutti gli altri.
+REGISTRATI = {'scimmia_verso', 'scimmia_lancio', 'scimmia_morte', 'soldato_sparo', 'golem_sorge', 'golem_ruggito',
+              'guerriero_grido', 'serpente_sibilo', 'pipistrello_verso', 'pipistrello_picchia', 'legno_spezza', 'masso'}
 def salva(voce_):
     nome, x = voce_
     x = passa(x, 35, 'high')
@@ -234,6 +236,6 @@ def salva(voce_):
     return nome, round(len(x)/SR, 2), float(np.sqrt((x**2).mean()))
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as p:
-        for riga in p.map(salva, [v for v in S.items() if v[0] not in DA_SUNO]):
+        for riga in p.map(salva, [v for v in S.items() if v[0] not in REGISTRATI]):
             print(*riga)
     print(sum(f.stat().st_size for f in assets.glob('s_*.mp3')))

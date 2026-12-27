@@ -132,7 +132,7 @@ function cobraK(s,h){ // collo alzato come un cobra: la strada si rifa' a ogni f
 function nuovoPassaggio(g,v,k){
  const n=k.giro++,[,cy]=centroV(v),tipo=['onda','cerchi','dietro','cerchi'][n%4],o={vel:6.6+k.perse*.62,scorre:0,piume:k.piume,parte:due+(tipo==='dietro'?1550:1150)};
  if(tipo==='onda'){const giu=cy<260;k.s=nuovoSerpente(ondaS(giu?390:190,100,1.5),o)}
- else if(tipo==='dietro'){k.s=nuovoSerpente(ondaS(cy<260?400:180,84,1.4,-150,1150),{...o,verso:-1});v.dietro=due;suono('pipistrello_verso',.4)}
+ else if(tipo==='dietro'){k.s=nuovoSerpente(ondaS(cy<260?400:180,84,1.4,-150,1150),{...o,verso:-1});v.dietro=due;suono('serpente_sibilo',.5)}
  else{
   const c=[max(210,min(370,cy))];for(let i=1;i<5;i++)c.push(max(200,min(385,c[i-1]+random.choice([-1,1])*random.randint(40,80))));
   k.s=nuovoSerpente(cerchiS(c),{...o,vel:o.vel+3,scorre:.6});for(const b of k.s.strada.buchi){let m=1e9;k.s.strada.forEach(([x,,z],j)=>{const d=abs(x-b[0])+(z>0?0:500);if(d<m){m=d;b.passo=j}})}

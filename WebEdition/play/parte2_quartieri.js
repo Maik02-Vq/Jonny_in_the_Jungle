@@ -182,10 +182,10 @@ function vitaGiardini(g,q,ctx,una,jx){
   const via=due-(q.apiVia?.[l]??-1e9),u=via<700?via/700:via<5000?1:max(0,1-(via-5000)/900); // colpita, scappa per qualche secondo
   const x=schermoC(q,1382+l*56+8*Math.sin(due/260+l)+l*u*160),y=268+l*92*Math.sin(due/760)-u*u*520;if(x<-60||x>860||y<-60)continue;
   if(!u)q.apiQui.push([x,y]);
-  if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('pipistrello_verso',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
+  if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('ape',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
   const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
   ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
-  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('pipistrello_verso',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
+  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso){q.appeso.om=verso*2.6;q.appeso.th-=0}else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,-3);q.slancio=verso*5}suono('ape',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
  }
  // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
  if(!q.appeso&&q.alto<-150){

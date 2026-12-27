@@ -2,27 +2,39 @@
 // ---- Voci e rumori dei nemici -------------------------------------------------
 // Gli effetti (creati da suoni.py ed effetti_suno.py) partono quando lo stato di un nemico cambia:
 // qui si confronta ogni fotogramma con il precedente, senza toccare il gioco.
-const suoniPronti={},ultimoSuono={},ultimaVariante={};
-// Effetti di Suno (effetti_suno.py). Per ognuno: il volume chiesto dal gioco nel suo uso principale, poi i file col volume
+const suoniPronti={},ultimoSuono={},ultimaVariante={},ultimaRaffica={};
+// Effetti registrati (effetti_suno.py). Per ognuno: il volume chiesto dal gioco nel suo uso principale, poi i file col volume
 // giusto per quell'uso. Dove il gioco chiede piu' o meno forte, la proporzione resta.
 const VARIANTI={
  revolver:[1,['revolver_1',.37],['revolver_2',.37],['revolver_3',.38]],
  soldato_sparo:[.4,['fucile_1',.23],['fucile_2',.25]],
  scimmia_verso:[.34,['scimmia_verso_1',.19],['scimmia_verso_2',.18],['scimmia_verso_3',.21]],
  scimmia_lancio:[.38,['scimmia_lancio',.2]],scimmia_morte:[.5,['scimmia_morte',.31]],
- golem_ruggito:[.6,['golem_ruggito',.66]],golem_sorge:[.85,['golem_sorge',.83]]
+ golem_ruggito:[.6,['golem_ruggito',.66]],golem_sorge:[.85,['golem_sorge',.83]],
+ guerriero_grido:[.4,['guerriero_grido_1',.66],['guerriero_grido_2',.66]],
+ serpente_sibilo:[.4,['serpente_1',.42],['serpente_2',.42],['serpente_3',.42]],
+ pipistrello_verso:[.34,['pipistrello_1',.59],['pipistrello_2',.59],['pipistrello_3',.59]],
+ pipistrello_picchia:[.34,['pipistrello_1',.59],['pipistrello_2',.59],['pipistrello_3',.59]],
+ legno_spezza:[.5,['legno_1',.59],['legno_2',.59],['legno_3',.59]],
+ masso:[.4,['masso_1',.75],['masso_2',.74],['masso_3',.75]],
+ volante:[1,['volante_1',.94],['volante_2',.94],['volante_3',.94]]
 };
+const A_RAFFICA=['masso','legno_spezza']; // suoni lunghi che nei crolli partono uno sull'altro
 function variante(nome,volume){ // il file da suonare e il suo volume: mai lo stesso due volte di fila
  const v=VARIANTI[nome];if(!v)return ['s_'+nome+'.mp3',volume];
- const [chiesto,...tutti]=v,altri=tutti.length>1?tutti.filter(t=>t[0]!==ultimaVariante[nome]):tutti;
+ const [chiesto,...tutti]=v,chi=tutti[0][0],altri=tutti.length>1?tutti.filter(t=>t[0]!==ultimaVariante[chi]):tutti; // chi: due nomi possono avere gli stessi file
  const [file,suo]=altri[Math.floor(Math.random()*altri.length)];
- ultimaVariante[nome]=file;return ['s_'+file+'.mp3',volume*suo/chiesto]
+ ultimaVariante[chi]=file;return ['s_'+file+'.mp3',volume*suo/chiesto]
 }
 function suono(nome,volume=.5,pausa=0){
  if(due-(ultimoSuono[nome]??-1e9)<pausa&&due>=ultimoSuono[nome])return;
  ultimoSuono[nome]=due;
  const [file,forte]=variante(nome,volume),s=suoniPronti[file]??=Sound(file);
- s.set_volume(Math.min(1,forte));s.play()
+ s.set_volume(Math.min(1,forte));s.play();
+ if(!A_RAFFICA.includes(nome))return;
+ // Il colpo nuovo fa svanire la coda di quello prima, cosi' una raffica resta fatta di colpi. Uno piano non copre uno forte.
+ const prima=ultimaRaffica[nome];
+ if(!prima||due<prima.da||due-prima.da>900||forte>=.7*prima.forte){if(prima&&prima.s!==s)prima.s.sfuma(110);ultimaRaffica[nome]={s,forte,da:due}}
 }
 // Vero nel fotogramma in cui il valore cambia, dopo la prima volta che lo si vede.
 function cambiato(u,chiave,valore){

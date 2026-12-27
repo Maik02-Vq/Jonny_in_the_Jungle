@@ -250,7 +250,7 @@ const TRATTO_1=[
  [41,(g,v)=>{nubeV(v,200,{vel:1.3});formazioneV(v,7,1040,240,{vx:-2,onda:26});}],
  [47,(g,v)=>{falcoV(v,110);falcoV(v,230,{attesa:1650});falcoV(v,350,{attesa:2250})}],
  [53,(g,v)=>{if(aspettaV(v))return false;
-  v.nemici.push(nuovoUccello('falco',930,190,{capo:true,stato:'torna',giri:0,k:1.55,vita:9,tutta:9,punti:400,batte:.2,dopoMorte:()=>{v.piumaSacra={x:640,y:190,da:due,quale:6};v.boss=null}}));v.boss=v.nemici.at(-1);v.consiglio=['THE HAWK LEADER!',2400];suono('guerriero_grido',.5);scuoti(g,5,400);nubeV(v,320,{x:1250,vel:.9,giro:4200});nubeV(v,140,{x:2300,vel:1,giro:4000})}],
+  v.nemici.push(nuovoUccello('falco',930,190,{capo:true,stato:'torna',giri:0,k:1.55,vita:9,tutta:9,punti:400,batte:.2,dopoMorte:()=>{v.piumaSacra={x:640,y:190,da:due,quale:6};v.boss=null}}));v.boss=v.nemici.at(-1);v.consiglio=['THE HAWK LEADER!',2400];suono('pipistrello_verso',.5);scuoti(g,5,400);nubeV(v,320,{x:1250,vel:.9,giro:4200});nubeV(v,140,{x:2300,vel:1,giro:4000})}],
  [54,(g,v)=>!v.boss&&!v.piumaSacra&&g.treasures6[0].collected?(fineTratto(g,v),true):false]
 ];
 function piumaV(g,v,ctx){ // la piuma sacra scende piano e resta in vista finche' Jonny non la prende

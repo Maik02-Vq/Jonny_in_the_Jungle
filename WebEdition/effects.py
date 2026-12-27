@@ -48,11 +48,6 @@ def render(effect, duration, level):
         x = (.49*sin(p+.33*sin(2*p))+.19*sin(1.48*p)+.29*hiss)*burst(0,.066,.235)
         x += .18*band(900,4800)*burst(.19,.035,.23)
         x += .19*sin(.73*p)*burst(.32,.048,.155)
-    elif effect == 'mostrovoltante_attack_sound':
-        # Passing wingbeats and a low growl with audible upper harmonics.
-        p = phase(52+22*np.exp(-((t-.52)/.38)**2))
-        wings = sum(burst(d,.06,.145)*g for d,g in ((0,.45),(.28,1),(.54,.91),(.86,.43),(1.2,.13)))
-        x = wings*(sin(p)+.36*sin(2*p)+.18*sin(3*p)+.45*band(70,490)+.09*band(600,2800))
     else:
         raise ValueError(effect)
 
@@ -71,5 +66,4 @@ EFFECTS = {
     'jonny_treasure': (1.24, .148),
     'duskar_attack_sound': (.885, .0091),
     'golem_attack_sound': (.78, .102),
-    'mostrovoltante_attack_sound': (1.874, .049),
 }

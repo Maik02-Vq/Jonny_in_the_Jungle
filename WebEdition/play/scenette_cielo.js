@@ -68,7 +68,7 @@ SCENETTA[12]=(ctx,t,st)=>{
  pezzoScena(ctx,12,'nodo',9*onda(t,2.4),0,-alza*.6);
  pezzoScena(ctx,12,'testa',onda(t,.9)*1.1+giu,0,-alza);
  foglieCadenti(ctx,9,560);
- if(volta2(st,'spento',t>1300))suono('guerriero_grido',.22);
+ if(volta2(st,'spento',t>1300))suono('guerriero_morte',.22);
  if(volta2(st,'spirito',t>2700))suono('reliquia_appare',.35);
  if(volta2(st,'frusta',t>6100))suono('corda',.3)
 };

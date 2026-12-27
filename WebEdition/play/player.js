@@ -125,7 +125,7 @@ function abbassaEffetti(){
 }
 const voci=new Set(),fermaVoci=()=>{for(const v of voci)v.stop();voci.clear()};
 function Sound(name){
- let audio,volume=1,chiave,voce;
+ let audio,volume=1,chiave,voce,forza;
  const handle={
   load(k){chiave=k.toLowerCase();audio=soundBank[chiave]},
   set_volume(v){volume=v;if(audio)audio.volume=v},
@@ -133,14 +133,18 @@ function Sound(name){
   play(loops=0){
    if(!audio)return;
    if(effetti[chiave]&&!loops&&audioContext.state==='running'){
-    handle.stop();
-    const v=voce=audioContext.createBufferSource(),g=audioContext.createGain();
+    handle.sfuma(12);
+    const v=voce=audioContext.createBufferSource(),g=forza=audioContext.createGain();
     g.gain.value=volume;v.buffer=effetti[chiave];v.connect(g);g.connect(effettiBus);
     v.onended=()=>voci.delete(v);voci.add(v);v.start();return
    }
    audio.loop=loops===-1;audio.volume=volume;audio.muted=muted;
    audio.currentTime=0;active.add(audio);audio.onended=()=>active.delete(audio);
    if(!paused)audio.play().catch(noop)
+  },
+  sfuma(ms){ // si spegne in ms millesimi, senza lo schiocco di un taglio netto
+   if(!voce||!voci.has(voce))return;
+   const t=audioContext.currentTime;forza.gain.setValueAtTime(forza.gain.value,t);forza.gain.linearRampToValueAtTime(0,t+ms/1000);voce.stop(t+ms/1000+.005);voce=null
   },
   stop(){if(voce&&voci.delete(voce))voce.stop();if(audio){audio.pause();active.delete(audio)}}
  };

@@ -40,7 +40,7 @@ const MOSSE_V={
   n.batte=.16;n.x+=(610-n.x)*.04;n.y=tra(n.y,215+95*Math.sin(due/900),.05);
   const scorta=v.nemici.filter(c=>c.stato==='orbita');
   if(scorta.length){if(due-(n.lancio??due-600)>(n.vita<7?1000:1350)){n.lancio=due;const c=random.choice(scorta);vai(c,'punta');c.vx=-5;c.vy=0;suono('pipistrello_verso',.34)}n.vuoto=null}
-  else{n.vuoto??=due;if(due-n.vuoto>3200&&(n.richiami??0)<3){n.richiami=(n.richiami??0)+1;scortaV(v,n,6);suono('guerriero_grido',.4);scuoti(g,4,300)}else if((n.richiami??0)>=3&&due-n.vuoto>2600){n.stato='mira';n.da=due;n.vuoto=null}}
+  else{n.vuoto??=due;if(due-n.vuoto>3200&&(n.richiami??0)<3){n.richiami=(n.richiami??0)+1;scortaV(v,n,6);suono('pipistrello_verso',.4);scuoti(g,4,300)}else if((n.richiami??0)>=3&&due-n.vuoto>2600){n.stato='mira';n.da=due;n.vuoto=null}}
  },
  // --- condor dei fulmini
  entra(g,v,n,t){n.x=tra(1010,620,fascia01(t,0,1300));n.y=tra(120,230,fascia01(t,0,1300));if(t>1500){vai(n,'libra');suono('mostro_ruggito',.6);suono('raggio',.5);scuoti(g,8,600)}},
@@ -209,7 +209,7 @@ const TRATTO_2=[
  [54,(g,v)=>{v.dietro=due;suono('pipistrello_verso',.5)}],
  [55.2,(g,v)=>{for(let i=0;i<2;i++)corvoV(v,-60-i*60,180+i*160,{stato:'punta',vx:6,vy:0,verso:-1});sciameV(v,3,240)}],
  [60,(g,v)=>{if(aspettaV(v))return false;
-  const re=nuovoUccello('corvo',940,220,{capo:true,stato:'re',k:2.1,vita:12,tutta:12,punti:500,batte:.16,dopoMorte:()=>{v.boss=null;lanciaPiuma(v,7,min(690,re.x),re.y)}});v.nemici.push(re);v.boss=re;scortaV(v,re,8);v.consiglio=['THE KING OF CROWS!',2400];suono('guerriero_grido',.5);scuoti(g,5,400)}],
+  const re=nuovoUccello('corvo',940,220,{capo:true,stato:'re',k:2.1,vita:12,tutta:12,punti:500,batte:.16,dopoMorte:()=>{v.boss=null;lanciaPiuma(v,7,min(690,re.x),re.y)}});v.nemici.push(re);v.boss=re;scortaV(v,re,8);v.consiglio=['THE KING OF CROWS!',2400];suono('pipistrello_verso',.5);scuoti(g,5,400)}],
  [61,(g,v)=>!v.boss&&!v.piumaSacra&&g.treasures7[0].collected?(fineTratto(g,v),true):false]
 ];
 const TRATTO_3=[

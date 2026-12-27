@@ -32,7 +32,7 @@ def sizes():
 def web_audio(files, manifest):
     from effects import EFFECTS, render
     for name,file in files.items():
-        if name.endswith('.mp3') and name[:-4] not in EFFECTS and name not in ('indie_1.mp3','jonny_shoot.mp3'): # musica e sparo ora sono altri file
+        if name.endswith('.mp3') and name[:-4] not in EFFECTS and name not in ('indie_1.mp3','jonny_shoot.mp3','mostrovoltante_attack_sound.mp3'): # musica e sparo ora sono altri file
             shutil.copyfile(file, assets/name)
             manifest[name]=name
     for key, params in EFFECTS.items():

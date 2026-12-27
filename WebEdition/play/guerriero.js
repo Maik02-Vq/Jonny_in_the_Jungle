@@ -110,8 +110,7 @@ const DANNO_G={picchiata:15,tuffo:18,vuoto:12},COLPO_G={aria:3,scoperto:5},ORLO_
 const FERMO_G={ala:.8,apre:58},SOSPESO={ala:1,busto:-12,testa:8,lancia:24,raccolte:14},PIANTATA={ala:.9,busto:-24,testa:14,lancia:-34,apre:24,raccolte:10};
 function preparaAlato(g){
  g.is_on_canoa=false; // sul ponte si combatte a piedi
- g.guerriero={da:due,x:500,y:PIANO_G,dir:-1,stato:'attesa',statoDa:due,life:100,colpito:-1e9,giro:0,passate:0,fumi:[],strisce:0,scorsa:null,k:1};
- g.mostro_volante_attack_sound?.stop?.()
+ g.guerriero={da:due,x:500,y:PIANO_G,dir:-1,stato:'attesa',statoDa:due,life:100,colpito:-1e9,giro:0,passate:0,fumi:[],strisce:0,scorsa:null,k:1}
 }
 const statoAlato=(d,stato)=>{d.stato=stato;d.statoDa=due;d.fatto=false};
 const furiaAlato=d=>d.life<=50;
@@ -139,7 +138,7 @@ function mossaAlato(g,d,t){
  }else if(d.stato==='avviso_picchiata'){ // si affaccia in alto, si ferma, punta Jonny
   const durata=furia?760:1050,e=fascia01(t,0,380);
   d.x=POSTO_G(d)-d.dir*170*(1-e);d.y=tra(120,254,e)+5*Math.sin(t/120);
-  if(t>durata){d.vx=3;d.muso=-6;d.ombre=[];statoAlato(d,'picchiata');g.mostro_volante_attack_sound.stop();g.mostro_volante_attack_sound.play();suono('fendente',.5)}
+  if(t>durata){d.vx=3;d.muso=-6;d.ombre=[];statoAlato(d,'picchiata');suono('volante',1);suono('fendente',.5)}
  }else if(d.stato==='picchiata'){
   const s=percorso(d);d.vx=min(furia?16.5:13.5,d.vx+.42);d.x+=d.dir*d.vx;
   const c=quotaPicchiata(s),m=Math.atan2(quotaPicchiata(s+95)-quotaPicchiata(s+15),80)/RAD;
