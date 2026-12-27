@@ -64,6 +64,21 @@ aside{position:fixed;bottom:3vw;width:97vw;z-index:2}
 aside button{opacity:.8}
 }
 }
+/* Telefono in orizzontale: i pulsanti stanno nelle due fasce ai lati, mai sopra il gioco. Le frecce hanno la forma dei
+   pulsanti a destra: a croce sarebbero piu' piccole. Se per due tasti da 44 non c'e' posto, si stringe il gioco. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+#stage{--tacca:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+--w:min(133.33dvh,100vw - 2*(var(--tacca) + 108px));
+--fascia:calc((100vw - var(--w))/2 - var(--tacca))}
+#stage header{top:4px;right:var(--tacca);width:var(--fascia);height:auto;justify-content:center;background:none}
+#stage nav{display:grid;grid-template-columns:44px 44px;gap:0 8px}
+#stage nav button{width:44px;height:42px}
+#stage aside{left:var(--tacca);right:var(--tacca);bottom:max(env(safe-area-inset-bottom,0px),6dvh,8px);width:auto;margin:0}
+#stage aside div{width:var(--fascia);justify-content:center;grid-template-columns:repeat(2,min(66px,(var(--fascia) - 18px)/2))}
+#stage aside button{height:min(56px,(100dvh - 120px)/3)}
+#stage .pad button{grid-column:auto}
+#stage .pad :is(:first-child,:last-child){grid-column:span 2}
+}
 
 #credits{width:min(92vw,460px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px;background:#08241c;color:#f6efd6;border:2px solid #698172;border-radius:12px;line-height:1.55}
 #credits::backdrop{background:#010a08cf}
