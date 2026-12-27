@@ -116,13 +116,13 @@ const inGiro=v=>due-v.giroDa<GIRO_V,scosso=v=>due-v.scossaDa<SCOSSA_V;
 function dilloV(v,x,y,testo,k=2,alto='#fff3b0',basso='#f2a51f'){v.scritte.push({x,y,testo,k,alto,basso,da:due})}
 function ferisciV(g,v,danno,x,y){
  if(due-v.feritoDa<1100||inGiro(v)||v.fine)return false;
- v.feritoDa=due;danno=Math.round(danno*v.T.danno);g.life-=danno;g.vita=g.life;v.mult=1;suono('jonny_colpito',.5);suono('legno_spezza',.35);scuoti(g,7,260);
+ v.feritoDa=due;danno=Math.round(danno*v.T.danno);g.life-=danno;g.vita=g.life;v.mult=1;suono('legno_spezza',.35);scuoti(g,7,260);
  schegge(g,x,y,16,['#ffffff','#ffe45c','#8fdc3a','#3f9a2a'],5);piumeV(v,x,y,5,['#7fc742','#4c9a3a','#a7d95a'],3);dilloV(v,x,y-40,'-'+danno,3,'#ffd0b0','#ef3524');v.va+=random.choice([-1,1])*3;return true
 }
 function scossaV(g,v,danno=10){ // scheletro in vista, motore spento, quota persa
  if(scosso(v)||due-v.scossaDa<=SCOSSA_V+900||inGiro(v)||v.fine)return false;
  const [cx,cy]=centroV(v);
- v.scossaDa=due;v.mult=1;v.premuta=null;v.pronto=false;const d=Math.round(danno*v.T.danno);g.life-=d;g.vita=g.life;v.feritoDa=due;v.vy=1;v.vx*=.3;suono('raggio',.7);suono('jonny_colpito',.4);scuoti(g,8,500);dilloV(v,cx,cy-60,'-'+d,3,'#ffffff','#6ad0ff');return true
+ v.scossaDa=due;v.mult=1;v.premuta=null;v.pronto=false;const d=Math.round(danno*v.T.danno);g.life-=d;g.vita=g.life;v.feritoDa=due;v.vy=1;v.vx*=.3;suono('raggio',.7);scuoti(g,8,500);dilloV(v,cx,cy-60,'-'+d,3,'#ffffff','#6ad0ff');return true
 }
 function scoccaV(g,v){
  const premi=tap.KeyA,tiene=!!g.keys.KeyA||!!keys.KeyA,puo=!scosso(v)&&!inGiro(v)&&!v.fine;

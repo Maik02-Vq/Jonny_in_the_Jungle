@@ -12,7 +12,7 @@ function nuovoFinale(v){
 const vaiF=(p,tappa)=>{p.tappa=tappa;p.da=p.t};
 function ferisciF(g,p,danno,x,y){
  if(due-p.feritoDa<1000)return false;
- p.feritoDa=due;g.life-=danno;g.vita=g.life;suono('jonny_colpito',.5);scuoti(g,6,240);schegge(g,x,y,14,['#ffffff','#ffe45c','#ef5a32'],5);p.numeri=(p.numeri??[]).concat({x,y,da:due,testo:'-'+danno});return true
+ p.feritoDa=due;g.life-=danno;g.vita=g.life;scuoti(g,6,240);schegge(g,x,y,14,['#ffffff','#ffe45c','#ef5a32'],5);p.numeri=(p.numeri??[]).concat({x,y,da:due,testo:'-'+danno});return true
 }
 // --- Disegno
 function schienaF(ctx,p){ // il serpente vola verso destra: Jonny gli corre sul dorso, dalla coda alla testa

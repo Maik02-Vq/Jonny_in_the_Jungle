@@ -106,7 +106,7 @@ function muoviTorre(g,d){
     break
    }
   }
-  if(600-(d.h-d.cam)>660){d.torna=due;d.volo=null;g.life=max(6,g.life-8);d.cadute=(d.cadute??0)+1;suono('caduta',.4)}
+  if(600-(d.h-d.cam)>660){d.torna=due;d.volo=null;g.life=max(6,g.life-8);d.cadute=(d.cadute??0)+1;suono('caduta',.4);suono('jonny_caduta',.4)}
  }
  if(d.su!=null&&!RIPIANI[d.su][3])d.salvoX=d.x;
  if(tap.KeyS&&!d.torna){

@@ -108,7 +108,7 @@ function motoreO(g,o){
   if(t>170&&!s.fatto){
    s.fatto=true;
    if(s.ok){o.spinta=(o.spinta??0)+[16,25,34][o.buoni-1];suono('masso',.35+.15*o.buoni);scuoti(g,2+2*o.buoni,240);o.fumo=[...(o.fumo??[]),{da:due,k:.7+.6*o.buoni,seme:o.buoni*17}];o.scoppi=[...(o.scoppi??[]),due];dilloO(o,s.oro?'PERFECT PULL! +20':['GOOD PULL!','IT COUGHS!','IT STARTS!'][o.buoni-1],true)}
-   else{suono('eruzione',.18);suono('jonny_colpito',.35);scuoti(g,5,260);o.nero=due;o.spinta=-7;dilloO(o,o.perche)}
+   else{suono('eruzione',.18);scuoti(g,5,260);o.nero=due;o.spinta=-7;dilloO(o,o.perche)}
   }
   if(o.buoni>=3&&t>900){o.fase=3;o.faseDa=due;suono('eruzione',.35);return}
   if(t>(s.ok?1050:1500))preparaStrappo(o)

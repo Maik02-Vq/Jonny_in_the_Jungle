@@ -194,13 +194,13 @@ function cadutaAlato(g,d){
  const c=d.caduta,salvo=d.stato==='sconfitto';
  if(!c){
   if(salvo){if(g.jonny_x>520&&!g.is_jumping)g.jonny_x=max(520,g.jonny_x-4);if(g.jonny_x>ORLO_G-20)g.jonny_x=ORLO_G-20;return}
-  if(g.jonny_x>ORLO_G&&g.jonny_y+PIEDI>=PIANO_G-6&&!g.is_jumping||g.jonny_x>ORLO_G+30&&g.jonny_y+PIEDI>=PIANO_G-10){d.caduta={da:due,x:g.jonny_x,y:g.jonny_y,fase:'giu',vy:1};g.is_jumping=false;g.jump_count=15;suono('caduta',.7);suono('jonny_colpito',.6)}
+  if(g.jonny_x>ORLO_G&&g.jonny_y+PIEDI>=PIANO_G-6&&!g.is_jumping||g.jonny_x>ORLO_G+30&&g.jonny_y+PIEDI>=PIANO_G-10){d.caduta={da:due,x:g.jonny_x,y:g.jonny_y,fase:'giu',vy:1};g.is_jumping=false;g.jump_count=15;suono('caduta',.7);suono('jonny_caduta',.6)}
   return
  }
  const t=due-c.da;g.is_jumping=true;
  if(c.fase==='giu'){
   c.vy+=.42;c.x=tra(c.x,592,.09);g.jonny_x=c.x;c.y+=c.vy;g.jonny_y=c.y;g.jump_count=-8;
-  if(salvo&&c.y>440){c.fase='tira';c.da=due;g.jonny_whip_sound.play();suono('corda',.5)}
+  if(salvo&&c.y>440){c.fase='tira';c.da=due;sfumaSuono('jonny_caduta',150);g.jonny_whip_sound.play();suono('corda',.5)}
   else if(c.y>700)g.life=0
  }else{
   const u=min(1,t/620);g.jonny_x=tra(c.x,470,u*u);g.jonny_y=tra(c.y,330,u)-150*4*u*(1-u)*.6;g.jump_count=u<.55?9:-7;

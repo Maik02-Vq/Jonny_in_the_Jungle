@@ -26,7 +26,7 @@ function fermaVoce(){
 }
 function azzeraVoci(){fermaVoce();righeViste={}}
 function avviaVoce(nome,suono){
- fermaVoce();suoniPronti['s_duskar_risata.mp3']?.sfuma(200); // chi parla non ha versi sotto
+ fermaVoce();for(const n of['duskar_risata','jonny_caduta'])sfumaSuono(n,200); // chi parla non ha versi sotto
  if(!busVoci){busVoci=audioContext.createGain();busVoci.gain.value=muted?0:VOLUME_VOCI;limitatore(audioContext,busVoci).connect(audioContext.destination)}
  const nodo=audioContext.createBufferSource(),volume=audioContext.createGain(),p=parlato={nome,nodo,volume};
  nodo.buffer=suono;nodo.connect(volume);volume.connect(busVoci);nodo.onended=()=>{if(parlato===p)parlato=null};nodo.start()

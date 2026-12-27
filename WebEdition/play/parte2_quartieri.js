@@ -58,7 +58,7 @@ function muoviLadra(q,s){ // scende, afferra il sacco, poi gira sopra la strada
 }
 function vitaStrada(g,q,ctx,una,jx){
  const b=q.gente.find(s=>s.n==='bambina'),m=q.gente.find(s=>s.n==='mercante'),u=q.gente.find(s=>s.n==='guardia'),dopo=(s,ms)=>s?.detto&&due-s.parlato>ms;
- if(una('vento',dopo(b,2100))){b.senza=true;q.uccello={x:b.x+b.verso*20,y:TERRA_P2-60,da:due};suono('guerriero_attacco',.25);diceP2(q,'MY BIRD! THE WIND TOOK IT!',2600,boccaC(q,b));b.muta=true}
+ if(una('vento',dopo(b,2100))){b.senza=true;q.uccello={x:b.x+b.verso*20,y:TERRA_P2-60,da:due};suono('fendente',.25);diceP2(q,'MY BIRD! THE WIND TOOK IT!',2600,boccaC(q,b));b.muta=true}
  if(q.uccello){const t=due-q.uccello.da;uccelloC(ctx,schermoC(q,q.uccello.x+.16*t+t*t*.00012),q.uccello.y-.17*t+26*Math.sin(t/210),1,.35*Math.sin(t/160));if(t>4200)q.uccello=null}
  if(una('corre',b?.senza&&due-q.uccello?.da>1000)){b.va=1420;b.vel=4.4}
  if(una('guardia',dopo(u,3000))){u.va=1420;u.muta=true}
@@ -192,11 +192,11 @@ function vitaGiardini(g,q,ctx,una,jx){
   if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('ape',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
   const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
   ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
-  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso)q.appeso.om*=.55;else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,6);q.slancio=verso*3;q.lasciato=null}suono('ape',.25);suono('jonny_colpito',.3);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
+  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso)q.appeso.om*=.55;else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,6);q.slancio=verso*3;q.lasciato=null}suono('ape',.25);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
  }
  // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
  if(!q.appeso&&q.alto<-150){
-  suono('caduta',.4);let i=q.salvo??0;q.cadute=q.cadutoDa===i?(q.cadute||0)+1:1;q.cadutoDa=i;
+  suono('caduta',.4);suono('jonny_caduta',.4);let i=q.salvo??0;q.cadute=q.cadutoDa===i?(q.cadute||0)+1:1;q.cadutoDa=i;
   if(q.cadute>=3){i=min(piani.length-1,i===1?3:i+1);q.cadute=0;q.portato=due}
   const p=piani[i],x=i?i===piani.length-1?p[0]+70:(p[0]+p[1])/2:300;q.cam=max(0,min(GIARDINI_L-800,x-380));q.volanti=[];q.gemme=[];
   Object.assign(q,{alto:p[2]+90,sopra:null,slancio:0,entrato:due,salvo:i});g.is_jumping=true;g.jump_count=-1;g.jonny_x=x-34-q.cam;g.jonny_y=TERRA_P2-PIEDI-q.alto;g.colpito=null

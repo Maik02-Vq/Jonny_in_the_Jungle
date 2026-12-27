@@ -223,6 +223,7 @@ function* cadutaInferi(g){
   const t=due-da;
   let salta=false;for(const ev of pygame.event.get())if(ev.type===pygame.KEYDOWN&&ev.key===pygame.K_RETURN)salta=true;
   if(salta||t>=POZZO_MS+REGNO_MS)break;
+  if(volta(e,'grido',t>100))suono('jonny_caduta',.6);
   ctx.save();
   if(t<POZZO_MS)disegnaPozzo(ctx,t,strada+=7+t*.009,pozzo);
   else disegnaRegno(g,ctx,t-POZZO_MS,e);

@@ -155,10 +155,11 @@ S['duskar_carica'] = stanza(metti(1.25, (0, demone(1.1, curva(1.1, (0, 62), (.35
 S['corsa_fuoco'] = metti(1.5, (0, fuoco(1.45, [(0, 0), (.12, 1), (1., .8), (1.45, 0)], 80, 1800), 1), (0, fischio(1.4, 260, 1150), .7), *[(.05+i*.17, tonfo(54, .2), .7) for i in range(8)])
 S['duskar_pugno'] = stanza(metti(.95, (0, demone(.4, curva(.4, (0, 82), (.4, 104)))*curva(.4, (0, 0), (.1, .7), (.4, 0)), .7), (.28, fischio(.25, 400, 1700), .8), (.46, tonfo(48, .4), 1.5), (.46, fuoco(.45, [(0, 1), (.45, 0)]), .9)), .5, .2, 2600)
 S['duskar_emerge'] = stanza(metti(1., (0, fuoco(.95, [(0, 0), (.3, 1), (.95, 0)], 70, 1100), 1), (0, frana(.95, 9), .5)), .5, .2)
-S['presa'] = stanza(metti(.7, (0, fischio(.24, 500, 1800), .7), (.14, tonfo(85, .25), 1.2), (.15, sasso(210, .16), .6), (.17, voce(curva(.4, (0, 250), (.08, 330), (.4, 210)), scala(A, 1.05), .15, .15)*curva(.4, (0, 0), (.02, 1), (.4, 0)), .8)), .5, .2)
+S['presa'] = stanza(metti(.7, (0, fischio(.24, 500, 1800), .7), (.14, tonfo(85, .25), 1.2), (.15, sasso(210, .16), .6), (.17, voce(curva(.4, (0, 250), (.08, 330), (.4, 210)), scala(A, 1.05), .15, .15)*curva(.4, (0, 0), (.02, 1), (.4, 0)), 0)), .5, .2)  # lo sforzo finto e' muto dal 27/12/2026 (peso 0: toglierlo cambierebbe il caso degli altri)
 S['voragine'] = stanza(metti(2.4, (0, frana(2.2, 40), 1), (0, tonfo(36, .9), 1.5), (.3, fuoco(2., [(0, 0), (.5, 1), (1.6, .8), (2., 0)], 60, 800), 1)), .8, .26, 2300)
+# Il grido finto e' muto dal 27/12/2026: sopra la caduta si suona jonny_caduta, registrato.
 grido = voce(curva(2.1, (0, 330), (.2, 420), (1.2, 330), (2.1, 170)), scala(A, 1.05), .12, .1, .012)*curva(2.1, (0, 0), (.06, 1), (1.1, .55), (2.1, 0))
-S['caduta'] = stanza(metti(3.4, (0, banda(rumore(3.4), 180, 900)*curva(3.4, (0, 0), (.5, .6), (3.2, 1.4), (3.4, 0)), 2.2), (0, fischio(3.3, 300, 1300), .5), (.1, grido, .5), (1.4, fuoco(1.9, [(0, 0), (1.7, 1), (1.9, 0)]), .7)), .6, .25, 2800)
+S['caduta'] = stanza(metti(3.4, (0, banda(rumore(3.4), 180, 900)*curva(3.4, (0, 0), (.5, .6), (3.2, 1.4), (3.4, 0)), 2.2), (0, fischio(3.3, 300, 1300), .5), (.1, grido, 0), (1.4, fuoco(1.9, [(0, 0), (1.7, 1), (1.9, 0)]), .7)), .6, .25, 2800)
 S['duskar_morte'] = stanza(metti(3.5, (0, demone(2.3, curva(2.3, (0, 90), (.3, 124), (1.2, 96), (2.3, 38)))*curva(2.3, (0, 0), (.08, 1), (1.3, .85), (2.3, 0)), 1.1), *[(.15+i*.15, tonfo(rng.uniform(50, 85), .22), .5) for i in range(14)], (2.3, tonfo(34, 1.), 2.2), (2.3, passa(rumore(1.1), 700)*np.exp(-T(1.1)*4), 2.2), (2.35, fuoco(1.1, [(0, 1), (1.1, 0)]), .8)), 1.1, .3, 2600)
 # ---- Dopo Duskar: eruzione, vittoria, il padre, la citta' di Jana e i piranha (scene 10-13)
 def uomo(sillabe, f0, k=1.08, soffio=.08):           # come parlato, ma con una gola umana e senza gorgoglio
@@ -229,7 +230,8 @@ for i in (1, 2):                                      # rombo lontano del dirigi
 # Questi oggi sono registrazioni (effetti_suno.py): restano qui perche' toglierli cambierebbe il caso di tutti gli altri.
 REGISTRATI = {'scimmia_verso', 'scimmia_lancio', 'scimmia_morte', 'soldato_sparo', 'golem_sorge', 'golem_ruggito',
               'guerriero_grido', 'serpente_sibilo', 'pipistrello_verso', 'pipistrello_picchia', 'legno_spezza', 'masso',
-              'soldato_allarme', 'soldato_morte', 'soldato_voce_1', 'soldato_voce_2'}
+              'soldato_allarme', 'soldato_morte', 'soldato_voce_1', 'soldato_voce_2',
+              'guerriero_attacco', 'guerriero_colpito', 'guerriero_morte', 'jonny_salto', 'jonny_colpito'}
 # Versi finti tolti il 27/12/2026: chi parla ha una voce vera (voci.py)
 REGISTRATI |= {n for n in S if n.startswith(('padre_', 'jana_', 'duskar_voce'))} | {'guerriero_festa'}
 def salva(voce_):

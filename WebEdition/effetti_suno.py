@@ -13,7 +13,9 @@ EFFETTI = ['revolver_1', 'revolver_2', 'revolver_3', 'fucile_1', 'fucile_2', 'sc
            'scimmia_lancio', 'scimmia_morte', 'golem_ruggito', 'golem_sorge',
            'guerriero_grido_1', 'guerriero_grido_2', *[f'{n}_{i}' for n in ('serpente', 'pipistrello', 'legno', 'masso', 'volante') for i in (1, 2, 3)],
            'soldato_hey', 'soldato_there', 'soldato_gethim', 'soldato_stop', 'soldato_colpito_1', 'soldato_colpito_2',
-           'soldato_morte_1', 'soldato_morte_2', 'soldato_morte_3', 'soldato_ride']
+           'soldato_morte_1', 'soldato_morte_2', 'soldato_morte_3', 'soldato_ride',
+           'guerriero_attacco_1', 'guerriero_attacco_2', 'guerriero_attacco_3', 'guerriero_colpito_1', 'guerriero_colpito_2', 'guerriero_colpito_3',
+           'guerriero_morte', 'jonny_salto_1', 'jonny_salto_2', 'jonny_caduta']
 FONDI = {'giungla': 'giungla_1', 'strana': 'giungla_2'}
 play = Path(__file__).parent/'play'
 

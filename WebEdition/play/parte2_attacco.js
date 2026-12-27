@@ -297,7 +297,6 @@ function* attaccoP2(g,q,parti=0){
   if(fine){const [,nome,,,chiude]=TEMPI_VESPER;if(t>nome&&t<nome+3000)fasciaTitolo(ctx,t-nome,'CAPTAIN VESPER','THE IRON AIRSHIP','#ff7a5a');if(t>chiude)continuaP2(g,ctx,t-chiude)}
   else if(!q.passa)avvisiA(g,q,ctx,t,vivi);
   const buio=q.passa?fascia01(due-q.passa.da,60,460):1-fascia01(due-q.entrato,0,420);if(buio>0){ctx.fillStyle='rgba(20,6,16,'+buio+')';ctx.fillRect(0,0,800,600)}
-  if(g.colpito&&g.colpito.da!==q.ferito){q.ferito=g.colpito.da;if(g.life>0)suono('jonny_colpito',.45,300)}
   applicaScossa(g);
   if(g.life<=0){spostaTela(0,0);yield* g.game_over()}
   yield 1000/60;

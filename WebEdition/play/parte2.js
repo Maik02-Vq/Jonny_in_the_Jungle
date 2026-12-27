@@ -81,7 +81,6 @@ function* chiudiQuadroP2(g,q,ctx,sopra){ // quello che sta davanti a tutto, poi 
  disegnaScoppiP2(ctx,q);disegnaSchegge(g);sopra?.();
  if(!inAlto)disegnaHud(g);disegnaDanni(g);disegnaNumeriFrusta(g);fraseP2(ctx,q);
  if(q.velo>0){ctx.fillStyle='rgba(0,0,0,'+q.velo+')';ctx.fillRect(0,0,800,600);q.velo=0} // copre anche i riquadri
- if(g.colpito&&g.colpito.da!==q.ferito){q.ferito=g.colpito.da;if(g.life>0)suono('jonny_colpito',.45,300)}
  applicaScossa(g);
  if(g.life<=0){spostaTela(0,0);yield* g.game_over()}
  yield 1000/60

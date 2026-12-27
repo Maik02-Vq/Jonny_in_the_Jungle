@@ -20,9 +20,12 @@ const VARIANTI={
  rombo:[.5,['rombo_1',.5],['rombo_2',.5]], // due, perche' uno si accavalli all'altro
  volante:[1,['volante_1',.94],['volante_2',.94],['volante_3',.94]],
  soldato_esce:[.4,['soldato_hey',.28],['soldato_there',.24],['soldato_gethim',.27],['soldato_stop',.23]],soldato_allarme:[.4,['soldato_hey',.28],['soldato_there',.24]],
+ guerriero_attacco:[.42,['guerriero_attacco_1',.21],['guerriero_attacco_2',.3],['guerriero_attacco_3',.25]],
+ guerriero_colpito:[.5,['guerriero_colpito_1',.27],['guerriero_colpito_2',.31],['guerriero_colpito_3',.24]],guerriero_morte:[.5,['guerriero_morte',.33]],
+ jonny_salto:[.4,['jonny_salto_1',.18],['jonny_salto_2',.19]],jonny_caduta:[.5,['jonny_caduta',.26]],
  soldato_colpito:[.4,['soldato_colpito_1',.31],['soldato_colpito_2',.26]],soldato_morte:[.5,['soldato_morte_1',.33],['soldato_morte_2',.38],['soldato_morte_3',.26]],soldato_ride:[.5,['soldato_ride',.28]]
 };
-const GRIDA=['soldato_esce','soldato_allarme','soldato_ride','duskar_risata'];
+const GRIDA=['soldato_esce','soldato_allarme','soldato_ride','duskar_risata','guerriero_attacco','guerriero_colpito','guerriero_morte','jonny_salto','jonny_caduta'];
 const A_RAFFICA=['masso','legno_spezza']; // suoni lunghi che nei crolli partono uno sull'altro
 function variante(nome,volume){ // il file da suonare e il suo volume: mai lo stesso due volte di fila
  const v=VARIANTI[nome];if(!v)return ['s_'+nome+'.mp3',volume];
@@ -30,11 +33,14 @@ function variante(nome,volume){ // il file da suonare e il suo volume: mai lo st
  const [file,suo]=altri[Math.floor(Math.random()*altri.length)];
  ultimaVariante[chi]=file;return ['s_'+file+'.mp3',volume*suo/chiesto]
 }
+let gridoPrima=null;
+const sfumaSuono=(nome,ms)=>suoniPronti['s_'+nome+'.mp3']?.sfuma(ms);
 function suono(nome,volume=.5,pausa=0){
  if(GRIDA.includes(nome)&&voceInCorso())return; // non grida sopra a una battuta
  if(due-(ultimoSuono[nome]??-1e9)<pausa&&due>=ultimoSuono[nome])return;
  ultimoSuono[nome]=due;
  const [file,forte]=variante(nome,volume),s=suoniPronti[file]??=Sound(file);
+ if(nome.startsWith('guerriero_')){if(gridoPrima&&gridoPrima!==s)gridoPrima.sfuma(90);gridoPrima=s} // il guerriero ha una bocca sola
  s.set_volume(Math.min(1,forte));s.play();
  if(!A_RAFFICA.includes(nome))return;
  // Il colpo nuovo fa svanire la coda di quello prima, cosi' una raffica resta fatta di colpi. Uno piano non copre uno forte.
@@ -55,7 +61,6 @@ function suoniNemici(g){
  let u=g.udito;
  if(!u||u.scena!==id)u=g.udito={scena:id,da:due};
  const t=due-u.da;
- if(g.colpito&&cambiato(u,'ferito',g.colpito.da)||!('ferito' in u)&&g.colpito&&due-g.colpito.da<20)if(g.life>0)suono('jonny_colpito',.45,300);
  if(id===0&&!g.arrivo){
   if(cambiato(u,'serpente',g.snake_alive))suono('serpente_morte',.5);
   if(g.snake_alive){
@@ -76,7 +81,7 @@ function suoniNemici(g){
   else if(calato(u,'vita',d.life)&&d.alive)suono('guerriero_colpito',.5,150);
   if(d.alive&&!presentazione(g)){
    if(a.attacca)suono('guerriero_attacco',.42,900);
-   else if(t>300&&!voceInCorso())suono('guerriero_grido',.4,4600)
+   else if(t>300&&!voceInCorso()&&abs(due-(ultimoSuono.guerriero_attacco??-1e9))>800)suono('guerriero_grido',.4,4600) // una bocca sola
   }
  }else if(id===5){
   const d=g.golem_data;
@@ -97,7 +102,7 @@ function suoniNemici(g){
    if(!f.morte&&!f.salvo)suono('terremoto',.6,2500);
    const rotti=f.massi.filter(m=>m.rotto&&due-m.rotto<20).length;
    if(rotti)suono('masso',.4,140);
-   if(f.morte&&!u.travolto){u.travolto=true;suono('masso',.9);suono('jonny_colpito',.6)}
+   if(f.morte&&!u.travolto){u.travolto=true;suono('masso',.9)}
   }
  }
  // Boss e mostri volanti: avevano solo il verso d'attacco.
