@@ -326,4 +326,8 @@ cambia('"echo_maik games presents: Jonny in the Jungle"','"Echo Maik Studio pres
 cambia('"Echo_Maik Games & Generative Design"','"Echo Maik Studio"')
 # La sfida del guerriero alato dura quanto la voce; Invio la salta (voci.js)
 cambia('(pygame.time.get_ticks()-g.dialogo_start_time)>2000)','(pygame.time.get_ticks()-g.dialogo_start_time)>max(2000,durataVoce("No one reaches Karu. Not past me!")) || (tap.Enter && (pygame.time.get_ticks()-g.dialogo_start_time)>300))')
+# Il villaggio Maya (baratti.js): dopo il Golem la vita la ridanno il pane e chi baratta; la polvere di sole alza il massimo
+cambia('        yield* scenetta(g,3,g.narration_lines);\n        g.life = 100; // 1844\n','        yield* scenetta(g,3,g.narration_lines);\n')
+for riga in ('2428','2977','3200','3798'): cambia(f'g.life = 100; // {riga}',f'g.life = vitaPiena(g); // {riga}')
+source=source.replace('g.life = g.vita = 100;','g.life = g.vita = vitaPiena(g);')
 (out/'game.js').write_text(source,encoding='utf8')

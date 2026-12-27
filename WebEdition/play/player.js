@@ -210,7 +210,7 @@ function drawPlayerAndFire(g){
  const fire=!locked&&g.pendingShot>=due&&due+.01>=g.nextShot;
  if(fire){
   g.nextShot=due+CADENZA;
-  g.ultimoColpo=due;
+  g.ultimoColpo=due;if(haFucile(g))g.colpoFucile=due;
   g.pendingShot=-1;
  }
  const x=int(g.jonny_x),y=int(g.jonny_y);
@@ -249,15 +249,17 @@ function drawPlayerAndFire(g){
    shot={x:x+34+(avanti-34)*k,y:air?y+92:y+PIEDI-(PIEDI-37)*k,verso};
   }
   g.bullets.push(shot);
-  if(air){suono('fendente',.4);suono('legno_gira',.25)}else playShot(); // in volo la balestra, a terra la pistola
+  if(air){suono('fendente',.4);suono('legno_gira',.25)}else if(haFucile(g))sparaFucile(g,shot);else playShot(); // in volo la balestra, a terra la pistola
  }
  for(const b of g.bullets){
   const c=g.screen.ctx;
   if(air){c.globalAlpha=.4;c.fillStyle='#ff8a2a';c.fillRect(int(b.x-46),int(b.y),28,3);c.globalAlpha=1;pezzoVolo(c,'freccia',b.x,b.y+2,0,1.35,1.35);continue}
-  c.fillStyle='#ffae27';c.fillRect(b.verso>0?b.x-3:b.x+3,b.y+1,5,2);
+  if(b.fucile)for(let i=1;i<7;i++){c.globalAlpha=.75-.11*i;c.fillStyle=i<3?'#fff2b0':'#ff9a2a';c.fillRect(int(b.x-b.verso*i*7),int(b.y+1),7,3)}
+  c.globalAlpha=1;c.fillStyle='#ffae27';c.fillRect(b.verso>0?b.x-3:b.x+3,b.y+1,5,2);
   g.screen.blit(g.bullet_image,[b.x,b.y]);
   c.fillStyle='#fff9ab';c.fillRect(b.x+1,b.y+1,3,2);
  }
+ fucileBrutto(g,g.screen.ctx);
 }
 // The simulation clock advances at the source frame rate, including during cutscenes.
 let game,run,due=0,last=0,playing=false,loading=false;

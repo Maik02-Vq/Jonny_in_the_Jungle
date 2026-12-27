@@ -101,7 +101,7 @@ function cureV(g,v,ctx){
   ctx.save();ctx.globalAlpha=u;ctx.translate(int(p.x),int(p.y));ctx.rotate(.45*Math.sin(t/420+p.seme));ctx.imageSmoothingEnabled=false;const k=58/h;ctx.drawImage(piumaVerde,-w*k/2,-h*k/2,w*k,h*k);ctx.restore();
   for(const [l,s,c] of[[9,17,'#143a12'],[5,13,'#ffffff']]){ctx.globalAlpha=u;ctx.fillStyle=c;ctx.fillRect(int(p.x+24-l/2),int(p.y+18-s/2),l,s);ctx.fillRect(int(p.x+24-s/2),int(p.y+18-l/2),s,l)}ctx.globalAlpha=1;
   for(let i=0;i<3;i++){const z=onda(due,2.2,i*2.1+p.seme);if(z>0)stella(ctx,p.x+Math.cos(i*2.1+t/700)*40,p.y+Math.sin(i*2.1+t/700)*36,Math.round(4*z))}
-  if(d<56&&g.life>0){p.via=true;const c=min(15,100-g.life);g.life=min(100,g.life+15);g.vita=g.life;v.cura=due;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();dilloV(v,p.x,p.y-34,c>0?'+'+Math.round(c)+' LIFE':'FULL LIFE',4,'#ffffff','#5fd12f');schegge(g,p.x,p.y,26,['#ffffff','#c9ff8a','#5fd12f'],6)}
+  if(d<56&&g.life>0){p.via=true;const c=min(15,vitaPiena(g)-g.life);g.life=min(vitaPiena(g),g.life+15);g.vita=g.life;v.cura=due;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();dilloV(v,p.x,p.y-34,c>0?'+'+Math.round(c)+' LIFE':'FULL LIFE',4,'#ffffff','#5fd12f');schegge(g,p.x,p.y,26,['#ffffff','#c9ff8a','#5fd12f'],6)}
  }
  v.cure=v.cure.filter(p=>!p.via);
  if(v.cura&&due-v.cura<600){ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,cx,cy,120,'130,255,110',.7*(1-(due-v.cura)/600));ctx.restore()}
@@ -187,7 +187,7 @@ function fineTratto(g,v){
  const righe=[['SKY CLEAR!',6,'#e8ffb0','#5fd12f',0],['BIRDS '+v.abbattuti+'   BEST X'+v.massimo+'   +'+b,3,undefined,undefined,450]];
  v.abbattuti=0;v.massimo=1;v.catena=0;v.stormo=null;v.festa=due;
  if(v.tratto===3){v.fine=due;v.cartello={da:due,ms:3300,y:120,righe};return}
- if(g.life<100){const p=min(100-g.life,40);g.life+=p;g.vita=g.life;righe.push(['GLIDER PATCHED +'+Math.round(p),3,'#ffffff','#7fe06a',900])}
+ if(g.life<vitaPiena(g)){const p=min(vitaPiena(g)-g.life,40);g.life+=p;g.vita=g.life;righe.push(['GLIDER PATCHED +'+Math.round(p),3,'#ffffff','#7fe06a',900])}
  v.tratto++;v.evento=0;v.inizio=due+2600;v.attendo=null;g.current_background=18+v.tratto;const T=TRATTI_V[v.tratto];
  if(T.fondo!==v.fondo)cambiaCielo(v,T.fondo,T.pioggia??0,900);else v.pioggia=T.pioggia??0;
  righe.push([T.nome,4,'#ffffff',T.tinta,2200]);v.cartello={da:due,ms:4600,y:110,righe}

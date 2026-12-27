@@ -11,7 +11,7 @@ const statoFrusta=g=>g.frusta??={giu:false,gira:null,schianto:null,fase:0,scia:[
 function liberoFrusta(g){
  const id=g.current_background;
  if(id===23||id===SCENA_P2)return !g.inScena;
- return id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&g.casa?.piano!=='scala'
+ return id<18&&![2,13,14,15,16].includes(id)&&!g.is_on_canoa&&!g.torre&&!g.arrivo&&!g.fuga&&!g.ponte&&!g.passaggio?.villa?.zona&&g.casa?.piano!=='scala'
   &&g.enigma?.fase!=='sale'&&!g.trappola?.jonny&&!(id===9&&vicinoAlPadre(g))&&!g.guerriero?.caduta&&!g.guerriero?.vinto&&!jonnyInScena(g)&&!presentazione(g)
 }
 const caricabile=g=>!!g.pietra&&liberoFrusta(g);

@@ -66,6 +66,7 @@ function disegnaJonny(g,x,y){
  if(disegnaMachete(g,ctx,x,y,a.verso,base,i))return; // machete.js
  if(pietraInMano(g,ctx,x,y,a.verso,base,i))return; // frusta.js
  if(balestraInMano(g,ctx,x,y,a.verso,base,i))return; // alba.js
+ if(spara&&fucileInMano(g,ctx,x,y,a.verso,base,i))return; // baratti.js
  if(spara||frusta){
   const n=spara?passo(TEMPI_COLPO,colpo):passo(TEMPI_FRUSTA,frustata),azione=spara?'spara':'frusta';
   if(base==='fermo')fotogramma(azione,n,ctx,x,y,a.verso);

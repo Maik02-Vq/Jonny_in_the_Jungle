@@ -107,7 +107,7 @@ function* cittaP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
  Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(FAVORI_C.slice(0,parti)),piani:[]});
  q.nave.bersaglio=false;
- Object.assign(g,{life:100,vita:100,colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
+ Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
  if(!parti){q.fase='scende';q.entrato=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
  while(true){
   const t=due-q.da,Q=QUARTIERI_C[q.quart],larga=Q.larga??LARGA_C,saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();

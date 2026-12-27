@@ -825,7 +825,6 @@ function* adventure(g,skipIntro){
         (yield 2000); // 1803
         g.narration_lines = ["Jonny moved through the jungle, brave and bold,","defeating the beast, guarding treasures of old.","With the sun as his guide, he pushed on ahead,","toward a village where others needed to be helped."]; // 1813
         yield* scenetta(g,3,g.narration_lines);
-        g.life = 100; // 1844
       } // 1780
     } // 1698
     if ((!contains(g,"duello_indiano1_last_bg"))) {
@@ -1130,7 +1129,7 @@ function* adventure(g,skipIntro){
         g.boss_state = "completed"; // 2425
         g.boss_fermo_x = (-500); // 2426
         g.boss_fermo_y = (-500); // 2427
-        g.life = 100; // 2428
+        g.life = vitaPiena(g); // 2428
         yield* cuoreDuskar(g);
         yield* vittoriaDuskar(g);
         yield* scenetta(g,7,["Duskar falls, his shadow fades,","The sun returns, breaking the shades,","Yet light still whispers, in hidden glades."]);
@@ -1185,7 +1184,7 @@ function* adventure(g,skipIntro){
         g.mostro_volante_x = (g.WINDOW_WIDTH+100); // 2974
         g.mostro_volante_y = 230; // 2975
         g.mostro_volante_velocita = (-5); // 2976
-        g.life = 100; // 2977
+        g.life = vitaPiena(g); // 2977
       } // 2968
       if (g.current_background===17) aggiornaAlato(g);
       if ((!g.mostro_dialogo_finito)) {
@@ -1232,14 +1231,14 @@ function* adventure(g,skipIntro){
         yield* dopoIlPonte(g);
         g.current_background = 18; // 3198
         [g.jonny_x,g.jonny_y] = [100,400]; // 3199
-        g.life = 100; // 3200
+        g.life = vitaPiena(g); // 3200
         g.screen.blit(g.background_images[g.current_background],[0,0]); // 3203
         g.screen.blit(g.jonny_deltaplano_image,[g.jonny_x,g.jonny_y]); // 3204
       } // 3106
     } // 2966
     if (((g.current_background>=18) && (g.current_background<=21))) {
       yield* volo(g);
-      g.life = g.vita = 100;
+      g.life = g.vita = vitaPiena(g);
       yield* scenetta(g,14,["Above the clouds, where silence grew,","Jonny meets Karu, fierce and true.","Many came for the golden feather.","None deserved it. No one, ever."]);
       g.current_background = 22; // 3626
       [g.jonny_x,g.jonny_y] = [100,400]; // 3627
@@ -1251,7 +1250,7 @@ function* adventure(g,skipIntro){
         {
           yield* karuVolo(g,g.karuFase);
           g.karuFase = null;
-          g.life = g.vita = 100;
+          g.life = g.vita = vitaPiena(g);
           g.screen.blit(g.background_images[22],[0,0]);
           yield* scenetta(g,15,["Karu bows, the storm is gone,","The golden feather shines like dawn.","A keeper’s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);
           yield* portaleKaru(g);
@@ -1263,7 +1262,7 @@ function* adventure(g,skipIntro){
         g.life_regenerated_in_23 = false; // 3796
       } // 3795
       if ((!g.life_regenerated_in_23)) {
-        g.life = 100; // 3798
+        g.life = vitaPiena(g); // 3798
         g.life_regenerated_in_23 = true; // 3799
       } // 3797
       for (g.event of pygame.event.get()) {

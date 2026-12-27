@@ -40,7 +40,7 @@ function riempi(c,x,y,w,h,u,scia,tinte,tacca){
  }
  c.fillStyle='#2b1512';for(let i=tacca;i<w;i+=tacca)c.fillRect(x+i-1,y,1,h)
 }
-const VERDE=['#c9ff6b','#5fd12f','#2c8a24'],AMBRA=['#fff08a','#ffb21f','#c76a12'],ROSSO=['#ff9a7a','#ef3524','#9c1424'];
+const ORO_VITA=['#fffbe0','#ffcf3a','#d98a12'],VERDE=['#c9ff6b','#5fd12f','#2c8a24'],AMBRA=['#fff08a','#ffb21f','#c76a12'],ROSSO=['#ff9a7a','#ef3524','#9c1424'];
 let targa;
 function preparaTarga(){ // parte fissa: medaglione, cornice, nome
  targa=blank(270,84);
@@ -56,21 +56,23 @@ function preparaTarga(){ // parte fissa: medaglione, cornice, nome
 function disegnaHud(g){
  const c=g.screen.ctx,u=max(0,min(1,g.life/100));
  if(!targa)preparaTarga();
+ const oro=g.polvereSole?max(0,min(1,(g.life-100)/(VITA_SOLE-100))):0; // la vita in piu' della polvere di sole
  let h=g.hud;
- if(!h)h=g.hud={vita:u,scia:u,punti:g.score,colpo:-1e9,preso:-1e9,visti:g.score};
- if(u<h.vita-.001){h.colpo=due;h.scia=max(h.scia,h.vita)}
- h.vita=u;
+ if(!h)h=g.hud={vita:u,oro,scia:u,punti:g.score,colpo:-1e9,preso:-1e9,visti:g.score};
+ if(u+oro<h.vita+h.oro-.001){h.colpo=due;h.scia=max(h.scia,h.vita)}
+ h.vita=u;h.oro=oro;
  if(due-h.colpo>350)h.scia=max(u,h.scia-.012);
  if(g.score!==h.visti){if(g.score>h.visti)h.preso=due;h.visti=g.score}
  h.punti=abs(g.score-h.punti)<2?g.score:h.punti+(g.score-h.punti)*.14;
  const t=due-h.colpo,dx=t<260?Math.round(Math.sin(t/18)*4*(1-t/260)):0;
  c.save();c.translate(4+dx,2);c.imageSmoothingEnabled=false;
  c.drawImage(targa,0,0);
- const largo=g.barraLunga?276:184; // premio: la piuma del ponte con almeno 2000 punti allunga la barra
- if(g.barraLunga)cornice(c,66,28,largo,14);
+ const largo=g.barraLunga&&!g.polvereSole?276:184; // premio: la piuma del ponte con almeno 2000 punti allunga la barra
+ if(g.barraLunga||g.polvereSole)cornice(c,66,28,276,14);
  if(t<200){c.fillStyle='rgba(255,40,20,'+(.6*(1-t/200))+')';c.beginPath();c.arc(38,40,25,0,7);c.fill()}
  const poca=u<=.3;
  riempi(c,66,28,largo,14,u,h.scia,u>.6?VERDE:u>.3?AMBRA:ROSSO,int(184/10));
+ if(g.polvereSole){c.save();c.translate(250,28);riempi(c,0,0,92,14,oro,0,ORO_VITA,18);c.fillStyle='#ffe08a';c.fillRect(-1,-1,2,16);if(oro>0){c.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(due/260))+')';c.fillRect(0,3,Math.round(92*oro),2)}c.restore()}
  if(poca&&u>0&&Math.floor(due/220)%2){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(66,28,Math.round(largo*u),14)}
  // Gemma e punteggio che scorre fino al valore nuovo.
  const p=due-h.preso,salto=p<260?Math.sin(p/260*Math.PI):0;
@@ -84,6 +86,8 @@ function disegnaHud(g){
  c.restore();
  gemmeHud(g,c);
  disegnaDiscoHud(g,c);
+ borsaHud(g,c);
+ disegnaSalvataggio(g,c);
  disegnaSegnale(g,c)
 }
 // Barra di un nemico, nello stesso stile di quella di Jonny.

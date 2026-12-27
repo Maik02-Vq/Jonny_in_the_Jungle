@@ -111,7 +111,8 @@ function fotografa(g,id){
   versione:1,id,punti:g.score,pietra:g.pietra||0,schianto:!!g.schiantoImparato,balestra:!!g.balestra,barra:!!g.barraLunga,gemme:g.gemme||0,
   aliante:g.aliante?{...g.aliante}:null,
   canoa:g.canoa?{presi:[...g.canoa.presi],qualita:g.canoa.qualita,riparata:g.canoa.riparata}:null,
-  tesori:TESORI.map(n=>g[n].map(t=>t.collected?1:0))
+  tesori:TESORI.map(n=>g[n].map(t=>t.collected?1:0)),
+  passaggi:tesoriPassaggi(g),baratti:{...g.baratti},fucile:g.colpiFucile||0,fiasca:!!g.fiasca,polvere:!!g.polvereSole // villaggio (baratti.js)
  }
 }
 // Una partita nuova portata al punto p, con tutto quello che si era conquistato.
@@ -119,7 +120,8 @@ function riparti(p){
  reset(true);run.next(); // prepara il gioco; il primo fotogramma lo copre quello giusto, qui sotto
  const g=game,punto=p&&PUNTI[indicePunto(p.id)];
  if(!punto){step();return}
- Object.assign(g,{punto:p,score:p.punti,life:100,vita:100,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,gemme:p.gemme||null,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
+ const piena=p.polvere?VITA_SOLE:100;
+ Object.assign(g,{punto:p,score:p.punti,life:piena,vita:piena,passaggiPresi:p.passaggi,baratti:{...p.baratti},colpiFucile:p.fucile||0,fiasca:!!p.fiasca,polvereSole:!!p.polvere,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,gemme:p.gemme||null,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
  if(p.canoa)g.canoa={...p.canoa,presi:[...p.canoa.presi],quando:{}};
  TESORI.forEach((n,i)=>g[n].forEach((t,k)=>{t.collected=!!p.tesori[i]?.[k]}));
  punto.prepara?.(g);
@@ -143,7 +145,9 @@ function controllaPartita(p){ // quello che arriva dal browser puo' essere vecch
   versione:1,id:p.id,punti:p.punti,pietra:[1,2].includes(p.pietra)?p.pietra:0,schianto:!!p.schianto,balestra:!!p.balestra,barra:!!p.barra,gemme:Math.max(0,Math.trunc(Number(p.gemme)||0)),
   aliante:a?{tipo:a.tipo==='stabile'?'stabile':'veloce',dritta:!!a.dritta,stelle:Number(a.stelle)||1}:null,
   canoa:c?{presi:LISTA_CANOA.filter(n=>c.presi?.includes?.(n)),qualita:Math.max(0,Math.min(1,Number(c.qualita)||0)),riparata:!!c.riparata}:null,
-  tesori:TESORI.map((n,i)=>Array.isArray(p.tesori[i])?p.tesori[i].map(v=>v?1:0):[])
+  tesori:TESORI.map((n,i)=>Array.isArray(p.tesori[i])?p.tesori[i].map(v=>v?1:0):[]),
+  passaggi:Object.fromEntries(Object.keys(PASSAGGI).filter(k=>Array.isArray(p.passaggi?.[k])).map(k=>[k,p.passaggi[k].map(v=>v?1:0)])),
+  baratti:Object.fromEntries(['pane','fucile','fiasca','polvere'].map(k=>[k,!!p.baratti?.[k]])),fucile:Math.max(0,Math.min(COLPI_FUCILE,Math.trunc(Number(p.fucile)||0))),fiasca:!!p.fiasca,polvere:!!p.polvere
  }
 }
 function salvaPartita(p){partita=p;try{localStorage.setItem(CHIAVE_PARTITA,JSON.stringify(p))}catch{}}
@@ -154,7 +158,7 @@ function disegnaSegnale(g,ctx){
  const s=g.segnale;if(!s)return;
  if(s.da==null){s.da=due;suono('pezzo',.35)}
  const t=due-s.da;if(t>SEGNALE_MS){g.segnale=null;return}
- const u=fascia01(t,0,260)*(1-fascia01(t,SEGNALE_MS-300,SEGNALE_MS)),x=int(tra(-210,14,u)),y=94,su=fascia01(t,200,620);
+ const u=fascia01(t,0,260)*(1-fascia01(t,SEGNALE_MS-300,SEGNALE_MS)),x=int(tra(-210,14,u)),y=borsaVisibile(g)?130:94,su=fascia01(t,200,620);
  ctx.fillStyle='#1a0d14';ctx.fillRect(x,y,186,34);ctx.fillStyle='#8a5a1e';ctx.fillRect(x+2,y+2,182,30);ctx.fillStyle='#2a1420';ctx.fillRect(x+4,y+4,178,26);
  ctx.fillStyle='#ffe8b0';ctx.fillRect(x+16,y+7,3,21);ctx.fillStyle='#c98a4a';ctx.fillRect(x+12,y+26,11,3);
  for(let i=0;i<14;i++){const h=12-Math.abs(i-7)*.2,q=Math.round(1.6*Math.sin(due/110-i*.55));ctx.fillStyle=i%5>2?'#d8402a':'#f0593a';ctx.fillRect(x+19+i,Math.round(y+17-10*su+q),1,Math.round(h*(1-i*.035)))}
@@ -164,6 +168,8 @@ function disegnaSegnale(g,ctx){
 // ---- Game Over ------------------------------------------------------------------------------------
 const FINE_X=[262,538],FINE_Y=556,FINE_L=236,FINE_H=46;
 function* schermataGameOver(g){
+ if(beveFiasca(g))return; // la fiasca del vasaio (baratti.js): si continua
+ perdePolvere(g);
  const ctx=g.screen.ctx,o=g.fine={da:due,scelta:0,via:null},voci=['TRY AGAIN','MENU'],nome=PUNTI[indicePunto(g.punto?.id)]?.nome??PUNTI[0].nome;
  g.scossa=null;spostaTela(0,0);clearKeys();Object.assign(puntatore,{giu:false,premuto:false,lasciato:false,mosso:false});
  while(true){

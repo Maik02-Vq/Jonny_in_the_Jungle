@@ -208,13 +208,13 @@ function* raccogliBalestra(g,alba){
    ctx.save();ctx.globalCompositeOperation='lighter';p.scia.forEach(([X,Y],i)=>{ctx.globalAlpha=.6*i/26;ctx.fillStyle=i%3?'#ffd84a':'#fff6d0';const l=2+i/5;ctx.fillRect(int(X-l/2+3*Math.sin(i*5)),int(Y-l/2),int(l),int(l))});ctx.globalAlpha=1;alone(ctx,px,py,58,'255,224,110',.8);ctx.restore();
    ctx.save();ctx.translate(px,py);ctx.rotate(a*.5);ctx.scale(k,k);ctx.drawImage(g.tesoro10_image.img,-32,-32,64,64);ctx.restore()
   }
-  if(una('scatta',t>3300)){suono('legno_incastro',.7);suono('sole',.7);suono('vittoria',.45);scuoti(g,9,420);schegge(g,bx,by-6,46,['#ffffff','#ffe45c','#ff9a2a'],9);if(!t11.vita){t11.vita=true;g.life=min(100,g.life+50);g.vita=g.life}}
+  if(una('scatta',t>3300)){suono('legno_incastro',.7);suono('sole',.7);suono('vittoria',.45);scuoti(g,9,420);schegge(g,bx,by-6,46,['#ffffff','#ffe45c','#ff9a2a'],9);if(!t11.vita){t11.vita=true;g.life=min(vitaPiena(g),g.life+50);g.vita=g.life}}
   if(acc&&t<3900){const q=(t-3300)/600;ctx.save();ctx.strokeStyle='#ffe9a0';ctx.globalAlpha=1-q;ctx.lineWidth=9*(1-q)+1;ctx.beginPath();ctx.arc(bx,by-6,30+300*q,0,7);ctx.stroke();ctx.restore();ctx.fillStyle='rgba(255,250,225,'+max(0,.75-q*1.4)+')';ctx.fillRect(0,0,800,600)}
   if(t>3700){const z=min(1,(t-3700)/180),s=scritta('THE SUN CROSSBOW',6,'#ffffff','#ffb21f'),w=s.width*(1.5-.5*z);ctx.globalAlpha=z*(1-fascia01(t,5700,6150));ctx.drawImage(s,int(400-w/2),110,w,s.height*(1.5-.5*z));
    if(t>4200){const q=scritta('TAP A: PISTOL     HOLD A: CROSSBOW',3);ctx.drawImage(q,int(400-q.width/2),180)}ctx.globalAlpha=1}
   disegnaSchegge(g);disegnaHud(g);applicaScossa(g);yield 1000/60
  }
- if(!t11.vita){t11.vita=true;g.life=min(100,g.life+50);g.vita=g.life}
+ if(!t11.vita){t11.vita=true;g.life=min(vitaPiena(g),g.life+50);g.vita=g.life}
  g.balestra=true;g.inScena=false;g.barraLunga=g.score>=2000;g.is_jumping=false;g.jump_count=15;g.jonny_y=310;g.jonny_x=x;g.arco=null;clearKeys()
 }
 // --- I tre soli accesi: la sfera si alza, le nuvole diventano l'uccello del sole (storia.js), passa l'ombra, poi i titoli

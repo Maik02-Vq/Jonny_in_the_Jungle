@@ -72,7 +72,7 @@ function* portaleKaru(g){
 // L'altra parte: il bianco si dirada e Jonny scende piano fra le piume, davanti alla torre
 function* arrivoAlba(g){
  const ctx=g.screen.ctx,da=due,DURA=2900,p={fatti:{}};
- g.current_background=23;g.schegge=[];g.scossa=null;spostaTela(0,0);g.animazione=null;g.jonny_x=170;g.jonny_y=310;g.is_jumping=false;g.jump_count=15;g.life=g.vita=100;
+ g.current_background=23;g.schegge=[];g.scossa=null;spostaTela(0,0);g.animazione=null;g.jonny_x=170;g.jonny_y=310;g.is_jumping=false;g.jump_count=15;g.life=g.vita=vitaPiena(g);
  while(due-da<DURA){
   let salta=false;for(const e of pygame.event.get())if(e.type===pygame.KEYDOWN&&e.key===pygame.K_RETURN)salta=true;
   const t=due-da;if(salta&&t>500)break;

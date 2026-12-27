@@ -12,7 +12,7 @@ function nuovoKaru(){
 }
 const faseK=(k,fase)=>{k.fase=fase;k.faseDa=due;k.arco=null;k.passo=0};
 function rattoppaK(g,v,k,quanto=35){ // tra una fase e l'altra il deltaplano si rimette in sesto
- if(g.life>=100)return;const p=min(100-g.life,quanto);g.life+=p;g.vita=g.life;const [cx,cy]=centroV(v);dilloV(v,cx,cy-50,'PATCHED +'+Math.round(p),3,'#ffffff','#7fe06a')
+ if(g.life>=vitaPiena(g))return;const p=min(vitaPiena(g)-g.life,quanto);g.life+=p;g.vita=g.life;const [cx,cy]=centroV(v);dilloV(v,cx,cy-50,'PATCHED +'+Math.round(p),3,'#ffffff','#7fe06a')
 }
 // --- L'arciere: mira (linea tratteggiata), scocca, riprende fiato. Uguale sulle isole e in groppa
 function arciereK(g,v,k,arco,{pausa,mira,tipi,vel=8.4}){

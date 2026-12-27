@@ -242,7 +242,7 @@ function* torre(g,daRipiano=0){
   if(!d.torna&&d.salvo!=null&&due-d.da>1){const r=RIPIANI[d.salvo];if(d.aria===-1e9&&d.su==null&&d.h<r[2]+40&&d.h>r[2])d.meta=r[2]-210}
   disegnaTorre(g,d);
   if(d.su===RIPIANI.length-1&&!d.fine){
-   d.fine=due;d.tempo=(due-d.da)/1000;d.bonus=max(50,Math.round((150-d.tempo)/5)*10+(d.cadute?0:100));g.score+=d.bonus;g.life=100;g.vita=100;suono('vittoria',.45);
+   d.fine=due;d.tempo=(due-d.da)/1000;d.bonus=max(50,Math.round((150-d.tempo)/5)*10+(d.cadute?0:100));g.score+=d.bonus;g.life=g.vita=vitaPiena(g);suono('vittoria',.45);
    for(let i=0;i<4;i++)schegge(g,d.x+(i-1.5)*50,330,14,['#8ff06a','#ffe45c','#ffffff'],6)
   }
   if(d.fine){

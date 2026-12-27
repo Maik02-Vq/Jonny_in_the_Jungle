@@ -218,7 +218,7 @@ function pallottoleAlato(g,d){
  [g.mostro_volante_x,g.mostro_volante_y]=scoperto||vola?[hx-80,cima]:[2000,2000]; // li legge la frusta (combattimento.js)
  if(!scoperto&&!vola)return;
  for(const b of g.bullets.slice())if(abs(b.x-hx)<(d.stato==='picchiata'?92:54)&&b.y>cima&&b.y<fondo){
-  g.mostro_volante_vita-=scoperto?COLPO_G.scoperto:COLPO_G.aria;schegge(g,b.x,b.y,6,['#fffbe0','#cfe08a','#7fc742'],2.6);py_remove(g.bullets,b)
+  g.mostro_volante_vita-=(scoperto?COLPO_G.scoperto:COLPO_G.aria)*forzaColpo(b,2);schegge(g,b.x,b.y,6,['#fffbe0','#cfe08a','#7fc742'],2.6);py_remove(g.bullets,b)
  }
 }
 function ventoAlato(ctx,forza){ // strisce d'aria e foglie strappate che corrono verso il vuoto

@@ -764,5 +764,50 @@ const VOCI = {
 "narratore_16_4",
 4370,
 "e"
+],
+"youbeatthestonegianthereeatmamamadeit": [
+"bimba_01",
+4850,
+"a"
+],
+"theredcoatsrantheyleftthisthreegemsanditsyours": [
+"macina_01",
+7165,
+"a"
+],
+"hmmtenshotsmakeemcount": [
+"macina_02",
+3545,
+"a"
+],
+"goodclaystrongmedicinefourtreasures": [
+"vasaio_01",
+5620,
+"a"
+],
+"keepitcloseitllsaveyouonce": [
+"vasaio_02",
+4460,
+"a"
+],
+"notenoughfriendlookaroundthevillage": [
+"vasaio_03",
+3369,
+"a"
+],
+"dustofthesunitmakesaheartburnlongerfourtreasures": [
+"anziano_01",
+10045,
+"a"
+],
+"carrythelightyoungone": [
+"anziano_02",
+3905,
+"a"
+],
+"notenoughyoungonethevillagehidesmore": [
+"anziano_03",
+6007,
+"a"
 ]
 };

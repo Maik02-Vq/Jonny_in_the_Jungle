@@ -112,7 +112,7 @@ function ferisciP2(g,q,s,danno,x,y){
 }
 function dardiP2(g,q){ // la pistola si ferma sul primo, il dardo del sole li trapassa
  const vivi=viviP2(q),dentro=(s,x,y)=>{const [a,b,w,h]=riquadroP2(s);return x>a&&x<a+w&&y>b&&y<b+h};
- for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],da=b.vista?b.x:g.jonny_x+34,s=vivi.find(s=>s.vita>0&&(dentro(s,b.x,b.y)||!b.vista&&dentro(s,(da+b.x)/2,b.y)||!b.vista&&dentro(s,da+8*b.verso,b.y)));b.vista=true;if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50,b.x,b.y)}}
+ for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],da=b.vista?b.x:g.jonny_x+34,s=vivi.find(s=>s.vita>0&&(dentro(s,b.x,b.y)||!b.vista&&dentro(s,(da+b.x)/2,b.y)||!b.vista&&dentro(s,da+8*b.verso,b.y)));b.vista=true;if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50*forzaColpo(b),b.x,b.y)}}
  for(const d of g.arco?.dardi??[]){
   for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);if(s.scudo)segnaA(g,q,s);else ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
   const n=q.nave;if(n.bersaglio&&!d.colpiti.has(n)&&Math.hypot(d.x-motoreP2(n)[0],d.y-motoreP2(n)[1])<46){d.colpiti.add(n);colpisciNave(g,q,d.x,d.y)}
@@ -669,7 +669,7 @@ g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
 function* parte2(g,da){
  const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
 g.parte2Da=due;
- Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:100,vita:100,schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
+ Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:vitaPiena(g),vita:vitaPiena(g),schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();g.nascosto=false;
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
  else if(assalto<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}

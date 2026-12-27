@@ -263,7 +263,7 @@ function pallottoleDuskar(g,d){
  if(['ritorna','cuore','morte'].includes(d.stato))return;
  for(const b of g.bullets.slice())if(abs(b.x-d.x)<68&&b.y>alto){
   py_remove(g.bullets,b);
-  if(d.stato==='scoperto'){g.boss_life-=DANNI.colpo.duskar;schegge(g,b.x,b.y,6,LAMPO,2.6)}
+  if(d.stato==='scoperto'){g.boss_life-=DANNI.colpo.duskar*forzaColpo(b);if(b.fucile)numeroFrusta(g,b.x,b.y-20,DANNI.colpo.duskar*3,false);schegge(g,b.x,b.y,6,LAMPO,2.6)}
   else rimbalza(g,d,b.x,b.y)
  }
 }

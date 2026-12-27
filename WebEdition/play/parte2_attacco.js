@@ -255,7 +255,7 @@ function entraA(g,q,i){
 const inclinaA=(ctx,q)=>{ctx.save();if(abs(q.pende)>.0005){ctx.translate(400,TERRA_P2);ctx.rotate(q.pende);ctx.translate(-400,-TERRA_P2)}};
 function* attaccoP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o);
- Object.assign(g,{life:100,vita:100,colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraA(g,q,parti);
+ Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraA(g,q,parti);
  while(true){
   const T=TAPPE_A[q.parteA],t=due-q.da,torre=q.parteA===1,tetti=q.parteA===2,fine=q.fase==='capitano';pygame.event.get();
   g.keys=q.passa?torre?{}:{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:fine&&g.jonny_x>300?{ArrowLeft:true}:fine&&g.jonny_x<230?{ArrowRight:true}:g.inScena?{}:{...keys,...tap};
