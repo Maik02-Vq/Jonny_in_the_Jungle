@@ -588,7 +588,7 @@ function* adventure(g,skipIntro){
           } // 1440
           if (g.keys[pygame.K_RIGHT]) {
             if ((g.current_background===17)) {
-              g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1448
+              g.max_bridge_x = int((g.WINDOW_WIDTH*limitePonte(g))); // 1448
               if ((g.jonny_x<g.max_bridge_x)) {
                 g.jonny_x = min(g.max_bridge_x,(g.jonny_x+g.velocity)); // 1450
               } else {
@@ -658,7 +658,7 @@ function* adventure(g,skipIntro){
         g.jonny_x = 370; // 1503
       } else {
         if ((g.current_background===17)) {
-          g.max_bridge_x = int((g.WINDOW_WIDTH*(ventata>.2?.9:.65))); // 1507
+          g.max_bridge_x = int((g.WINDOW_WIDTH*limitePonte(g))); // 1507
           if ((g.jonny_x>g.max_bridge_x)) {
             g.jonny_x = g.max_bridge_x; // 1509
           } // 1508
@@ -932,7 +932,7 @@ function* adventure(g,skipIntro){
         g.jump_count = 15; // 1935
       } // 1929
     } // 1923
-    if (((g.current_background===17) && (g.jonny_y>330))) {
+    if (((g.current_background===17) && (g.jonny_y>330) && !g.guerriero?.caduta)) {
       g.jonny_y = 330; // 1951
     } // 1950
     if (((g.current_background===2) && ((g.jonny_y+100)>480))) {

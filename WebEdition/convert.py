@@ -298,7 +298,8 @@ rimpiazza('        g.scena11_image = pygame.image.load(','        g.scena12_imag
 rimpiazza('        g.scena12_image = load_image(','        g.current_background = 18; // 3198','        yield* dopoIlPonte(g);\n')
 rimpiazza('      g.scena13_image = load_image(','      g.current_background = 22; // 3626','      yield* scenetta(g,14,["Above the clouds, where silence grew,","Jonny meets Karu, fierce and true.","Many came for the golden feather.","None deserved it. No one, ever."]);\n')
 rimpiazza('          g.scena14_image = load_image(','          g.showing_light_portal = true; // 3734','          yield* scenetta(g,15,["Karu bows, the storm is gone,","The golden feather shines like dawn.","A keeper\u2019s trust, a bond unnamed,","A gate awaits, by sunlight framed."]);\n')
-source=source.replace('int((g.WINDOW_WIDTH*0.65))','int((g.WINDOW_WIDTH*(ventata>.2?.9:.65)))') # la bufera puo' spingerlo oltre l'orlo
+source=source.replace('int((g.WINDOW_WIDTH*0.65))','int((g.WINDOW_WIDTH*limitePonte(g)))') # nella lotta si puo' cadere oltre l'orlo (guerriero.js)
+source=source.replace('((g.current_background===17) && (g.jonny_y>330))','((g.current_background===17) && (g.jonny_y>330) && !g.guerriero?.caduta)')
 # Il volo che scorre (volo.js, volo_tratti.js) al posto delle schermate ferme 18-21; poi la vignetta e Karu
 rimpiazza('    if (((g.current_background===18) && g.falco_data["alive"])) {','    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','')
 cambia('    if (((g.current_background===21) && (g.jonny_x>(g.WINDOW_WIDTH-100)))) {','    if (((g.current_background>=18) && (g.current_background<=21))) {\n      yield* volo(g);\n      g.life = g.vita = 100;')

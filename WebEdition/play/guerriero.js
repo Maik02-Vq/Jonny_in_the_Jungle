@@ -106,7 +106,7 @@ function urtoSchianto(ctx,x,y,t){ // onda, polvere ai lati e foglie che ricadono
 // ---- Combattimento -----------------------------------------------------------------
 // Attacchi sempre annunciati: picchiata raso terra (si salta), tuffo in diagonale (ci si
 // sposta, poi resta scoperto con la lancia piantata), bufera verso il vuoto (si corre contro vento).
-const DANNO_G={picchiata:15,tuffo:18,vuoto:12},COLPO_G={aria:3,scoperto:5},ORLO_G=562;
+const DANNO_G={picchiata:15,tuffo:18},COLPO_G={aria:3,scoperto:5},ORLO_G=562;
 const FERMO_G={ala:.8,apre:58},SOSPESO={ala:1,busto:-12,testa:8,lancia:24,raccolte:14},PIANTATA={ala:.9,busto:-24,testa:14,lancia:-34,apre:24,raccolte:10};
 function preparaAlato(g){
  g.is_on_canoa=false; // sul ponte si combatte a piedi
@@ -188,18 +188,20 @@ function posaAlato(g,d,t){
  return SOSPESO
 }
 const clampG=(v,a,b)=>max(a,min(b,v));
-// Spinto oltre l'orlo: cade, aggancia la frusta al palo e si tira su, con qualche graffio.
+// Oltre l'orlo si cade e si muore. Solo se il guerriero e' gia' vinto la frusta aggancia il palo e lo riporta su: la vittoria non si perde.
+const limitePonte=g=>g.guerriero&&g.mostro_volante_attivo&&!['attesa','sconfitto'].includes(g.guerriero.stato)&&!g.guerriero.vinto?.9:.65; // fin dove si cammina: fuori dalla lotta niente vuoto
 function cadutaAlato(g,d){
- const c=d.caduta;
+ const c=d.caduta,salvo=d.stato==='sconfitto';
  if(!c){
-  if(g.jonny_x>ORLO_G&&g.jonny_y+PIEDI>=PIANO_G-6&&!g.is_jumping||g.jonny_x>ORLO_G+30&&g.jonny_y+PIEDI>=PIANO_G-10){d.caduta={da:due,x:g.jonny_x,y:g.jonny_y,fase:'giu',vy:1};g.is_jumping=false;g.jump_count=15;suono('caduta',.5)}
-  else if(ventata<.3&&g.jonny_x>520&&!g.is_jumping)g.jonny_x=max(520,g.jonny_x-4);
+  if(salvo){if(g.jonny_x>520&&!g.is_jumping)g.jonny_x=max(520,g.jonny_x-4);if(g.jonny_x>ORLO_G-20)g.jonny_x=ORLO_G-20;return}
+  if(g.jonny_x>ORLO_G&&g.jonny_y+PIEDI>=PIANO_G-6&&!g.is_jumping||g.jonny_x>ORLO_G+30&&g.jonny_y+PIEDI>=PIANO_G-10){d.caduta={da:due,x:g.jonny_x,y:g.jonny_y,fase:'giu',vy:1};g.is_jumping=false;g.jump_count=15;suono('caduta',.7);suono('jonny_colpito',.6)}
   return
  }
  const t=due-c.da;g.is_jumping=true;
  if(c.fase==='giu'){
-  c.vy+=.42;c.x=max(c.x+1.2,606);g.jonny_x=c.x;c.y+=c.vy;g.jonny_y=c.y;g.jump_count=-8;
-  if(c.y>520){c.fase='tira';c.da=due;g.life-=DANNO_G.vuoto;g.jonny_whip_sound.play();suono('corda',.5)}
+  c.vy+=.42;c.x=tra(c.x,592,.09);g.jonny_x=c.x;c.y+=c.vy;g.jonny_y=c.y;g.jump_count=-8;
+  if(salvo&&c.y>440){c.fase='tira';c.da=due;g.jonny_whip_sound.play();suono('corda',.5)}
+  else if(c.y>700)g.life=0
  }else{
   const u=min(1,t/620);g.jonny_x=tra(c.x,470,u*u);g.jonny_y=tra(c.y,330,u)-150*4*u*(1-u)*.6;g.jump_count=u<.55?9:-7;
   if(u>=1){d.caduta=null;g.jonny_x=470;g.jonny_y=330;g.is_jumping=false;g.jump_count=15}
@@ -293,7 +295,7 @@ function aggiornaAlato(g){
  }
  if(!g.mostro_volante_attivo)return;
  barraNemico(g,d,480,32,300,'WINGED WARRIOR');
- if(d.stato==='bufera'&&q>250&&q<3300)consiglio(g,'THE WIND! RUN LEFT, AGAINST IT');
+ if(d.stato==='bufera'&&q>250&&q<3300)consiglio(g,'THE WIND! RUN LEFT OR YOU WILL FALL');
  else if(d.stato==='piantato'&&d.giro<=3)consiglio(g,'HIS SPEAR IS STUCK: HIT HIM NOW!')
 }
 

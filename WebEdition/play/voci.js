@@ -47,7 +47,8 @@ function caricaVoci(gruppo){
 function aggiornaVoci(g){ // alla fine di ogni passo del gioco
  if(!audioContext)return;
  const ora=gruppoVoci(g),poi=DOPO_VOCI[ora](g);
- caricaVoci(ora);if(poi)caricaVoci(poi);
+ const servono=new Set([ora,poi,...Object.values(righeViste).map(r=>r.gruppo)]); // anche le voci dei testi a schermo, se il gioco e' altrove
+ for(const v of servono)if(v)caricaVoci(v);
  let nuova=null;
  for(const nome in righeViste){
   const r=righeViste[nome];
@@ -59,6 +60,6 @@ function aggiornaVoci(g){ // alla fine di ogni passo del gioco
   for(const n in righeViste)if(n!==nuova&&righeViste[n].da<=r.da)righeViste[n].detta=true; // chi parla adesso zittisce chi parlava prima
   if(suono){r.detta=true;avviaVoce(nuova,suono)}else if(parlato||due-r.da>TARDI_VOCE){fermaVoce();if(due-r.da>TARDI_VOCE)r.detta=true}
  }
- for(const n in vociPronte){const v=vociPronte[n];if(v.suono&&v.gruppo!==ora&&v.gruppo!==poi&&parlato?.nome!==n)delete vociPronte[n]}
+ for(const n in vociPronte){const v=vociPronte[n];if(v.suono&&!servono.has(v.gruppo)&&parlato?.nome!==n)delete vociPronte[n]}
  passoVoci++
 }

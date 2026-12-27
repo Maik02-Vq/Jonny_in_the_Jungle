@@ -225,6 +225,9 @@ function drawPlayerAndFire(g){
  else if(id===2)disegnaSentiero(g);
  else if(g.casa?.piano==='scala')disegnaSullaScala(g,x,y);
  else if(alQuadro(g))disegnaArmeggio(g,x,y);
+ else if(g.guerriero?.caduta?.fase==='giu'){ // precipita dalla piattaforma, girando su se stesso
+  const c=g.screen.ctx,a=(due-g.guerriero.caduta.da)*.17;c.save();c.translate(x+34,y+50);c.rotate(a*RAD);c.translate(-x-34,-y-50);disegnaJonny(g,x,y);c.restore()
+ }
  else if(id<14||id>16)disegnaJonny(g,x,y-(id===5&&!g.is_jumping?Math.round(altezzaTerra(g,x+40)):0));
  disegnaDavantiCapanna(g);
  disegnaPallottole(g);
