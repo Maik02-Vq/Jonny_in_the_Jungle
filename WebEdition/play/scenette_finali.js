@@ -88,7 +88,6 @@ SCENETTA[8]=(ctx,t,st)=>{
  pezzoScena(ctx,8,'padre',0,-vicini,0,1+.0015*r2,1+.005*r2);
  const px=-vicini,py=-1.9*r2-1.9,ta=onda(t,.9)*.9-2.6*fascia01(t,4300,5600);
  pezzoScena(ctx,8,'piume',ta,px,py,1+.006*onda(t,2.3),1+.004*onda(t,2));
- if(t>1300){ctx.save();ctx.globalAlpha*=fascia01(t,1300,2100);pezzoScena(ctx,8,'sorriso',ta,px,py,1+.006*onda(t,2.3),1+.004*onda(t,2));ctx.restore()}
  ctx.save();ctx.translate(505+px,240+py);ctx.rotate(ta*RAD);ctx.translate(-505,-240);
  if(t%3700<130||t>1500&&t<1620)palpebre(ctx,[[471,163,11],[511,159,12]],'#9c6038');
  ctx.restore();
