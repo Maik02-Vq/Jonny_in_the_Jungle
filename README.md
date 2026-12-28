@@ -1,5 +1,37 @@
 # 🌴 Jonny in the Jungle
 
+A pixel art jungle adventure about a stolen map, a golden feather and a sun that used to be a bird.
+
+### ▶️ [Play it free in your browser](https://play.echomaikstudio.com)
+
+Nothing to install. On a phone, turn it sideways. Also on [itch.io](https://echo-maik-games.itch.io/jonny-in-the-jungle).
+
+## The story, as a comic
+
+<img src="docs/comic/jonny-comic-1.jpg" width="100%" alt="Comic page 1 of 5. The sun was once a bird. Jonny steals the map to its golden feather, parachutes into the jungle, finds a wooden house, and a soldier snatches the map.">
+
+<img src="docs/comic/jonny-comic-2.jpg" width="100%" alt="Comic page 2 of 5. Jonny chases the soldier, duels a warrior who takes him for a thief, beats the stone Golem and meets Princess Jana, whose father Akamu is trapped in the temple.">
+
+<img src="docs/comic/jonny-comic-3.jpg" width="100%" alt="Comic page 3 of 5. Jonny solves the riddle of the golden door, defeats Duskar and frees Akamu. The sun disc is whole again and points to Karu, in the sky.">
+
+<details>
+<summary><b>Read the ending</b> (pages 4 and 5, spoilers!)</summary>
+
+<img src="docs/comic/jonny-comic-4.jpg" width="100%" alt="Comic page 4 of 5. Jonny takes the canoe past a crocodile, climbs to a rope bridge and beats the winged warrior who guards it.">
+
+<img src="docs/comic/jonny-comic-5.jpg" width="100%" alt="Comic page 5 of 5. Jonny repairs the glider, flies through a storm, fights Karu on the feathered serpent and is given the golden feather. The sun becomes a bird once more.">
+
+</details>
+
+The panels come straight from the game. Art, code and sound were made with the help of AI tools.
+A game by Echo Maik Studio.
+
+---
+
+# 🐍 La prima versione, in Python
+
+Questo repository contiene la prima versione del gioco, scritta in Python con Pygame. Quella da giocare oggi è la versione per browser, al link qui sopra.
+
 **Jonny in the Jungle** è un'avventura 2D in stile platform sviluppata in Python con Pygame. Segui Jonny, un giovane esploratore armato di frusta e coraggio, in un viaggio attraverso giungle misteriose, templi sacri, fiumi pericolosi e cieli fluttuanti, alla ricerca di antichi tesori e piume sacre.
 
 ---
