@@ -65,6 +65,13 @@ yy, xx = np.indices((H, W)); r, g, b = (a[..., k].astype(int) for k in range(3))
 pale = pulisci((np.hypot(xx-380, yy-97) < 16) & (r < 185) & (b < g+14) & ~pol([(375, 102), (385, 102), (387, 116), (373, 116)]), 10)
 pezzo('pale', a, pale, (380, 97)); buco |= pale
 SFONDI[1] = riempi(a, gonfia(buco, 3))
+# dietro alle figure che si muovono non resta una macchia sfocata: nuvole vere, prese a destra della bambina e ripetute a specchio
+dietro = np.zeros((H, W), bool)
+for m in figure.values():
+    dietro |= m
+n = a[134:160, 241:283]; n = np.concatenate([n, n[::-1]], 0); n = np.concatenate([n, n[:, ::-1]], 1); n = np.tile(n, (2, 3, 1))[:203-126, :240-88]; f = np.zeros((H, W), np.float32)
+f[126:203, 88:240] = gonfia(dietro, 5)[126:203, 88:240]; f = (cv2.GaussianBlur(f, (0, 0), 1.6)*np.clip((yy-126)/14, 0, 1))[126:203, 88:240, None]
+SFONDI[1][126:203, 88:240] = SFONDI[1][126:203, 88:240]*(1-f)+n*f
 davanti = pol([(0, 203), (400, 203), (400, 299), (0, 299)]) | taglia(a, pol([(236, 200), (240, 188), (252, 181), (264, 184), (274, 196), (276, 203), (236, 203)])) # tavolato, cespuglio e corda stanno davanti alle lanterne che salgono
 corda = pol([(232, 175), (250, 174), (270, 171), (296, 167), (319, 161), (319, 164), (296, 170), (270, 174), (250, 177), (232, 178)])
 pezzo('davanti', SFONDI[1], (davanti & (yy < 212)) | corda & ~gonfia(figure['bimba'], 3), (0, 0))
