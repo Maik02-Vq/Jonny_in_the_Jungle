@@ -185,17 +185,7 @@ function vitaGiardini(g,q,ctx,una,jx){
   if(abs(x-cx)<48&&abs(y-cy)<60){p.preso=true;suono('reliquia_appare',.45);schegge(g,x,y,16,['#9fe0ff','#2f7bff','#ffffff'],3.6);if(q.petali.every(o=>o.preso))q.tutti=due}
  }
  if(q.tutti&&!e.arrivo&&e.x>1000)e.arrivo=true;
- // due api fanno la guardia al terzo fiore, su e giu', mai insieme
- q.apiQui=[];
- for(const l of[-1,1]){
-  const via=due-(q.apiVia?.[l]??-1e9),u=via<700?via/700:via<5000?1:max(0,1-(via-5000)/900); // colpita, scappa per qualche secondo
-  const x=schermoC(q,1382+l*56+8*Math.sin(due/260+l)+l*u*160),y=268+l*92*Math.sin(due/760)-u*u*520;if(x<-60||x>860||y<-60)continue;
-  if(!u)q.apiQui.push([x,y]);
-  if(!u){const colpo=[...g.bullets,...(g.arco?.dardi??[])].find(o=>abs(o.x-x)<34&&abs(o.y-y)<32);if(colpo){(q.apiVia??={})[l]=due;const i=g.bullets.indexOf(colpo);if(i>=0)g.bullets.splice(i,1);suono('ape',.4);schegge(g,x,y,14,['#ffc62e','#26122c','#ffffff'],3.6);g.score+=20}}
-  const su=l*Math.cos(due/760),b=disP2('ape'),v=disP2('ape_ali');ctx.save();ctx.translate(int(x),int(y+2*Math.sin(due/50)));ctx.scale(cx<x?1:-1,1);ctx.rotate(.12*su);
-  ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/24+l)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
-  if(!u&&abs(x-cx)<40&&abs(y-cy)<52&&due-(q.punto??-1e9)>900){q.punto=due;const verso=cx<x?-1:1;if(q.appeso)q.appeso.om*=.55;else{g.is_jumping=true;q.sopra=null;g.jump_count=min(g.jump_count,6);q.slancio=verso*3;q.lasciato=null}suono('ape',.25);schegge(g,cx,cy,12,['#ffc62e','#26122c','#ffffff'],3.6);scuoti(g,3,140)}
- }
+ vitaApi(g,q,ctx,cx,cy); // parte2_api.js
  // nel vuoto: il vento lo riporta sull'ultima fioriera; dopo tre cadute, su quella dopo
  if(!q.appeso&&q.alto<-150){
   suono('caduta',.4);suono('jonny_caduta',.4);let i=q.salvo??0;q.cadute=q.cadutoDa===i?(q.cadute||0)+1:1;q.cadutoDa=i;
@@ -297,12 +287,12 @@ const QUARTIERI_C=[
  {id:'p2_giardini',nome:'THE HANGING GARDENS',sotto:'UNDER THE GREAT WING',terra:500,larga:GIARDINI_L,abisso:true,sfondo:sfondoGiardini,vive:vitaGiardini,piani:pianiGiardini,davanti:davantiGiardini,avviso:avvisoGiardini,gemme:[[660,474],[724,474],[1070,456],[1130,456]],
   gente:q=>[{n:'erborista',x:200,verso:1,dice:q.favori.has('fiori')?['The moonpetals smell of rain.\nListen, they hum at night.']:['Three moonpetals bloom out there.\nCan you pick them for me?','Swing on the golden rings!\nAnd mind the bees.']}]},
  {id:'p2_belvedere',nome:'THE LOOKOUT',sotto:'AT THE EDGE OF THE SKY',terra:545,sfondo:sfondoBelvedere,vive:vitaBelvedere,piani:()=>[],
-  gente:q=>[{n:'fabbra',x:132,verso:1,dice:[]},{n:'guardia',x:300,verso:1,dice:['Red balloons! The Captain is spying on us.\nHelp me shoot them down!','Keep your eyes on the clouds.']},{n:'anziana',x:1030,verso:-1,dice:['The guard needs your eyes, child.\nThen come back to me.','Speak softly: it listens.']}]}
+  gente:q=>[{n:'guardia',x:300,verso:1,dice:['Red balloons! The Captain is spying on us.\nHelp me shoot them down!','Keep your eyes on the clouds.']},{n:'anziana',x:1030,verso:-1,dice:['The guard needs your eyes, child.\nThen come back to me.','Speak softly: it listens.']}]}
 ];
 function entraQuartiere(g,q,i,indietro){
  const Q=QUARTIERI_C[i],larga=Q.larga??LARGA_C;q.quart=i;q.fatti={};
- Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,apiQui:[],apiVia:null,blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
-  voli:[],porge:null,pagaDa:null,provaRaffica:null,insegna:venderebbe(g)?'40 GEMS':g.ordine?'SOLD':'CLOSED',gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
+ Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,mire:[],api:null,alveare:q.alveare?.giu!=null?q.alveare:null,blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
+  voli:[],forgia:null,pagaDa:null,insegna:g.pistole2?'SOLD':i?'CLOSED':'40 GEMS',gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
  TERRA_P2=Q.terra;Object.assign(g,{jonny_x:indietro?700:26,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:indietro===undefined?null:g.scatto,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null;
  if(!q.viste.has(i)){q.viste.add(i);q.nuovo=true;for(const [x,y] of Q.gemme??[])q.gemme.push({x:x-q.cam,y,vx:0,vy:0,da:due,ferma:true})}else q.nuovo=false
 }

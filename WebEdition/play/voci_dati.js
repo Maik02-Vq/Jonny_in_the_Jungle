@@ -470,31 +470,6 @@ const VOCI = {
 5310,
 "e"
 ],
-"dealgoodsteeltakestimeiwillbringittothelookout": [
-"fabbra_06",
-4550,
-"e"
-],
-"notenoughgemsfriendhelpmypeoplethenpaymeatthelookout": [
-"fabbra_07",
-4601,
-"e"
-],
-"heresheisstillwarmtryheronthoseredballoons": [
-"fabbra_08",
-4495,
-"e"
-],
-"yoursecondpistolisreadyfortygemsandsheisyours": [
-"fabbra_09",
-4780,
-"e"
-],
-"notenoughyetshoottheballoonstheycarrygems": [
-"fabbra_10",
-3803,
-"e"
-],
 "twopistolsnowmakesomenoise": [
 "fabbra_11",
 2745,
@@ -574,6 +549,16 @@ const VOCI = {
 "capitano_14",
 4014,
 "g"
+],
+"dealtwostrikesandsheisyours": [
+"fabbra_12",
+2990,
+"e"
+],
+"notenoughgemsfriendhelpmypeoplethencomeback": [
+"fabbra_13",
+4510,
+"e"
 ],
 "thesunwasonceabirdtheysay": [
 "narratore_01_1",

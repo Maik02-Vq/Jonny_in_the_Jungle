@@ -1,9 +1,9 @@
 'use strict';
 // ---- Parte 2: la seconda pistola, il cambio arma e il costume dell'albatros ------------------------------------------
 // g.pistole2 = Jonny ha la seconda pistola; g.arma = cosa fa A tenuto ('pistole': raffica, 'balestra'); g.costume = completo di piume,
-// fino alla sconfitta del Capitano; g.ordine = 'pagato' finche' la fabbra non consegna; g.favoriP2 = favori fatti: allungano la planata.
+// fino alla sconfitta del Capitano; g.imparato = 1 vista la pergamena, 2 colpiti i bersagli (parte2_prova.js); g.favoriP2 = favori fatti: allungano la planata.
 // A toccato e' sempre un colpo di pistola. Disegni: p2_albatros.py (pose) e tasti.py (icona). Il salvataggio e' in ripresa.js.
-if(PARTE2)for(const n of['albatros','pistole','planata','scambio','revolver'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['albatros','pistole','planata','scambio','revolver','armi','bersagli','pergamena'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const cambiaArmi=g=>!!g.pistole2&&!!g.balestra&&g.current_background===SCENA_P2;
 const conPistole=g=>cambiaArmi(g)&&g.arma!=='balestra';
 
@@ -64,16 +64,20 @@ function planaP2(g,q){ // chiamata da muoviJonnyQ mentre e' in aria: di quanto c
 }
 function colpoDAli(g){suono('fendente',.35);suono('ombra',.12);for(const l of[-1,1])schegge(g,g.jonny_x+34+l*30,g.jonny_y+44,3,['#ffffff','#e8e2f0','#5aa8ee'],2.2)}
 
-// --- Icona accanto alla vita, solo dove non c'e' il pulsante a schermo; e il pulsante, che compare con tutte e due le armi
-const DITA_P2=matchMedia('(pointer:coarse)');
+// --- L'arma scelta: un riquadro sotto il ritratto, il primo della fila degli oggetti (borsaHud). Col pulsante a schermo la D non serve
+const DITA_P2=matchMedia('(pointer:coarse)'),RIQUADRO_ARMA=[8,105,85,41]; // x, y, larghezza, altezza
 const lampoArmi=g=>g.parte2?.avvisaScudo!=null&&conPistole(g)&&due-g.parte2.avvisaScudo<6000;
-const iconaArmiVisibile=g=>cambiaArmi(g)&&!DITA_P2.matches;
-function iconaArmi(g,c){ // chiamata da disegnaHud
- if(!iconaArmiVisibile(g))return;
- const im=disP2('scambio'),t=due-(g.armaDa??-1e9),k=t<240?1+.25*Math.sin(t/240*Math.PI):1,x=432,y=36;
- c.save();c.translate(x,y);
- if(lampoArmi(g)&&Math.floor(due/160)%2){c.save();c.globalCompositeOperation='lighter';alone(c,0,0,54,'255,220,90',.95);c.restore()}
- c.scale(k,k);c.imageSmoothingEnabled=false;c.drawImage(im,conPistole(g)?0:47,0,47,52,-23,-26,47,52);c.restore()
+function tastinoP2(ctx,l,x,y,giu){ // il tasto piccolo: 19 punti
+ const d=giu?2:0;ctx.fillStyle='#1a0d14';ctx.fillRect(x-10,y-10,20,22);ctx.fillStyle='#a8854a';ctx.fillRect(x-8,y+5,16,5);ctx.fillStyle=giu?'#ffe45c':'#fff3c8';ctx.fillRect(x-8,y-8+d,16,14);
+ const s=scritta(l,1,'#4a2418','#4a2418','#fff3c8');ctx.drawImage(s,int(x-s.width/2)+1,int(y-1-s.height/2)+d)
+}
+function riquadroArma(g,c){ // chiamata da borsaHud
+ const [x,y,w,h]=RIQUADRO_ARMA,t=due-(g.armaDa??-1e9),lampo=lampoArmi(g)&&Math.floor(due/160)%2,dita=DITA_P2.matches,X=x+(dita?w/2:33),Y=y+h/2;
+ if(lampo){c.save();c.globalCompositeOperation='lighter';alone(c,x+w/2,Y,70,'255,220,90',.9);c.restore()}
+ c.fillStyle='#1a0d14';c.fillRect(x,y,w,h);c.fillStyle=lampo||t<200?'#ffe45c':'#c98a2e';c.fillRect(x+2,y+2,w-4,h-4);c.fillStyle='#2a1620';c.fillRect(x+4,y+4,w-8,h-8);
+ const u=min(1,t/240),pist=conPistole(g)===u>=.5; // con D il disegno si gira e diventa l'altra arma
+ c.save();c.translate(int(X),int(Y));c.scale(max(.08,abs(Math.cos(u*Math.PI))),1);c.imageSmoothingEnabled=false;c.drawImage(disP2('armi'),pist?0:30,0,30,20,-26,-17,52,34);c.restore();
+ if(!dita)tastinoP2(c,'D',x+w-16,int(Y),!!keys.KeyD||t<140)
 }
 let classiArmi='';
 function mostraArmi(g){ // chiamata a ogni passo: le classi che accendono il pulsante D (screen.css)
@@ -82,41 +86,43 @@ function mostraArmi(g){ // chiamata a ogni passo: le classi che accendono il pul
  classiArmi=c;for(const n of['due','balestra','scambia','luce-a','luce-s'])$('stage').classList.toggle(n,c.split(' ').includes(n));misure=null
 }
 
-// --- La fabbra: ordine in strada, consegna al belvedere. Vicino a lei S paga
+// --- La fabbra: si compra e si riceve subito, in strada. Vicino a lei S paga; due martellate, un lampo, e la pistola e' in mano
 const PREZZO_PISTOLA=40,MOSTRA_PISTOLA=1900,VOLO_PISTOLA=560; // prima la fa vedere in grande, poi gliela lancia
-const DICE_FABBRA={offre:'One pistol against an airship?\nForty gems and I forge you another.',fatto:'Deal! Good steel takes time.\nI will bring it to the lookout.',poco:'Not enough gems, friend.\nHelp my people, then pay me\nat the lookout.',aspetta:'Good steel takes time.\nCome back later.',
- pronta:'Your second pistol is ready.\nForty gems and she is yours.',poco2:'Not enough yet. Shoot the balloons,\nthey carry gems!',consegna:'Here she is, still warm!\nTry her on those red balloons.',spara:'Two pistols!\nNow make some noise.'};
+const BATTE_P=[1250,2050],LAMPO_P=2350,COLPO_M=800; // le due martellate, quando appare, quanto dura una martellata
+const DICE_FABBRA={offre:'One pistol against an airship?\nForty gems and I forge you another.',fatto:'Deal! Two strikes,\nand she is yours.',poco:'Not enough gems, friend.\nHelp my people, then come back.',spara:'Two pistols!\nNow make some noise.'};
 // Il revolver di perla (p2_revolver.py): nel foglio il piccolo, poi il grande. x,y = centro, canna verso destra se verso = 1
 const REVOLVER_P={piccolo:[0,40,24],grande:[40,90,0]};
 function revolverP2(ctx,x,y,k=2,a=0,verso=1,quale='piccolo'){
  const im=disP2('revolver'),[sx,w,h0]=REVOLVER_P[quale],h=h0||im.height;ctx.save();ctx.translate(int(x),int(y));ctx.rotate(a);ctx.scale(verso*k,k);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx,0,w,h,-w/2,-h/2,w,h);ctx.restore()
 }
-const fabbraP2=q=>q.gente.find(s=>s.n==='fabbra'),venderebbe=g=>!g.pistole2&&g.ordine!=='pagato';
+const fabbraP2=q=>q.gente.find(s=>s.n==='fabbra'),venderebbe=g=>!g.pistole2;
 function vicinoFabbra(g,q){ // la fabbra, se ha qualcosa da vendere ed e' a portata di mano
- const s=q.tappa==='citta'&&q.fase==='gira'&&!q.passa&&venderebbe(g)?fabbraP2(q):null;
+ const s=q.tappa==='citta'&&q.fase==='gira'&&!q.passa&&!q.forgia&&venderebbe(g)?fabbraP2(q):null;
  return s&&abs(s.x-g.jonny_x-34-q.cam)<120&&q.alto<30?s:null
 }
 function salvaArmi(g){if(g.punto&&puntoOra(g)===g.punto.id){g.punto=fotografa(g,g.punto.id);salvaPartita(g.punto)}} // chi chiude qui ritrova l'acquisto
 function fabbraVende(g,q,ctx){ // a ogni passo, davanti alla gente
  const s=fabbraP2(q);if(!s)return;
- const belv=q.quart===3,vicino=vicinoFabbra(g,q),sx=schermoC(q,s.x),jx=g.jonny_x+34,parla=q.frase&&q.parla===s,dice=(k,ms=3200)=>{q.parla=s;s.parlato=due;diceP2(q,DICE_FABBRA[k],ms,boccaC(q,s))};
- s.dice=[DICE_FABBRA[g.pistole2?'spara':belv?'pronta':venderebbe(g)?'offre':'aspetta']];s.muta=belv&&g.ordine==='pagato'&&!g.pistole2;
+ const vicino=vicinoFabbra(g,q),sx=schermoC(q,s.x),jx=g.jonny_x+34,parla=q.frase&&q.parla===s,dice=(k,ms=3200)=>{q.parla=s;s.parlato=due;diceP2(q,DICE_FABBRA[k],ms,boccaC(q,s))};
+ s.dice=[DICE_FABBRA[g.pistole2?'spara':'offre']];
  if(vicino&&tap.KeyS&&!g.is_jumping&&due-(q.pagaDa??-1e9)>500){
   q.pagaDa=due;
-  if((g.gemme||0)<PREZZO_PISTOLA){suono('legno_no',.4);dice(belv?'poco2':'poco');q.trema=due}
+  if((g.gemme||0)<PREZZO_PISTOLA){suono('legno_no',.4);dice('poco');q.trema=due}
   else{
-   g.gemme-=PREZZO_PISTOLA;g.gemmaDa=due;g.ordine='pagato';for(let i=0;i<8;i++)q.voli.push({da:due+i*70,x0:g.jonny_x+34+q.cam,x1:s.x});
-   suono('gemma',.5);if(!belv){dice('fatto');q.insegna='SOLD'}salvaArmi(g)
+   g.gemme-=PREZZO_PISTOLA;g.gemmaDa=due;q.forgia={da:due,colpi:0};q.insegna='SOLD';for(let i=0;i<8;i++)q.voli.push({da:due+i*70,x0:jx+q.cam,x1:s.x});
+   s.ferro=due+BATTE_P[0]-.632*COLPO_M;g.inScena=true;clearKeys();suono('gemma',.5);dice('fatto');salvaArmi(g) // chi chiude adesso la ritrova gia' comprata
   }
  }
- // al belvedere la porge da sola, passato il titolo; se Jonny e' gia' corso avanti gliela lancia lo stesso
- if(belv&&g.ordine==='pagato'&&!g.pistole2&&!q.porge&&due-q.da>(q.nuovo?3000:600)&&(q.pagaDa?abs(s.x-jx-q.cam)<150&&due-q.pagaDa>700:abs(s.x-jx-q.cam)<150||!q.frase&&!g.inScena)){q.porge=due;dice(q.pagaDa?'spara':'consegna')}
- if(q.porge&&!g.pistole2){
-  const m=due-q.porge-350,u=(m-MOSTRA_PISTOLA)/VOLO_PISTOLA;
-  if(u>=1){g.pistole2=true;g.arma='pistole';g.armaDa=due;g.ordine=null;q.provaRaffica=due;g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('soldato_ricarica',.7);scuoti(g,3,200);schegge(g,jx,g.jonny_y+44,22,['#ffffff','#ffe45c','#c8d0e8'],4);salvaArmi(g)}
-  else if(m>0){
+ const f=q.forgia;
+ if(f){
+  const t=due-f.da,m=t-LAMPO_P,u=(m-MOSTRA_PISTOLA)/VOLO_PISTOLA;
+  if(f.colpi<2&&t>=BATTE_P[f.colpi]){const x=sx+s.casa*44,y=TERRA_P2-66,k=++f.colpi;s.scintille=due;suono('metallo',.35+.2*k);suono('golem_colpito',.2);scuoti(g,3+3*k,200);schegge(g,x,y,14+12*k,['#ffffff','#ffe45c','#ff9a2a','#ff5a2a'],4+k)}
+  if(t>400&&t<LAMPO_P+200){const l=.18+.3*f.colpi/2;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,sx+s.casa*44,TERRA_P2-66,34+22*f.colpi+4*Math.sin(due/50),'255,190,80',l);ctx.restore()}
+  if(u>=1){
+   q.forgia=null;s.ferro=null;g.inScena=false;Object.assign(g,{pistole2:true,arma:'pistole',armaDa:due});g.jonny_treasure_sound.stop();g.jonny_treasure_sound.play();suono('soldato_ricarica',.7);scuoti(g,3,200);schegge(g,jx,g.jonny_y+44,22,['#ffffff','#ffe45c','#c8d0e8'],4);salvaArmi(g);q.frase=null
+  }else if(m>0){
    const v=max(0,u),e=dolce(v),X=max(300,min(500,(sx+jx)/2)),Y=190+4*Math.sin(due/300),x=tra(X,jx,e),y=tra(Y,g.jonny_y+44,e),z=min(1,m/200),k=tra(2.6*(z<1?z*1.18:1+.18*max(0,1-(m-200)/160)),.5,e);
-   if(volta(q,'mostraP',true)){suono('sole',.6);schegge(g,X,Y,26,['#ffffff','#ffe45c','#fff3d8'],6)}
+   if(!f.vista){f.vista=true;q.frase=null;suono('sole',.6);schegge(g,X,Y,26,['#ffffff','#ffe45c','#fff3d8'],6)}
    ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.save();ctx.rotate(due/2600);for(let i=0;i<10;i++){ctx.rotate(Math.PI/5);ctx.fillStyle='rgba(255,226,130,'+.13*z*(1-v)+')';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(210,-24);ctx.lineTo(210,24);ctx.fill()}ctx.restore();alone(ctx,0,0,tra(170,54,e)*z,'255,220,130',.75);ctx.restore();
    revolverP2(ctx,x,y,k,v*6.283,1,'grande');
    if(!v)for(let i=0;i<4;i++){const l=Math.sin(due/150+i*1.7);if(l>.1)stella(ctx,int(x+[-86,-18,58,104][i]),int(y+[30,-34,-40,-14][i]),int(12*l))}
@@ -124,7 +130,7 @@ function fabbraVende(g,q,ctx){ // a ogni passo, davanti alla gente
   }
  }
  q.voli=q.voli.filter(f=>{const u=(due-f.da)/420;if(u<0)return true;if(u>=1){suono('gemma',.2);return false}gemmaP2(ctx,tra(f.x0,f.x1,u)-q.cam,TERRA_P2-60-70*Math.sin(u*Math.PI),.9);return true});
- if(!venderebbe(g)||q.fase!=='gira'||q.passa)return;
+ if(!venderebbe(g)||q.fase!=='gira'||q.passa||q.forgia)return;
  if(!vicino){ // sopra la testa: che cosa vende
   if(parla)return;const X=int(sx),Y=int(TERRA_P2-disP2('fabbra').height-34+1.5*Math.sin(due/420));
   ctx.fillStyle='#1a0d14';ctx.fillRect(X-5,Y+17,10,4);ctx.fillRect(X-3,Y+21,6,3);cornice(ctx,X-50,Y-42,100,60);ctx.fillStyle='#8a5a1e';ctx.fillRect(X-3,Y+17,6,2);revolverP2(ctx,X,Y-12);return

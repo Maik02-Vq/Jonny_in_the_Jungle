@@ -122,9 +122,12 @@ function cartelloBaratto(g,ctx,b,x,qui,trema){ // tavoletta appesa accanto a chi
 
 // --- La fila sotto la barra della vita: tesori e gemme nel villaggio, fucile e fiasca finche' ci sono
 const fucileInSpalla=g=>g.colpiFucile>0&&!g.pistole2&&!g.costume; // con le armi della parte 2 resta da parte
-const borsaVisibile=g=>!!(fucileInSpalla(g)||g.fiasca||g.passaggio&&PASSAGGI[g.current_background]?.villaggio&&g.passaggio.cam>330);
+const conRiquadro=g=>!!g.pistole2&&cambiaArmi(g); // l'arma scelta, nella parte 2 (parte2_armi.js)
+const borsaPiena=g=>!!(fucileInSpalla(g)||g.fiasca||g.passaggio&&PASSAGGI[g.current_background]?.villaggio&&g.passaggio.cam>330),borsaVisibile=g=>borsaPiena(g)||conRiquadro(g);
 function borsaHud(g,c){
- if(!borsaVisibile(g))return;
+ const armi=conRiquadro(g);if(armi)riquadroArma(g,c);
+ if(!borsaPiena(g))return;
+ if(armi){c.save();c.translate(82,20)} // gli oggetti si spostano a destra
  const pezzi=[],a=g.avvisoBorsa,salta=n=>a?.cosa===n&&due-a.da<500?-Math.round(7*Math.sin((due-a.da)/500*Math.PI)):0;
  if(g.passaggio&&PASSAGGI[g.current_background]?.villaggio){const b=borsaBaratti(g);for(const t of['tesori','gemme']){const s=scritta('X'+b[t],2);pezzi.push([28+s.width,x=>{moneta(g,c,t,x+13,106,24);c.drawImage(s,x+28,97)}])}}
  if(fucileInSpalla(g)){const s=scritta('X'+g.colpiFucile,2,g.colpiFucile>3?'#fff3b0':'#ffb0a0',g.colpiFucile>3?'#f2a51f':'#ef3524');pezzi.push([60+s.width,x=>{pezzoBaratto(c,'fucile_p',x+29,106+salta('fucile'));c.drawImage(s,x+60,97)}])}
@@ -132,6 +135,7 @@ function borsaHud(g,c){
  const aria=14; // fra un oggetto e l'altro, anche coi numeri a due cifre
  let x=20;const l=pezzi.reduce((n,p)=>n+p[0]+aria,0)-aria+12;cornice(c,x-4,90,l,32);
  for(const [w,f] of pezzi){f(x);x+=w+aria}
+ if(armi)c.restore()
 }
 
 // --- Il fucile dei soldati: prende il posto della pistola finche' ha colpi, poi Jonny lo butta

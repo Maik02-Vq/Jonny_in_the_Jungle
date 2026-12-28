@@ -5,7 +5,7 @@
 // 2 il ponte crolla: lei lancia l'uncino e, mentre lo riavvolge, l'occhio si scopre; ci vuole una freccia carica.
 // I consigli arrivano a gradini: prima si vede, poi lo dice lei, poi una scritta (aiutaV). Tutto si vince anche con una pistola sola.
 // q.ves = lei (x nel fondale, y = quanto e' sollevata dal suolo). Disegni: p2_duello.py. Il finale e' in parte2_finale.js.
-if(PARTE2)for(const n of['capitana','mantello','sciabola','nave_ponte','nave_cielo','bandiere','pezzo_a','pezzo_b','pezzo_c','cannone','cannone_rotto','uncino','spiaggia','sommersa','maschera'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['capitana','mantello','sciabola','nave_ponte','nave_cielo','bandiere','pezzo_a','pezzo_b','pezzo_c','cannone','cannone_rotto','uncino','spiaggia','maschera'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 if(PARTE2){ // suoni del duello, come in suoni.js: volume chiesto dal gioco, poi i file col loro
  Object.assign(VARIANTI,{occhio:[.6,['occhio',.86]],parata:[.5,['parata_1',.96],['parata_2',.42],['parata_3',.57]],spada_legno:[.7,['spada_legno_1',.34],['spada_legno_2',.32]],raggio_occhio:[.35,['raggio_occhio',.13]],
   cannone_lontano:[.5,['cannone_lontano',.15]],cannone:[.55,['cannone_1',.3],['cannone_2',.31]],esplosione:[.7,['esplosione_1',.45],['esplosione_2',.44]],torretta:[.8,['torretta',.52]],uncino:[.6,['uncino',.5]],
@@ -23,24 +23,42 @@ function nuovaV(x,o={}){return{x,y:0,verso:-1,posa:'guardia',stato:'guardia',da:
 const vaiV=(v,stato,posa)=>{v.stato=stato;v.da=due;if(posa)v.posa=posa};
 const DESTRE_V=['piuma','terra']; // disegnate verso destra
 const segnoV=v=>DESTRE_V.includes(v.posa)?v.verso:-v.verso; // da che parte si gira il disegno
-function occhioV(q){const v=q.ves,[,,h,p,ox,oy]=POSE_V[v.posa];return[v.x-q.cam+(ox-p)*segnoV(v),TERRA_P2-v.y-h+oy]}
+// La camminata: conta la strada fatta, non il tempo, cosi' i piedi non scivolano; se indietreggia va al contrario
+const PASSI_PV=[0,9,14,27,34,47],STRADA_PV=58,FERMO_PV=70,ALZA_PV=230; // da quale punto vale ogni fotogramma; quando si ferma: ultimo passo, poi la sciabola sale
+function camminaV(g,q){ // dopo che si e' mossa: strada, tacco e punta della sciabola sulle assi
+ const v=q.ves,dx=v.x-(v.xPrima??v.x);v.xPrima=v.x;
+ if(!v.cammina){if(v.camminava){v.camminava=false;v.fermaDa=v.stato==='guardia'&&due-v.para>240?due:-1e9}return}
+ const prima=Math.floor((v.strada??=0)/STRADA_PV);v.camminava=true;v.strada+=dx*v.verso;const x=v.x-q.cam;
+ if(Math.floor(v.strada/STRADA_PV)!==prima){suono('golem_passo',.13);schegge(g,x+16*v.verso,TERRA_P2-3,3,['#d8b48a','#a8845c'],1.6)}
+ if(due>(v.striscia??0)){v.striscia=due+casoP2(70,210);schegge(g,x+54*v.verso,TERRA_P2-4,2,['#ffffff','#ffe45c','#ff9a2a'],1.9)}
+}
+// Il braccio davanti all'occhio, quando le sparano: lo alza, resta coperta finche' arrivano colpi, lo riabbassa. Mai mentre usa l'uncino
+const ALZA_C=80,TIENE_C=500,ABBASSA_C=300;
+function copriV(v){if(due-v.copre>TIENE_C+ABBASSA_C)v.copreDa=due;v.copre=due}
+const coperta=v=>due-v.copre<TIENE_C+ABBASSA_C&&!['lancia','tira','accusa'].includes(v.stato);
+function posaV(v){ // quella che si disegna
+ if(coperta(v))return due-v.copreDa<ALZA_C?'copre1':due-v.copre<TIENE_C?'copre2':'copre3';
+ if(v.posa!=='guardia'||v.stato!=='guardia')return v.posa;
+ if(v.cammina){const s=mod(v.strada??0,STRADA_PV);return'passo'+PASSI_PV.findLastIndex(p=>p<=s)}
+ return due-(v.fermaDa??-1e9)<FERMO_PV?'passo3':v.posa
+}
+function occhioV(q){const v=q.ves,[,,h,p,ox,oy]=POSE_V[posaV(v)];return[v.x-q.cam+(ox-p)*segnoV(v),TERRA_P2-v.y-h+oy]}
 const boccaV=q=>()=>{const [x,y]=occhioV(q);return[x-4*q.ves.verso,y-22]};
 function disegnaV(ctx,q){
- const v=q.ves,[sx,w,h,p]=POSE_V[v.posa],x=int(v.x-q.cam),y=int(TERRA_P2-v.y),im=disP2('capitana'),ma=disP2('mantello'),k=segnoV(v),fermo=['guardia','punta','uncino','terra','piuma','disarmata'].includes(v.posa),resp=fermo?.008*Math.sin(due/290):0,su=v.cammina?int(4*abs(Math.sin(due/85))):0;
+ const v=q.ves,posa=posaV(v),[sx,w,h,p]=POSE_V[posa],x=int(v.x-q.cam+(posa==='copre2'&&due-v.para<60?-2*v.verso:0)),y=int(TERRA_P2-v.y),im=disP2('capitana'),ma=disP2('mantello'),k=segnoV(v),fermo=['guardia','punta','uncino','terra','piuma','disarmata'].includes(posa),resp=fermo?.008*Math.sin(due/290):0;
  if(!v.vola){ctx.fillStyle='rgba(20,8,26,.4)';ctx.beginPath();ctx.ellipse(x,y-1,38,6,0,0,7);ctx.fill()}
- ctx.save();ctx.translate(x+(v.trema?2*Math.sin(due/22):0),y-su+2);if(v.piega)ctx.rotate(v.piega);ctx.scale(k,1+resp);ctx.imageSmoothingEnabled=false;
+ ctx.save();ctx.translate(x+(v.trema?2*Math.sin(due/22):0),y+2);if(v.piega)ctx.rotate(v.piega);ctx.scale(k,1+resp);ctx.imageSmoothingEnabled=false;
  lampeggia(ctx,due-v.colpita<90?1:0,()=>{
   ctx.drawImage(im,sx,0,w,h,-p,-h,w,h);
-  const forte=v.stato==='affondo'?2.5:1;for(let r=int(h*.52);r<h;r+=3){const u=(r/h-.52)/.48;ctx.drawImage(ma,sx,r,w,3,int(-p+(4.5*u*Math.sin(due/190-r*.09)+2.5*u)*forte),r-h,w,3)} // il cappotto al vento
+  if(!posa.startsWith('passo')){const forte=v.stato==='affondo'?2.5:1;for(let r=int(h*.52);r<h;r+=3){const u=(r/h-.52)/.48;ctx.drawImage(ma,sx,r,w,3,int(-p+(4.5*u*Math.sin(due/190-r*.09)+2.5*u)*forte),r-h,w,3)}} // il cappotto al vento
  });
  ctx.restore();
- if(['rotto','piuma','terra'].includes(v.posa))return;
- const [ox,oy]=occhioV(q);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,ox,oy,16+4*Math.sin(due/210),'255,60,30',.6);
+ const alza=(due-(v.fermaDa??-1e9)-FERMO_PV)/(ALZA_PV-FERMO_PV); // la sciabola torna su: una scia chiara dal ponte alla guardia
+ if(posa==='guardia'&&alza>0&&alza<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,240,210,'+.8*(1-alza)+')';ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=7-2*i;ctx.beginPath();ctx.ellipse(x+14*v.verso,y-68,44-5*i,70-4*i,0,v.verso<0?Math.PI*.62:Math.PI*.38,v.verso<0?Math.PI*(.62+.72*alza):Math.PI*(.38-.72*alza),v.verso>0);ctx.stroke()}ctx.restore()}
+ if(['rotto','piuma','terra','copre2'].includes(posa))return;
+ const [ox,oy]=occhioV(q);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,ox,oy,16+4*Math.sin(due/210)+(posa==='copre3'?14*(1-(due-v.copre-TIENE_C)/ABBASSA_C):0),'255,60,30',posa==='copre1'?.35:.6);
  if(v.stato==='avviso'){const u=(due-v.da)/AVVISO_V,l=30+46*Math.sin(u*Math.PI);alone(ctx,ox,oy,l,'255,70,30',1);alone(ctx,ox,oy,l*.4,'255,240,200',1)}ctx.restore();
  if(v.stato==='avviso'){stella(ctx,ox,oy,int(10+18*Math.sin((due-v.da)/AVVISO_V*Math.PI)));const z=scritta('!',5,'#ffffff','#ff4a30');ctx.drawImage(z,int(x-z.width/2),int(y-h-44+3*Math.sin(due/40)))}
- if(due-v.copre<520){ // si copre l'occhio con il guanto
-  for(const [m,c] of[[2,'#0c0810'],[0,'#2a2430']]){ctx.fillStyle=c;ctx.fillRect(int(ox-9-m),int(oy-8-m),18+2*m,15+2*m);ctx.fillRect(int(ox-7-m),int(oy+6-m),13+2*m,18+2*m)}ctx.fillStyle='#4a4252';for(let i=0;i<4;i++)ctx.fillRect(int(ox-8+i*4),int(oy-6),2,9);ctx.fillStyle='#c98a2e';ctx.fillRect(int(ox-7),int(oy+18),13,3);ctx.fillStyle='#8e1a22';ctx.fillRect(int(ox-6),int(oy+21),11,8)
- }
 }
 function paraV(g,q,x,y){const v=q.ves;if(due-v.para>110){v.para=due;v.parati=(v.parati||0)+1;suono('parata',.5);schegge(g,x,y,9,['#ffffff','#ffe45c','#ff9a2a'],3.6);if(q.giro<2&&v.parati%7===0)provaV(q)}}
 function feriscV(g,q,quanto,x,y){
@@ -90,7 +108,7 @@ function giroSciabola(g,q,ctx,una,t){
  if(!['affondo','piantata','riprende','disarmata'].includes(v.stato))v.verso=jx<v.x?-1:1;
  if(v.stato==='guardia'){
   v.posa=due-v.para<200?'parata':'guardia';v.attesa??=1500;
-  const r=d-235;if(abs(r)>24&&due-v.para>240){v.x+=v.verso*Math.sign(r)*(r>0?2.1:1.6);v.cammina=true}
+  const r=d-235;if(abs(r)>(v.camminava?18:44)&&due-v.para>240){v.x+=v.verso*Math.sign(r)*(r>0?2.1:1.6);v.cammina=true}
   v.x=max(110,min(890,v.x));
   if(s>v.attesa&&d<400&&!g.inScena){v.attesa=casoP2(900,1500);vaiV(v,'avviso','guardia');suono('occhio',.6)}
  }else if(v.stato==='avviso'){
@@ -216,7 +234,7 @@ function giroCrollo(g,q,ctx,una,t){
   else if(p.stato==='torna'){p.giu=560*(1-dolce(u/1300));p.gira=0;if(u>1300)p.stato='sta'}
  });
  const [ox,oy]=occhioV(q),bocca=[v.x-q.cam-66,TERRA_P2-v.y-POSE_V.uncino[2]+26],spara=v.stato==='mira'||v.stato==='lancia'||v.stato==='tira';if(v.stato!=='accusa')v.posa='uncino';
- q.apiQui=[[ox,oy]];
+ q.mire=[[ox,oy]];
  if(v.stato==='attesa'){if(s>v.attesa&&!g.inScena){vaiV(v,'mira');suono('soldato_ricarica',.5)}}
  else if(v.stato==='mira'){
   if(s<620){const su=q.sopra;let i=su!=null&&su<3?su:q.pezzi.slice(0,3).map((p,i)=>[p.stato==='sta'?abs((p.x0+p.x1)/2-jx):1e9,i]).sort((a,b)=>a[0]-b[0])[0][1];if(q.pezzi[i].stato!=='sta')i=[0,1,2].find(k=>q.pezzi[k].stato==='sta')??0;v.mira=i;const p=q.pezzi[i];v.mx=max(p.x0+20,min(p.x1-14,jx))}
@@ -238,9 +256,9 @@ function giroCrollo(g,q,ctx,una,t){
   d.colpiti.add(v);d.via=true;
   if(occhioAperto(q)&&d.forza>=.9){
    const p=q.pezzi[v.mira];v.gancio=null;feriscV(g,q,50,ox,oy);if(v.vita>0)p.molla=due+1100;else p.preso=false /* l'uncino strappato si porta via il rottame: bisogna planare altrove */;suono('vetro',.8);suono('sole',.6);scuoti(g,12,520);g.score+=300;schegge(g,ox,oy,34,['#ffffff','#ff5a30','#ffe45c','#c98a2e'],7);riuscitoV(q);if(v.vita>0)vaiV(v,'accusa','disarmata')
-  }else{v.copre=due;paraV(g,q,ox-14,oy)}
+  }else{copriV(v);paraV(g,q,ox-14,oy)}
  }
- colpiV(g,q,(danno,x,y,d)=>{if(d)return false;if(due-v.copre>700&&y<oy+34){v.copre=due;if(v.stato!=='accusa'&&(v.sprechi=(v.sprechi??0)+1)%5===0)provaV(q)}paraV(g,q,x,y);return true});
+ colpiV(g,q,(danno,x,y,d)=>{if(d)return false;if(y<oy+34&&due-(v.sprecoDa??-1e9)>700){v.sprecoDa=due;if(v.stato!=='accusa'&&(v.sprechi=(v.sprechi??0)+1)%5===0)provaV(q)}if(y<oy+34||coperta(v))copriV(v);if(coperta(v))paraV(g,q,ox+casoP2(-8,14),oy+casoP2(-4,16));else paraV(g,q,x,y);return true});
  q.frustate=null;
  // chi cade risale su un rottame, ammaccato
  if(g.jonny_y>640&&!g.inScena){
@@ -252,7 +270,7 @@ function giroCrollo(g,q,ctx,una,t){
 // --- Il ciclo
 const INIZIO_V=[760,890,785];
 function entraV(g,q,i){
- Object.assign(q,{tappa:'duello',giro:i,quart:null,fase:'lotta',da:due,entrato:due,fatti:{},cam:i===2?48:i===1?CAM_V:60,su:0,pende:0,alto:0,sopra:null,abisso:i===2,appeso:null,slancio:0,mira:-1,frase:null,parla:null,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],apiQui:[],gente:[],presa:null,avvisaScudo:null,
+ Object.assign(q,{tappa:'duello',giro:i,quart:null,fase:'lotta',da:due,entrato:due,fatti:{},cam:i===2?48:i===1?CAM_V:60,su:0,pende:0,alto:0,sopra:null,abisso:i===2,appeso:null,slancio:0,mira:-1,frase:null,parla:null,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],mire:[],gente:[],presa:null,avvisaScudo:null,
   ves:nuovaV(INIZIO_V[i],i===1?{posa:'punta',stato:'punta'}:i===2?{posa:'uncino',stato:'attesa',attesa:1600}:{}),prove:0,detto:false,capito:false,scrittaV:false,luce:null,raggio:null,palle:[],torri:i===1?[{x:300},{x:655}]:[],cassa:i===1?{x:CASSA_V+50}:null,ondaV:null,finito:null,
   pezzi:i===2?PEZZI_V.map(([,,x0,x1,h])=>({x0,x1,h,dx:0,giu:0,gira:0,stato:'sta',da:due})):null});
  q.nave.bersaglio=false;TERRA_P2=i===2?470:TERRA_V;
@@ -277,7 +295,7 @@ function* duelloP2(g,q,giro=0){
   if(i===1)vinto=giroOcchio(g,q,ctx,una,t); // la pedana e le torrette stanno dietro a lei
   if(i===0)vinto=giroSciabola(g,q,ctx,una,t);
   if(crollo)vinto=giroCrollo(g,q,ctx,una,t);
-  disegnaV(ctx,q);
+  camminaV(g,q);disegnaV(ctx,q);
   if(vinto&&!fine){q.finito=due;q.frase=null;q.frustate=null;v.trema=false;v.copre=-1e9;q.luce=null;q.palle=[];q.pallottole=[];for(const s of q.soldati)if(s.vita>0){s.scudo=false;lanciaSoldato(g,q,s)}aiutiV[i]=false;fineGiroV(g,q)}
   for(const s of q.soldati)if(s.vita>0&&due>=s.da&&!s.scudo)muoviSoldatoP2(g,q,s);
   q.soldati=q.soldati.filter(s=>s.vita>0?s.x>-300:due-s.morto<(s.lancio?1900:1000));

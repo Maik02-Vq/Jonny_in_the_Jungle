@@ -2,7 +2,7 @@
 
 Scrive in play/assets p2_capitana (un foglio, le pose una accanto all'altra), p2_mantello (solo il cappotto, per farlo muovere),
 p2_sciabola, p2_nave_ponte, p2_nave_cielo, p2_bandiere, p2_pezzo_a/b/c, p2_cannone, p2_cannone_rotto, p2_uncino, p2_spiaggia,
-p2_sommersa, p2_maschera, p2_capitano (la sagoma dell'arrivo) e play/parte2_duello_dati.js (POSE_V: riquadro, perno, occhio).
+p2_maschera, p2_capitano (la sagoma dell'arrivo) e play/parte2_duello_dati.js (POSE_V: riquadro, perno, occhio).
 """
 import json, sys
 from pathlib import Path
@@ -54,6 +54,10 @@ def senza_piuma():
     a = np.array(V[7]); y, x = np.mgrid[:a.shape[0], :a.shape[1]]; oro = (x > 58) & (y < 36); return togli(V[7], oro)
 P = {'guardia': (V[0], 42, (33, 38)), 'affondo': (V[1], 104, (86, 22)), 'parata': (V[2], 30, (19, 40)), 'disarmata': (V[3], 38, (50, 25)), 'punta': (V[4], 46, (40, 25)),
      'uncino': (V[5], 66, (63, 25)), 'rotto': (V[6], 48, (27, 34)), 'piuma': (V[7], 43, (40, 32)), 'piantata': (piantata(), 92, (72, 72)), 'terra': (senza_piuma(), 43, (40, 32))}
+# La camminata (sei fotogrammi, sciabola bassa) e il braccio davanti all'occhio: gia' alla misura delle altre pose, larghezza del berretto compresa
+cam = Image.open(D.parent/'camminata'/'capitana-cammina.png').convert('RGBA')
+P |= {f'passo{i}': (cam.crop((i*120, 0, i*120+112, 140)), 58, (47, 27)) for i in range(6)}
+P |= {f'copre{i}': (Image.open(D.parent/'copre-occhio'/f'copre-{i}.png').convert('RGBA'), p, o) for i, p, o in ((1, 40, (22, 21)), (2, 41, (20, 24)), (3, 49, (13, 20)))}
 def mantello(im): # il rosso del cappotto nella meta' bassa, coi bordi d'oro che tocca
     a = np.array(im).astype(int); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]; y = np.arange(a.shape[0])[:, None]
     rosso = (al > 0) & (r > 70) & (r > 2.2*g) & (r > 2*b) & (y > a.shape[0]*.52); oro = (al > 0) & (r > 120) & (g > 60) & (b < 90) & (y > a.shape[0]*.52)
@@ -62,7 +66,7 @@ def mantello(im): # il rosso del cappotto nella meta' bassa, coi bordi d'oro che
 w = sum(p[0].width+4 for p in P.values()); h = max(p[0].height for p in P.values())
 foglio, manto, dati, x = Image.new('RGBA', (w, h)), Image.new('RGBA', (w, h)), {}, 0
 for n, (im, perno, occhio) in P.items():
-    foglio.paste(im, (x, 0)); manto.paste(mantello(im), (x, 0)); dati[n] = [x, im.width, im.height, perno, *occhio]; x += im.width+4
+    foglio.paste(im, (x, 0)); manto.paste(mantello(im) if not n.startswith('passo') else Image.new('RGBA', im.size), (x, 0)); dati[n] = [x, im.width, im.height, perno, *occhio]; x += im.width+4
 salva(foglio, 'capitana'); salva(manto, 'mantello'); salva(spada, 'sciabola')
 
 # --- La nave
@@ -85,7 +89,6 @@ for n, i, k in (('pezzo_a', 0, .5), ('pezzo_b', 1, .56), ('pezzo_c', 2, .5), ('c
 
 # --- Il finale
 salva(Image.open(D/'spiaggia.png').convert('RGB').resize((900, 600), Image.LANCZOS), 'spiaggia', quality=90)
-c = Image.open(D/'citta-sommersa.png').convert('RGBA'); n = Image.new('RGBA', c.size, (0, 0, 0, 255)); n.alpha_composite(c); salva(n.convert('RGB').resize((560, 315), Image.LANCZOS).crop((0, 0, 560, 315)), 'sommersa', quality=88)
 m = np.array(Image.open('/mnt/project-files/parte-2/seconda-pistola-mantello/sorgenti/cos_0.png').convert('RGBA')); via = np.zeros(m.shape[:2], np.uint8) # del costume resta la testa vuota, con le penne spezzate
 for q in ([(196, 262), (206, 170), (216, 138), (262, 122), (330, 132), (345, 175), (335, 262)], [(0, 246), (412, 246), (412, 753), (0, 753)], [(0, 92), (30, 110), (44, 150), (0, 160)], [(60, 0), (110, 0), (92, 24), (70, 34)], [(56, 196), (96, 190), (104, 240), (40, 240)]): cv2.fillPoly(via, [np.array(q)], 1)
 m[via > 0] = 0; L, _ = nd.label(m[..., 3] > 0); m[(L > 0) & (L != np.argmax(np.bincount(L[L > 0])))] = 0; m = Image.fromarray(m); m = m.crop(m.getbbox()); salva(pixel(m, 74/m.width), 'maschera')

@@ -1,6 +1,6 @@
 'use strict';
 // ---- Parte 2, il finale: la Capitana ruba la piuma d'oro e fa saltare il ponte. Jonny precipita fra i rottami, il costume perde le penne,
-// l'ultimo colpo d'ali lo posa nell'acqua bassa di un'isola nuova. Di notte il dirigibile si allontana e al largo si accende una citta' sommersa.
+// l'ultimo colpo d'ali lo posa nell'acqua bassa di un'isola nuova. Di notte raccoglie l'ultima penna del costume e guarda il dirigibile che si allontana con la piuma.
 // Prima di tutto questo, il passaggio dai tetti alla nave: Karu porta via la gente (salitaV, chiamata da capitanoA in parte2_attacco.js).
 
 // --- Dai tetti alla nave
@@ -120,31 +120,22 @@ function* cadutaV(g,q){
  q.vento=false;q.cade=false;suono('tuffo',.8);suono('acqua_tuffo',.5)
 }
 
-// --- 3. La spiaggia: il costume e' a pezzi, resta una penna. Il dirigibile se ne va, al largo si accendono le luci
-const SPIAGGIA_V=[2600,5200,9800,12800,18600]; // si alza, guarda il mare, le luci cominciano, tutte accese, chiusura
-function luciSommerse(ctx,t,dx){ // la citta' sotto l'acqua: righe che ondeggiano, piu' chiare man mano
- const im=disP2('sommersa'),a=fascia01(t,0,3000);if(a<=0)return;
- const W=430,H=156,x=330-dx,y=292;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x+W/2,y+90,250,'40,200,210',.26*a);
- ctx.beginPath();ctx.rect(0,276,800,176);ctx.clip();
- for(let r=0;r<H;r+=2){const k=r/H,o=(1.5+3.5*k)*Math.sin(due/520+r*.13)+1.4*Math.sin(due/210+r*.31),u=max(0,min(1,(t-300-abs(k-.72)*2600)/900));ctx.globalAlpha=(.62+.12*Math.sin(due/640+r*.05))*u;ctx.drawImage(im,0,48+r/H*158,560,158*2/H,int(x+o),y+r,W,2)}
- ctx.globalAlpha=1;for(let i=0;i<26;i++){const q=caso(i+3),on=fascia01(t,400+q*2600,900+q*2600);if(!on)continue;const X=x+30+(W-60)*caso(i+44),Y=y+46+92*caso(i+17);alone(ctx,X+2*Math.sin(due/500+i),Y,7+5*caso(i+8),i%3?'255,214,110':'120,255,240',on*(.4+.25*Math.sin(due/(240+300*q)+i)))}
- ctx.restore()
-}
+// --- 3. La spiaggia: il costume e' a pezzi, resta una penna. Il dirigibile se ne va: la piuma d'oro e' l'unica luce all'orizzonte
+const SPIAGGIA_V=[2600,5200,9500]; // si alza, raccoglie la penna e guarda il mare, chiusura
 function* spiaggiaV(g,q){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),da=due,dx=50,suolo=548;
  q.fatti={};q.fase='spiaggia';q.brano='silenzio';TERRA_P2=suolo;Object.assign(g,{costume:false,planata:null,inScena:true,jonny_x:236,jonny_y:suolo-PIEDI,is_jumping:false,jump_count:15,animazione:null,colpito:null,schegge:[]});g.life=max(g.life,20);g.vita=g.life;g.bullets.length=0;clearKeys();q.mare=true;
  let salto=0;
  while(true){
   let t=due-da+salto;pygame.event.get();
-  if(t<SPIAGGIA_V[4]-900)chiamaEnter=due;if(tap.Enter&&t>800){const poi=[SPIAGGIA_V[0],SPIAGGIA_V[2],SPIAGGIA_V[4]].find(x=>x>t+60);if(poi){salto+=poi-t;t=poi}}
+  if(t<SPIAGGIA_V[2]-900)chiamaEnter=due;if(tap.Enter&&t>800){const poi=[SPIAGGIA_V[0],SPIAGGIA_V[1],SPIAGGIA_V[2]].find(x=>x>t+60);if(poi){salto+=poi-t;t=poi}}
   g.keys=t>SPIAGGIA_V[1]&&g.jonny_x<300?{ArrowRight:true}:{};advanceBullets(g);g.velocity=1.6;if(g.keys.ArrowRight)g.jonny_x+=1.6;
   ctx.drawImage(disP2('spiaggia'),-dx,0);
   for(let i=0;i<22;i++){const z=Math.sin(due/(500+400*caso(i))+i*2);if(z>.35){ctx.globalAlpha=z;ctx.fillStyle='#ffffff';ctx.fillRect(int(800*caso(i+31)),int(170*caso(i+13)),2,2)}}ctx.globalAlpha=1;
-  luciSommerse(ctx,t-SPIAGGIA_V[2],dx);
   for(let i=0;i<30;i++){const y=276+168*caso(i+5)**1.4,l=(10+44*caso(i+30))*(y-240)/200,z=Math.sin(due/(700+500*caso(i))+i*1.7);if(z<0)continue;ctx.globalAlpha=.3*z;ctx.fillStyle='#8fb8f0';ctx.fillRect(int(800*caso(i+9)-l/2),int(y),int(l),2)}ctx.globalAlpha=1; // il mare che luccica
   for(let k=0;k<2;k++){const f=Math.sin(due/1500+k*2.4),y=int([472,511][k]+[5,9][k]*f);ctx.globalAlpha=.55-.2*f;ctx.fillStyle='#e8ecff';for(let x=0;x<800;x+=8)ctx.fillRect(x,int(y+3*Math.sin(x/46+due/900+k*2)+2*Math.sin(x/19+k)),8,k?3:2)}ctx.globalAlpha=1; // le onde a riva
   { // il dirigibile, ferito, si allontana con la piuma d'oro
-   const u=t/22000,x=tra(500,765,u),y=tra(132,96,u)+4*Math.sin(due/900),k=tra(.42,.2,min(1,u));for(let i=0;i<9;i++){const w=mod(due/3600+i/9,1),l=(5+15*w)*k*2;ctx.globalAlpha=.4*(1-w);ctx.fillStyle='#1c1838';ctx.fillRect(int(x-50*k-120*w*k-l/2),int(y-30*k-46*w*k),int(l),int(l))}ctx.globalAlpha=1;disegnaDirigibile(ctx,x,y,k,{tinta:'#1a1438',quanto:.72,rosso:'#5a2440'});ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x+20*k,y+34*k,20*k,'255,205,90',.7);ctx.restore()
+   const u=t/14500,x=tra(500,735,u),y=tra(132,96,u)+4*Math.sin(due/900),k=tra(.42,.19,min(1,u));for(let i=0;i<9;i++){const w=mod(due/3600+i/9,1),l=(5+15*w)*k*2;ctx.globalAlpha=.4*(1-w);ctx.fillStyle='#1c1838';ctx.fillRect(int(x-50*k-120*w*k-l/2),int(y-30*k-46*w*k),int(l),int(l))}ctx.globalAlpha=1;disegnaDirigibile(ctx,x,y,k,{tinta:'#1a1438',quanto:.72,rosso:'#5a2440'});ctx.save();ctx.globalCompositeOperation='lighter';const px=x+20*k,py=y+34*k,l=1+.12*Math.sin(due/260);alone(ctx,px,py,30*l,'255,190,80',.55);alone(ctx,px,py,11*l,'255,240,190',1);for(let i=0;i<7;i++){const w=(9+3*i)*(.7+.3*Math.sin(due/300+i*1.9));ctx.globalAlpha=.34-.04*i;ctx.fillStyle='#ffd98a';ctx.fillRect(int(px-w/2+2*Math.sin(due/420+i)),282+i*11,int(w),2)}ctx.restore() // la piuma e il suo riflesso sul mare
   }
   // quello che resta del costume, a riva
   const m=disP2('maschera'),gal=2*Math.sin(due/700);ctx.save();ctx.translate(150,int(suolo-12+gal*.4));ctx.rotate(-.32);ctx.drawImage(m,-m.width/2,-m.height/2);ctx.restore();
@@ -153,13 +144,12 @@ function* spiaggiaV(g,q){
   ctx.fillStyle='rgba(20,10,40,.4)';ctx.beginPath();ctx.ellipse(jx,suolo-1,tra(46,26,alza),6,0,0,7);ctx.fill();
   ctx.save();if(alza<1){ctx.translate(jx,suolo-10*(1-alza));ctx.rotate(-1.48*(1-alza));ctx.translate(-jx,-suolo)}drawPlayerAndFire(g);ctx.restore(); // sdraiato, poi in piedi
   if(una('su',t>SPIAGGIA_V[0]+500))suono('golem_passo',.15);
-  if(t>SPIAGGIA_V[1]-1200){const u=fascia01(t,SPIAGGIA_V[1]-1200,SPIAGGIA_V[1]-300);if(t<SPIAGGIA_V[2])piumaP2(ctx,jx+22,tra(suolo-6,g.jonny_y+48,u),-1.1+.1*Math.sin(due/300),24,1)} // l'ultima penna, raccolta
-  if(una('luci',t>SPIAGGIA_V[2])){suono('sole',.25);q.brano='citta';q.piano=.5}
-  if(una('tutte',t>SPIAGGIA_V[3]))suono('arrivo_luce',.3);
-  if(t>SPIAGGIA_V[4])continuaP2(g,ctx,t-SPIAGGIA_V[4]);
+  if(t>SPIAGGIA_V[1]-1200){const u=fascia01(t,SPIAGGIA_V[1]-1200,SPIAGGIA_V[1]-300);piumaP2(ctx,jx+22,tra(suolo-6,g.jonny_y+48,u),-1.1+.1*Math.sin(due/300),24,1)} // l'ultima penna, raccolta
+  if(una('penna',t>SPIAGGIA_V[1]-1200)){q.brano='citta';q.piano=.35}
+  if(t>SPIAGGIA_V[2])continuaP2(g,ctx,t-SPIAGGIA_V[2]);
   const b=1-fascia01(t,0,1500);if(b>0){ctx.fillStyle='rgba(214,236,255,'+b+')';ctx.fillRect(0,0,800,600)}
   spostaTela(0,0);yield 1000/60;
-  if(t>SPIAGGIA_V[4]+4700)return
+  if(t>SPIAGGIA_V[2]+4700)return
  }
 }
 function* finaleV(g,q,da='resa'){

@@ -86,7 +86,7 @@ function* chiudiQuadroP2(g,q,ctx,sopra){ // quello che sta davanti a tutto, poi 
  yield 1000/60
 }
 const toccaJonny=(g,x,y,m=0)=>x>g.jonny_x+14-m&&x<g.jonny_x+54+m&&y>g.jonny_y+12-m&&y<g.jonny_y+94+m;
-function feritoP2(g,danno,da){g.life-=danno;g.colpoDa=da>g.jonny_x+34?1:-1}
+function feritoP2(g,danno,da){if(g.parte2?.presa?.gira)return;g.life-=danno;g.colpoDa=da>g.jonny_x+34?1:-1}
 function pallottoleP2(g,q){
  q.pallottole=q.pallottole.filter(b=>{
   b.x+=b.vx;b.y+=b.vy;if(b.x<-20||b.x>820||b.y>620||b.y<-20)return false;
@@ -100,6 +100,7 @@ function pallottoleP2(g,q){
 const viviP2=q=>[...q.soldati,...q.volanti,...q.scarabei].filter(s=>s.vita>0&&s.stato!=='lanciato');
 const riquadroP2=s=>s.scarabeo?[s.x-44,TERRA_P2-84,88,84]:s.scimmia?[s.x-46,s.y-44,92,88]:s.vola?[s.x-44,s.y-46,88,92]:[s.x+8,s.y+4,64,96];
 function ferisciP2(g,q,s,danno,x,y){
+ if(s.mio){if(s.scoperto&&!q.presa)s.fretta=true;return} // e' gia' del serpente (parte2_scudi.js)
  if(s.vita<=0||s.stato==='corda'&&s.y<-60)return;
  if(s.scarabeo){scoppiaLanterna(g,q,s);return}
  if(s.scimmia){scacciaScimmia(g,q,s,x,y);return}
@@ -114,7 +115,7 @@ function dardiP2(g,q){ // la pistola si ferma sul primo, il dardo del sole li tr
  const vivi=viviP2(q),dentro=(s,x,y)=>{const [a,b,w,h]=riquadroP2(s);return x>a&&x<a+w&&y>b&&y<b+h};
  for(let i=g.bullets.length-1;i>=0;i--){const b=g.bullets[i],da=b.vista?b.x:g.jonny_x+34,s=vivi.find(s=>s.vita>0&&(dentro(s,b.x,b.y)||!b.vista&&dentro(s,(da+b.x)/2,b.y)||!b.vista&&dentro(s,da+8*b.verso,b.y)));b.vista=true;if(s){g.bullets.splice(i,1);ferisciP2(g,q,s,50*forzaColpo(b),b.x,b.y)}}
  for(const d of g.arco?.dardi??[]){
-  for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);if(s.scudo)segnaA(g,q,s);else ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
+  for(const s of vivi)if(!d.colpiti.has(s)&&dentro(s,d.x,d.y)){d.colpiti.add(s);if(s.scudo)segnaA(g,q,s,d);else ferisciP2(g,q,s,50*DANNO_DARDO*d.forza,d.x,d.y);suono('sole',.3)}
   const n=q.nave;if(n.bersaglio&&!d.colpiti.has(n)&&Math.hypot(d.x-motoreP2(n)[0],d.y-motoreP2(n)[1])<46){d.colpiti.add(n);colpisciNave(g,q,d.x,d.y)}
  }
 }
@@ -125,7 +126,7 @@ function frustaP2(g,area,colpita,forte){ // chiamata da colpisciConFrusta
  for(const h of q.ganci)if(h.preso&&!h.tagliato&&colpita(h,h.x-26,dorsoP2(q,h.x)-70,52,90))tagliaGancio(g,q,h)
 }
 // A chi mira la balestra da sola (alba.js)
-function bersagliP2(g){const q=g.parte2;if(!q)return[];return[...viviP2(q).filter(s=>!s.scarabeo).map(s=>[s.x+(s.vola?0:PERNO_S),s.y+(s.vola?0:46)]),...(q.nave.bersaglio?[motoreP2(q.nave)]:[]),...(q.apiQui??[])]}
+function bersagliP2(g){const q=g.parte2;if(!q)return[];return[...viviP2(q).filter(s=>!s.scarabeo).map(s=>[s.x+(s.vola?0:PERNO_S),s.y+(s.vola?0:46)]),...(q.nave.bersaglio?[motoreP2(q.nave)]:[]),...(q.mire??[])]}
 
 // --- Soldati a terra
 function calaSoldato(q,x,o={}){q.soldati.push({x,y:-140,vita:100,i:q.soldati.length,stato:'corda',da:due,verso:-1,colpito:-1e9,dist:180+q.soldati.length%3*52+casoP2(0,24),passo:casoP2(2.3,2.9),...o})}

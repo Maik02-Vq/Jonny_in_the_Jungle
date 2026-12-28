@@ -66,9 +66,9 @@ function disegnaAbitante(ctx,q,s){
   ctx.drawImage(im,occhio,0,w,p+1,0,-su,w,p+1)
  }else{ctx.drawImage(im,occhio,v,w,h-v,0,v,w,h-v);ctx.drawImage(im,occhio,0,w,v,0,giu,w,v)}
  if(s.n==='fabbra'){ // alza il martello, poi picchia: il ferro e' sull'incudine
-  const t=mod(due-s.nato,1250),a=!s.batte?0:t<560?-1.5*dolce(t/560):t<700?-1.5:t<790?tra(-1.5,-.35,(t-700)/90):tra(-.35,0,(t-790)/460);
+  const f=s.ferro&&due-s.ferro,vera=f>=0&&f<2*COLPO_M,t=vera?mod(f,COLPO_M)*1250/COLPO_M:mod(due-s.nato,1250),a=!(s.ferro?vera:s.batte)?0:t<560?-1.5*dolce(t/560):t<700?-1.5:t<790?tra(-1.5,-.35,(t-700)/90):tra(-.35,0,(t-790)/460);
   ctx.save();ctx.translate(50,57+giu);ctx.rotate(a);ctx.drawImage(disP2('martello'),-1,-11);ctx.restore();
-  if(s.batte&&t>=780&&s.prima<780){s.scintille=due;suono('legno_incastro',.12)}
+  if(s.batte&&!s.ferro&&t>=780&&s.prima<780){s.scintille=due;suono('legno_incastro',.12)}
   s.prima=t
  }
  if(s.n==='bambina'&&!s.senza){ctx.save();ctx.translate(43,49+(s.cammina?-su:giu));ctx.rotate(s.cammina?-.25+.35*Math.sin(due/110):.12*Math.sin(due/300));ctx.drawImage(disP2('giocattolo'),-6,-15);ctx.restore()}
@@ -136,9 +136,9 @@ function* cittaP2(g,q,parti=0){
    if(t>4500&&!q.frase||tap.Enter&&t>3000){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
    yield 1000/60;continue
   }
-  for(const s of q.gente){muoviAbitante(g,q,s,s.muta?-999:jx);disegnaAbitante(ctx,q,s)}
-  if(!q.passa&&!saluto)Q.vive(g,q,ctx,una,jx);
-  fabbraVende(g,q,ctx);
+  for(const s of q.gente){muoviAbitante(g,q,s,s.muta||s.ferro?-999:jx);disegnaAbitante(ctx,q,s)}
+  q.mire=[];if(!q.passa&&!saluto)Q.vive(g,q,ctx,una,jx);
+  proveFabbra(g,q,ctx);fabbraVende(g,q,ctx);
   frustataColpisce(g);protestaC(g,q);
   aggiornaFrusta(g);muoviJonnyQ(g,q,q.passa?-90:6,q.passa?920:760,Q.piani(q));
   muoviGemme(g,q,ctx);
@@ -160,19 +160,21 @@ function* cittaP2(g,q,parti=0){
    if(!saluto&&!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
+    else if(avvisoProve(g,q))consiglio(g,avvisoProve(g,q));
     else if(Q.avviso?.(g,q))consiglio(g,Q.avviso(g,q));
     else if(!q.frase){
      if(!q.quart&&!cura)consiglio(g,'WALK UP TO PEOPLE TO TALK');
      else if(!q.quart&&q.volanti.some(s=>s.stato==='gira'&&s.vita>0))consiglio(g,'S: WHIP THE THIEF!');
      else if(q.quart===1&&q.uccello?.stato==='pala'&&q.sopra===2)consiglio(g,'S: WHIP THE WOODEN BIRD!');
      else if(q.quart===3&&q.blocca)consiglio(g,q.spie.fatte===3&&g.pistole2?'D: SWAP WEAPON':q.spie.fatte?SPIE_C-q.spie.fatte+' TO GO':conPistole(g)?'JUMP AND HOLD A':'HOLD A: THE CROSSBOW AIMS BY ITSELF');
-     else if(q.quart===3&&q.provaRaffica&&due-q.provaRaffica<5000)consiglio(g,'HOLD A: BOTH PISTOLS');
+     else if(q.quart===3&&venderebbe(g)&&(g.gemme||0)>=PREZZO_PISTOLA&&t<9000)consiglio(g,'THE BLACKSMITH IS BACK IN THE STREET');
      if(q.quart<3&&q.favori.has(FAVORI_C[q.quart]))frecciaDestra(ctx,730,400)
     }
    }
    const buio=q.passa?fascia01(due-q.passa.da,60,460):q.entrato?1-fascia01(due-q.entrato,0,420):0;
    if(buio>0){ctx.fillStyle='rgba(30,12,40,'+buio+')';ctx.fillRect(0,0,800,600)}
   });
+  if(q.pergamena){q.pergamena=false;yield* pergamenaP2(g,q,ctx);continue}
   if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
   if(saluto&&t>SCENETTA_C-30&&una('scenetta',true)){ // le lanterne si vedono da lontano: poi si riprende da qui, anche con Invio
    const prima=due;g.colpito=null;yield* scenetta(g,16,VERSI_LANTERNE);

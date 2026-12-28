@@ -85,7 +85,7 @@ function disegnaHud(g){
  if(g.pietra)disegnaPietra(c,228,66,0,g.pietra); // cosa c'e' in punta alla frusta
  c.translate(94,60);c.scale(z,z);c.drawImage(n,0,-n.height/2);
  c.restore();
- gemmeHud(g,c);if(g.pistole2)iconaArmi(g,c);
+ gemmeHud(g,c);
  disegnaDiscoHud(g,c);
  borsaHud(g,c);
  disegnaSalvataggio(g,c);
