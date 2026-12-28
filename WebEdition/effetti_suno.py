@@ -15,8 +15,11 @@ EFFETTI = ['revolver_1', 'revolver_2', 'revolver_3', 'fucile_1', 'fucile_2', 'sc
            'soldato_hey', 'soldato_there', 'soldato_gethim', 'soldato_stop', 'soldato_colpito_1', 'soldato_colpito_2',
            'soldato_morte_1', 'soldato_morte_2', 'soldato_morte_3', 'soldato_ride',
            'guerriero_attacco_1', 'guerriero_attacco_2', 'guerriero_attacco_3', 'guerriero_colpito_1', 'guerriero_colpito_2', 'guerriero_colpito_3',
-           'guerriero_morte', 'jonny_salto_1', 'jonny_salto_2', 'jonny_caduta']
-FONDI = {'giungla': 'giungla_1', 'strana': 'giungla_2'}
+           'guerriero_morte', 'jonny_salto_1', 'jonny_salto_2', 'jonny_caduta',
+           # il duello con la Capitana (parte 2): suoni/sorgenti/duello.py
+           'occhio', 'raggio_occhio', 'cannone_lontano', 'torretta', 'uncino', 'vetro', 'tuffo', *[f'{n}_{i}' for n in ('parata', 'catena', 'capitana_affondo', 'capitana_colpita') for i in (1, 2, 3)],
+           *[f'{n}_{i}' for n in ('spada_legno', 'cannone', 'esplosione', 'colpo_giacca', 'capitana_sconfitta') for i in (1, 2)]]
+FONDI = {'giungla': 'giungla_1', 'strana': 'giungla_2', 'mare': 'mare_1', 'vento': 'vento_1'}
 play = Path(__file__).parent/'play'
 
 if __name__ == '__main__':

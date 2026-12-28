@@ -515,6 +515,66 @@ const VOCI = {
 3770,
 "f"
 ],
+"theroofsareburningicarrythepeopletheshipisyoursjonny": [
+"karu_15",
+5100,
+"f"
+],
+"noserpentnofriendsjustyouboy": [
+"capitano_04",
+6627,
+"g"
+],
+"bulletsmybladestopsthemall": [
+"capitano_05",
+5229,
+"g"
+],
+"mysword": [
+"capitano_06",
+1916,
+"g"
+],
+"wheremyeyelooksmycannonsfire": [
+"capitano_07",
+4524,
+"g"
+],
+"mygunsyoulittlepest": [
+"capitano_08",
+3358,
+"g"
+],
+"youarebreakingmyship": [
+"capitano_09",
+2770,
+"g"
+],
+"stayawayfrommyeye": [
+"capitano_10",
+2400,
+"g"
+],
+"myeyeicannotsee": [
+"capitano_11",
+4138,
+"g"
+],
+"enoughyouwinkid": [
+"capitano_12",
+3302,
+"g"
+],
+"neverturnyourbackonacaptain": [
+"capitano_13",
+4155,
+"g"
+],
+"ififallyoufallwithme": [
+"capitano_14",
+4014,
+"g"
+],
 "thesunwasonceabirdtheysay": [
 "narratore_01_1",
 4400,

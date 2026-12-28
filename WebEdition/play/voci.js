@@ -26,17 +26,17 @@ function fermaVoce(){
 }
 function azzeraVoci(){fermaVoce();righeViste={}}
 function avviaVoce(nome,suono){
- fermaVoce();for(const n of['duskar_risata','jonny_caduta'])sfumaSuono(n,200); // chi parla non ha versi sotto
+ fermaVoce();for(const n of['duskar_risata','jonny_caduta','capitana_affondo_1','capitana_affondo_2','capitana_affondo_3','capitana_colpita_1','capitana_colpita_2','capitana_colpita_3','capitana_sconfitta_1','capitana_sconfitta_2'])sfumaSuono(n,200); // chi parla non ha versi sotto
  if(!busVoci){busVoci=audioContext.createGain();busVoci.gain.value=muted?0:VOLUME_VOCI;limitatore(audioContext,busVoci).connect(audioContext.destination)}
  const nodo=audioContext.createBufferSource(),volume=audioContext.createGain(),p=parlato={nome,nodo,volume};
  nodo.buffer=suono;nodo.connect(volume);volume.connect(busVoci);nodo.onended=()=>{if(parlato===p)parlato=null};nodo.start()
 }
 function gruppoVoci(g){
  const id=g.current_background,q=g.parte2;
- if(id===SCENA_P2&&q)return q.tappa==='attacco'?'f':q.quart!=null?'e':'d';
+ if(id===SCENA_P2&&q)return q.tappa==='duello'?'g':q.tappa==='attacco'?'f':q.quart!=null?'e':'d';
  return id==null||id<9?'a':id<13?'b':id<23?'c':'d'
 }
-const DOPO_VOCI={a:g=>g.current_background>6?'b':null,b:g=>g.current_background>11?'c':null,c:g=>PARTE2&&g.current_background>21?'d':null,d:g=>g.parte2?.tappa==='drago'?'e':null,e:g=>g.parte2.quart===3?'f':null,f:()=>null};
+const DOPO_VOCI={a:g=>g.current_background>6?'b':null,b:g=>g.current_background>11?'c':null,c:g=>PARTE2&&g.current_background>21?'d':null,d:g=>g.parte2?.tappa==='drago'?'e':null,e:g=>g.parte2.quart===3?'f':null,f:()=>'g',g:()=>null};
 function caricaVoci(gruppo){
  for(const [nome,,g] of Object.values(VOCI)){
   if(g!==gruppo||vociPronte[nome])continue;

@@ -38,6 +38,7 @@ function bossInCorso(g){
 }
 function branoP2(q){ // la seconda parte
  if(!q)return 'strana';
+ if(q.tappa==='duello')return q.brano??'capitana'; // il finale lo zittisce, poi piano quello della citta'
  if(q.tappa==='attacco'||q.tappa==='guida'||q.tappa==='drago'&&q.fase==='lotta'||q.tappa==='ragno'&&!q.ragno?.aperto)return 'battaglia';
  if(q.brano)return q.brano; // dalla scenetta delle lanterne: silenzio, poi battaglia quando sale il dirigibile
  if(q.quart!=null)return q.quart===3?'belvedere':'citta';
@@ -58,6 +59,7 @@ function temaGiusto(g){
 }
 function branoDopo(g,ora){ // quello da tenere pronto
  const id=g.current_background,q=g.parte2;
+ if(id===SCENA_P2&&q&&(q.tappa==='duello'||q.fase==='capitano'))return ora==='battaglia'?'capitana':ora==='citta'?null:q.fase==='lotta'&&q.giro<2?null:'citta';
  if(id===SCENA_P2&&q)return ora==='battaglia'?q.tappa==='drago'?'citta':'strana':ora==='citta'?'belvedere':ora==='belvedere'||ora==='silenzio'||q.tappa==='strana'||q.tappa==='cima'||q.tappa==='drago'?'battaglia':null;
  if(ora==='boss')return id===22?'karu':'giungla';
  if(ora==='karu')return 'giungla';
@@ -76,15 +78,16 @@ function fermaMusica(ms=SFUMA_MS){
 }
 function livelloMusica(){ // piano mentre qualcuno parla, zero senza audio
  if(!busMusica)return;
- const vuole=muted?0:VOLUME_MUSICA*(voceInCorso()?.42:1);
+ const vuole=muted?0:VOLUME_MUSICA*(voceInCorso()?.42:1)*(game?.parte2?.piano??1);
  if(musica.livello!==vuole){musica.livello=vuole;busMusica.gain.cancelScheduledValues(0);busMusica.gain.setTargetAtTime(vuole,audioContext.currentTime,vuole&&vuole<VOLUME_MUSICA?.06:muted?.005:.25)}
 }
 // ---- Sottofondo di giungla: uccelli, insetti e foglie, piano sotto alla musica. Solo all'aperto -------------
-const FONDI={giungla:.8,strana:.65},ALL_APERTO=[0,1,2,3,4,5,6,12,13,14,15,16,17],fondiPronti={};
+const FONDI={giungla:.8,strana:.65,mare:.6,vento:.75},ALL_APERTO=[0,1,2,3,4,5,6,12,13,14,15,16,17],fondiPronti={};
 let fondo={nome:null},busFondo,passoScenetta=-9;
 function fondoGiusto(g){
  const id=g.current_background;
  if(id==null||g.phase==='intro'||passoScenetta>=passoVoci-1)return null; // nelle scenette c'e' il narratore
+ if(id===SCENA_P2&&g.parte2?.tappa==='duello')return g.parte2.mare?'mare':g.parte2.vento?'vento':null;
  if(id===SCENA_P2)return ['strana','ragno','guida','ponte','cima'].includes(g.parte2?.tappa)?'strana':null;
  return ALL_APERTO.includes(id)?'giungla':null
 }

@@ -217,13 +217,13 @@ function vitaAttacco(g,q,ctx,una,jx,t,vivi){
 function sagomaCapitano(ctx,x,y){ // x = centro, y = piedi; guarda a sinistra
  const im=disP2('capitano'),w=im.width,h=im.height;
  for(let r=0;r<h;r+=2){const v=max(0,r/h-.45)*5*Math.sin(due/330-r*.03);ctx.drawImage(im,0,r,w,2,int(x-w/2+(r<h-26?v:0)),int(y-h+r+2),w,2)} // l'orlo del cappotto si muove
- const X=x-w/2+31,Y=y-h+29;ctx.fillStyle='#ff4a30';ctx.fillRect(int(X),int(Y),4,3);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+2,Y+1,22,'255,70,40',.65+.25*Math.sin(due/240));ctx.restore()
+ const X=x-w/2+26,Y=y-h+20;ctx.fillStyle='#ff4a30';ctx.fillRect(int(X),int(Y),4,3);ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,X+2,Y+1,22,'255,70,40',.65+.25*Math.sin(due/240));ctx.restore()
 }
-const TEMPI_VESPER=[5200,8950,12100,21700,29000]; // prima battuta, cartello col nome, seconda, terza, chiusura
+const TEMPI_VESPER=[5200,8950,12100,21700,29000]; // prima battuta, cartello col nome, seconda, terza, risale alla nave
 function capitanoA(g,q,ctx,una,t){
- const meta=640,y=tra(-60,TERRA_P2,dolce((t-1500)/3000)),a=q.gente;q.pende=tra(q.pende,0,.05);
+ const meta=640,k=t-TEMPI_VESPER[4],y=tra(-60,TERRA_P2,dolce((t-1500)/3000)-(k>0?1.3*dolce(k/3000):0));q.pende=tra(q.pende,0,.05);
  const b=fascia01(t,200,1500);ctx.fillStyle='rgba(14,6,26,'+.46*b+')';ctx.fillRect(-120,-120,1040,840);
- ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34*b+.04*Math.sin(due/80);ctx.fillStyle='#ffb070';ctx.beginPath();ctx.moveTo(meta-26,-40);ctx.lineTo(meta-104,TERRA_P2+8);ctx.lineTo(meta+104,TERRA_P2+8);ctx.lineTo(meta+26,-40);ctx.fill();ctx.restore();
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.34*b+.04*Math.sin(due/80))*(1-fascia01(k,1200,2800));ctx.fillStyle='#ffb070';ctx.beginPath();ctx.moveTo(meta-26,-40);ctx.lineTo(meta-104,TERRA_P2+8);ctx.lineTo(meta+104,TERRA_P2+8);ctx.lineTo(meta+26,-40);ctx.fill();ctx.restore();
  if(una('luce',t>200)){suono('ombra',.7);scuoti(g,3,1500)}
  if(t>1500){ // l'argano: due catene e una pedana di ferro
   for(const l of[-40,40])catenaA(ctx,meta+l,y-4,meta+l*.5,-60,0);
@@ -236,6 +236,7 @@ function capitanoA(g,q,ctx,una,t){
  if(una('d1',t>TEMPI_VESPER[0]))diceP2(q,'So you are the boy.',2300,bocca);
  if(una('d2',t>TEMPI_VESPER[2]))diceP2(q,'My men. My chains. My patience.\nYou break everything, kid.',3500,bocca);
  if(una('d3',t>TEMPI_VESPER[3])){diceP2(q,'Give me the golden feather.\nOr I drop this bird from the sky.',4200,bocca);suono('fendente',.5)}
+ if(k>0)q.salita=salitaV(g,q,ctx,una,due-(q.daSale??=due)) // Karu porta via la gente, Jonny sale alla nave (parte2_finale.js)
 }
 
 // --- I tratti e il ciclo
@@ -247,7 +248,7 @@ const TAPPE_A=[
 function entraA(g,q,i){
  const T=TAPPE_A[i];q.parteA=i;q.fatti={};
  Object.assign(q,{tappa:'attacco',fase:'lotta',da:due,entrato:due,alto:0,sopra:null,abisso:false,appeso:null,slancio:0,mira:-1,frase:null,parla:null,blocca:false,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],apiQui:[],
-  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},fuoco:-160,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,presa:null,karuDice:null,avvisaScudo:null,trave:0,usati:0,
+  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},fuoco:-160,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,presa:null,salita:false,daSale:null,karuDice:null,avvisaScudo:null,trave:0,usati:0,
   gente:i?[]:POSTI_A.map((p,k)=>({n:p.n,x:p.x,verso:1,casa:1,trema:true,muta:true,seme:k,detto:0,parlato:0,nato:due,prima:0,dice:[]}))});
  q.nave.bersaglio=false;q.nave.rotta=null;if(!i)Object.assign(q.nave,{x:1100,y:40,k:1.5});
  TERRA_P2=T.terra;Object.assign(g,{jonny_x:i===0?700:i===1?190:40,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null
@@ -294,14 +295,14 @@ function* attaccoP2(g,q,parti=0,caduta=false){ // caduta: ci arriva dal belveder
   disegnaScoppiP2(ctx,q);disegnaSchegge(g);T.davanti?.(ctx,q);disegnaDanni(g);disegnaNumeriFrusta(g);
   ctx.restore();faville(ctx,fine?14:26,q.cam);
   disegnaHud(g);fraseP2(ctx,q);
-  if(fine){const [,nome,,,chiude]=TEMPI_VESPER;if(t>nome&&t<nome+3000)fasciaTitolo(ctx,t-nome,'CAPTAIN VESPER','THE IRON AIRSHIP','#ff7a5a');if(t>chiude)continuaP2(g,ctx,t-chiude)}
+  if(fine){const [,nome]=TEMPI_VESPER;if(t>nome&&t<nome+3000)fasciaTitolo(ctx,t-nome,'CAPTAIN VESPER','THE IRON AIRSHIP','#ff7a5a')}
   else if(!q.passa)avvisiA(g,q,ctx,t,vivi);
   const buio=q.passa?fascia01(due-q.passa.da,60,460):1-fascia01(due-q.entrato,0,420);if(buio>0){ctx.fillStyle='rgba(20,6,16,'+buio+')';ctx.fillRect(0,0,800,600)}
   applicaScossa(g);
   if(g.life<=0){spostaTela(0,0);yield* g.game_over()}
   yield 1000/60;
   if(q.passa&&due-q.passa.da>480)entraA(g,q,q.parteA+1);
-  if(fine&&t>TEMPI_VESPER[4]+4600)return
+  if(fine&&q.salita)return
  }
 }
 function avvisiA(g,q,ctx,t,vivi){

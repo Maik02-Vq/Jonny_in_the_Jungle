@@ -3,7 +3,7 @@
 // Comincia dopo i tre soli della scena 23: il Capitano sbarca sull'isola, Jonny scappa, Karu lo prende sul serpente.
 // PARTE2=false: il gioco finisce con i titoli di coda, come online. La copia di TEST lo mette a true (crea_test.py).
 // Ha un ciclo suo, con lo schermo che scorre, ma le mosse e le armi sono quelle del gioco (scena 24).
-// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, ragno e guida (parte2_ragno.js, fra strana e ponte), citta (parte2_citta.js, parte2_quartieri.js), attacco (parte2_attacco.js). Fondali approvati: assets/p2_*.
+// Le tappe: sbarco, strana (la giungla che combatte), ponte (che crolla), cima, drago, ragno e guida (parte2_ragno.js, fra strana e ponte), citta (parte2_citta.js, parte2_quartieri.js), attacco (parte2_attacco.js), duello (parte2_duello.js) e finale (parte2_finale.js). Fondali approvati: assets/p2_*.
 const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
@@ -667,16 +667,18 @@ g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
 
 // --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
 function* parte2(g,da){
- const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=da==='caduta'?0:TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
+ const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=da==='caduta'?0:TAPPE_A.findIndex(T=>T.id==='p2_'+da),duello=da?.startsWith('fine')?0:GIRI_V.indexOf('p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
 g.parte2Da=due;
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:vitaPiena(g),vita:vitaPiena(g),schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();g.nascosto=false;
  if(da==='drago'){TERRA_P2=SUOLI_P2.drago;g.bullets.length=0;Object.assign(g,{jonny_x:300,jonny_y:TERRA_P2-PIEDI,inScena:false,is_jumping:false,jump_count:15,scatto:null})}
- else if(assalto<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
- if(assalto<0&&da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
- if(assalto<0)yield* cittaP2(g,q,quart);
- if(assalto>=0)g.costume=true; // il completo di piume dura fino al Capitano
- yield* attaccoP2(g,q,max(0,assalto),assalto<0||da==='caduta');
+ else if(assalto<0&&duello<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
+ if(assalto<0&&duello<0&&da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
+ if(assalto<0&&duello<0)yield* cittaP2(g,q,quart);
+ if(assalto>=0||duello>=0)g.costume=true; // il completo di piume dura fino alla caduta del finale
+ if(duello<0)yield* attaccoP2(g,q,max(0,assalto),assalto<0||da==='caduta');
+ if(!da?.startsWith('fine'))yield* duelloP2(g,q,max(0,duello));
+ yield* finaleV(g,q,{fine_caduta:'caduta',fine_spiaggia:'spiaggia'}[da]);
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
 function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
@@ -684,4 +686,4 @@ function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli
  yield* g.show_final_credits_on_image(g.screen,load_image('Credits.png',[g.WINDOW_WIDTH,g.WINDOW_HEIGHT]));
  throw finished
 }
-const puntoP2=g=>{const q=g.parte2;return q?.tappa==='guida'&&!q.finita?'p2_guida':!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ragno:'p2_ragno',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id,attacco:TAPPE_A[q.parteA??0].id}[q.tappa]??null};
+const puntoP2=g=>{const q=g.parte2;return q?.tappa==='guida'&&!q.finita?'p2_guida':!q||q.finita||g.inScena||q.fase==='arriva'?null:{sbarco:'p2',strana:'p2_giungla',ragno:'p2_ragno',ponte:'p2_fuga',drago:'p2_drago',citta:QUARTIERI_C[q.quart??0].id,attacco:TAPPE_A[q.parteA??0].id,duello:GIRI_V[q.giro??0]}[q.tappa]??null};

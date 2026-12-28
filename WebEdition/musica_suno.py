@@ -14,6 +14,7 @@ CICLI = {  # nome nel gioco: (file di Suno, inizio, fine)
     'strana': ('jungle-call-1', 5.38, 61.88),
     'boss': ('masked-swashbuckler', 4.10, 94.61),
     'battaglia': ('masked-swashbuckler-1', 21.38, 109.98),
+    'capitana': ('d-minor-assault-1', 16.86, 96.86),  # duello della parte 2: 50 battute giuste
     'karu': ('d-minor-assault', 30.74, 88.34),
     'citta': ('first-light', 3.88, 117.28),
     'belvedere': ('first-light-1', 11.35, 120.05),

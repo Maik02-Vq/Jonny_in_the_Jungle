@@ -16,7 +16,8 @@ GRUPPI = [  # si caricano un gruppo alla volta, quello delle scene in corso
     ('b', 'akamu|duskar|jana|narratore_0'),
     ('c', 'guerriero_alato|karu_0[1-3]|narratore'),
     ('d', 'soldato_0[4-9]|soldato_1[0-4]|karu_0'),
-    ('f', 'soldato_15|mercante_0[67]|bambina_0[78]|erborista_0[67]|fabbra_0[34]|karu_1[234]|capitano'),
+    ('g', 'capitano_0[4-9]|capitano_1'),
+    ('f', 'soldato_15|mercante_0[67]|bambina_0[78]|erborista_0[67]|fabbra_0[34]|karu_1[2345]|capitano'),
     ('e', ''),
 ]
 DOPPIE = {'mercante_06': 'mercante:help'}  # stesso testo, due voci: qui il gioco dice chi parla

@@ -58,7 +58,10 @@ const PUNTI=[
  {id:'p2_belvedere',scena:SCENA_P2,nome:'THE LOOKOUT',prima:g=>riprendiP2(g,'belvedere')},
  {id:'p2_attacco',scena:SCENA_P2,nome:'CITY ON FIRE',prima:g=>riprendiP2(g,'attacco')},
  {id:'p2_torre',scena:SCENA_P2,nome:'THE OLD TOWER',prima:g=>riprendiP2(g,'torre')},
- {id:'p2_catene',scena:SCENA_P2,nome:'THE LEANING ROOFS',prima:g=>riprendiP2(g,'catene')}
+ {id:'p2_catene',scena:SCENA_P2,nome:'THE LEANING ROOFS',prima:g=>riprendiP2(g,'catene')},
+ {id:'p2_duello',scena:SCENA_P2,nome:'THE SABER',prima:g=>riprendiP2(g,'duello')},
+ {id:'p2_duello_2',scena:SCENA_P2,nome:'THE EYE',prima:g=>riprendiP2(g,'duello_2')},
+ {id:'p2_duello_3',scena:SCENA_P2,nome:'THE FALLING DECK',prima:g=>riprendiP2(g,'duello_3')}
 ].filter(p=>PARTE2||p.scena!==SCENA_P2);
 function golemAlloStadio(g,n){for(const t of g.treasures2)t.collected=true;Object.assign(g.golem_data,{alive:true,stadio:n,life:SOGLIA_GOLEM[n-1]})}
 const TORRE_META=11; // il ripiano solido a meta' della salita

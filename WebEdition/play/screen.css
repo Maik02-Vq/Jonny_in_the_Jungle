@@ -72,6 +72,8 @@ aside button{position:absolute;padding:0;font-size:0;touch-action:none;-webkit-t
 .due .actions{margin-top:calc(max(46px,var(--gruppo)*.36)*1.11 + 6px)}
 .actions .chiama:not(.down):after{content:"";position:absolute;inset:0 0 12%;border-radius:8px;background:#ffe9a03a;box-shadow:0 0 12px 5px #ffd75a;animation:chiama .7s infinite alternate;will-change:opacity}
 .scambia .actions [data-key=KeyD]:after{content:"";position:absolute;inset:0 0 10%;border-radius:50%;background:#ffe9a03a;box-shadow:0 0 14px 7px #ffd75a;animation:chiama .3s infinite alternate}
+/* il consiglio del duello accende il tasto che serve (parte 2) */
+.luce-a .actions [data-key=KeyA]:not(.down):after,.luce-s .actions [data-key=KeyS]:not(.down):after{content:"";position:absolute;inset:0 0 12%;border-radius:50%;background:#ffe9a03a;box-shadow:0 0 14px 7px #ffd75a;animation:chiama .3s infinite alternate}
 @keyframes chiama{from{opacity:.15}}
 @media(orientation:landscape){
 main{--w:min(100vw,133.33dvh)}

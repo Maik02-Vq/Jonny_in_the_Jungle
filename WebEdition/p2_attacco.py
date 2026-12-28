@@ -13,13 +13,7 @@ x0,y0,x1,y1=488,609,722,716;a=np.asarray(tetti.crop((x0,y0,x1,y1))).astype(int);
 foglia=((g>b*1.02)&(g+r>60)).astype(np.uint8);foglia[:31]=1
 foglia=cv2.morphologyEx(foglia,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));n,et=cv2.connectedComponents(foglia);m=et==et[4,20]
 salva(Image.fromarray(np.dstack([a,m*255]).astype(np.uint8)),'ripiano')
-# il Capitano, per ora solo controluce: la seconda proposta di 18-capitano-proposte.png, scurita, col bordo acceso a destra
-c=Image.open(F+'18-capitano-proposte.png').convert('RGBA');x0,y0,x1,y1=505,15,915,995;c=c.crop((x0,y0,x1,y1));k=150/980
-q=np.asarray(c).astype(np.float32);al=(q[...,3:]>200).astype(np.float32);w,h=round(c.width*k),150
-p=[np.asarray(Image.fromarray(v).resize((w,h),Image.BOX)) for v in (q[...,0]*al[...,0],q[...,1]*al[...,0],q[...,2]*al[...,0],al[...,0])]
-m=p[3]>.5;rgb=np.stack([v/np.maximum(p[3],.01) for v in p[:3]],-1);buio=np.array((20,10,30))+rgb*np.array((.2,.12,.18))
-fuori=m&~np.roll(m,-1,1);fuori|=m&~np.roll(m,1,0);buio[fuori]=(255,136,70)
-salva(Image.fromarray(np.dstack([np.clip(buio,0,255),m*255]).astype(np.uint8)),'capitano')
+# la sagoma della Capitana (p2_capitano) la fa p2_duello.py
 # la ringhiera del belvedere da sola: il dirigibile le sale dietro
 import cv2
 b=np.asarray(Image.open(D+'/p2_belvedere.webp').convert('RGB'))[470:537].astype(int)

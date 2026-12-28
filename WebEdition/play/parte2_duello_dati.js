@@ -1,0 +1,2 @@
+// Creato da p2_duello.py: per ogni posa della Capitana x, larghezza, altezza, perno e occhio nel foglio.
+const POSE_V = {"guardia": [0, 77, 138, 42, 33, 38], "affondo": [81, 180, 114, 104, 86, 22], "parata": [265, 64, 139, 30, 19, 40], "disarmata": [333, 78, 129, 38, 50, 25], "punta": [415, 77, 136, 46, 40, 25], "uncino": [496, 99, 133, 66, 63, 25], "rotto": [599, 82, 136, 48, 27, 34], "piuma": [685, 84, 120, 43, 40, 32], "piantata": [773, 150, 170, 92, 72, 72], "terra": [927, 84, 120, 43, 40, 32]};

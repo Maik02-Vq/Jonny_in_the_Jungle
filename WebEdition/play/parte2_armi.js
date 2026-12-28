@@ -77,9 +77,9 @@ function iconaArmi(g,c){ // chiamata da disegnaHud
 }
 let classiArmi='';
 function mostraArmi(g){ // chiamata a ogni passo: le classi che accendono il pulsante D (screen.css)
- const c=g&&cambiaArmi(g)?['due',conPistole(g)?'':'balestra',lampoArmi(g)?'scambia':''].join(' '):'';
+ const c=(g&&cambiaArmi(g)?['due',conPistole(g)?'':'balestra',lampoArmi(g)?'scambia':'']:[]).concat(g?.parte2?.luce??[]).join(' ');
  if(c===classiArmi)return;
- classiArmi=c;for(const n of['due','balestra','scambia'])$('stage').classList.toggle(n,c.split(' ').includes(n));misure=null
+ classiArmi=c;for(const n of['due','balestra','scambia','luce-a','luce-s'])$('stage').classList.toggle(n,c.split(' ').includes(n));misure=null
 }
 
 // --- La fabbra: ordine in strada, consegna al belvedere. Vicino a lei S paga
