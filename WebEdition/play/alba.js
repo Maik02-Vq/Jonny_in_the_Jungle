@@ -88,9 +88,10 @@ function disegnaArcoSole(ctx,x,y,a,verso,{tesa=0,dardo=false,accesa=false,k=.86,
 const liberoArco=g=>!!g.balestra&&([23,SCENA_P2].includes(g.current_background)||g.current_background<18&&liberoFrusta(g))&&!g.inScena&&!frustaOccupata(g)&&!(g.colpito&&due-g.colpito.da<COLPITO_MS)&&!(g.current_background===23&&g.alba?.finale); // il finale della scena 23 la ferma, la parte 2 la riprende
 function tastiBalestra(g){
  if(!g.balestra)return;
+ if(g.pistole2&&conPistole(g)){if(g.arco)g.arco.giu=g.arco.tesa=null;return} // A tenuto e' la raffica (parte2_armi.js)
  const m=g.arco??={giu:null,tesa:null,alzo:0,scocca:-1e9,dardi:[]};
  if(!liberoArco(g)){if(m.tesa==null||!g.colpito||due-g.colpito.da>=COLPITO_MS)m.giu=m.tesa=null;return} // un colpo preso non fa perdere la tensione: il tiro aspetta
- if(g.keys.KeyA){
+ if(g.keys.KeyA&&!(g.planata?.su&&m.tesa==null)){ // con le ali aperte non si tende
   m.giu??=due;
   if(m.tesa==null&&due-m.giu>=ATTESA_A&&due-m.scocca>RIPOSO_A){m.tesa=due;m.alzo=0;m.mano=false;m.sole=null;suono('corda',.4)}
  }else{

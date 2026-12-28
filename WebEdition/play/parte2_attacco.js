@@ -253,9 +253,9 @@ function entraA(g,q,i){
  TERRA_P2=T.terra;Object.assign(g,{jonny_x:i===0?700:i===1?190:40,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null
 }
 const inclinaA=(ctx,q)=>{ctx.save();if(abs(q.pende)>.0005){ctx.translate(400,TERRA_P2);ctx.rotate(q.pende);ctx.translate(-400,-TERRA_P2)}};
-function* attaccoP2(g,q,parti=0){
+function* attaccoP2(g,q,parti=0,caduta=false){ // caduta: ci arriva dal belvedere, precipitando (parte2_armi.js)
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o);
- Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraA(g,q,parti);
+ Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraA(g,q,parti);if(caduta)yield* cadutaA(g,q);
  while(true){
   const T=TAPPE_A[q.parteA],t=due-q.da,torre=q.parteA===1,tetti=q.parteA===2,fine=q.fase==='capitano';pygame.event.get();
   g.keys=q.passa?torre?{}:{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:fine&&g.jonny_x>300?{ArrowLeft:true}:fine&&g.jonny_x<230?{ArrowRight:true}:g.inScena?{}:{...keys,...tap};
@@ -313,7 +313,7 @@ function avvisiA(g,q,ctx,t,vivi){
  }else if(q.parteA===1){if(q.usati<2)consiglio(g,q.mira>=0?'S: GRAB THE GOLDEN RING':'GET CLOSER TO THE GOLDEN RING');else if(q.sopra===3)consiglio(g,'CLEAR THE SKY FIRST')}
  else{
   const k=q.catene?.[q.catena],scudo=q.soldati.some(s=>s.vita>0&&s.scudo&&!s.segnato);
-  if(k?.da&&scudo)consiglio(g,g.arco?.tesa!=null?(g.arco.piena?'NOW LET GO!':'KEEP HOLDING A...'):'HOLD A: MARK THE SHIELD FOR KARU');
+  if(k?.da&&scudo)consiglio(g,conPistole(g)?'D: SWAP TO THE CROSSBOW':g.arco?.tesa!=null?(g.arco.piena?'NOW LET GO!':'KEEP HOLDING A...'):'HOLD A: MARK THE SHIELD FOR KARU');
   else if(k?.da&&!k.scudi_vivi)consiglio(g,'S: WHIP THE CHAIN');
   else if(k&&!k.da&&!vivi.length&&q.catena)frecciaDestra(ctx,730,360)
  }

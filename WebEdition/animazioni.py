@@ -129,8 +129,9 @@ class Tela:
                 if d < m[0]:
                     m = (d, (ex*.75-ey*.66)/r, r)
             return m
-        for y in range(-OY, H-OY):
-            for x in range(-OX, W-OX):
+        xs, ys, r = [p[0] for p in punti], [p[1] for p in punti], max(raggi)+2
+        for y in range(max(-OY, math.floor(min(ys)-r)), min(H-OY, math.ceil(max(ys)+r)+1)):
+            for x in range(max(-OX, math.floor(min(xs)-r)), min(W-OX, math.ceil(max(xs)+r)+1)):
                 d, luce, _ = dist(x, y)
                 if d <= 0:
                     self.punto(x, y, tinte[0 if luce > .28 else 1 if luce > -.38 else 2])

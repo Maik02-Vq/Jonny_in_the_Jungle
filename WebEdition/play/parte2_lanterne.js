@@ -5,9 +5,12 @@
 const VERSI_LANTERNE=['The lanterns rise, the people sing,','And Jonny rests beneath a wing.','Her spies are gone, her eyes are blind,','But golden lights are easy to find.'];
 DURATA[16]=14100;
 const PASSA_L=500,PRIMA_L=480; // la dissolvenza fra due disegni, e quanto prima del verso comincia
-function pezzoL(ctx,nome,a=0,dx=0,dy=0,k=1){
- const [x,y,l,h,px,py,X,Y]=LANTERNE_D[nome];
- ctx.save();ctx.translate(X+dx,Y+dy);ctx.rotate(a*RAD);ctx.scale(k,k);ctx.drawImage(disP2('lanterne_pezzi'),x,y,l,h,-px,-py,l,h);ctx.restore()
+// Jonny seduto col costume dell'albatros (p2_spalle.py): le piume le ha avute poco prima
+if(PARTE2)files['p2_spalle.png']??='p2_spalle.webp';
+const SPALLE_L={"corpo": [0, 0, 192, 160, 100, 152, 280, 416], "testa": [194, 0, 132, 94, 66, 98, 284, 276]};
+function pezzoL(ctx,nome,a=0,dx=0,dy=0,k=1,foglio='lanterne_pezzi',dati=LANTERNE_D){
+ const [x,y,l,h,px,py,X,Y]=dati[nome];
+ ctx.save();ctx.translate(X+dx,Y+dy);ctx.rotate(a*RAD);ctx.scale(k,k);ctx.drawImage(disP2(foglio),x,y,l,h,-px,-py,l,h);ctx.restore()
 }
 function luceL(ctx,punti,tinta,forza){ // finestre e lampade che tremano
  ctx.save();ctx.globalCompositeOperation='lighter';punti.forEach(([x,y,r],i)=>alone(ctx,x,y,r,tinta,forza*(.7+.18*onda(due,7,i*2)+.12*onda(due,17,i))));ctx.restore()
@@ -30,7 +33,8 @@ const QUADRI_L=[
   GENTE_L.forEach((n,i)=>pezzoL(ctx,'gente_'+n,0,0,-2*Math.round(2.4*max(0,onda(t,5.2+caso(i),i*1.9)))));
   pezzoL(ctx,'pale',t*.035);pezzoL(ctx,'davanti');
   const r=onda(t,1.7),su=fascia01(t,700,2200);
-  pezzoL(ctx,'jonny',0,0,-.7*r-.7);pezzoL(ctx,'testa',-3*su+.8*onda(t,1.1),0,-1.2*r-.8);
+  if(game.costume){pezzoL(ctx,'testa',-3*su+.8*onda(t,1.1),0,-1.2*r-.8,1,'spalle',SPALLE_L);pezzoL(ctx,'corpo',0,0,-.7*r-.7,1,'spalle',SPALLE_L)}
+  else{pezzoL(ctx,'jonny',0,0,-.7*r-.7);pezzoL(ctx,'testa',-3*su+.8*onda(t,1.1),0,-1.2*r-.8)}
   const salta=fascia01(t,1500,1800)*max(0,onda(t,6.4))*(1-fascia01(t,3400,3900)); // la bambina indica, tutta contenta
   pezzoL(ctx,'braccio',5*onda(t,3.4)*(.4+su*.6),0,-3*salta);pezzoL(ctx,'bimba',0,0,-1.6*salta);pezzoL(ctx,'bimba_t',2.6*onda(t,2.1,1)-2*su,0,-3*salta-.5*r)
  },

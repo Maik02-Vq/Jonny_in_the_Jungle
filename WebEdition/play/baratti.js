@@ -11,7 +11,7 @@ const BARATTI={ // chi, che cosa da', prezzo, che cosa dice
  macina:{da:'fucile',prezzo:['gemme',3],offre:"The red coats ran. They left this.\nThree gems, and it's yours.",fatto:"Hmm, ten shots.\nMake 'em count."}
 };
 const vitaPiena=g=>g.polvereSole?VITA_SOLE:100;
-const forzaColpo=(b,k=3)=>b.fucile?k:1; // quanti colpi di pistola vale
+const forzaColpo=(b,k=3)=>b.fucile?k:b.forza??1; // quanti colpi di pistola vale
 const presi=l=>(l??[]).filter(t=>t.collected).length;
 const tesoriPassaggi=g=>Object.fromEntries(Object.entries(PASSAGGI).filter(([,P])=>P.tesori).map(([da,P])=>[da,P.tesori.map((_,i)=>(g.passaggi?.[da]?.tesori[i].preso??g.passaggiPresi?.[da]?.[i])?1:0)]));
 function borsaBaratti(g){ // quello che Jonny ha trovato, meno quello che ha gia' dato
@@ -121,12 +121,13 @@ function cartelloBaratto(g,ctx,b,x,qui,trema){ // tavoletta appesa accanto a chi
 }
 
 // --- La fila sotto la barra della vita: tesori e gemme nel villaggio, fucile e fiasca finche' ci sono
-const borsaVisibile=g=>!!(g.colpiFucile>0||g.fiasca||g.passaggio&&PASSAGGI[g.current_background]?.villaggio&&g.passaggio.cam>330);
+const fucileInSpalla=g=>g.colpiFucile>0&&!g.pistole2&&!g.costume; // con le armi della parte 2 resta da parte
+const borsaVisibile=g=>!!(fucileInSpalla(g)||g.fiasca||g.passaggio&&PASSAGGI[g.current_background]?.villaggio&&g.passaggio.cam>330);
 function borsaHud(g,c){
  if(!borsaVisibile(g))return;
  const pezzi=[],a=g.avvisoBorsa,salta=n=>a?.cosa===n&&due-a.da<500?-Math.round(7*Math.sin((due-a.da)/500*Math.PI)):0;
  if(g.passaggio&&PASSAGGI[g.current_background]?.villaggio){const b=borsaBaratti(g);for(const t of['tesori','gemme']){const s=scritta('X'+b[t],2);pezzi.push([28+s.width,x=>{moneta(g,c,t,x+13,106,24);c.drawImage(s,x+28,97)}])}}
- if(g.colpiFucile>0){const s=scritta('X'+g.colpiFucile,2,g.colpiFucile>3?'#fff3b0':'#ffb0a0',g.colpiFucile>3?'#f2a51f':'#ef3524');pezzi.push([60+s.width,x=>{pezzoBaratto(c,'fucile_p',x+29,106+salta('fucile'));c.drawImage(s,x+60,97)}])}
+ if(fucileInSpalla(g)){const s=scritta('X'+g.colpiFucile,2,g.colpiFucile>3?'#fff3b0':'#ffb0a0',g.colpiFucile>3?'#f2a51f':'#ef3524');pezzi.push([60+s.width,x=>{pezzoBaratto(c,'fucile_p',x+29,106+salta('fucile'));c.drawImage(s,x+60,97)}])}
  if(g.fiasca)pezzi.push([27,x=>pezzoBaratto(c,'fiasca_p',x+15,105+salta('fiasca'))]);
  const aria=14; // fra un oggetto e l'altro, anche coi numeri a due cifre
  let x=20;const l=pezzi.reduce((n,p)=>n+p[0]+aria,0)-aria+12;cornice(c,x-4,90,l,32);
@@ -134,7 +135,7 @@ function borsaHud(g,c){
 }
 
 // --- Il fucile dei soldati: prende il posto della pistola finche' ha colpi, poi Jonny lo butta
-const haFucile=g=>g.colpiFucile>0&&g.current_background!==2&&!(g.current_background>=18&&g.current_background<=22);
+const haFucile=g=>fucileInSpalla(g)&&g.current_background!==2&&!(g.current_background>=18&&g.current_background<=22);
 function sparaFucile(g,shot){ // da drawPlayerAndFire
  shot.fucile=true;shot.x+=shot.verso*(g.is_jumping?16:10);shot.y+=5;g.colpiFucile--;g.nextShot=due+CADENZA_FUCILE;
  suono('soldato_sparo',.62);scuoti(g,3.5,130);schegge(g,shot.x,shot.y,7,LAMPO,3.2);

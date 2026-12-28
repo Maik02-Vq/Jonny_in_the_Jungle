@@ -112,7 +112,8 @@ function fotografa(g,id){
   aliante:g.aliante?{...g.aliante}:null,
   canoa:g.canoa?{presi:[...g.canoa.presi],qualita:g.canoa.qualita,riparata:g.canoa.riparata}:null,
   tesori:TESORI.map(n=>g[n].map(t=>t.collected?1:0)),
-  passaggi:tesoriPassaggi(g),baratti:{...g.baratti},fucile:g.colpiFucile||0,fiasca:!!g.fiasca,polvere:!!g.polvereSole // villaggio (baratti.js)
+  passaggi:tesoriPassaggi(g),baratti:{...g.baratti},fucile:g.colpiFucile||0,fiasca:!!g.fiasca,polvere:!!g.polvereSole, // villaggio (baratti.js)
+  pistole2:!!g.pistole2,arma:g.arma??null,costume:!!g.costume,ordine:g.ordine??null,favori:g.favoriP2??null // parte 2 (parte2_armi.js)
  }
 }
 // Una partita nuova portata al punto p, con tutto quello che si era conquistato.
@@ -121,7 +122,7 @@ function riparti(p){
  const g=game,punto=p&&PUNTI[indicePunto(p.id)];
  if(!punto){step();return}
  const piena=p.polvere?VITA_SOLE:100;
- Object.assign(g,{punto:p,score:p.punti,life:piena,vita:piena,passaggiPresi:p.passaggi,baratti:{...p.baratti},colpiFucile:p.fucile||0,fiasca:!!p.fiasca,polvereSole:!!p.polvere,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,gemme:p.gemme||null,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
+ Object.assign(g,{punto:p,score:p.punti,life:piena,vita:piena,passaggiPresi:p.passaggi,baratti:{...p.baratti},colpiFucile:p.fucile||0,fiasca:!!p.fiasca,polvereSole:!!p.polvere,pistole2:!!p.pistole2,arma:p.arma??null,costume:!!p.costume,ordine:p.ordine??null,favoriP2:p.favori?[...p.favori]:null,hud:null,pietra:p.pietra,schiantoImparato:p.schianto,balestra:p.balestra,barraLunga:p.barra,gemme:p.gemme||null,aliante:p.aliante&&{...p.aliante},current_background:punto.scena,jonny_x:punto.x??100,jonny_y:punto.y??400,is_jumping:false,jump_count:15});
  if(p.canoa)g.canoa={...p.canoa,presi:[...p.canoa.presi],quando:{}};
  TESORI.forEach((n,i)=>g[n].forEach((t,k)=>{t.collected=!!p.tesori[i]?.[k]}));
  punto.prepara?.(g);
@@ -147,7 +148,8 @@ function controllaPartita(p){ // quello che arriva dal browser puo' essere vecch
   canoa:c?{presi:LISTA_CANOA.filter(n=>c.presi?.includes?.(n)),qualita:Math.max(0,Math.min(1,Number(c.qualita)||0)),riparata:!!c.riparata}:null,
   tesori:TESORI.map((n,i)=>Array.isArray(p.tesori[i])?p.tesori[i].map(v=>v?1:0):[]),
   passaggi:Object.fromEntries(Object.keys(PASSAGGI).filter(k=>Array.isArray(p.passaggi?.[k])).map(k=>[k,p.passaggi[k].map(v=>v?1:0)])),
-  baratti:Object.fromEntries(['pane','fucile','fiasca','polvere'].map(k=>[k,!!p.baratti?.[k]])),fucile:Math.max(0,Math.min(COLPI_FUCILE,Math.trunc(Number(p.fucile)||0))),fiasca:!!p.fiasca,polvere:!!p.polvere
+  baratti:Object.fromEntries(['pane','fucile','fiasca','polvere'].map(k=>[k,!!p.baratti?.[k]])),fucile:Math.max(0,Math.min(COLPI_FUCILE,Math.trunc(Number(p.fucile)||0))),fiasca:!!p.fiasca,polvere:!!p.polvere,
+  pistole2:!!p.pistole2,arma:['pistole','balestra'].includes(p.arma)?p.arma:null,costume:!!p.costume,ordine:p.ordine==='pagato'?'pagato':null,favori:Array.isArray(p.favori)?['ladra','uccello','fiori','spie'].filter(n=>p.favori.includes(n)):null
  }
 }
 function salvaPartita(p){partita=p;try{localStorage.setItem(CHIAVE_PARTITA,JSON.stringify(p))}catch{}}

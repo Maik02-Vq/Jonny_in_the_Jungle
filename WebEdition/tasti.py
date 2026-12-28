@@ -1,4 +1,4 @@
-"""Disegna i pulsanti in rilievo per il telefono: croce, sparo, frusta, salto, Enter.
+"""Disegna i pulsanti in rilievo per il telefono: croce, sparo, frusta, salto, cambio arma, Enter.
 
 Uso: python3 tasti.py [cartella dove salvare anche i PNG]
 Li scrive dentro play/screen.css come variabili (--tasto-...), cosi' valgono anche nella pagina unica di bundle.py.
@@ -13,12 +13,14 @@ ORO = [(255, 232, 150), (244, 190, 84), (196, 130, 44), (128, 74, 24)]
 SPESSO = 5                                   # quanto sporge un pulsante alzato
 GEMME = {'a': [(255, 150, 120), (226, 70, 48), (176, 38, 34), (118, 20, 30)],
          's': [(255, 214, 120), (232, 150, 40), (186, 100, 22), (124, 58, 16)],
-         'salto': [(150, 240, 150), (58, 178, 92), (28, 126, 74), (14, 80, 56)]}
+         'salto': [(150, 240, 150), (58, 178, 92), (28, 126, 74), (14, 80, 56)],
+         'd': [(160, 214, 255), (66, 132, 216), (38, 84, 170), (24, 48, 112)]}
 LETTERE = {'A': '01110 10001 10001 11111 10001 10001 10001', 'S': '01111 10000 10000 01110 00001 00001 11110',
            'E': '11111 10000 10000 11110 10000 10000 11111', 'N': '10001 11001 10101 10101 10011 10001 10001',
            'T': '11111 00100 00100 00100 00100 00100 00100', 'R': '11110 10001 10001 11110 10100 10010 10001',
            'J': '00111 00010 00010 00010 00010 10010 01100', 'U': '10001 10001 10001 10001 10001 10001 01110',
-           'M': '10001 11011 10101 10101 10001 10001 10001', 'P': '11110 10001 10001 11110 10000 10000 10000'}
+           'M': '10001 11011 10101 10101 10001 10001 10001', 'P': '11110 10001 10001 11110 10000 10000 10000',
+           'D': '11110 10001 10001 10001 10001 10001 11110'}
 ICONE = {'a': '''
 ...............#..
 .#################
@@ -54,7 +56,30 @@ ICONE = {'a': '''
 .....######.....
 ................
 .....######.....
-.....######.....'''}
+.....######.....''', 'pistole': '''
+....###########
+...############
+....####.#.....
+...###.........
+...##..........
+...............
+.###########...
+############...
+.####.#........
+###............
+##.............''', 'balestra': '''
+.......##.....
+.........##...
+.......#..##..
+......#....#..
+.....#.....##.
+##############
+##############
+.....#.....##.
+......#....#..
+.......#..##..
+.........##...
+.......##.....'''}
 
 def scrivi(im, testo, x, y, colore):
     for c in testo:
@@ -74,8 +99,23 @@ def icona(im, nome, cx, cy):
 def tinta(colori, luce):
     return (*colori[min(3, max(0, int((1-luce)*4)))], 255)
 
-def gemma(nome, n, testo):
-    """Cupola colorata con la ghiera d'oro. n: diametro in punti del disegno."""
+def frecce(im, cx, cy, r, archi, colore=(255, 222, 96, 255)):
+    """Due archi con la punta: il segno dello scambio."""
+    punti = set()
+    for a0, a1 in archi:
+        for k in range(200):
+            a = math.radians(a0+(a1-a0)*k/199)
+            for q in (r, r-1): punti.add((round(cx+q*math.cos(a)), round(cy+q*math.sin(a))))
+        a = math.radians(a1); tx, ty, ex, ey = -math.sin(a), math.cos(a), cx+(r-.5)*math.cos(a), cy+(r-.5)*math.sin(a)
+        for y in range(im.height):
+            for x in range(im.width):
+                u, v = (x-ex)*tx+(y-ey)*ty, abs((x-ex)*-ty+(y-ey)*tx)
+                if -1 <= u <= 4 and v <= (4-u)*.95: punti.add((x, y))
+    for x, y in punti:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)): im.putpixel((x+dx, y+dy), SCURO)
+    for p in punti: im.putpixel(p, colore)
+def gemma(nome, n, testo, arma=None):
+    """Cupola colorata con la ghiera d'oro. n: diametro in punti del disegno. arma: quella attiva, fra le due frecce."""
     due = Image.new('RGBA', (n, 2*(n+SPESSO)))
     for stato in (0, 1):
         im, r, giu = Image.new('RGBA', (n, n+SPESSO)), n/2, SPESSO-1 if stato else 0
@@ -95,6 +135,8 @@ def gemma(nome, n, testo):
                     c = tinta(GEMME[nome], (luce+.1 if not stato else 1-luce)+(.06 if (x+y) % 2 else -.02))
                     if not stato and ((X+r*.28)/(r*.42))**2+((Y+r*.52)/(r*.16))**2 < 1: c = (255, 255, 236, 255) if (x+y) % 2 else tinta(GEMME[nome], 1)
                 im.putpixel((x, y), c)
+        if arma:
+            c = r-.5+giu; frecce(im, r-.5, c-.5, 14.5, [(150, 268), (-42, 28)]); icona(im, arma, r, c-1); stampa(im, testo, round(r-2.5), round(c+9)); due.paste(im, (0, stato*(n+SPESSO))); continue
         icona(im, nome, r, r+giu-(6 if n > 36 else 3))
         stampa(im, testo, round(r-(len(testo)*6-1)/2), round(r+giu+n*(.09 if n > 36 else .16)))
         due.paste(im, (0, stato*(n+SPESSO)))
@@ -141,12 +183,16 @@ def croce(n):
     d.ellipse((c-r-2, c-r-2, c+r+2, c+r+2), fill=SCURO); d.ellipse((c-r, c-r, c+r, c+r), fill=(*ORO[2], 255)); d.ellipse((c-r+1, c-r+1, c+r-2, c+r-2), fill=(94, 52, 25, 255))
     return im
 
-fatti = {'croce': croce(75), 'a': gemma('a', 35, 'A'), 's': gemma('s', 35, 'S'), 'salto': gemma('salto', 43, 'JUMP'), 'enter': targa('ENTER', 46, 19)}
+fatti = {'croce': croce(75), 'a': gemma('a', 35, 'A'), 's': gemma('s', 35, 'S'), 'salto': gemma('salto', 43, 'JUMP'), 'enter': targa('ENTER', 46, 19),
+         'd': gemma('d', 47, 'D', 'pistole'), 'db': gemma('d', 47, 'D', 'balestra')}
 righe = []
 for nome, im in fatti.items():
     b = io.BytesIO(); im.save(b, 'PNG', optimize=True)
     righe.append(f'--tasto-{nome}:url(data:image/png;base64,{base64.b64encode(b.getvalue()).decode()})')
     if len(sys.argv) > 1: im.resize((im.width*4, im.height*4), Image.NEAREST).save(Path(sys.argv[1])/f'tasto_{nome}.png')
+foglio = Image.new('RGBA', (94, 52))                         # le stesse due gemme accanto alla vita, sul computer (parte 2)
+for i, n in enumerate(('d', 'db')): foglio.paste(fatti[n].crop((0, 0, 47, 52)), (47*i, 0))
+foglio.save(Path(__file__).parent/'play'/'assets'/'p2_scambio.webp', lossless=True)
 css = Path(__file__).parent/'play'/'screen.css'; s = css.read_bytes().decode()
 blocco = '/* tasti.py */aside{'+';'.join(righe)+'}/* fine tasti.py */'
 s = re.sub(r'/\* tasti\.py \*/.*?/\* fine tasti\.py \*/', lambda _: blocco, s, flags=re.S) if '/* tasti.py */' in s else s.rstrip()+'\n'+blocco+'\n'

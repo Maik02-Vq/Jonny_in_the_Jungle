@@ -465,6 +465,56 @@ const VOCI = {
 3880,
 "f"
 ],
+"onepistolagainstanairshipfortygemsandiforgeyouanother": [
+"fabbra_05",
+5310,
+"e"
+],
+"dealgoodsteeltakestimeiwillbringittothelookout": [
+"fabbra_06",
+4550,
+"e"
+],
+"notenoughgemsfriendhelpmypeoplethenpaymeatthelookout": [
+"fabbra_07",
+4601,
+"e"
+],
+"heresheisstillwarmtryheronthoseredballoons": [
+"fabbra_08",
+4495,
+"e"
+],
+"yoursecondpistolisreadyfortygemsandsheisyours": [
+"fabbra_09",
+4780,
+"e"
+],
+"notenoughyetshoottheballoonstheycarrygems": [
+"fabbra_10",
+3803,
+"e"
+],
+"twopistolsnowmakesomenoise": [
+"fabbra_11",
+2745,
+"e"
+],
+"thefirstriderworethesefeatherstonighttheyareyourschild": [
+"anziana_07",
+10292,
+"e"
+],
+"everyfavorisafeatherthemoreyouhelpedthefartheryouglide": [
+"anziana_08",
+10817,
+"e"
+],
+"jonnyopenyourwings": [
+"anziana_09",
+3770,
+"f"
+],
 "thesunwasonceabirdtheysay": [
 "narratore_01_1",
 4400,

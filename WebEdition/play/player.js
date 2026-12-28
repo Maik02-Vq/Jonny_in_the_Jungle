@@ -171,7 +171,7 @@ let now=0;
 const pygame={
  init:noop,quit:noop,KEYDOWN:1,QUIT:2,USEREVENT:3,SRCALPHA:1,
  K_LEFT:'ArrowLeft',K_RIGHT:'ArrowRight',K_UP:'ArrowUp',K_DOWN:'ArrowDown',
- K_RETURN:'Enter',K_SPACE:'Space',K_a:'KeyA',K_s:'KeyS',K_k:'KeyK',K_p:'KeyP',
+ K_RETURN:'Enter',K_SPACE:'Space',K_a:'KeyA',K_s:'KeyS',K_d:'KeyD',K_k:'KeyK',K_p:'KeyP',
  event:{get:()=>events.splice(0)},key:{get_pressed:()=>({...keys,...tap})},
  display:{set_caption:noop,update:noop,set_mode:()=>screenSurface},
  mixer:{init:noop,Sound,music:{load:noop,play:noop,set_volume:noop,set_endevent:noop}},time:{Clock:noop,get_ticks:()=>Math.floor(due)},
@@ -221,7 +221,7 @@ function drawPlayerAndFire(g){
  if(tap.KeyA&&!locked)g.pendingShot=due+CADENZA;
  if(locked)g.pendingShot=-1;
  // One round per key press: holding the key does not fire again.
- const fire=!locked&&g.pendingShot>=due&&due+.01>=g.nextShot;
+ const fire=!!g.pistole2&&colpoRaffica(g,locked)||!locked&&g.pendingShot>=due&&due+.01>=g.nextShot; // con due pistole A tenuto spara a raffica (parte2_armi.js)
  if(fire){
   g.nextShot=due+CADENZA;
   g.ultimoColpo=due;if(haFucile(g))g.colpoFucile=due;
@@ -256,7 +256,8 @@ function drawPlayerAndFire(g){
  if(fire){
   // Jonny spara dove guarda; a sinistra la canna e' speculare attorno al perno.
   let shot;
-  if(id===2)shot=boccaSentiero(g);
+  if((g.pistole2||g.costume)&&colpoArmi(g))shot=colpoArmi(g);
+  else if(id===2)shot=boccaSentiero(g);
   else{
    const verso=air?1:g.animazione.verso,canna=air?148:g.is_jumping?72:79;
    const k=scalaPonte(g),avanti=verso>0?canna:63-canna;
@@ -286,7 +287,7 @@ function step(){
   riprendiDita();
   const result=run.next();
   segnaPunto(game);contaFine(game);
-  aggiornaVoci(game);aggiornaMusica(game);accendiEnter();
+  aggiornaVoci(game);aggiornaMusica(game);accendiEnter();if(PARTE2)mostraArmi(game);
   for(const key in tap)delete tap[key];
   events.length=0;
   if(result.done)throw finished;
@@ -413,7 +414,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Escape')$('stage').classList.remove('expand');
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  const key=e.code==='NumpadEnter'?'Enter':e.code;
- if(!['KeyF','KeyM','KeyP','Enter','Space','KeyA','KeyS','KeyK','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(key))return;
+ if(!['KeyF','KeyM','KeyP','Enter','Space','KeyA','KeyS','KeyD','KeyK','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(key))return;
  if(!playing&&tastoTitolo(key,e)){e.preventDefault();return}
  if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(key)&&e.target.matches(':focus-visible'))return;
  e.preventDefault();if(e.repeat)return;

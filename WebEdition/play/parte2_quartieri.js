@@ -7,7 +7,7 @@ const FAVORI_C=['ladra','uccello','fiori','spie'];
 const schermoC=(q,x)=>x-q.cam;
 function favoreC(g,q,nome,x,y,gemme){ // un incarico finito
  if(q.favori.has(nome))return;
- q.favori.add(nome);q.favoreDa=due;g.score+=200;lasciaGemme(q,x,y,gemme);suono('vittoria',.4);schegge(g,x,y,18,['#ffe45c','#ffffff','#7dffa0'],4)
+ q.favori.add(nome);g.favoriP2=[...q.favori];q.favoreDa=due;g.score+=200;lasciaGemme(q,x,y,gemme);suono('vittoria',.4);schegge(g,x,y,18,['#ffe45c','#ffffff','#7dffa0'],4)
 }
 function favoriHud(g,ctx,q){ // una piuma d'oro per ogni favore; appena fatto lo dice anche a parole
  const p=g.tesoro10_image?.img,t=due-(q.favoreDa??-1e9);if(!p)return;
@@ -28,10 +28,12 @@ function muoviJonnyQ(g,q,da,a,piani){
   else{q.alto=p[2];g.jonny_x+=p[3]||0}
  }else if(!g.is_jumping)q.alto=0;
  g.jonny_x=max(da,min(a,g.jonny_x));
- if(!g.is_jumping){if(k.Space&&!g.inScena){g.is_jumping=true;q.sopra=null;g.jump_sound.stop();g.jump_sound.play()}}
+ if(!g.is_jumping){g.planata=null;if(k.Space&&!g.inScena){g.is_jumping=true;q.sopra=null;g.jump_sound.stop();g.jump_sound.play()}}
  else{
   const prima=q.alto,x=g.jonny_x+34+q.cam;
-  q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);g.jump_count=max(-16,g.jump_count-1);
+  const plana=g.costume?planaP2(g,q):null; // con le ali scende piano (parte2_armi.js)
+  if(plana!=null)q.alto+=plana;
+  else{q.alto+=g.jump_count**2*.2*(g.jump_count>0?1:-1);g.jump_count=max(-16,g.jump_count-1)}
   const i=g.jump_count<0?piani.findIndex(p=>x>p[0]-10&&x<p[1]+10&&prima>=p[2]-4&&q.alto<=p[2]):-1;
   if(i>=0){q.sopra=i;q.alto=piani[i][2];g.is_jumping=false;g.jump_count=15}
   else if(g.jump_count<=0&&q.alto<=0&&!q.abisso){q.alto=0;g.is_jumping=false;g.jump_count=15}
@@ -212,7 +214,7 @@ function avvisoGiardini(g,q){
  if(!q.usati&&g.jonny_x+34+q.cam>250)return q.mira>=0?'S NOW!':'JUMP, THEN S NEAR THE RING';
  return null
 }
-function contaFiori(ctx,q){if(!q.favori.has('fiori')&&q.gente[0].detto)q.petali?.forEach((p,i)=>{ctx.globalAlpha=p.preso?1:.35;fioreBlu(ctx,400+i*36,32,.62,p.preso?.5:0)});ctx.globalAlpha=1}
+function contaFiori(ctx,q){if(!q.favori.has('fiori')&&q.gente[0].detto)q.petali?.forEach((p,i)=>{ctx.globalAlpha=p.preso?1:.35;fioreBlu(ctx,480+i*36,32,.62,p.preso?.5:0)});ctx.globalAlpha=1}
 
 // --- Belvedere: i palloni spia del Capitano, da far scoppiare con la balestra; poi l'albatros da vicino
 const SPIE_C=8;
@@ -244,7 +246,7 @@ function vitaBelvedere(g,q,ctx,una,jx){
  const S=q.spie;q.blocca=!!S&&!S.fine;
  if(S&&!S.fine){
   const vive=q.volanti.length;
-  if(due>S.poi&&vive<3&&S.fatte+vive<SPIE_C){S.poi=due+casoP2(700,1300);const n=S.uscite++,v=n%2?1:-1,oro=n%4===3;q.volanti.push({vola:true,spia:true,oro,x:v>0?-40:840,by:casoP2(104,286),y:200,vx:v*(oro?3.4:casoP2(1.4,2.1)),vita:50,seme:casoP2(0,6),colpito:-1e9})}
+  if(due>S.poi&&vive<3&&S.fatte+vive<SPIE_C){S.poi=due+casoP2(700,1300);const n=S.uscite++,v=n%2?1:-1,oro=n%4===3;q.volanti.push({vola:true,spia:true,oro,x:v>0?-40:840,by:g.pistole2?casoP2(250,400):casoP2(104,286),y:200,vx:v*(oro?3.4:casoP2(1.4,2.1)),vita:50,seme:casoP2(0,6),colpito:-1e9})}
   for(const s of q.volanti){s.x+=s.vx;s.y=s.by+20*Math.sin(due/520+s.seme);disegnaSpia(ctx,s)}
   q.volanti=q.volanti.filter(s=>s.vita>0&&s.x>-70&&s.x<870);
   if(S.fatte>=SPIE_C){S.fine=due;u.muta=false;a.muta=true;u.dice=['What an aim!\nNow the Captain is blind.','If she comes for the city,\nI want you on this wall.'];u.detto=1;u.parlato=due;diceP2(q,u.dice[0],3400,boccaC(q,u));favoreC(g,q,'spie',schermoC(q,u.x),TERRA_P2-110,6)}
@@ -254,7 +256,7 @@ function vitaBelvedere(g,q,ctx,una,jx){
 }
 // L'incontro: Jonny alza la piuma, l'albatros socchiude gli occhi, la citta' fa salire le lanterne (di piu', con piu' favori)
 function lanterneC(ctx,q,t){ // dopo la scenetta si spengono una a una
- const n=10+9*q.favori.size;for(let i=0;i<n;i++){const s=t-i*170-400*caso(i);if(s<0)continue;const k=.5+.8*caso(i+40),y=640-s*(.05+.035*caso(i+9))*k*1.3;if(y<-40)continue;const x=820*caso(i+20)-10+16*Math.sin(s/900+i),spenta=t-(SPENTE_C-8600)-2100*caso(i+70);if(spenta>1100)continue;
+ const n=10+9*q.favori.size,sale=due-q.lanterneDa;for(let i=0;i<n;i++){const s=sale-(i<16?i*170:2700+(i-16)*640)-400*caso(i);if(s<0)continue;const k=.5+.8*caso(i+40),y=640-s*(.05+.035*caso(i+9))*k*1.3;if(y<-40)continue;const x=820*caso(i+20)-10+16*Math.sin(s/900+i),spenta=t-(SPENTE_C-8600)-2100*caso(i+70);if(spenta>1100)continue;
   ctx.save();ctx.translate(int(x),int(y));ctx.scale(k,k);
   if(spenta>0){ // resta la carta scura, un filo di fumo, poi piu' niente
    if(volta(q,'spenta'+i,true)&&i%3===0)suono('vapore',.05);
@@ -264,7 +266,7 @@ function lanterneC(ctx,q,t){ // dopo la scenetta si spengono una a una
   ctx.globalCompositeOperation='lighter';alone(ctx,0,0,44+4*Math.sin(due/110+i),'255,160,60',.55);ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#7a2c14';ctx.fillRect(-11,-15,22,28);ctx.fillStyle='#ffb347';ctx.fillRect(-9,-13,18,24);ctx.fillStyle='#ffe49a';ctx.fillRect(-6,-2,12,12);ctx.fillStyle='#fffbe0';ctx.fillRect(-3,4,6,6);ctx.restore()}
 }
-const SCENETTA_C=12600,SPENTE_C=SCENETTA_C+700,NAVE_C=SCENETTA_C+3500; // le lanterne salgono, scenetta 16, si spengono, arriva il dirigibile
+const SCENETTA_C=33800,SPENTE_C=SCENETTA_C+700,NAVE_C=SCENETTA_C+3500; // le lanterne salgono, scenetta 16, si spengono, arriva il dirigibile
 const CANNONE_C=NAVE_C+7500; // il primo colpo, quando l'anziana ha finito di gridare
 function salutoC(g,q,ctx,una,t){
  const a=q.gente.find(s=>s.n==='anziana'),x=g.jonny_x+34,y=g.jonny_y-20,p=g.tesoro10_image?.img;
@@ -273,8 +275,9 @@ function salutoC(g,q,ctx,una,t){
  if(t>2600&&t<8200&&p){const u=dolce((t-2600)/600)*(1-fascia01(t,7600,8200)),l=52*u;ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y-14*u,95*u,'255,205,90',.7);ctx.restore();ctx.drawImage(p,int(x-l/2),int(y-14*u-l/2+3*Math.sin(due/300)),int(l),int(l));if(onda(due,1.3)>.4)stella(ctx,x+22,y-30,9)}
  if(una('verso',t>3700)){suono('ombra',.6);scuoti(g,2,1500)}
  if(una('parla',t>8100))diceP2(q,'IT SAYS: YOU ARE HOME, JONNY.',2800,boccaC(q,a));
- if(una('lanterne',t>8600))suono('arrivo_luce',.45);
+ if(una('lanterne',t>8600)){q.lanterneDa=due;suono('arrivo_luce',.45)}
  if(t>8600)lanterneC(ctx,q,t-8600);
+ donoP2(g,q,ctx,una,t); // il costume (parte2_armi.js)
  if(t>SPENTE_C){ctx.fillStyle='rgba(20,6,30,'+.26*fascia01(t,SPENTE_C,NAVE_C)+')';ctx.fillRect(0,0,800,600)}
  if(t>SCENETTA_C&&t<NAVE_C+1500)suono('rombo',.45,4300);
  if(t>NAVE_C){ // sale dalle nuvole il dirigibile del Capitano
@@ -282,6 +285,7 @@ function salutoC(g,q,ctx,una,t){
   if(una('sale',true)){q.brano='battaglia';suono('terremoto',.5);suono('ombra',.6);scuoti(g,4,3000)}
   if(una('allarme',t>NAVE_C+800)){diceP2(q,'THE IRON AIRSHIP!\nRUN! EVERYBODY, RUN!',2600,boccaC(q,a))}
   if(una('cannone',t>CANNONE_C)){suono('eruzione',.7);scoppioP2(g,q,n.x+90,n.y+80,1.6);scuoti(g,12,700)}
+  if(t>CANNONE_C+260)balconeRotto(g,q,ctx,t-CANNONE_C-260)
  }
 }
 
@@ -293,12 +297,12 @@ const QUARTIERI_C=[
  {id:'p2_giardini',nome:'THE HANGING GARDENS',sotto:'UNDER THE GREAT WING',terra:500,larga:GIARDINI_L,abisso:true,sfondo:sfondoGiardini,vive:vitaGiardini,piani:pianiGiardini,davanti:davantiGiardini,avviso:avvisoGiardini,gemme:[[660,474],[724,474],[1070,456],[1130,456]],
   gente:q=>[{n:'erborista',x:200,verso:1,dice:q.favori.has('fiori')?['The moonpetals smell of rain.\nListen, they hum at night.']:['Three moonpetals bloom out there.\nCan you pick them for me?','Swing on the golden rings!\nAnd mind the bees.']}]},
  {id:'p2_belvedere',nome:'THE LOOKOUT',sotto:'AT THE EDGE OF THE SKY',terra:545,sfondo:sfondoBelvedere,vive:vitaBelvedere,piani:()=>[],
-  gente:q=>[{n:'guardia',x:300,verso:1,dice:['Red balloons! The Captain is spying on us.\nHelp me shoot them down!','Keep your eyes on the clouds.']},{n:'anziana',x:1030,verso:-1,dice:['The guard needs your eyes, child.\nThen come back to me.','Speak softly: it listens.']}]}
+  gente:q=>[{n:'fabbra',x:132,verso:1,dice:[]},{n:'guardia',x:300,verso:1,dice:['Red balloons! The Captain is spying on us.\nHelp me shoot them down!','Keep your eyes on the clouds.']},{n:'anziana',x:1030,verso:-1,dice:['The guard needs your eyes, child.\nThen come back to me.','Speak softly: it listens.']}]}
 ];
 function entraQuartiere(g,q,i,indietro){
  const Q=QUARTIERI_C[i],larga=Q.larga??LARGA_C;q.quart=i;q.fatti={};
  Object.assign(q,{fase:'gira',da:due,entrato:due,cam:indietro?larga-800:0,alto:0,sopra:Q.abisso?indietro?Q.piani(q).length-1:0:null,abisso:!!Q.abisso,appeso:null,slancio:0,salvo:null,mira:-1,tutti:null,usati:0,cadute:0,portato:null,giuF:null,frase:null,parla:null,apiQui:[],apiVia:null,blocca:false,frustate:null,uccello:null,petali:null,spie:null,passa:null,volanti:[],pallottole:[],gemme:[],scoppi:[],
-  gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
+  voli:[],porge:null,pagaDa:null,provaRaffica:null,insegna:venderebbe(g)?'40 GEMS':g.ordine?'SOLD':'CLOSED',gente:Q.gente(q).map((s,k)=>({...s,casa:s.verso,seme:k+i,detto:0,parlato:0,nato:due,prima:0}))});
  TERRA_P2=Q.terra;Object.assign(g,{jonny_x:indietro?700:26,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:indietro===undefined?null:g.scatto,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null;
  if(!q.viste.has(i)){q.viste.add(i);q.nuovo=true;for(const [x,y] of Q.gemme??[])q.gemme.push({x:x-q.cam,y,vx:0,vy:0,da:due,ferma:true})}else q.nuovo=false
 }

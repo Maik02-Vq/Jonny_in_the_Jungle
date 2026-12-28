@@ -55,7 +55,7 @@ function diceP2(q,testo,ms,chi,di){q.frase={testo,ms:max(ms,durataVoce(testo,di)
 function fraseP2(ctx,q){ // chi = funzione che dice dove sta la bocca di chi parla
  const f=q.frase;if(!f)return;
  const t=due-f.da;if(t>f.ms){q.frase=null;return}
- const [x,y]=f.chi();nuvoletta(ctx,f.testo,max(150,min(650,x)),max(84,y-104),t/26,[max(30,min(770,x)),y],f.di)
+ const [x,y]=f.chi();nuvoletta(ctx,f.testo,max(172,min(628,x)),max(84,y-56-24*f.testo.split('\n').length),t/26,[max(30,min(770,x)),y],f.di)
 }
 function scoppioP2(g,q,x,y,k=1){q.scoppi.push({x,y,k,da:due});suono('masso',.5);scuoti(g,6*k,260,true);schegge(g,x,y,int(18*k),['#ffffff','#ffe45c','#ff9a2a','#a03028','#5a3018'],5)}
 function disegnaScoppiP2(ctx,q){
@@ -667,7 +667,7 @@ g.is_jumping=false;g.colpito=null;dragoPiccolo(g,q,X,Y,k,-.24*(1-u),true);
 
 // --- L'ordine: da = la tappa da cui si riparte (checkpoint); senza, dall'inizio
 function* parte2(g,da){
- const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
+ const quart=max(0,QUARTIERI_C.findIndex(Q=>Q.id==='p2_'+da)),assalto=da==='caduta'?0:TAPPE_A.findIndex(T=>T.id==='p2_'+da),q=nuovaP2(g,da??'sbarco'); // dal secondo quartiere in poi si riparte da li'
 g.parte2Da=due;
  Object.assign(g,{current_background:SCENA_P2,gemme:g.gemme||0,life:vitaPiena(g),vita:vitaPiena(g),schegge:[],scossa:null,colpito:null,animazione:null,arco:null,last_whip_time:0,balestra:true});
  clearKeys();g.nascosto=false;
@@ -675,7 +675,8 @@ g.parte2Da=due;
  else if(assalto<0&&!quart&&da!=='citta'){entraP2(g,q,q.tappa);if(q.tappa==='sbarco')vaiP2(q,'arriva');yield* aPiediP2(g,q)}
  if(assalto<0&&da!=='citta'&&!quart)yield* dragoP2(g,q,da==='drago');
  if(assalto<0)yield* cittaP2(g,q,quart);
- yield* attaccoP2(g,q,max(0,assalto));
+ if(assalto>=0)g.costume=true; // il completo di piume dura fino al Capitano
+ yield* attaccoP2(g,q,max(0,assalto),assalto<0||da==='caduta');
  q.finita=true;g.inScena=false;spostaTela(0,0);clearKeys()
 }
 function* riprendiP2(g,da){ // dai checkpoint: la seconda parte, poi i titoli

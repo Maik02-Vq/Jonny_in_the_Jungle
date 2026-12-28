@@ -41,21 +41,22 @@ function riempi(c,x,y,w,h,u,scia,tinte,tacca){
  c.fillStyle='#2b1512';for(let i=tacca;i<w;i+=tacca)c.fillRect(x+i-1,y,1,h)
 }
 const ORO_VITA=['#fffbe0','#ffcf3a','#d98a12'],VERDE=['#c9ff6b','#5fd12f','#2c8a24'],AMBRA=['#fff08a','#ffb21f','#c76a12'],ROSSO=['#ff9a7a','#ef3524','#9c1424'];
-let targa;
-function preparaTarga(){ // parte fissa: medaglione, cornice, nome
- targa=blank(270,84);
- const c=targa.getContext('2d');
+const targhe=[]; // col cappello e, nella parte 2, col costume dell'albatros
+function preparaTarga(costume){ // parte fissa: medaglione, cornice, nome
+ const targa=blank(270,84),c=targa.getContext('2d');
  cornice(c,66,28,184,14);
  for(const [r,t] of[[33,'#1a0d14'],[31,'#c98a2e'],[29,'#ffe08a'],[27,'#7a4516'],[25,'#1f5a4a']]){c.fillStyle=t;c.beginPath();c.arc(38,40,r,0,7);c.fill()}
  c.fillStyle='#2f8064';c.beginPath();c.arc(38,34,19,0,7);c.fill();
  for(let i=0;i<8;i++){c.fillStyle='#fff0b8';c.fillRect(int(37+29*Math.cos(i*Math.PI/4)),int(39+29*Math.sin(i*Math.PI/4)),2,2)}
  c.save();c.beginPath();c.arc(38,40,25,0,7);c.clip();c.imageSmoothingEnabled=false;
- c.drawImage(images['jonny_fermo.png'].img,8,4,54,44,38-31,16,62,50);c.restore();
- c.drawImage(scritta('JONNY',2),70,4)
+ if(costume){const v=blank(80,110);fotogramma('fermo',0,v.getContext('2d'),0,10,1,34,ANIM_ALBATROS);c.drawImage(v,2,0,64,52,38-33,10,68,55)}
+ else c.drawImage(images['jonny_fermo.png'].img,8,4,54,44,38-31,16,62,50);
+ c.restore();
+ c.drawImage(scritta('JONNY',2),70,4);return targa
 }
 function disegnaHud(g){
  const c=g.screen.ctx,u=max(0,min(1,g.life/100));
- if(!targa)preparaTarga();
+ const targa=targhe[+!!g.costume]??=preparaTarga(!!g.costume);
  const oro=g.polvereSole?max(0,min(1,(g.life-100)/(VITA_SOLE-100))):0; // la vita in piu' della polvere di sole
  let h=g.hud;
  if(!h)h=g.hud={vita:u,oro,scia:u,punti:g.score,colpo:-1e9,preso:-1e9,visti:g.score};
@@ -84,7 +85,7 @@ function disegnaHud(g){
  if(g.pietra)disegnaPietra(c,228,66,0,g.pietra); // cosa c'e' in punta alla frusta
  c.translate(94,60);c.scale(z,z);c.drawImage(n,0,-n.height/2);
  c.restore();
- gemmeHud(g,c);
+ gemmeHud(g,c);if(g.pistole2)iconaArmi(g,c);
  disegnaDiscoHud(g,c);
  borsaHud(g,c);
  disegnaSalvataggio(g,c);

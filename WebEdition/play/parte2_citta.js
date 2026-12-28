@@ -8,7 +8,7 @@ SUOLI_P2.citta=567;
 const LARGA_C=1280,USCITA_C=1236;
 // x nella strada; verso: il disegno guarda a destra
 const GENTE_C=[
- {n:'fabbra',x:166,verso:1,dice:["Karu's friend! My forge\nis not ready for you yet.",'Good steel takes time.\nCome back later.']},
+ {n:'fabbra',x:166,verso:1,dice:[]}, // vende la seconda pistola: le parole sono in parte2_armi.js
  {n:'bambina',x:480,verso:1,da:436,a:528,dice:['You rode the serpent?!\nLook, I have a flying bird too!']},
  {n:'mercante',x:794,verso:-1,dice:['Green gems! Keep them safe.\nThere are thieves in the sky.','I sell everything!\nWell... not today.']},
  {n:'guardia',x:1118,verso:-1,dice:['The iron airship is still out there.\nMeet me at the lookout.']}
@@ -38,7 +38,7 @@ function sfondoCitta(ctx,q){
  alone(ctx,112,452,120+10*Math.sin(ora/90),'255,120,40',.4+.1*Math.sin(ora/70)); // la fucina
  for(let i=0;i<9;i++){const u=mod(ora/900+caso(i),1);ctx.globalAlpha=1-u;ctx.fillStyle=u<.4?'#ffe45c':'#ff8a2a';ctx.fillRect(int(92+42*caso(i+20)+8*Math.sin(ora/200+i)),int(462-64*u),3,3)}
  ctx.restore();ctx.globalAlpha=1;
- cartelloC(ctx,250-cam,330,14,'CLOSED',0);cartelloC(ctx,846-cam,404,10,'CLOSED',2)
+ cartelloC(ctx,250-cam,330,14,q.insegna??'CLOSED',0);cartelloC(ctx,846-cam,404,10,'CLOSED',2)
 }
 function piumeC(ctx,q){ // piume portate dal vento, davanti a tutto
  for(let i=0;i<5;i++){const x=mod(due*(.07+.03*caso(i))+caso(i+9)*1000-q.cam*1.15,960)-80,y=120+80*i+40*Math.sin(due/900+i*2);ctx.save();ctx.translate(int(x),int(y));ctx.rotate(.6*Math.sin(due/500+i));ctx.globalAlpha=.85;ctx.fillStyle='#8a7a94';ctx.fillRect(-8,-1,18,4);ctx.fillStyle='#ffffff';ctx.fillRect(-8,-3,14,4);ctx.fillRect(-5,-4,8,2);ctx.restore()}
@@ -105,14 +105,14 @@ function protestaC(g,q){
 }
 function* cittaP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
- Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(FAVORI_C.slice(0,parti)),piani:[]});
+ Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(g.favoriP2??FAVORI_C.slice(0,parti)),piani:[]});
  q.nave.bersaglio=false;
  Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
  if(!parti){q.fase='scende';q.entrato=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
  while(true){
   const t=due-q.da,Q=QUARTIERI_C[q.quart],larga=Q.larga??LARGA_C,saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
   g.keys=q.passa?{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:saluto?(cammina?{ArrowRight:true}:{}):g.inScena?{}:{...keys,...tap};
-  if(q.abisso)delete g.keys.KeyS;if(q.appeso){delete g.keys.KeyA;delete tap.KeyA} // nei giardini S aggancia gli anelli
+  if(q.abisso||vicinoFabbra(g,q))delete g.keys.KeyS;if(q.appeso){delete g.keys.KeyA;delete tap.KeyA} // nei giardini S aggancia gli anelli
   if(!q.passa&&!q.blocca){
    if(g.jonny_x>380&&q.cam<larga-800)scorriP2(g,q,min(g.jonny_x-380,larga-800-q.cam,q.abisso?14:8));
    if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,q.abisso?14:8))
@@ -138,11 +138,12 @@ function* cittaP2(g,q,parti=0){
   }
   for(const s of q.gente){muoviAbitante(g,q,s,s.muta?-999:jx);disegnaAbitante(ctx,q,s)}
   if(!q.passa&&!saluto)Q.vive(g,q,ctx,una,jx);
+  fabbraVende(g,q,ctx);
   frustataColpisce(g);protestaC(g,q);
   aggiornaFrusta(g);muoviJonnyQ(g,q,q.passa?-90:6,q.passa?920:760,Q.piani(q));
   muoviGemme(g,q,ctx);
   // chi e' vicino parla: ogni volta che si torna, la battuta dopo
-  const chi=g.is_jumping||q.alto>30||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<66).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
+  const chi=g.is_jumping||q.alto>30||q.passa||saluto?null:q.gente.filter(s=>!s.muta&&s.va==null&&abs(s.x-jx)<(s.n==='fabbra'?104:66)).sort((a,b)=>abs(a.x-jx)-abs(b.x-jx))[0];
   if(chi&&chi!==q.parla&&!(q.frase&&due-q.frase.da<900)){q.parla=chi;chi.parlato=due;diceP2(q,chi.dice[chi.detto++%chi.dice.length],4200,boccaC(q,chi))}
   else if(q.parla&&!chi&&abs(q.parla.x-jx)>220){if(q.frase&&due-q.frase.da>1500&&!q.parla.muta)q.frase=null;if(!q.frase)q.parla=null}
   if(!q.passa&&!saluto&&!q.blocca&&!g.inScena){
@@ -153,9 +154,10 @@ function* cittaP2(g,q,parti=0){
   if(saluto)salutoC(g,q,ctx,una,t);
   yield* chiudiQuadroP2(g,q,ctx,()=>{
    Q.davanti?.(ctx,q);piumeC(ctx,q);if(q.quart===2)contaFiori(ctx,q);favoriHud(g,ctx,q);
-   if(saluto){const l=fascia01(t,CANNONE_C+200,CANNONE_C+800);if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
+   if(saluto){const l=fascia01(t,CANNONE_C+800,CANNONE_C+1250);if(l>0){ctx.fillStyle='rgba(255,214,150,'+l+')';ctx.fillRect(0,0,800,600)}} // il primo colpo di cannone
    if(saluto)q.velo=t<SCENETTA_C?fascia01(t,SCENETTA_C-450,SCENETTA_C-30):1-fascia01(t,SCENETTA_C,SCENETTA_C+600); // buio prima e dopo la scenetta
-   else if(!q.passa){
+   lampoCostume(g,ctx);
+   if(!saluto&&!q.passa){
     const cura=q.gente.some(s=>s.detto);
     if(q.nuovo&&t<3000)fasciaTitolo(ctx,t,Q.nome,Q.sotto,'#7dffa0');
     else if(Q.avviso?.(g,q))consiglio(g,Q.avviso(g,q));
@@ -163,7 +165,8 @@ function* cittaP2(g,q,parti=0){
      if(!q.quart&&!cura)consiglio(g,'WALK UP TO PEOPLE TO TALK');
      else if(!q.quart&&q.volanti.some(s=>s.stato==='gira'&&s.vita>0))consiglio(g,'S: WHIP THE THIEF!');
      else if(q.quart===1&&q.uccello?.stato==='pala'&&q.sopra===2)consiglio(g,'S: WHIP THE WOODEN BIRD!');
-     else if(q.quart===3&&q.blocca)consiglio(g,q.spie.fatte?SPIE_C-q.spie.fatte+' TO GO':'HOLD A: THE CROSSBOW AIMS BY ITSELF');
+     else if(q.quart===3&&q.blocca)consiglio(g,q.spie.fatte===3&&g.pistole2?'D: SWAP WEAPON':q.spie.fatte?SPIE_C-q.spie.fatte+' TO GO':conPistole(g)?'JUMP AND HOLD A':'HOLD A: THE CROSSBOW AIMS BY ITSELF');
+     else if(q.quart===3&&q.provaRaffica&&due-q.provaRaffica<5000)consiglio(g,'HOLD A: BOTH PISTOLS');
      if(q.quart<3&&q.favori.has(FAVORI_C[q.quart]))frecciaDestra(ctx,730,400)
     }
    }
@@ -173,8 +176,8 @@ function* cittaP2(g,q,parti=0){
   if(q.passa&&due-q.passa.da>480)entraQuartiere(g,q,q.quart+q.passa.verso,q.passa.verso<0);
   if(saluto&&t>SCENETTA_C-30&&una('scenetta',true)){ // le lanterne si vedono da lontano: poi si riprende da qui, anche con Invio
    const prima=due;g.colpito=null;yield* scenetta(g,16,VERSI_LANTERNE);
-   q.brano='silenzio';q.frase=null;q.da+=due-prima;for(const s of q.gente)s.parlato+=due-prima;clearKeys();spostaTela(0,0)
+   q.brano='silenzio';q.frase=null;q.da+=due-prima;q.lanterneDa+=due-prima;for(const s of q.gente)s.parlato+=due-prima;clearKeys();spostaTela(0,0)
   }
-  if(q.fase==='saluto'&&due-q.da>CANNONE_C+1000)return
+  if(q.fase==='saluto'&&due-q.da>CANNONE_C+1300){q.abisso=false;return}
  }
 }
