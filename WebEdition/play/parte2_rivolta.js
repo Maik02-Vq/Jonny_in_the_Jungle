@@ -4,15 +4,15 @@
 // suo. Ognuno si batte col suo soldato: colpi, parate e risposte in ciclo; quando Jonny ha salvato tutti, i soldati scappano.
 // Disegni: p2_rivolta.py. Gridi: voci/sorgenti/rivolta_voci.py.
 if(PARTE2){files['p2_rivolta.png']??='p2_rivolta.webp';for(const n of['fabbra','vecchio','guardia'])files['s_rivolta_'+n+'.mp3']??='s_rivolta_'+n+'.mp3'}
-// x,y = piedi del cittadino nel fondale; f = disegno; da = da quale abitante in poi si vede; chi = appare solo dopo che Jonny lo ha salvato
+// x,y = piedi del cittadino: in strada 566, un pelo dietro a Jonny e sempre SULLE assi (a 556 sembravano sospesi); f = disegno; da = da quale abitante in poi si vede; chi = appare solo dopo che Jonny lo ha salvato
 const SCENE_R=[
- {n:'vecchio',x:1090,y:556,da:0,grida:'Get off my roof!'},
- {n:'sentinella',f:'guardia',x:706,y:556,da:0},
+ {n:'vecchio',x:1090,y:566,da:0,grida:'Get off my roof!'},
+ {n:'sentinella',f:'guardia',x:706,y:566,da:0},
  {n:'guardia',x:412,y:363,da:0,su:true,grida:'For the albatross!'},
- {n:'mercante',x:912,y:556,chi:0},
- {n:'bambina',x:540,y:556,chi:1,tira:true},
- {n:'erborista',x:762,y:351,chi:2,su:true,tira:true},
- {n:'fabbra',x:318,y:556,chi:3,grida:'This is OUR city!'}
+ {n:'mercante',x:912,y:566,chi:0},
+ {n:'bambina',x:540,y:566,chi:1,tira:true},
+ {n:'erborista',x:762,y:348,chi:2,su:true,tira:true},
+ {n:'fabbra',x:318,y:566,chi:3,grida:'This is OUR city!'}
 ];
 const INSIEME_R=3,PAUSA_GRIDO=13000; // scenette insieme sullo schermo (due figure l'una), quanto passa fra un grido e l'altro
 // La lotta e' un copione che si ripete. Ogni passo: durata, posa e spostamento del cittadino, posa e spostamento del soldato, cosa succede.
