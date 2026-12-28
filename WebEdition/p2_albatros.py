@@ -40,6 +40,23 @@ PIEDE_G = taglia((338, 775), (420, 770), (486, 810), (486, 862), (420, 866), (33
 _g = Image.open(DISEGNI/'g2_0.png').convert('RGBA')                 # l'ala stesa con la canna che spunta
 ALA_G = ritaglia(_g, [((x-480)/1.2147, (y-20)/1.2147) for x, y in ((806, 335), (848, 326), (1170, 276), (1250, 290), (1250, 345), (1180, 352), (1145, 445), (1085, 478), (985, 510), (915, 495), (830, 455), (804, 415))])
 KA = 96/708
+
+# ---- La seconda pistola: bianco perla, tamburo d'oro ----
+PERLA, ORO_P = [(58, 38, 54), (150, 128, 132), (226, 212, 206), (255, 250, 240)], [(74, 42, 24), (170, 104, 34), (232, 172, 60), (255, 232, 140)]
+def rampa(tinte, v):
+    v = max(0, min(2.999, v/255*3)); i = int(v); return tuple(round(a+(b-a)*(v-i)) for a, b in zip(tinte[i], tinte[i+1]))
+def di_perla(im, metallo, oro):
+    """Ricolora secondo la luce: metallo(x, y, r, g, b) dice quali punti, oro(x, y) quali di quelli sono d'oro."""
+    o = im.copy()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = im.getpixel((x, y))
+            if a and metallo(x, y, r, g, b): o.putpixel((x, y), (*rampa(ORO_P if oro(x, y) else PERLA, 50+(r+g+b)/3*.95), a))
+    return o
+PISTOLA_PERLA = di_perla(PISTOLA, lambda x, y, r, g, b: x > 54 and y < 51 and b > r+6, lambda x, y: 62 <= x <= 67 and 34 <= y <= 42)
+def _canna(x, y, r, g, b):                           # la canna che spunta dall'ala: oltre l'anello d'oro
+    return x > (1172-480)/1.2147 and y < (365-20)/1.2147 and max(r, g, b)-min(r, g, b) < 60
+ALA_PERLA = di_perla(ALA_G, _canna, lambda x, y: False)
 _pronti = {}
 def girato(im, perno, g=0, k=K):
     """Il pezzo ruotato di g gradi (in senso orario) attorno al perno, e dov'e' finito il perno."""
@@ -120,7 +137,7 @@ def ala(p, due):
     gamba_a(t, (b[0]+2.5, b[1]), (31+d[0], d[1], d[2]))
     metti(t, BUSTO_G, VITA, 31+bx, 67+by)
     bocche = [bocca_ala(41+bx, 49+by, lontana)]
-    if due: metti(t, ALA_G, SPALLA_ALA, 33+bx, 52+by, vicina, KA); bocche = [bocca_ala(33+bx, 52+by, vicina)]+bocche
+    if due: metti(t, ALA_PERLA, SPALLA_ALA, 33+bx, 52+by, vicina, KA); bocche = [bocca_ala(33+bx, 52+by, vicina)]+bocche
     else: manica(t, (24+bx, 47+by), (13+bx, 63+by), True)
     testa_a(t, 35+bx+tx, 38+by+ty); return t.im, bocche
 
@@ -131,10 +148,11 @@ CAPI = [((262, 215), (290, 195), (300, 195), (430, 235), (437, 300), (412, 345),
         ((258, 0), (400, 0), (412, 60), (432, 75), (432, 108), (400, 152), (365, 162), (338, 142), (310, 135), (270, 110)),
         ((245, 0), (400, 0), (415, 80), (415, 110), (385, 155), (352, 162), (325, 142), (300, 135), (245, 110))]
 ALA_L = [((250, 0, 439, 222), (4, 62)), ((398, 30, 504, 125), (-38, 22)), None]   # l'ala lontana si riavvicina alla testa, che qui e' piu' piccola
-def canna(t, x, y):
+def canna(t, x, y, perla=False):
+    anello, chiaro, scuro = ((236, 178, 62), (255, 248, 236), (206, 190, 190)) if perla else ((222, 170, 60), (170, 178, 196), (112, 118, 146))
     for i in range(13):
         for j in range(-2, 3):
-            t.punto(x+i, y+j, CONTORNO if abs(j) == 2 or i == 12 else ((222, 170, 60) if i < 7 else (170, 178, 196) if j < 1 else (112, 118, 146)))
+            t.punto(x+i, y+j, CONTORNO if abs(j) == 2 or i == 12 else (anello if i < 7 else chiaro if j < 1 else scuro))
 def plana(i, armi=0):
     t = Tela(); im, (cx, cy) = VOLO[i]; m = Image.new('L', im.size, 255)
     ImageDraw.Draw(m).polygon(CAPI[i], fill=0); a = Image.new('L', im.size); a.paste(im.getchannel('A'), (0, 0), m)
@@ -145,7 +163,7 @@ def plana(i, armi=0):
         corpo.paste((0, 0, 0, 0), zona, pezzo.getchannel('A')); sotto = Image.new('RGBA', corpo.size); sotto.paste(pezzo, (zona[0]+dove[0], zona[1]+dove[1])); sotto.alpha_composite(corpo); corpo = sotto
     s = senza_briciole(a_punti(corpo, KG, 34), 30)
     X, Y = 54, 54                                    # il mento sta sempre qui: la testa non salta fra un disegno e l'altro
-    if armi == 2: canna(t, 74, 42)
+    if armi == 2: canna(t, 74, 42, True)
     if armi: canna(t, 30, 65)
     t.incolla(s, X-cx*KG, Y-cy*KG)
     testa_a(t, X, Y, g=5); return t.im, [[43, 65], [87, 42]]
@@ -160,7 +178,7 @@ if __name__ == '__main__':
         t = Tela(); (ax, ay), (qx, qy) = p['anca'], p.get('busto', (0, 0)); bx, by, b = ax+qx, ay+qy, (30+ax, 67+ay); bocche = [None, None]
         def pistola(mano):
             x, y, g = POSE_M[m[mano]]; x, y = (x-9, y+6-6) if not mano else (x+6, y-6); r = math.radians(g)
-            t.incolla(ruota(PISTOLA, g, (43, 50)), bx+x, by+y)
+            t.incolla(ruota(PISTOLA if mano else PISTOLA_PERLA, g, (43, 50)), bx+x, by+y)
             bocche[mano] = [round(43+37*math.cos(r)+14*math.sin(r)+bx+x), round(50+37*math.sin(r)-14*math.cos(r)+by+y)]
         i, d = p['dietro'], p['davanti']; gamba(t, (b[0]-1.5, b[1]), (31+i[0], i[1], i[2]), True)
         pistola(1); gamba(t, (b[0]+2.5, b[1]), (31+d[0], d[1], d[2])); t.incolla(BUSTO, bx, by)
