@@ -9,10 +9,10 @@ from PIL import Image
 from scipy import ndimage as nd
 
 QUI = Path(__file__).parent; D = Path('/mnt/project-files/parte-2/cittadini-rivolta/pose')
-# foglio, riga (None = tutte e due), pose da girare, altezza in piedi: davanti e sul ponticello (0 = non serve)
-CHI = {'soldato': ('soldato', None, (0, 1, 4, 5), 80, 60), 'guardia': ('guardia-fabbra', 0, (), 80, 60), 'fabbra': ('guardia-fabbra', 1, (), 80, 0),
-       'vecchio': ('vecchio-mercante', 0, (), 78, 0), 'mercante': ('vecchio-mercante', 1, (), 80, 0),
-       'erborista': ('erborista-bambina', 0, (), 0, 62), 'bambina': ('erborista-bambina', 1, (), 66, 0)}
+# foglio, riga (None = tutte e due), pose da girare, altezza in piedi: stanno sui tetti, piu' piccoli di chi e' in strada
+CHI = {'soldato': ('soldato', None, (0, 1, 4, 5), 60), 'guardia': ('guardia-fabbra', 0, (), 60), 'fabbra': ('guardia-fabbra', 1, (), 60),
+       'vecchio': ('vecchio-mercante', 0, (), 58), 'mercante': ('vecchio-mercante', 1, (), 60),
+       'erborista': ('erborista-bambina', 0, (), 62), 'bambina': ('erborista-bambina', 1, (), 50)}
 
 def pose(foglio, riga):
     a = np.array(Image.open(D/f'figma-{foglio}.png').convert('RGBA')); pieno = a[..., 3] > 110
@@ -26,18 +26,16 @@ def pose(foglio, riga):
     return r[0]+r[1] if riga is None else r[riga]
 
 pezzi, dati, X = [], {}, 0
-for n, (foglio, riga, gira, *alte) in CHI.items():
-    P = [f.transpose(0) if i in gira else f for i, f in enumerate(pose(foglio, riga))]; base = P[0].height
-    for su, h in enumerate(alte):
-        if not h: continue
-        d = dati[n+('_su' if su else '')] = []; k = h/base; Y = 0; largo = 0
-        for i, f in enumerate(P):
-            s = f.resize((round(f.width*k), round(f.height*k)), Image.BOX); a = np.array(s).astype(float); v = a[..., 3] > 120
-            luce = .8 if n == 'soldato' else .9
-            a[..., :3] = a[..., :3]*luce*np.array([1.04, .88, .90])+np.array([18, 5, 12])
-            q = Image.fromarray(a[..., :3].clip(0, 255).astype('uint8')).quantize(48, dither=0).convert('RGBA'); q.putalpha(Image.fromarray((v*255).astype('uint8')))
-            piedi = np.where(v[int(v.shape[0]*.93):].any(0))[0]; pezzi.append((X, Y, q)); d.append([X, Y, q.width, q.height, int((piedi[0]+piedi[-1])/2)]); Y += q.height+2; largo = max(largo, q.width)
-        X += largo+2
+for n, (foglio, riga, gira, h) in CHI.items():
+    P = [f.transpose(0) if i in gira else f for i, f in enumerate(pose(foglio, riga))]
+    d = dati[n] = []; k = h/P[0].height; Y = 0; largo = 0
+    for i, f in enumerate(P):
+        s = f.resize((round(f.width*k), round(f.height*k)), Image.BOX); a = np.array(s).astype(float); v = a[..., 3] > 120
+        luce = .98 if n == 'soldato' else 1.02
+        a[..., :3] = a[..., :3]*luce*np.array([1.04, .88, .90])+np.array([18, 5, 12])
+        q = Image.fromarray(a[..., :3].clip(0, 255).astype('uint8')).quantize(48, dither=0).convert('RGBA'); q.putalpha(Image.fromarray((v*255).astype('uint8')))
+        piedi = np.where(v[int(v.shape[0]*.93):].any(0))[0]; pezzi.append((X, Y, q)); d.append([X, Y, q.width, q.height, int((piedi[0]+piedi[-1])/2)]); Y += q.height+2; largo = max(largo, q.width)
+    X += largo+2
 foglio = Image.new('RGBA', (X, max(y+q.height for _, y, q in pezzi)))
 for x, y, q in pezzi: foglio.paste(q, (x, y))
 foglio.save(QUI/'play'/'assets'/'p2_rivolta.webp', lossless=True, method=6)

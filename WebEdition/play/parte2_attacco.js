@@ -91,7 +91,7 @@ function vitaStradaA(g,q,ctx,una,jx,t,vivi){
  const u=due-s.salvo;
  if(s.secchio){const v=(u-250)/520;if(v>0&&v<1){const x=tra(s.x-20,p.muro,v)-q.cam,y=TERRA_P2-50-90*Math.sin(v*Math.PI);for(let i=0;i<14;i++){ctx.fillStyle=i%3?'#7fc4ff':'#ffffff';ctx.fillRect(int(x+40*(caso(i)-.5)+i*2),int(y+26*(caso(i+9)-.5)),5,5)}}if(una('acqua'+p.n,v>=1)){q.muri[p.n]=due;suono('acqua_tuffo',.6);scuoti(g,3,200)}}
  const dopo=p.dona?POZIONE_A[3]+200:2300;if(p.dona)pozioneA(g,q,ctx,una,s,u);
- if(una('va'+p.n,u>(p.dona?dopo:s.secchio?2300:700))){s.muta=s.unito=true;s.va=SCENE_R.find(r=>r.n===p.n).x;s.vel=3.4} // chi e' salvo non sparisce: si unisce agli altri (parte2_rivolta.js)
+ if(una('va'+p.n,u>(p.dona?dopo:s.secchio?2300:700))){s.muta=s.unito=true;s.va=SCENE_R.find(r=>r.n===p.n).sale;s.vel=3.4} // chi e' salvo non sparisce: si unisce agli altri (parte2_rivolta.js)
  if(una('via'+p.n,u>dopo))q.posto++
 }
 
@@ -273,7 +273,7 @@ const TAPPE_A=[
 function entraA(g,q,i){
  const T=TAPPE_A[i];q.parteA=i;q.fatti={};
  Object.assign(q,{tappa:'attacco',fase:'lotta',da:due,entrato:due,alto:0,sopra:null,abisso:false,appeso:null,slancio:0,mira:-1,frase:null,parla:null,blocca:false,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],mire:[],
-  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},pozione:null,fuoco:-160,base:null,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},fugaR:null,presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuT:0,karuPrima:null,karuCorre:false,karuVia:false,karuDice:null,avvisaScudo:null,trave:0,usati:0,
+  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},pozione:null,fuoco:-160,base:null,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuT:0,karuPrima:null,karuCorre:false,karuVia:false,karuDice:null,avvisaScudo:null,trave:0,usati:0,
   gente:i?[]:POSTI_A.map((p,k)=>({n:p.n,x:p.x,verso:1,casa:1,trema:true,muta:true,seme:k,detto:0,parlato:0,nato:due,prima:0,dice:[]}))});
  q.insegna=g.pistole2?'SOLD':'CLOSED';q.nave.bersaglio=false;q.nave.rotta=null;if(!i)Object.assign(q.nave,{x:1100,y:40,k:1.5});
  TERRA_P2=T.terra;Object.assign(g,{jonny_x:i===0?700:i===1?190:40,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null
