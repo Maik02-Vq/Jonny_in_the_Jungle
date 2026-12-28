@@ -1,0 +1,112 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--amber:#ffca58;--w:min(800px,94vw,calc((100dvh - 122px)*4/3))}
+body{margin:0;background:#05120f;color:#f6efd6;font:600 14px system-ui;user-select:none;-webkit-user-select:none}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#02100ce6,#02100cf0),url(assets/giungla.webp) center/cover;filter:blur(8px);z-index:-1}
+main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+header,footer{width:var(--w);display:flex;align-items:center;justify-content:space-between}
+header{height:56px;font:700 12px monospace;letter-spacing:2px}
+i{display:inline-block;width:10px;height:10px;background:var(--amber);box-shadow:4px 4px #b53b14;margin-right:8px;transform:rotate(-45deg)}
+nav{display:flex;gap:4px}
+button{color:inherit;background:transparent;border:0;cursor:pointer;touch-action:manipulation;font:inherit}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),button:focus-visible{color:var(--amber)}
+nav button{width:42px;height:42px;display:grid;place-items:center}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2}
+[aria-pressed=true] #mute,[aria-pressed=false] #waves{display:none}
+section{position:relative;overflow:hidden;width:var(--w);aspect-ratio:4/3;box-shadow:0 0 0 2px #917544,0 0 0 6px #101812,0 14px 65px #000b}
+canvas{display:block;width:100%;height:100%;background:black;image-rendering:pixelated}
+#cover,#paused{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;background:linear-gradient(transparent 62%,#020b0be6),url(assets/titolo.webp) center/cover;padding-bottom:7%}
+/* Schermata iniziale: il disegno sta nel canvas, i pulsanti veri sono sopra, trasparenti */
+#cover .voce{visibility:hidden} /* finche' il disegno non e' pronto, o non si e' potuto caricare */
+.guasto #cover .voce{visibility:visible;margin:6px}
+#stage:not(.pronto):not(.guasto) #cover{background:#04100f}
+#stage:not(.pronto):not(.guasto) #cover:after{content:"LOADING";margin:auto;font:900 clamp(14px,2.2vw,22px) monospace;letter-spacing:6px;color:#ffcf5a}
+.pronto #cover{background:none}
+.pronto #cover .voce{position:absolute;top:88%;width:28%;height:11%;padding:0;opacity:0;transform:none;visibility:visible}
+.pronto.salvata #cover .voce{width:24.6%}
+.pronto #comandi{left:6%}.pronto #play{left:36%}.pronto #suono{left:66%}
+.pronto.salvata #comandi{left:.6%}.pronto.salvata #continua{left:25.3%}.pronto.salvata #play{left:50.1%}.pronto.salvata #suono{left:74.8%}
+.pronto.pannello #cover .voce{visibility:hidden}
+.pronto.pannello #cover #comandi{visibility:visible;inset:0;width:100%;height:100%}
+.pronto #cover progress,.carica #cover output{display:none}
+.pronto #cover output{position:absolute;left:0;right:0;bottom:13%;text-align:center;text-shadow:0 2px 4px #000}
+main:not(.gioca) :is(aside,footer),main:not(.gioca)>aside *{visibility:hidden}
+/* Impressum e privacy: una riga in fondo alla pagina, come il marchio in alto. Spariscono quando si gioca */
+#legale{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none}
+#legale a{pointer-events:auto;padding:10px;color:#a9bcae;font:700 11px monospace;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+#legale a:hover,#legale a:focus-visible{color:var(--amber)}
+#legale i{width:6px;height:6px;margin:0;box-shadow:2px 2px #b53b14}
+.gioca #legale{display:none}
+#paused{background:#010a09aa;justify-content:center;padding:0}
+section button{padding:.75em 1.65em;font:900 clamp(16px,2.4vw,24px) monospace;letter-spacing:2px;background:linear-gradient(#ffe481,#ffac29);border:3px solid #fff3ae;color:#391508;box-shadow:0 5px #ae4110,0 0 0 5px #2c1309,0 6px 0 5px #2c1309}
+section button:hover:not(:disabled),section button:focus-visible{color:#451500;filter:brightness(1.13);transform:translateY(-2px)}
+output:not(:empty){font:700 15px monospace;letter-spacing:1px;color:#ffe5a0;padding-top:12px}
+progress{width:48%;accent-color:var(--amber)}
+footer{height:62px;gap:6px;color:#c6d6c9;font:13px system-ui}
+kbd{font:600 13px monospace;background:#153029;border:1px solid #385347;border-bottom-width:3px;padding:4px 6px;border-radius:5px;color:#ffe8b0}
+aside{display:none}
+main:fullscreen,main.expand{background:black;--w:min(100vw,133.333dvh)}
+:is(main:fullscreen,.expand) footer,main:fullscreen header{display:none}
+main.expand header{display:flex;position:fixed;top:0;right:2px;z-index:3;width:auto;background:#0007;height:42px}
+main.expand header span{display:none}
+@media(max-width:740px){footer{flex-wrap:wrap;justify-content:center;gap:10px 15px;font-size:12px}kbd{padding:1px 3px}header{font-size:10px}}
+@media(pointer:coarse){
+main{touch-action:none;--w:min(96vw,calc((100dvh - 246px)*4/3))}
+footer{display:none}
+/* Niente filter ne' ombre sfumate sui pulsanti: a ogni tocco l'iPhone li ridisegna e il gioco va a scatti.
+   Pulsanti in rilievo, disegnati da tasti.py: a sinistra la croce, a destra salto (il piu' grande), sparo e frusta */
+aside{--croce:min(156px,41vw);--gruppo:min(150px,40vw);display:flex;width:88vw;justify-content:space-between;align-items:center;margin-top:18px;pointer-events:none}
+aside div{position:relative;isolation:isolate;pointer-events:auto;touch-action:none}
+aside div:after{content:"";position:absolute;inset:-10px;z-index:-1} /* il dito che manca di poco conta lo stesso */
+aside button{position:absolute;padding:0;font-size:0;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pad{width:var(--croce);height:calc(var(--croce)*80/75)}
+.pad:before{content:"";position:absolute;inset:0;background:var(--tasto-croce) 0 0/100% 100%;image-rendering:pixelated;will-change:transform;transform:perspective(380px) rotateY(calc(var(--x,0)*13deg)) rotateX(calc(var(--y,0)*-13deg));transition:transform .06s}
+.pad button{width:33%;height:31%;border-radius:12px}
+.pad button:nth-child(1){left:33.5%;top:0}.pad button:nth-child(2){left:0;top:31%}.pad button:nth-child(3){right:0;top:31%}.pad button:nth-child(4){left:33.5%;top:62%}
+.pad button.down{background:radial-gradient(closest-side,#fff2a8b0,#ffca5860 60%,transparent)}
+.actions{width:var(--gruppo);height:calc(var(--gruppo)*1.15)}
+.actions button{background:0 0/100% 200% no-repeat;image-rendering:pixelated}
+.actions button.down{background-position:0 100%}
+.actions [data-key=Enter]{background-image:var(--tasto-enter);width:49%;aspect-ratio:46/23;left:0;top:0}
+.actions [data-key=KeyA]{background-image:var(--tasto-a);width:45.5%;aspect-ratio:35/40;left:0;top:34%}
+.actions [data-key=KeyS]{background-image:var(--tasto-s);width:45.5%;aspect-ratio:35/40;left:53%;top:0}
+.actions [data-key=Space]{background-image:var(--tasto-salto);width:56%;aspect-ratio:43/48;right:0;bottom:0}
+.actions .chiama:not(.down):after{content:"";position:absolute;inset:0 0 12%;border-radius:8px;background:#ffe9a03a;box-shadow:0 0 12px 5px #ffd75a;animation:chiama .7s infinite alternate;will-change:opacity}
+@keyframes chiama{from{opacity:.15}}
+@media(orientation:landscape){
+main{--w:min(100vw,133.33dvh)}
+header,main:fullscreen header,main.expand header{display:flex;position:fixed;top:0;right:2px;z-index:3;width:auto;background:#0007;height:42px}
+header span{display:none}
+aside{position:fixed;bottom:3vw;width:97vw;z-index:2}
+aside{opacity:.85}
+#legale{right:auto;bottom:4px;flex-direction:column;align-items:flex-start;gap:0} /* sotto il gioco non c'e' posto */
+#legale a{padding:8px 4px;font-size:10px;letter-spacing:0;text-shadow:0 1px 3px #000,0 0 6px #000}
+#legale i{display:none}
+}
+}
+/* Telefono in orizzontale: i pulsanti stanno nelle due fasce ai lati, mai sopra il gioco, che se serve si stringe un po' */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+#stage{--tacca:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+--w:min(133.33dvh,100vw - 2*(var(--tacca) + 116px));
+--fascia:calc((100vw - var(--w))/2 - var(--tacca))}
+#stage header{top:4px;right:var(--tacca);width:var(--fascia);height:auto;justify-content:center;background:none}
+#stage nav{display:grid;grid-template-columns:44px 44px;gap:0 8px}
+#stage nav button{width:44px;height:42px}
+#stage aside{--croce:min(164px,var(--fascia) - 12px,100dvh - 100px);--gruppo:min(160px,var(--fascia) - 12px,(100dvh - 116px)/1.15);
+left:var(--tacca);right:var(--tacca);bottom:max(env(safe-area-inset-bottom,0px),5dvh,8px);width:auto;margin:0;opacity:1}
+#stage .pad{margin-left:calc((var(--fascia) - var(--croce))/2)}
+#stage .actions{margin-right:calc((var(--fascia) - var(--gruppo))/2)}
+}
+
+#credits{width:min(92vw,460px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px;background:#08241c;color:#f6efd6;border:2px solid #698172;border-radius:12px;line-height:1.55}
+#credits::backdrop{background:#010a08cf}
+#credits h2{color:var(--amber);font:700 19px/44px monospace;margin:0}
+#credits form{float:right}
+#credits button{height:44px;padding:0 12px;border:1px solid #698172;border-radius:8px}
+#credits ul{list-style:none;padding:0}
+#credits li{padding:10px 0;border-top:1px solid #325345}
+#credits a{color:var(--amber);text-underline-offset:3px}
+#credits p:last-child{font-size:13px;color:#bfd6ca;margin-bottom:0}
+@media(max-width:375px){header span{letter-spacing:0}nav{gap:0}}
+/* tasti.py */aside{--tasto-croce:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAABQCAYAAABRX4iyAAAFV0lEQVR42u2cz2sTQRTHX5aVlmBzMD3YHxclkoKF5uJBqH9BS3PMqdRTvAkVcvJPCNh7b8FTDgpKvHmzkENBWqhgMShImnhoPbQSKh7qoX3rZDozO7M7Mzsb8yDQbnZnZz77fW9n3ttsBiza3NTkhe42j87OM7b6n7EJqvvlhfZ25+89swbMSzMoAIDulxdGFJuIsuamJi8O36wG/xfLLW1t0+2aVljGFqi9nc9QqXdga30x9LjNlwfS+zVrBSgtL1gB5tuKWQhqr/NTuF+j3QtAbDycFe67tb4IlfoBHF7BGomYtbfzOfj7+PQ394OgurtVuXavwJPtmzRrykKbzk2IA/YVqO5uFeYfbIeqy6Z5rnSk0e4xFYVqG8MKAYLwGu0e13Vtmu8KKF6cQncMc9+RV5ZKQHfBHb00gCLd8b9VluwUwRVgXpKqMgl3JGCpTjxdil9WYW2+PIgNKkl3tDp12FpfhPcf+/Dk8atIs3u0pGb1zi13XDYPxpaeGbys2V7apBrWf7/cSb0b2kr+mzKd/adT1D59IrII4FJcknFD3X0vllsXJDDfFVAuTisO36wOAcuwQOksV9GT0rCChStLH1aZLRO1XEUuYWT3F4HiDTpstl4q3NLaR/IYusw2FLNky1X0AFXUQseld59OpM7BgyZ7bpnSGu0FdJktgMUqJ4kCLg6yu1uF509bkeISqaZmrcDcv1LvBPtGXRNialqlDbLMhuryVQMuOUBdaZZmrQDbb68rrLqWh2atoB0YKlX17utFHaAOUM1agQsKAILtuB8eG7XCQ/a50e7BdG6C+4m13FFJ2sm4Lw2EZ9tvT6C6lr/WRhyFAYCyW3KVRV8x1eymzBUTKUqkMF0WJYnoiQYbBZSs+8mC4gGTHaRI5arAPNHAdIJydVVAAguD5seNT6yrl7ZsqGwc81iTN1U1ydxJ0gQN77ihsHBZMP9gOzWDFD3zpWI45o2Hs8yL7ovWY3iwiZhVXcsrBXl6+qDT7UlIkQI8AMDK/bxWlWFncEYuAsADhcfqKofJggqFNZ2bGFKZTteUBcYCpQsSjmflfl7KfT1ZRdCuGVddMi7G204PLo6aMD5pXe5g4412LzSWhS1QsR1USrNWECqMVFQc9yMvdJR2pJY7PGXwVCaz3CHbEbmXK6C4ygq7u+DJUGVRT44Kk4lHUc9xfPp7KDaRyle9i/px40/cHDgJXnRHjrvcUYX99ceva9uCHDxmSjG1/Hrnu7CxXPYG97vTwR/m9ru3b2qfr7EGpcM+fDsNFu2l5QUolluXsAAuqxkkMBOWpuoODSpww6WZLBTLrWAHnXkjE3Mk3sBMWLHcgqWZLOz3B/9i1tJMFir1zpDCTK3jTC1bdBoqamkmyw7wqDCdRsM3BYR0Fy1W7wyBCmDt9wfBF/QOcWy/P7CuCJ39p8fhH52dZ+amJi9IYK6mYZIwBHV0dp7x8Q/XgSURz0hQQzGLBJZm091/8pEjj/fF2EIeZtMNjH4KT8ePBugUi8n+R8pn6ZzBi7IVcUGZNusP4OpIIib1C4tEnlaOOtikK07WYZGJRZXBJ+l+icHCjKmKO7oAKjE3jBK/XHi/Q+K/sAgDhtvHryoggLGSeK64nzPKIoGx1DV+vYpEMHftPTTOwaKfrUgqNqUCFjmloMvqLDNV2Uk8wF8+z34gVWZ7dCcnBYIsV9kw46+xAzBXZmOVq0xmHYzDwjKSSQVUrooL+/1B+lM0WGYraX43X2l5IQA1Em5IDsREyppuP9VuSA/IlNHFhdS5IXbcdBHEBigrMcs0MFugjLshyyVNXpCRmcGbGpDN8t1fEoieWaNe5lsAAAAASUVORK5CYII=);--tasto-a:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAABQCAYAAACTb8w2AAAFSElEQVR42u2awWsbVxCHZxdBREEmFBSQtAEfLKSDDsGXsIUcegk5GJRDwYeccwi+CBGj/AvCJegi9+BzD77ZoIMpJjm4dN1LyMEUGYtS4rVkalNM3KZuKGwvmde3b2f2vbdSSgMeEA95d7Xf/mbeezszdiCDVQr5SHfOyeWVY/u7TlaA8Og5e65XbWcCc2wg0gBMwHRQjglIFggOKg3IyQqiusLEhToghwMxgQi7reTxTi8B9cdPL2Ln1JoDEsgxBUGIsNsCePIU4JuvkyMDdri9lDhGAbkmU9artiF8G6aDPHmauC7w6xB2W1BrDoxmqKuLEQRhARig460duP3wARxv7ZBAqBYpQKWQj6LT9dinUshHUXQeRevPjMY39+9E0fozMVYKefH9zf07UaWQj35/8VXsI8M4nCpetS0CVA5KGwvPDsArNoTLAAD8YBiLIVTs5PLKyWmnY6cH4dlB5vUFr/WKDQGkuguBXDZgiWmbecGTQAK/zgZ0Trfphd0WeMXGVOpw9vr7YSxmc1SsyHa8tWP89JxR7qk1B7C5ugAAAJurC7C8NoIcpwaC+MEwoQoqhQB4nLopZf1SGVYm46SbqOVaXicgGLJK6IKTsle/vIXF+TkADoYD8To9OPrxOfz583fiWPVuW9xYnbY6AHkkA5j6I66cOjNRgwLhlHE5ZSiTVdEBpClipYwfDCHw6xD4dajebRspwSlAuYYKXgAAB9cZdYk2DUgdCGUrk7GY1gAAy2sjXhkbAB9n22QMgV/XuiLNyJg53F769yYakPDsQHzSruFU2d0/T8Jw+wUXlAjiFRviE54dsPGg2u7+Oezun8PG3kUc5vG9m4k9Y3N1QTypaSyYqPL43s2YGgAAX1Y/iwcwmiwhBhfGggyyMhmTm6dXbEC/VGZBZJNVAQBw8aUYT8TIluH8YMgqIrtJpwgFgqqcXF45sQBWL1CBuHiglEAICkR1D/naiRdt7F0k3KWuCfJrJe7C8k6e9nAbexcC5OXRO6GMI7/cyBejjCZQqqVBqIq8PHon8idHTVVsgNRZkWYciJzuOlRSRQHJUFkgdCBsekvJrE5DzhXUuWqgqu7RJv42N+PiZnT6njxGgRiVRNKgdKbCUK7RbpTyBSYqmJgOxLqMZqvS6PS9gJi6jJZWvrCJqZkVGP/L0uu1XZut/a8C+Lp3kAnmundAgZhAPLpxC774PAc//Pa3GL/969cE1EfrHVAA8qhmB2pRIQ0oZzJlvWobHt24BQBgDCKnMLXmgASqFPKRDGTUO8Af5QAoEBXKpHfgpgUegpgqQSVxJkBkEqfWgxFEDkobk5O6fqksqheZegcIMqveQZ+pBWl7BzhrZmGYAi/Oz5HuErOJm0EI0i+VZ9I7oMqu1r0Dm6fX1YsX5+disWLUO5BLHFRRiOsdoCsSBWgCjqr/sb0DEyViwamAqEqYWE63TlC9A7yxOm2zABjD6IJRrvXNwlybk7F3MI0rrJVZmYyhXyqTvYNZKMEVr115SZb3C9kVCDaNErcfPoiNVr0D3fSknpJrfmD/StfHcqk3rsPtJbHj6kC43oGshAziB0OydxDbKLkXIB2IvPLi97DbigHII/Y8ESLRO1BN7R3YWgLgg0Jep0f2DmIw6KpacxDbvEyAZDdRMSJW7A8gVB0H759QhusdpG0LVO/AFIRc9NKSKwRCKPlGAMD+34TX6ZEgXOqbUw9UCvloeW2UqIrjd39tyDbeZYi0UpvqHm0Sp0Lo3GlS75Ndk6kOnAaUtWxvld5ySd20vYOZ1oGzll4/eh3Yxj7JOvA/q9mWTr804asAAAAASUVORK5CYII=);--tasto-s:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAABQCAYAAACTb8w2AAAE/ElEQVR42u2av0tbURTHzwtSgtAgBengGzI0SIt1aIZMlroLdsvs4B5CJX9DaBF3h8xuFhxLK7VDM0SKlf4gDhleoWIRUSri0g71vJ573jn3x4sWCjkQHua9+D4559z77v1+E0GOmLpd/OW65tvZRRT6f6O8AEl/Vb02rjRzgUUhEDYAHzAXVOQDkgdCg7IBRXlBeCl8SugCijQQH4ik28ier61loH5+em1cM724JQJFviAIkXQbAPefAXx+kT0qYF9fLmTOSUBjPkM2rjQhOU0yAHEpvrpiTcxWr12Gu0+eQlxbE4Gmbhd/UaDI1SMSCH7j5Gg/Cz45Y4Acbm+qQNOLW0YPRbbyaCAIgTc2mpeco0AAANXWQAQyYKSsxJXm35QzEISwZQav67XLxnkORLNT8JrQFJB4cibzoplJjvah2hpY5x8KVlAbVhi2tBQUCl8UQoteu5xmg8eYz0PPObuybPnGh3dfjJFVkHqFBjYfvzlv4lAQmp2NlXt6mbBEOCwPtzch6TbEnsCXBiX1TadeksskTdccBI+9dlnMCh/StLkpbK9dhr3dY5h9dAdg41SG8QGhDYgQ/e5qpm/63VVjSMeTM+l1CLK3e6xnhgcFkHoGb1Spmf3V765CpdZMz1dbAwMYQYIz4xN8QkOQ9IbC+5ghKcQGdk1UUuztHhsg+DcHAQBYErKSwtBhJj1dfUBoCeixUy+JmcDhDABQf36glykEIM3i1bftkPOhUdCeF7ZSURA61yRH+2oJaIloVl69/5Ft4OnFLWuJeAkQJGTWpYEQ6zsnZmaW5yYyz4yNlXtpdqRekKJTL6mzK2ZleW7CyAYAwHxl/M9Kjz8oaQqxufgoof+cPqHjyRkVBkFo0KwYi6vluYn0pA1IuglfWnAgG8h8ZRze9M/h29lFZIwmCsSzVW0dZB5yPs0qtQEvTyYz9EPrOyeZ7PA5QVp28mbWINZ3TlKQN/3zdNlpLMjph7WSSVA8bBA8I1gicasSAsRHhS00EHGr4gKiUHkgXCDq9lZKM29srRTStbxReXmcG/+Qm2l9c/D9UjwngXhJIjYoV3AYqTTOByX9gE8WfMIFEiyjhWbp4PtlCjG0jGaTS0J66toExn8pvY5iFDcm1/+LBh55B7lgRt6BBOIDsfSwCI8f3IK3ny7TY+fjRQbqxrwDCYAepd2Br3cQ+ZQmrjRh6WERAMC4sbRVkTZxSxunTqleXJBLIJ16SSyFTSGXNnJDewcSiK934AuEMGPajGoDCfEOKBCq4xwIrR6rd0CbUgLx8Q6wrzT1wss7wFEjziOB3gGVUzr1Urh3oIGI8A7Jnus7KLkFewfazUO8A5RhqRzr7R1Ic0WnXro274Drx4amJ3kHGuSw3oEtgqXXYbwDVwTBUOV7b/c42DsYGkZTvmcf3YEeaUgAMEB83vfaa/OJSjpqJeR/SyCa4K16BxqABmLrMYA/thE9BnkHPpmQvqVUDs1Iy2RGWnF9fblglMoGwr0DhKOZoCDV1kD0Dgwd2OUdaCDSrMsB6BF/xKF6Bzy4dxDSH0m3IQBA+uMMyTtQV3qaVG/LDp34+K9D0nNXIJKOo+rAvkC0B/jSgv90wQZCYcboG9pygnoH9Ju7yoi/s7GpXE4d2FemH8Y7kDZzkWt/fRPegbardG5vbUB5Zfug7a0mgwzrHVyrDpxXer1xHTgk/ksd+Dee2u5AheIbDgAAAABJRU5ErkJggg==);--tasto-salto:url(data:image/png;base64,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);--tasto-enter:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAYAAABXuSs3AAACRElEQVR42u1Yv2vCQBR+kSCl0AwlOLQBl4qTo0PGzlYcO7v0Dyh0cnYq9A9wce5YqrNjBsdOxS5C7CDSIYKISzuUCy+X5O7lB+Wu+Cbfu5eXz+++3I9nALLLs5NvUNhW273BfhsYsL94Uhk3OI378A+EwN9fbkAHa/Ymv8Ax6GZvojRojNPkB7stW0nQr2+biG9mfQAAwK1b4C0DcOtWGGO+twxS8ylxKnGmDLQ/v4t/JO0R+PM7cNoj6LbsMI/F0/IpcVazEHBcLMkY2KRc0ZioPiZEZJWsWsPySGIMjyf5sjjVSIxjcGmsMbOtaqqfVidL/VKkItJvljr4m6F+oJWiy5RbtyKANsEhMs77FAI2wUH6XGap8MyJpCGSCl+n27Jjq1Vu4KyYbNr5PJlPrVOIceqGwOfJ/KLvMyk7pYpmsCOtTqfDCHAAgOeHK6VB3z5+RBm/bpwCAMBssVMaOMZpJg3oYJXVdm+ozjS22WIHq+3eqOCADqAjl2Udb/lHOxp159RV48dO1l+eVf5XJ2vQcZQEPZz69IvE59cBxt46Fu+7NRh7a+i7tTDGfFE+JU4lTgh87K2lnaxBx4Hh1C+1k0UBr2wnSwY+c3sCyyOJMTye5MviWKaltidkt/CL82qqn6WTxdcpVSoi/Wapw3eyKBov3Mnqu7UIIH6KZVOeh4BcUuGZE0lDJBW+zqDjxFar3MBZMdm083kyn1qnEOPUDYHPk/lF32fKtlZlz+PadrLweVyXTlbkPK7TtS0EruPV7Qd2PWZae4PsSAAAAABJRU5ErkJggg==)}/* fine tasti.py */
