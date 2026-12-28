@@ -35,7 +35,7 @@ function faville(ctx,n,cam=0){for(let i=0;i<n;i++){const u=mod(due/(2600+1900*ca
 const POSTI_A=[
  {n:'mercante',x:1010,muro:850,soldati:[-150,110],grazie:'My gems can burn.\nYou saved ME!'},
  {n:'bambina',x:730,muro:560,soldati:[-190,-60,150],grazie:"Karu's serpent will come!\nI know it!"},
- {n:'erborista',x:440,muro:285,soldati:[-160,130,210],grazie:'I will take care of the hurt.\nGo on, Jonny!'},
+ {n:'erborista',x:440,muro:285,soldati:[-160,130,210],dona:true,grazie:'A moonpetal potion, for you!\nDrink it and go on, Jonny!'},
  {n:'fabbra',x:166,muro:null,soldati:[120,220,300,390],grazie:'They are CHAINING the roofs!\nClimb the old tower, quick!'}
 ];
 const INCENDI_A=[[60,300,120,150],[210,250,90,110],[398,190,110,140],[560,330,100,120],[655,230,80,90],[770,300,130,160],[1010,330,110,130],[1190,270,140,170]]; // tetti e balconi
@@ -52,6 +52,26 @@ function sfondoStradaA(ctx,q){
   if(m)for(let k=0;k<12;k++){const t=(due-m)/1500-k*.03;if(t<0||t>1)continue;ctx.globalAlpha=.7*(1-t);ctx.fillStyle='#dfe6f4';const l=14+34*t;ctx.fillRect(int(p.muro-q.cam-50+100*caso(k)-l/2),int(TERRA_P2-30-150*t-l/2),int(l),int(l))}ctx.globalAlpha=1;
   if(m&&due-m>1500)q.muri[p.n]='via'
  }
+}
+// La pozione blu, fatta con i fiori dei giardini: vola dalle mani dell'erborista a quelle di Jonny, che la beve e guarisce
+const POZIONE_A=[900,1550,2050,3300]; // lanciata, presa, bevuta, finito l'effetto
+function boccettaA(ctx,x,y,a,k=1){
+ ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y,34*k+4*Math.sin(due/90),'80,170,255',.8);ctx.restore();
+ ctx.save();ctx.translate(int(x),int(y));ctx.rotate(a);ctx.scale(k,k);
+ for(const [c,X,Y,w,h] of[['#141a3a',-4,-15,8,7],['#141a3a',-9,-8,18,18],['#141a3a',-7,-10,14,22],['#8a5a32',-2,-14,4,4],['#cfe8ff',-2,-9,4,3],['#2f7bff',-7,-4,14,12],['#5ab8ff',-7,-4,14,4],['#e8f8ff',-5,-2,3,6]]){ctx.fillStyle=c;ctx.fillRect(X,Y,w,h)}
+ ctx.restore()
+}
+function pozioneA(g,q,ctx,una,s,u){
+ const [via,presa,beve,fine]=POZIONE_A,x=g.jonny_x+34,y=g.jonny_y+30;if(u<via-250||u>fine)return;
+ if(una('pozione',u>via))suono('fendente',.3);
+ if(u<presa){const k=max(0,(u-via)/(presa-via));boccettaA(ctx,tra(s.x-q.cam+s.verso*30,x,k),tra(TERRA_P2-62,y,k)-30*Math.sin(k*Math.PI),k*6.283,1.2);return}
+ if(una('presa',true))suono('presa',.5);
+ if(u<beve){q.pozione=[x,y-14*fascia01(u,presa,beve-200),-1.1*fascia01(u,presa+120,beve-120)];return}
+ q.pozione=null;
+ if(una('bevuta',true)){suono('reliquia_appare',.5);g.pienaDa=g.life;schegge(g,x,y,26,['#5ab8ff','#2f7bff','#e8f8ff'],4.5)}
+ const k=(u-beve)/(fine-beve);if(g.life>0)g.life=g.vita=max(g.life,tra(g.pienaDa,vitaPiena(g),dolce(k*1.6)));
+ ctx.save();ctx.globalCompositeOperation='lighter';alone(ctx,x,y+18,90+10*Math.sin(due/80),'80,170,255',.75*(1-k));ctx.restore();
+ for(let i=0;i<14;i++){const w=mod(k*2.2+i/14,1),l=i%3?5:8;ctx.globalAlpha=(1-w)*(1-k*.6);ctx.fillStyle=i%2?'#5ab8ff':'#cfe8ff';ctx.fillRect(int(x+44*Math.sin(i*2.4+w*3)-l/2),int(y+62-120*w),l,l)}ctx.globalAlpha=1
 }
 function vitaStradaA(g,q,ctx,una,jx,t,vivi){
  const n=q.nave;n.x=tra(n.x,500+130*Math.sin(due/3600),.012);n.y=tra(n.y,70,.02);n.k=1.5;
@@ -70,12 +90,13 @@ function vitaStradaA(g,q,ctx,una,jx,t,vivi){
  }
  const u=due-s.salvo;
  if(s.secchio){const v=(u-250)/520;if(v>0&&v<1){const x=tra(s.x-20,p.muro,v)-q.cam,y=TERRA_P2-50-90*Math.sin(v*Math.PI);for(let i=0;i<14;i++){ctx.fillStyle=i%3?'#7fc4ff':'#ffffff';ctx.fillRect(int(x+40*(caso(i)-.5)+i*2),int(y+26*(caso(i+9)-.5)),5,5)}}if(una('acqua'+p.n,v>=1)){q.muri[p.n]=due;suono('acqua_tuffo',.6);scuoti(g,3,200)}}
- if(una('va'+p.n,u>(s.secchio?2300:700))){s.muta=s.unito=true;s.va=SCENE_R.find(r=>r.n===p.n).x;s.vel=3.4} // chi e' salvo non sparisce: si unisce agli altri (parte2_rivolta.js)
- if(una('via'+p.n,u>2300))q.posto++
+ const dopo=p.dona?POZIONE_A[3]+200:2300;if(p.dona)pozioneA(g,q,ctx,una,s,u);
+ if(una('va'+p.n,u>(p.dona?dopo:s.secchio?2300:700))){s.muta=s.unito=true;s.va=SCENE_R.find(r=>r.n===p.n).x;s.vel=3.4} // chi e' salvo non sparisce: si unisce agli altri (parte2_rivolta.js)
+ if(una('via'+p.n,u>dopo))q.posto++
 }
 
 // --- Torre: S vicino a un anello e la frusta tira su. Sotto sale il fuoco, dall'alto cadono travi accese
-const PIANI_A=[[430,668,290],[132,366,580],[434,668,870],[372,690,1160]],ANELLI_A=[[386,262],[410,552],[390,842],[326,1132]],SALITA_A=936,TERRA_TORRE=540,PRESA_A=245;
+const PIANI_A=[[430,668,290],[132,366,580],[434,668,870],[372,690,1160]],ANELLI_A=[[386,262],[410,552],[390,842],[326,1132]],SALITA_A=936,TERRA_TORRE=540,PRESA_A=245,FUOCO_DANNO=15,FUOCO_SOTTO=210; // vita persa nel fuoco; quanto sta sotto la pedana quando si riparte
 function scorriSuP2(g,q,dy){ // la camera sale: tutto scende
  q.su+=dy;TERRA_P2+=dy;const f=g.frusta;
  for(const l of[g.bullets,g.schegge,g.animazione?.polvere,g.arco?.dardi,f?.onde,f?.numeri,q.soldati,q.volanti,q.pallottole,q.gemme,q.scoppi,q.travi])for(const p of l??[]){p.y+=dy;if(p.suolo!=null)p.suolo+=dy;p.scia?.forEach(s=>{s[1]+=dy})}
@@ -120,7 +141,12 @@ function vitaTorre(g,q,ctx,una,jx,t,vivi){
  for(const s of q.soldati)if(s.vita>0&&s.suolo>(q.fuocoY??900)+10)ferisciP2(g,q,s,200,s.x+PERNO_S,s.y+60); // il fuoco prende anche loro
 
  const y=q.fuocoY=min(TERRA_P2-q.fuoco,592);
- if(!q.tiro&&g.jonny_y+88>y&&due-(q.scotta??-1e9)>700){q.scotta=due;feritoP2(g,10,jx);suono('corsa_fuoco',.5);g.is_jumping=true;q.sopra=null;g.jump_count=15;schegge(g,jx,y,16,['#ffe45c','#ff8a2a','#ef3524'],4)}
+ if(!g.is_jumping&&!q.tiro)q.base=q.sopra; // l'ultima pedana dove ha messo i piedi (null: il suolo)
+ if(!q.tiro&&g.jonny_y+88>y){ // nel fuoco: perde vita e riparte da li', col fuoco piu' in basso
+  suono('corsa_fuoco',.5);suono('jonny_caduta',.4);schegge(g,jx,y,16,['#ffe45c','#ff8a2a','#ef3524'],4);
+  const [a,b,h]=PIANI_A[q.base??-1]??[104,276,0];scorriSuP2(g,q,-min(q.su,max(0,TERRA_P2-h-430)));q.fuoco=min(q.fuoco,h-FUOCO_SOTTO);q.fuocoY=min(TERRA_P2-q.fuoco,592);q.travi=[];q.pallottole=[];q.trave=due+2200;
+  Object.assign(q,{alto:h+60,sopra:null,slancio:0,lasciato:null,entrato:due});Object.assign(g,{jonny_x:(a+b)/2-34,jonny_y:TERRA_P2-PIEDI-h-60,is_jumping:true,jump_count:-1,planata:null,colpito:null});feritoP2(g,FUOCO_DANNO,g.jonny_x)
+ }
  // travi accese: prima l'avviso, poi cadono
  if(q.su>120&&q.su<880&&due>(q.trave??0)){q.trave=due+2700;q.travi.push({x:max(150,min(650,jx+casoP2(-70,70))),y:-60,da:due})}
  q.travi=q.travi.filter(b=>{
@@ -247,7 +273,7 @@ const TAPPE_A=[
 function entraA(g,q,i){
  const T=TAPPE_A[i];q.parteA=i;q.fatti={};
  Object.assign(q,{tappa:'attacco',fase:'lotta',da:due,entrato:due,alto:0,sopra:null,abisso:false,appeso:null,slancio:0,mira:-1,frase:null,parla:null,blocca:false,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],mire:[],
-  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},fuoco:-160,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},fugaR:null,presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuT:0,karuPrima:null,karuCorre:false,karuVia:false,karuDice:null,avvisaScudo:null,trave:0,usati:0,
+  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},pozione:null,fuoco:-160,base:null,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},fugaR:null,presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuT:0,karuPrima:null,karuCorre:false,karuVia:false,karuDice:null,avvisaScudo:null,trave:0,usati:0,
   gente:i?[]:POSTI_A.map((p,k)=>({n:p.n,x:p.x,verso:1,casa:1,trema:true,muta:true,seme:k,detto:0,parlato:0,nato:due,prima:0,dice:[]}))});
  q.insegna=g.pistole2?'SOLD':'CLOSED';q.nave.bersaglio=false;q.nave.rotta=null;if(!i)Object.assign(q.nave,{x:1100,y:40,k:1.5});
  TERRA_P2=T.terra;Object.assign(g,{jonny_x:i===0?700:i===1?190:40,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null
@@ -291,7 +317,7 @@ function* attaccoP2(g,q,parti=0,caduta=false){ // caduta: ci arriva dal belveder
    if(torre&&q.sopra===3&&!q.volanti.some(s=>s.vita>0)&&q.fatti.g3)q.passa={da:due,verso:1};
    if(q.passa){g.inScena=true;clearKeys();q.frase=null;q.pallottole=[]}
   }
-  drawPlayerAndFire(g);dardiAlba(g);dardiP2(g,q);
+  drawPlayerAndFire(g);if(q.pozione)boccettaA(ctx,...q.pozione);dardiAlba(g);dardiP2(g,q);
   for(const b of q.pallottole)pallottola(ctx,b.x,b.y,b.vx,b.vy);
   disegnaScoppiP2(ctx,q);disegnaSchegge(g);T.davanti?.(ctx,q);disegnaDanni(g);disegnaNumeriFrusta(g);
   ctx.restore();faville(ctx,fine?14:26,q.cam);

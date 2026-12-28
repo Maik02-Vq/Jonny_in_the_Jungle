@@ -1,69 +1,53 @@
 'use strict';
 // ---- Parte 2, strada in fiamme: la citta' si ribella ------------------------------------------------------------------
 // Solo sfondo: figure piu' piccole e piu' scure di Jonny, che non si toccano e non fermano i colpi. Ogni scenetta si ripete per conto
-// suo. Andando verso la torre la gente prende coraggio (q.posto): scappa, poi si difende, alla fine scappano i soldati.
+// suo. Ognuno si batte col suo soldato: colpi, parate e risposte in ciclo; quando Jonny ha salvato tutti, i soldati scappano.
 // Disegni: p2_rivolta.py. Gridi: voci/sorgenti/rivolta_voci.py.
 if(PARTE2){files['p2_rivolta.png']??='p2_rivolta.webp';for(const n of['fabbra','vecchio','guardia'])files['s_rivolta_'+n+'.mp3']??='s_rivolta_'+n+'.mp3'}
-// x,y = piedi nel fondale; da = da quale abitante in poi si vede; chi = appare solo dopo che Jonny lo ha salvato
+// x,y = piedi del cittadino nel fondale; f = disegno; da = da quale abitante in poi si vede; chi = appare solo dopo che Jonny lo ha salvato
 const SCENE_R=[
- {n:'vecchio',x:1100,y:556,da:0,giro:5200,grida:'Get off my roof!'},
- {n:'panettiere',x:712,y:556,da:0,giro:1700},
- {n:'guardia',x:417,y:363,da:1,giro:2300,grida:'For the albatross!'},
- {n:'mercante',x:925,y:556,chi:0,giro:1900},
- {n:'bambina',x:535,y:556,chi:1,giro:1500},
- {n:'erborista',x:772,y:351,chi:2,giro:2700},
- {n:'fabbra',x:335,y:556,chi:3,giro:3100,grida:'This is OUR city!'}
+ {n:'vecchio',x:1090,y:556,da:0,grida:'Get off my roof!'},
+ {n:'sentinella',f:'guardia',x:706,y:556,da:0},
+ {n:'guardia',x:412,y:363,da:0,su:true,grida:'For the albatross!'},
+ {n:'mercante',x:912,y:556,chi:0},
+ {n:'bambina',x:540,y:556,chi:1,tira:true},
+ {n:'erborista',x:762,y:351,chi:2,su:true,tira:true},
+ {n:'fabbra',x:318,y:556,chi:3,grida:'This is OUR city!'}
 ];
 const INSIEME_R=3,PAUSA_GRIDO=13000; // scenette insieme sullo schermo (due figure l'una), quanto passa fra un grido e l'altro
-function figuraR(ctx,n,x,y,{a=0,verso=1,su=0,alfa=1}={}){ // ruota attorno ai piedi
- if(alfa<=.02||x<-90||x>890)return;
- const [sx,w,h]=FIGURE_R[n];ctx.save();ctx.globalAlpha*=alfa;ctx.imageSmoothingEnabled=false;ctx.translate(int(x),int(y-su));if(a)ctx.rotate(a);ctx.scale(verso,1);ctx.drawImage(disP2('rivolta'),sx,0,w,h,-int(w/2),-h,w,h);ctx.restore()
+// La lotta e' un copione che si ripete. Ogni passo: durata, posa e spostamento del cittadino, posa e spostamento del soldato, cosa succede.
+// Cittadino: 0 in guardia, 1 carica, 2 colpisce, 3 para. Soldato: gli stessi, poi 4 colpito, 5 a terra, 6 e 7 corre
+const LOTTA_R=[
+ [[520,0,0,0,0],[270,1,-6,0,4],[80,2,10,3,6,'para'],[240,2,10,3,12],[280,0,2,0,8],[290,0,0,1,12],[80,3,-4,2,-10,'parato'],[240,3,-12,2,-10],[240,0,-6,0,0],[230,1,-10,0,0],[70,2,16,4,12,'colpo'],[380,2,16,4,34],[460,0,6,5,40],[340,0,0,0,34],[420,0,0,0,0]],
+ [[380,0,0,0,0],[290,0,0,1,10],[80,3,-4,2,-12,'parato'],[220,3,-14,2,-12],[250,1,-14,0,-2],[80,2,6,3,2,'para'],[200,2,6,3,10],[260,0,0,1,14],[80,3,-4,2,-10,'parato'],[180,3,-10,2,-10],[210,1,-8,0,-2],[80,2,8,3,4,'para'],[160,2,8,3,8],[200,1,0,0,8],[70,2,18,4,18,'colpo'],[380,2,18,4,40],[460,0,6,5,46],[340,0,0,0,38],[440,0,0,0,0]]
+],TIRI_R=[
+ [[560,0,0,0,0],[380,1,-3,1,-12],[80,2,5,1,-18,'lancia'],[320,2,5,1,-28],[70,2,5,4,-18,'colpo'],[380,0,0,4,8],[480,0,0,5,12],[380,0,0,0,8],[320,0,0,0,0]],
+ [[320,0,0,0,-14],[300,0,0,1,-34],[80,3,-4,2,-46],[340,3,-6,2,-46],[280,0,-4,0,-24],[340,1,-6,0,-12],[80,2,3,0,-8,'lancia'],[320,2,3,3,-6],[70,2,3,4,4,'colpo'],[380,0,0,4,24],[480,0,0,5,28],[360,0,0,0,18],[300,0,0,0,0]]
+];
+for(const l of[LOTTA_R,TIRI_R])for(const c of l)c.ms=c.reduce((a,p)=>a+p[0],0);
+function figuraR(ctx,n,i,x,y,{verso=1,su=0,alfa=1}={}){ // x = in mezzo ai piedi
+ if(alfa<=.02||x<-100||x>900)return;
+ const [sx,sy,w,h,px]=POSE_R[n][i];ctx.save();ctx.globalAlpha*=alfa;ctx.imageSmoothingEnabled=false;ctx.translate(int(x),int(y-su));ctx.scale(verso,1);ctx.drawImage(disP2('rivolta'),sx,sy,w,h,-px,-h,w,h);ctx.restore()
 }
-const scuriR={};
-function salvatoR(ctx,n,x,y,su,a){ // il mercante e la bambina: lo stesso disegno della strada, piccolo e scurito una volta sola
- if(x<-90||x>890)return;
- const c=scuriR[n]??=(()=>{const im=disP2(n),w=im.width/2,h=im.height,k=.8,c=blank(int(w*k),int(h*k)),r=c.getContext('2d');r.imageSmoothingEnabled=false;r.drawImage(im,0,0,w,h,0,0,c.width,c.height);r.globalCompositeOperation='source-atop';r.fillStyle='rgba(58,16,48,.42)';r.fillRect(0,0,c.width,c.height);return c})();
- ctx.save();ctx.translate(int(x),int(y-su));if(a)ctx.rotate(a);ctx.drawImage(c,-int(c.width/2),-c.height);ctx.restore()
-}
-const saltoR=(t,ms,h)=>h*abs(Math.sin(t/ms*Math.PI)); // i passetti di chi corre
-function lanciaR(ctx,u,x0,y0,x1,y1,tinte){ // un oggetto piccolo che vola ad arco
- if(u<=0||u>=1)return;const x=tra(x0,x1,u),y=tra(y0,y1,u)-52*Math.sin(u*Math.PI);ctx.save();ctx.translate(int(x),int(y));ctx.rotate(u*9);ctx.fillStyle='#1a0d14';ctx.fillRect(-6,-6,12,12);ctx.fillStyle=tinte[0];ctx.fillRect(-4,-4,8,8);ctx.fillStyle=tinte[1];ctx.fillRect(-3,-3,3,3);ctx.restore()
-}
-// t = tempo dentro il giro, X = piedi sullo schermo, fuga = da quanto i soldati scappano (0 = ancora no)
-const MOSSE_R={
- vecchio(ctx,X,y,t,T,q){ // prima lo inseguono, poi e' lui a inseguire
-  const u=t/T,va=u<.5,k=(va?u*2:2-u*2),x=X-50+130*k,v=va?1:-1,s=saltoR(due,190,5);
-  if((q.posto??0)<1){figuraR(ctx,'para',x-v*78,y,{verso:-v,su:s});figuraR(ctx,'vecchio',x,y,{verso:v,su:saltoR(due,150,7),a:.06*v})}
-  else{figuraR(ctx,'scappa',x+v*66,y,{verso:v,su:saltoR(due,130,7)});figuraR(ctx,'vecchio',x-v*22,y,{verso:v,su:s,a:.16*Math.sin(due/110)*v})}
- },
- panettiere(ctx,X,y,t,T,q){
-  if((q.posto??0)<1){const d=26*Math.sin(due/900);figuraR(ctx,'panettiere',X-30+d,y,{verso:-1,su:saltoR(due,150,6)});figuraR(ctx,'para',X+62+d,y,{su:saltoR(due,190,4)});return}
-  const c=t<150?t/150:max(0,1-(t-150)/300),d=t>700&&t<850?(t-700)/150:t>=850?max(0,1-(t-850)/300):0,b=max(c,d);
-  figuraR(ctx,'para',X+86+9*b,y,{a:.2*b});figuraR(ctx,'panettiere',X+12*b,y,{a:.13*b,su:4*b});if(b>.9)stella(ctx,X+54,y-48,7)
- },
- guardia(ctx,X,y,t){
-  const c=t<130?t/130:max(0,1-(t-130)/700);figuraR(ctx,'para_su',X+74+16*c,y,{a:.24*c+.05*Math.sin(due/90)});figuraR(ctx,'guardia',X+14*c,y,{a:.05*c})
- },
- mercante(ctx,X,y,t){
-  const u=(t-300)/520;figuraR(ctx,'para',X+100+7*(u>1&&u<1.5),y,{a:u>1&&u<1.5?.18:0});salvatoR(ctx,'mercante',X,y,t<300?0:8*max(0,1-(t-300)/200),t<300?-.12*t/300:.1*max(0,1-(t-300)/300));lanciaR(ctx,u,X+16,y-58,X+92,y-56,['#c8743a','#ffc27a']);if(u>1&&u<1.25)stella(ctx,X+92,y-56,7)
- },
- bambina(ctx,X,y,t){
-  const u=(t-200)/480;figuraR(ctx,'scappa',X+104+9*Math.sin(due/260),y,{verso:Math.cos(due/260)>0?1:-1,su:saltoR(due,140,5)});salvatoR(ctx,'bambina',X,y,saltoR(due,260,7),0);lanciaR(ctx,u,X+12,y-44,X+100,y-62,['#ff9a2a','#ffe08a']);if(u>1&&u<1.3)stella(ctx,X+100,y-62,6)
- },
- erborista(ctx,X,y,t){
-  const u=(t-350)/480,f=max(0,t-900);figuraR(ctx,'erborista',X,y,{a:t<350?-.1*t/350:.12*max(0,1-(t-350)/250),su:t<350?0:5*max(0,1-(t-350)/200)});
-  figuraR(ctx,'scappa_su',X+82+(f?min(60,f*.06):0),y,{su:f?saltoR(due,120,5):0,alfa:f?1-fascia01(f,900,1300):fascia01(t,0,250)});lanciaR(ctx,u,X+18,y-46,X+80,y-30,['#5aa8ee','#ffffff']);
-  if(u>1&&u<2.6)for(let i=0;i<7;i++){const k=(u-1)/1.6,l=int(8+14*k);ctx.globalAlpha=.6*(1-k);ctx.fillStyle=i%2?'#7dffa0':'#b8f0c8';ctx.fillRect(int(X+80+(caso(i)-.5)*70*k-l/2),int(y-20-50*k*caso(i+5)-l/2),l,l)}ctx.globalAlpha=1
- },
- fabbra(ctx,X,y,t){ // carica, una martellata, e il soldato perde l'elmo in volo; poi ne arriva un altro
-  const c=t<520?-.3*dolce(t/520):t<610?tra(-.3,.24,(t-520)/90):.24*max(0,1-(t-610)/500),v=(t-600)/950;
-  if(t<600)figuraR(ctx,'para',X+92,y);else if(v<1)figuraR(ctx,'vola',X+96+150*v,y+230*v*v-170*v,{a:v*2.6,alfa:1-fascia01(v,.72,1)});else figuraR(ctx,'para',X+92+150*(1-fascia01(t,1900,2900)),y,{su:t<2900?saltoR(due,170,5):0,alfa:fascia01(t,1900,2200)});
-  figuraR(ctx,'fabbra',X,y,{a:c,su:t>520&&t<700?5:0});if(t>600&&t<760)stella(ctx,X+74,y-44,int(16*(1-(t-600)/160))+2)
+function lottaR(ctx,s,X,y,ora){ // ora = da quanto dura questa lotta: i due copioni si alternano
+ const c=s.tira?TIRI_R:LOTTA_R,k=s.su?.75:1,tutto=c[0].ms+c[1].ms;let t=mod(ora,tutto),v=c[0];if(t>=v.ms){t-=v.ms;v=c[1]}
+ let i=0;while(t>=v[i][0])t-=v[i++][0];
+ const [ms,a,xa,b,xb,fatto]=v[i],[,a0,xa0,b0,xb0,prima]=v[(i||v.length)-1],u=dolce(t/ms),lontano=(s.tira?118:104)*k;
+ const Xa=X+tra(xa0,xa,u)*k+(a?0:1.5*Math.sin(due/210+s.x)),Xb=X+lontano+tra(xb0,xb,u)*k+(b?0:1.5*Math.sin(due/190+s.x+2)),cammina=!b&&abs(xb-xb0)>20;
+ figuraR(ctx,'soldato'+(s.su?'_su':''),b,Xb,y,{su:b===4?9*k*Math.sin(min(1,(prima==='colpo'?t:0)/ms)*Math.PI):cammina?4*k*abs(Math.sin(due/95)):b?0:1.2*abs(Math.sin(due/260))});
+ figuraR(ctx,(s.f??s.n)+(s.su?'_su':''),a,Xa,y,{su:a?0:1.2*abs(Math.sin(due/280+1))});
+ const da=fatto&&fatto!=='lancia'?t:prima&&prima!=='lancia'?v[(i||v.length)-1][0]+t:1e9,che=fatto??prima; // da quanto e' partito il colpo
+ if(da<170){const x=che==='parato'?Xa+24*k:Xb-22*k;stella(ctx,x,y-48*k,int((che==='colpo'?13:8)*k*(1-da/200))+2)}
+ if(da<420&&che==='colpo'||b===4)for(let j=0;j<5;j++){const w=mod(due/420+j*.2,1),l=int((3+6*w)*k);ctx.globalAlpha*=.45*(1-w);ctx.fillStyle='#c89a86';ctx.fillRect(int(Xb-10+16*caso(j+3)-20*w),int(y-4-14*w*caso(j)),l,l);ctx.globalAlpha/=.45*(1-w)||1}
+ if(s.tira){
+  const q=v.findIndex(p=>p[5]==='lancia'),volo=v.slice(q,i).reduce((z,p)=>z+p[0],0)+t,w=i>=q?(volo-30)/370:-1;
+  if(w>0&&w<1){const x=tra(Xa+30*k,Xb-12*k,w),Y=y-46*k-(s.su?26:10)*Math.sin(w*Math.PI);ctx.save();ctx.translate(int(x),int(Y));ctx.rotate(w*8);const [e,d]=s.su?['#5ab8ff','#dff4ff']:['#8a7a70','#d8c8b8'];ctx.fillStyle='#1a0d14';ctx.fillRect(-5,-5,10,10);ctx.fillStyle=e;ctx.fillRect(-3,-3,7,7);ctx.fillStyle=d;ctx.fillRect(-3,-3,3,3);ctx.restore()}
+  if(s.su&&volo>400&&volo<1300&&i>=q)for(let j=0;j<8;j++){const z=(volo-400)/900,l=int(6+12*z);ctx.save();ctx.globalAlpha*=.6*(1-z);ctx.fillStyle=j%2?'#5ab8ff':'#b8e4ff';ctx.fillRect(int(Xb+(caso(j)-.5)*60*z-l/2),int(y-28-44*z*caso(j+5)-l/2),l,l);ctx.restore()}
  }
-};
-function fugaR(ctx,s,X,y,f){ // alla fine: i soldati scappano via, la gente esulta
- const su=['guardia','erborista'].includes(s.n);figuraR(ctx,su?'scappa_su':'scappa',X+80+f*(su?.1:.17),y,{su:saltoR(due+s.x,125,7),alfa:su?1-fascia01(f,500,1000):1});
- const h=saltoR(due+s.x*3,330,9);if(s.chi===0||s.chi===1)salvatoR(ctx,s.n,X,y,h,0);else figuraR(ctx,s.n,X,y,{su:h,a:.08*Math.sin(due/160+s.x)})
+}
+function fugaR(ctx,s,X,y,f){ // alla fine: i soldati scappano via, la gente alza le armi ed esulta
+ const u=s.su?'_su':'',k=s.su?.75:1;figuraR(ctx,'soldato'+u,6+Math.floor((due+s.x)/110)%2,X+104*k+f*(s.su?.12:.19),y,{su:3*abs(Math.sin((due+s.x)/110*Math.PI)),alfa:s.su?1-fascia01(f,500,1000):1});
+ const h=abs(Math.sin((due+s.x*3)/330*Math.PI));figuraR(ctx,(s.f??s.n)+u,h>.25?1:0,X,y,{su:9*k*h})
 }
 function rivoltaP2(ctx,q){ // chiamata da sfondoStradaA, prima dei muri di fuoco
  const posto=q.posto??0,m=q.mosseR??={alfa:{},grido:null,poi:due+6000};
@@ -71,7 +55,7 @@ function rivoltaP2(ctx,q){ // chiamata da sfondoStradaA, prima dei muri di fuoco
  vede.sort((a,b)=>abs(a.x-q.cam-400)-abs(b.x-q.cam-400));
  vede.forEach((s,i)=>{
   const al=m.alfa[s.n]=tra(m.alfa[s.n]??0,i<INSIEME_R?1:0,.09);if(al<.03)return;
-  const t=mod(due-(q.uniti?.[s.n]??-s.x*7),s.giro),X=s.x-q.cam;ctx.save();ctx.globalAlpha=al;if(fuga&&(s.n!=='fabbra'||fuga>6000))fugaR(ctx,s,X,s.y,fuga);else MOSSE_R[s.n](ctx,X,s.y,t,s.giro,q);ctx.restore()
+  const X=s.x-q.cam;ctx.save();ctx.globalAlpha=al;if(fuga&&(s.n!=='fabbra'||fuga>9000))fugaR(ctx,s,X,s.y,s.n==='fabbra'?fuga-9000:fuga);else lottaR(ctx,s,X,s.y,due-(q.uniti?.[s.n]??-s.x*7));ctx.restore()
  });
  for(const s of SCENE_R)if(!vede.includes(s))m.alfa[s.n]=0;
  gridaR(ctx,q,m,vede,posto)
@@ -81,7 +65,7 @@ function gridaR(ctx,q,m,vede,posto){ // piano, uno per volta, e mai sopra a chi 
  const zitti=q.frase||voceInCorso();
  if(m.grido&&zitti){sfumaSuono('rivolta_'+m.grido.s.n,120);m.grido=null;m.poi=due+3000}
  if(!m.grido&&!zitti&&due>m.poi){
-  const s=vede.slice(0,INSIEME_R).filter(s=>s.grida&&posto>=(s.n==='vecchio'?1:0)&&s.x-q.cam>70&&s.x-q.cam<700&&due-(m[s.n]??-1e9)>PAUSA_GRIDO*2).sort((a,b)=>(m[a.n]??0)-(m[b.n]??0))[0];
+  const s=vede.slice(0,INSIEME_R).filter(s=>s.grida&&s.x-q.cam>70&&s.x-q.cam<700&&due-(m[s.n]??-1e9)>PAUSA_GRIDO*2).sort((a,b)=>(m[a.n]??0)-(m[b.n]??0))[0];
   if(s){m.grido={s,da:due};m[s.n]=due;m.poi=due+PAUSA_GRIDO;suono('rivolta_'+s.n,.34)}
  }
  if(!m.grido)return;

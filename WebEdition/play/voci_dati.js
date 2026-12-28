@@ -170,9 +170,9 @@ const VOCI = {
 2164,
 "f"
 ],
-"iwilltakecareofthehurtgoonjonny": [
-"erborista_07",
-3539,
+"amoonpetalpotionforyoudrinkitandgoonjonny": [
+"erborista_08",
+5738,
 "f"
 ],
 "karusfriendmyforgeisnotreadyforyouyet": [
