@@ -4,10 +4,10 @@
 // dov'era lui e torna al suo posto: una per volta. L'alveare vicino al terzo fiore le fa tornare; quando cade scappano tutte.
 if(PARTE2)files['p2_alveare.png']??='p2_alveare.webp';
 const API_C=[[992,132,52,-6],[1382,262,-62,-34],[1382,262,60,-46],[1382,262,-8,70]],ALVEARE_C=[1444,352]; // fiore, posto accanto al fiore; appeso li'
-const VEDE_AP=310,VIBRA_AP=520,PAUSA_AP=700,PUNGE_AP=8,TORNA_AP=4000,VITA_AL=3; // la vita dell'alveare: tre colpi di pistola o una freccia carica
+const VEDE_AP=310,PRIMA_AP=470,VIBRA_AP=520,PAUSA_AP=700,PUNGE_AP=8,TORNA_AP=4000,VITA_AL=6,FRECCIA_AL=3; // PRIMA_AP: la prima ape di ogni fiore gli va incontro da piu' lontano. La vita dell'alveare: sei colpi di pistola o due frecce cariche
 function vitaApi(g,q,ctx,cx,cy){ // a ogni passo, da vitaGiardini
  const A=q.api??=API_C.map(([fx,fy,dx,dy],i)=>({i,hx:fx+dx,hy:fy+dy,x:fx+dx,y:fy+dy,stato:'gira',da:due-i*300})),V=q.alveare??={vita:VITA_AL,colpito:-1e9,giu:null},buone=q.favori.has('fiori');
- const colpi=[...g.bullets.map(o=>({o,x:o.x,y:o.y,danno:1})),...(g.arco?.dardi??[]).map(o=>({o,x:o.x,y:o.y,danno:o.forza>=.9?VITA_AL:1,dardo:true}))];
+ const colpi=[...g.bullets.map(o=>({o,x:o.x,y:o.y,danno:1})),...(g.arco?.dardi??[]).map(o=>({o,x:o.x,y:o.y,danno:o.forza>=.9?FRECCIA_AL:1,dardo:true}))];
  alveareP2(g,q,ctx,V,colpi);
  let turno=A.some(a=>a.stato==='vibra'||a.stato==='tuffo')||due-(q.tuffoDa??-1e9)<PAUSA_AP;
  for(const a of A){
@@ -18,7 +18,7 @@ function vitaApi(g,q,ctx,cx,cy){ // a ogni passo, da vitaGiardini
    if(t>1500)continue
   }else if(a.stato==='gira'){
    a.x=tra(a.x,casaX,.12);a.y=tra(a.y,casaY,.12);
-   if(!turno&&t>400&&!buone&&!g.inScena&&due-(q.punto??-1e9)>1600&&q.alto>-60&&Math.hypot(X-a.x,cy-a.y)<VEDE_AP){vai('vibra');turno=true;suono('ape',.16)}
+   if(!turno&&t>400&&!buone&&!g.inScena&&due-(q.punto??-1e9)>1600&&q.alto>-60&&Math.hypot(X-a.x,cy-a.y)<(a.i<2?PRIMA_AP:VEDE_AP)&&a.x-q.cam>20&&a.x-q.cam<780){vai('vibra');turno=true;suono('ape',.16)}
   }else if(a.stato==='vibra'){
    if(t>VIBRA_AP){const d=max(1,Math.hypot(X-a.x,cy-a.y)),v=8.4;Object.assign(a,{vx:(X-a.x)/d*v,vy:(cy-a.y)/d*v,strada:(d+70)/v});vai('tuffo');suono('fendente',.2)}
   }else if(a.stato==='tuffo'){a.x+=a.vx;a.y+=a.vy;if(--a.strada<0){vai('torna');q.tuffoDa=due}}
@@ -44,7 +44,8 @@ function disegnaApe(ctx,a,x,y,verso,t){ // il disegno guarda a destra
  ctx.save();ctx.translate(4,-3);ctx.scale(1,.45+.65*abs(Math.sin(due/(vibra?11:24)+a.i)));ctx.drawImage(v,-33,-26);ctx.restore();ctx.drawImage(b,-29,-29);ctx.restore();
  if(vibra){const s=scritta('!',3,'#ffffff','#ff4a30');ctx.drawImage(s,int(x-s.width/2),int(y-62-4*k))}
 }
-// --- L'alveare: dondola alla sua corda; a ogni colpo perde miele e scaglie, al terzo si stacca e cade nel vuoto
+// --- L'alveare: dondola alla sua corda; a ogni colpo perde miele e scaglie e si crepa, quando cede si stacca e cade nel vuoto
+const CREPE_AL=[[[-18,60,4,14],[-14,70,4,8]],[[12,54,4,12],[8,64,4,10],[12,72,4,6]],[[-4,84,4,12],[0,92,4,8]],[[-10,40,4,10],[-6,46,4,10]],[[16,84,4,8],[12,90,4,8],[-20,86,4,8]]]; // una in piu' a ogni colpo
 function alveareP2(g,q,ctx,V,colpi){
  const im=disP2('alveare'),[X,Y]=ALVEARE_C,x=X-q.cam;if(x<-140||x>940)return;
  if(V.giu==null){
@@ -58,7 +59,7 @@ function alveareP2(g,q,ctx,V,colpi){
   }
   ctx.save();ctx.translate(int(x),Y);ctx.rotate(a);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,-im.width/2,0);
   if(u<80){ctx.globalCompositeOperation='lighter';alone(ctx,0,78,50,'255,240,190',.8);ctx.globalCompositeOperation='source-over'}
-  const rotti=VITA_AL-V.vita;ctx.fillStyle='#3a1a0c';if(rotti>0){ctx.fillRect(-18,60,4,14);ctx.fillRect(-14,70,4,8)}if(rotti>1){ctx.fillRect(12,54,4,12);ctx.fillRect(8,64,4,10);ctx.fillRect(12,72,4,6)}ctx.restore();
+  const rotti=VITA_AL-V.vita;ctx.fillStyle='#3a1a0c';for(const r of CREPE_AL.slice(0,rotti))for(const c of r)ctx.fillRect(...c);ctx.restore();
   if(V.vita<=0){
    V.giu=due;V.a=a;g.score+=150;suono('legno_spezza',.5);suono('ape',.3);scuoti(g,6,300);schegge(g,cx,Y+20,14,['#5fa84a','#8a5a32','#ffe9a0'],4);
    q.api.forEach(o=>{const via=o.stato==='via';scacciaApe(g,o,o.x-q.cam,o.y,0);if(via)o.y=-900});

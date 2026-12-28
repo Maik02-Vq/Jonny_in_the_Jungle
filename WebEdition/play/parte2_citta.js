@@ -80,13 +80,21 @@ function disegnaAbitante(ctx,q,s){
 }
 
 // Il serpente intero, piccolo e nitido: si disegna a parte, poi si rimpicciolisce. X,Y = dove sta Karu.
+// Risponde falso quando anche la punta della coda e' uscita a destra: chi lo fa andare via lo disegna fino a li'.
 let telaDrago;
 function dragoPiccolo(g,q,X,Y,k,a,conJonny){
  const ctx=g.screen.ctx,W=2560,H=560,ox=1480,oy=180;telaDrago??=blank(W,H);const c=telaDrago.getContext('2d');
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.translate(ox,-oy);
  tuttoS=true;disegnaDrago(c,q);tuttoS=false;
  if(conJonny){g.screen.context=c;disegnaJonny(g,430,int(dorsoP2(q,464)-PIEDI));g.screen.context=ctx}
- ctx.save();ctx.translate(X,Y);ctx.rotate(a);ctx.scale(k,k);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(telaDrago,-600-ox,oy-470);ctx.restore()
+ ctx.save();ctx.translate(X,Y);ctx.rotate(a);ctx.scale(k,k);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(telaDrago,-600-ox,oy-470);ctx.restore();
+ const p=puntoS(q.serpe,LUNGO_S-8)??q.serpe.anelli.at(-1);
+ return X+((p.x-600)*Math.cos(a)-(p.y-470)*Math.sin(a)-KARU.coda[2]*q.serpe.k)*k<800
+}
+function voloViaC(g,q){ // posati Jonny e la frase, Karu riparte: resta legato alla strada, dietro alla gente, finche' la coda non e' uscita
+ const v=q.volo;if(!v)return;
+ const s=(due-v.da)/1000;
+ if(!dragoPiccolo(g,q,v.x+210*s*s-q.cam,v.y+7*Math.sin(due/400)-26*s*s,.6,-.1*dolce(s/1.6)))q.volo=null
 }
 function continuaP2(g,ctx,t){ // la fascia di chiusura, poi il buio
  const a=fascia01(t,0,600),s=scritta('TO BE CONTINUED...',5,'#ffffff','#7dffa0'),m=scritta('GEMS: '+(g.gemme||0),3,'#ffffff','#7dffa0'),b=fascia01(t,3300,4100);
@@ -103,12 +111,13 @@ function protestaC(g,q){
   if(s){q.protesta=due;diceP2(q,PROTESTE_C[q.proteste=((q.proteste??-1)+1)%PROTESTE_C.length],1500,boccaC(q,s));return}
  }
 }
+const ARRIVO_C=1700; // ms: il serpente si ferma sopra la strada
 function* cittaP2(g,q,parti=0){
  const ctx=g.screen.ctx,una=(k,o)=>volta(q,k,o),nato=due;
  Object.assign(q,{tappa:'citta',giu:0,dx:0,calma:1,karuPosa:'su',vuoto:false,soldati:[],ganci:[],bombe:[],viste:new Set(),favori:new Set(g.favoriP2??FAVORI_C.slice(0,parti)),piani:[]});
  q.nave.bersaglio=false;
  Object.assign(g,{life:vitaPiena(g),vita:vitaPiena(g),colpito:null});g.arco=null;clearKeys();spostaTela(0,0);entraQuartiere(g,q,parti);
- if(!parti){q.fase='scende';q.entrato=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
+ if(!parti){q.fase='scende';q.entrato=q.scendeDa=null;Object.assign(g,{jonny_x:430,jonny_y:-200,inScena:true})}
  while(true){
   const t=due-q.da,Q=QUARTIERI_C[q.quart],larga=Q.larga??LARGA_C,saluto=q.fase==='saluto',cammina=q.passa?q.passa.verso>0:saluto&&g.jonny_x+34+q.cam<905;pygame.event.get();
   g.keys=q.passa?{[q.passa.verso>0?'ArrowRight':'ArrowLeft']:true}:saluto?(cammina?{ArrowRight:true}:{}):g.inScena?{}:{...keys,...tap};
@@ -118,14 +127,17 @@ function* cittaP2(g,q,parti=0){
    if(g.jonny_x<300&&q.cam>0&&!saluto)scorriP2(g,q,-min(300-g.jonny_x,q.cam,q.abisso?14:8))
   }
   advanceBullets(g);
-  Q.sfondo(ctx,q);
+  Q.sfondo(ctx,q);voloViaC(g,q);
   const jx=g.jonny_x+34+q.cam;
   if(q.fase==='scende'){ // il serpente si ferma sopra la strada, Jonny salta giu'
-   for(const s of q.gente){muoviAbitante(g,q,s,-999);disegnaAbitante(ctx,q,s)}
-   const via=dolce((t-3000)/2600),X=tra(-260,430,dolce(t/1700))+1500*via*via,Y=tra(180,290,dolce(t/1700))+7*Math.sin(due/400)-200*via,K=.6,u=min(1,max(0,(t-2300)/620)),x0=X-102,y0=Y+(dorsoP2(q,464)-470-PIEDI)*K;
+   // prima parla, fermo; poi Jonny salta; solo quando e' a terra Karu riparte (voloViaC)
+   const X=tra(-260,430,dolce(t/ARRIVO_C)),Y=tra(180,290,dolce(t/ARRIVO_C))+7*Math.sin(due/400),K=.6;
+   if(una('casa',t>ARRIVO_C))diceP2(q,'THIS IS MY HOME, JONNY.\nMEET MY PEOPLE.',2700,()=>q.bocca);
+   if(q.frase)chiamaEnter=due;if(tap.Enter&&t>ARRIVO_C+300)q.frase=null;
+   if(q.fatti.casa&&!q.frase)q.scendeDa??=due;
+   const u=q.scendeDa==null?0:min(1,(due-q.scendeDa)/620),x0=X-102,y0=Y+(dorsoP2(q,464)-470-PIEDI)*K;
    q.bocca=[X-14,Y-92];
-   if(una('casa',t>1100))diceP2(q,'THIS IS MY HOME, JONNY.\nMEET MY PEOPLE.',2700,()=>q.bocca);
-   dragoPiccolo(g,q,X,Y,K,-.1*via,u<=0);
+   dragoPiccolo(g,q,X,Y,K,0,u<=0);for(const s of q.gente){muoviAbitante(g,q,s,-999);disegnaAbitante(ctx,q,s)}
    if(u>0){
     if(una('salto',true)){suono('jonny_salto',.5);q.salto=[x0+34*K-34,y0]}
     g.is_jumping=u<1;g.jump_count=int(tra(8,-14,u));g.jonny_x=tra(q.salto[0],286,u);g.jonny_y=tra(q.salto[1],TERRA_P2-PIEDI,u*u)-46*Math.sin(u*Math.PI);
@@ -133,7 +145,9 @@ function* cittaP2(g,q,parti=0){
     if(u>=1&&una('atterra',true)){suono('golem_passo',.35);scuoti(g,3,160);if(g.animazione)sollevaPolvere(g.animazione,320,TERRA_P2-2,10,1.6)}
    }
    fraseP2(ctx,q);applicaScossa(g);piumeC(ctx,q);const n=1-fascia01(due-nato,0,600);if(n>0){ctx.fillStyle='rgba(255,226,190,'+n+')';ctx.fillRect(0,0,800,600)}
-   if(t>4500&&!q.frase||tap.Enter&&t>3000){q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
+   if(u>=1){ // il verso del serpente e un colpo d'aria, senza parole
+    q.volo={da:due,x:X,y:290};suono('serpente_sibilo',.4);suono('mostro_ruggito',.25);suono('fendente',.35);if(g.animazione)sollevaPolvere(g.animazione,430,TERRA_P2-2,14,2.4);
+    q.fase='gira';q.da=due;q.frase=null;g.inScena=false;g.is_jumping=false;g.jump_count=15;clearKeys()}
    yield 1000/60;continue
   }
   for(const s of q.gente){muoviAbitante(g,q,s,s.muta||s.ferro?-999:jx);disegnaAbitante(ctx,q,s)}

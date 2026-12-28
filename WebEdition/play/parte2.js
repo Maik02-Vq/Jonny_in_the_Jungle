@@ -8,7 +8,7 @@ const PARTE2=false;
 const SCENA_P2=24,SUOLI_P2={sbarco:446,strana:415,ponte:517,cima:308,drago:494},VERDI_P2=['#c9ffb0','#3fd06a','#17803c','#0c4a26'];
 let TERRA_P2=SUOLI_P2.sbarco; // l'altezza del suolo della tappa
 // I disegni si caricano solo dove la parte 2 e' accesa.
-if(PARTE2)for(const n of['sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo','soldato_aliante','soldato_elica','citta_lontana'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
+if(PARTE2)for(const n of['paura','sbarco','giungla','cielo','ponte','cima','rupe','foglia_grande','foglia_media','foglia_piccola','fiore_aperto','fiore_chiuso','scimmia','rana','scarabeo','soldato_aliante','soldato_elica','citta_lontana'])files['p2_'+n+'.png']??='p2_'+n+'.webp';
 const disP2=n=>images['p2_'+n+'.png'].img;
 const terraP2=(g,x)=>g.parte2?.ragno?.sopra?schienaFe(g.parte2.ragno,x):g.parte2?.tappa==='drago'?dorsoP2(g.parte2,x):TERRA_P2;
 const casoP2=(a,b)=>random.uniform(a,b);
@@ -523,34 +523,41 @@ const TAPPE_P2={
   avvisi(g,q,t,ctx){if(q.fase==='ragno'){avvisiPonteRagno(g,q,t,ctx);return}if(q.cam<620){consiglio(g,t<2600?'THE BRIDGE IS FALLING! RUN':'DOUBLE-TAP RIGHT TO RUN');frecciaDestra(ctx,730,430)}else if(q.cam<1200)consiglio(g,'MIND THE HOLES: JUMP')}
  },
  cima:{poi:'drago',largo:0,
-  inizia(g,q){vaiP2(q,'orlo');g.inScena=true;clearKeys();Object.assign(q.nave,{x:-300,y:60,k:1.6})},
+  inizia(g,q){vaiP2(q,'orlo');g.inScena=q.disarmato=true;clearKeys();g.last_whip_time=-1;if(g.frusta)Object.assign(g.frusta,{giu:false,gira:null,schianto:null});Object.assign(q.nave,{x:-300,y:60,k:1.6})},
   sfondo:(ctx)=>ctx.drawImage(disP2('cima'),0,0),
   vive(g,q,t0,una,vivi,ctx){
    const t=t0-1100,n=q.nave;n.x=tra(n.x,170,.012);n.y=tra(n.y,44,.02);
    if(q.fase==='orlo'){ // l'isola e' finita: circondato, poi arriva Karu
-    if(una('blocco',t>-300))[34,104,176].forEach((x,i)=>calaSoldato(q,x-PERNO_S,{fermo:true,verso:1,da:due+i*260}));
+    if(una('blocco',t>-300))[30,82,134,186,238].forEach((x,i)=>calaSoldato(q,x-PERNO_S,{fermo:true,verso:1,da:due+i*200})); // le armi di Jonny sono spente: restano in piedi finche' non arriva Karu
     if(una('resa',t>1500))diceP2(q,'Nowhere to run, kid.\nHand over the feather!',2700,()=>[190,216]);
     if(una('ruggito',t>3700)){suono('mostro_ruggito',.8);scuoti(g,8,900);q.ruggito=due+300}
-    // di faccia ai soldati: tre frecce, dal piu' vicino al piu' lontano; poi si tuffa e risale a prendere Jonny
+    g.nascosto=t>700&&vivi.length>0; // mani in alto: lo disegna davanti()
+    // di faccia ai soldati: cinque frecce, dal piu' vicino al piu' lontano; poi si tuffa e risale a prendere Jonny
     q.faccia=t>3700&&t<8300?tra(640,0,dolce((t-3700)/1300))+760*dolce((t-7300)/1000):null;
     const mira=vivi.filter(s=>!q.frecce.some(f=>f.s===s)).sort((a,b)=>b.x-a.x)[0],a=q.fronte?.cav?.arco;
     q.karuMira=mira&&a?Math.atan2(a[1]-mira.y-34,a[0]-mira.x-PERNO_S):0;
-    if(mira&&t>5700&&due-(q.karuTira||0)>480)karuTira(g,q,mira);
+    if(mira&&t>5700&&due-(q.karuTira||0)>230)karuTira(g,q,mira);
     q.giu=tra(620,74,dolce((t-7650)/1450));q.dx=tra(-260,0,dolce((t-7650)/1450));q.karuPosa='scocca';
     if(una('salta',t>8900))diceP2(q,'JUMP, TRAVELER!\nTHEY WILL NOT HAVE THE FEATHER.',60000,boccaKaru(q));
     if(t>9400&&(tap.Space||keys.Space||t>18000)){q.frase=null;vaiP2(q,'salto');q.salto=[g.jonny_x,g.jonny_y];g.is_jumping=true;suono('jonny_salto',.5)}
    }else{
     const u=min(1,t0/860);g.jonny_x=tra(q.salto[0],430,u);g.jonny_y=tra(q.salto[1],dorsoP2(q,464)-PIEDI,u*u)-110*Math.sin(u*Math.PI);g.jump_count=int(tra(12,-12,u));
-    if(u>=1){suono('golem_passo',.4);scuoti(g,5,200);schegge(g,464,dorsoP2(q,464),14,['#48a668','#70d074','#ffd84a'],4);g.is_jumping=false;g.jump_count=15;g.inScena=false;clearKeys();q.tappa='drago'}
+    if(u>=1){suono('golem_passo',.4);scuoti(g,5,200);schegge(g,464,dorsoP2(q,464),14,['#48a668','#70d074','#ffd84a'],4);g.is_jumping=false;g.jump_count=15;g.inScena=q.disarmato=false;clearKeys();q.tappa='drago'}
    }
   },
   dietro(g,q,ctx){if(q.faccia!=null)disegnaDragoDiFaccia(ctx,q,q.faccia);if(q.serpe||q.fase==='orlo'&&due-q.da>8700){disegnaDrago(ctx,q);ctx.drawImage(disP2('rupe'),0,298)}}, // la rupe sta davanti alla coda
+  davanti(g,q,ctx){ // circondato: i fucili lo tengono di mira, lui trema con le mani in alto. Non parla
+   if(!g.nascosto)return;
+   const im=disP2('paura'),x=g.jonny_x+34;for(const s of q.soldati)if(s.vita>0&&s.stato==='fermo'){const [a,b]=boccaSoldato(s.x,s.y,s.verso);lineaDiMira(ctx,a,b,x-14,b+(s.i-2)*5,due-s.da)}
+   ctx.drawImage(im,int(x-im.width/2+1.4*Math.sin(due/24)),TERRA_P2-im.height+1);
+   for(let i=0;i<2;i++){const u=mod(due/900+i*.5,1);ctx.globalAlpha=1-u;ctx.fillStyle='#1d4a78';ctx.fillRect(int(x+(i?22:-26)+(i?9:-9)*u),int(TERRA_P2-84+34*u*u),5,7);ctx.fillStyle='#9fe0ff';ctx.fillRect(int(x+(i?22:-26)+(i?9:-9)*u)+1,int(TERRA_P2-84+34*u*u)+1,3,5)}ctx.globalAlpha=1 // gocce di sudore
+  },
   esce:()=>false,
   avvisi(g,q,t,ctx){if(q.fase==='orlo'&&t>10600)invitoF(ctx,q,'SPACE: JUMP!',400,250,6)}
  }
 };
 function entraP2(g,q,tappa){ // si arriva da sinistra, con lo schermo nuovo
- Object.assign(q,{tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],frecce:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},dopo:null,passa:null,vuoto:false,risale:null,entrato:due,frase:null,ragno:null,frustate:null,daGuida:q.tappa==='guida'&&tappa==='ponte'});g.nascosto=false;
+ Object.assign(q,{tappa,fase:'',da:due,cam:0,alto:0,fatti:{},soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],frecce:[],foglie:[],fiori:[],getti:[],scarabei:[],rane:[],rotti:{},dopo:null,passa:null,vuoto:false,risale:null,entrato:due,frase:null,ragno:null,frustate:null,disarmato:false,daGuida:q.tappa==='guida'&&tappa==='ponte'});g.nascosto=false;
  Object.assign(g,{jonny_x:tappa==='sbarco'?220:tappa==='cima'?-60:30,inScena:false,is_jumping:false,jump_count:15,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];
  TERRA_P2=SUOLI_P2[tappa];g.jonny_y=TERRA_P2-PIEDI;g.animazione=null;TAPPE_P2[tappa].inizia?.(g,q)
 }
@@ -575,6 +582,7 @@ function* aPiediP2(g,q){
   if(!cima)muoviJonnyP2(g,q,...T.limiti?.(q)??[6,q.passa?900:760]);
   else if(q.fase==='orlo'){g.jonny_x=min(372,g.jonny_x+5);g.is_jumping=false;g.jump_count=15;q.alto=0;g.jonny_y=TERRA_P2-PIEDI;if(g.animazione&&g.jonny_x>=372)g.animazione.verso=t>5400?1:-1}
   muoviBombe(g,q,ctx);muoviGemme(g,q,ctx);muoviFrecceKaru(g,q,ctx);pallottoleP2(g,q);
+  T.davanti?.(g,q,ctx);
   if(!q.passa&&T.esce(g,q,vivi)){q.passa=due;g.inScena=true;clearKeys()}
   const passa=q.passa;
   yield* chiudiQuadroP2(g,q,ctx,()=>{

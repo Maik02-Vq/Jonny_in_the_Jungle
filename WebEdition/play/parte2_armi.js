@@ -100,7 +100,7 @@ function vicinoFabbra(g,q){ // la fabbra, se ha qualcosa da vendere ed e' a port
  const s=q.tappa==='citta'&&q.fase==='gira'&&!q.passa&&!q.forgia&&venderebbe(g)?fabbraP2(q):null;
  return s&&abs(s.x-g.jonny_x-34-q.cam)<120&&q.alto<30?s:null
 }
-function salvaArmi(g){if(g.punto&&puntoOra(g)===g.punto.id){g.punto=fotografa(g,g.punto.id);salvaPartita(g.punto)}} // chi chiude qui ritrova l'acquisto
+function salvaArmi(g){if(g.punto&&indicePunto(g.punto.id)>=indicePunto('p2_citta')){g.punto=fotografa(g,g.punto.id);salvaPartita(g.punto)}} // chi chiude o perde ritrova l'acquisto, anche se la ripresa era gia' piu' avanti (si torna in strada con le gemme dei tetti)
 function fabbraVende(g,q,ctx){ // a ogni passo, davanti alla gente
  const s=fabbraP2(q);if(!s)return;
  const vicino=vicinoFabbra(g,q),sx=schermoC(q,s.x),jx=g.jonny_x+34,parla=q.frase&&q.parla===s,dice=(k,ms=3200)=>{q.parla=s;s.parlato=due;diceP2(q,DICE_FABBRA[k],ms,boccaC(q,s))};
@@ -142,7 +142,7 @@ function fabbraVende(g,q,ctx){ // a ogni passo, davanti alla gente
 }
 
 // --- Il dono dell'anziana, dopo le lanterne: le piume girano attorno a Jonny, un lampo, ed e' vestito
-const DONO_C=11400,VESTE_C=DONO_C+6600,SECONDA_C=DONO_C+10900;
+const DONO_C=13100,VESTE_C=DONO_C+6600,SECONDA_C=DONO_C+10900;
 function piumaP2(ctx,x,y,a,l,k=0){ctx.save();ctx.translate(int(x),int(y));ctx.rotate(a);for(const [m,t] of[[2,'#2a1a3a'],[0,k%3?'#f6f1fa':'#5aa8ee']]){ctx.fillStyle=t;ctx.fillRect(-l/2-m,-2-m,l+2*m,5+2*m);ctx.fillRect(-l/2+3-m,-4-m,l*.6+2*m,9+2*m)}ctx.fillStyle=k%3?'#b9aecb':'#2c6cc0';ctx.fillRect(-l/2,0,l,1);ctx.restore()}
 function donoP2(g,q,ctx,una,t){ // chiamata da salutoC; Invio manda avanti
  if(t<DONO_C-300)return;

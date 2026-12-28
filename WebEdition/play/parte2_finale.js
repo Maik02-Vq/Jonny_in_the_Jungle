@@ -8,15 +8,17 @@ const SALITA_V=[1500,8600,10300,11600]; // Karu parla, la frusta aggancia la cat
 const GENTE_K=[['fabbra',470],['erborista',395],['mercante',318],['bambina',250],['anziana',190]];
 function salitaV(g,q,ctx,una,t){ // vera quando e' finita
  const meta=640,su=dolce(t/2600);
- if(tap.Enter&&t>400){const poi=SALITA_V.find(x=>x>t+60);if(poi&&poi<=SALITA_V[1]){q.daSale-=poi-t;q.frase=null}}
+ if(tap.Enter&&t>400){const poi=SALITA_V.find(x=>x>t+60);if(poi&&poi<=SALITA_V[1]){q.daSale-=poi-t;q.frase=null;if(poi===SALITA_V[1])q.karuCorre=true}}
  if(t<SALITA_V[1]-600)chiamaEnter=due;
  if(una('argano',true)){suono('catena',.6);suono('corda',.4)}
  // Karu torna indietro col serpente carico di gente
- const u=(t-700)/7600,X=tra(-420,1500,u<.42?.52*dolce(u/.42)*1:u<.62?tra(.52,.6,(u-.42)/.2):.6+.4*((u-.62)/.38)**1.6),Y=250+16*Math.sin(due/620)-120*max(0,u-.62),K=.62;
- if(u>0&&u<1.05){
+ // ha il suo orologio: con Invio accelera, non salta avanti; si disegna finche' la coda non e' uscita
+ q.karuT=(q.karuT??0)+(due-(q.karuPrima??due))*(q.karuCorre?4:1);q.karuPrima=due;
+ const u=(q.karuT-700)/7600,X=tra(-420,1500,u<.42?.52*dolce(u/.42)*1:u<.62?tra(.52,.6,(u-.42)/.2):.6+.4*((u-.62)/.38)**1.6),Y=250+16*Math.sin(due/620)-120*max(0,u-.62),K=.62;
+ if(u>0&&!q.karuVia){
   q.karuPosa='su';q.boccaK=[min(720,max(80,X-14)),Y-92];
   for(const [n,l] of GENTE_K){const im=disP2(n),w=im.width/2,k=.62,x=X+(l-600)*K,y=Y+(dorsoP2(q,l)-470)*K+4;if(x<-60||x>860)continue;ctx.save();ctx.translate(int(x),int(y+1.5*Math.sin(due/160+l)));ctx.rotate(.05*Math.sin(due/420+l));ctx.scale(k,k);ctx.drawImage(im,mod(due+l*31,3100)<130?w:0,0,w,im.height,-w/2,-im.height,w,im.height);ctx.restore()}
-  dragoPiccolo(g,q,X,Y,K,-.03*Math.sin(due/900)-.12*max(0,u-.62),false)
+  if(!dragoPiccolo(g,q,X,Y,K,-.03*Math.sin(due/900)-.12*max(0,u-.62),false)&&u>.62)q.karuVia=true
  }
  if(una('karu',t>SALITA_V[0]))diceP2(q,'The roofs are burning! I carry the people.\nThe ship is yours, Jonny!',SALITA_V[1]-SALITA_V[0]-600,()=>[max(215,min(585,q.boccaK[0])),max(190,q.boccaK[1])]);
  // la catena dell'argano resta appesa: Jonny la prende con la frusta e sale

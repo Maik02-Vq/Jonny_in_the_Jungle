@@ -1,5 +1,5 @@
 """Alveare dei giardini, bersagli della fabbra, pergamena del tutorial e icone dell'arma scelta (disegni di Figma).
-Uso: python3 p2_prove.py. Scrive play/assets/p2_alveare, p2_bersagli (paglia, scudo), p2_pergamena, p2_armi (pistole, balestra)."""
+Uso: python3 p2_prove.py. Scrive play/assets/p2_alveare, p2_bersagli (paglia, scudo), p2_pergamena, p2_armi (pistole, balestra), p2_paura."""
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -26,3 +26,4 @@ salva(Image.open(P/'tutorial-armi'/'pergamena-figma.png').convert('RGB').resize(
 i = [Image.open(P/'tutorial-armi'/f'icona-{n}.png').convert('RGBA') for n in ('pistole', 'balestra')]; f = Image.new('RGBA', (60, 20))
 for k, im in enumerate(i): f.paste(im, (k*30+(30-im.width)//2, (20-im.height)//2))
 salva(f, 'armi')
+salva(Image.open(P/'cima-alle-strette'/'jonny-paura-3.png').convert('RGBA'), 'paura')

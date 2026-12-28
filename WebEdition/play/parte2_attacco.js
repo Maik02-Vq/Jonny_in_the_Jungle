@@ -247,7 +247,7 @@ const TAPPE_A=[
 function entraA(g,q,i){
  const T=TAPPE_A[i];q.parteA=i;q.fatti={};
  Object.assign(q,{tappa:'attacco',fase:'lotta',da:due,entrato:due,alto:0,sopra:null,abisso:false,appeso:null,slancio:0,mira:-1,frase:null,parla:null,blocca:false,frustate:null,passa:null,soldati:[],volanti:[],bombe:[],pallottole:[],gemme:[],scoppi:[],scarabei:[],ganci:[],frecce:[],mire:[],
-  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},fuoco:-160,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},fugaR:null,presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuDice:null,avvisaScudo:null,trave:0,usati:0,
+  cam:i===0?480:i===2?CAM_TETTI[0]:0,su:0,pende:0,posto:0,salvati:0,muri:{},fuoco:-160,fuocoY:null,tiro:null,travi:[],botti:[],catena:0,catene:null,mosseR:null,uniti:{},fugaR:null,presa:null,scudiGiu:[],rimbalzo:null,lento:null,luce:null,sbanda:null,fuoriBordo:null,salita:false,daSale:null,karuT:0,karuPrima:null,karuCorre:false,karuVia:false,karuDice:null,avvisaScudo:null,trave:0,usati:0,
   gente:i?[]:POSTI_A.map((p,k)=>({n:p.n,x:p.x,verso:1,casa:1,trema:true,muta:true,seme:k,detto:0,parlato:0,nato:due,prima:0,dice:[]}))});
  q.insegna=g.pistole2?'SOLD':'CLOSED';q.nave.bersaglio=false;q.nave.rotta=null;if(!i)Object.assign(q.nave,{x:1100,y:40,k:1.5});
  TERRA_P2=T.terra;Object.assign(g,{jonny_x:i===0?700:i===1?190:40,jonny_y:TERRA_P2-PIEDI,is_jumping:false,jump_count:15,inScena:false,scatto:null,schegge:[]});g.bullets.length=0;if(g.arco?.dardi)g.arco.dardi=[];g.animazione=null
