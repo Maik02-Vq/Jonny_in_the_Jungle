@@ -6,6 +6,30 @@ A pixel art jungle adventure about a stolen map, a golden feather and a sun that
 
 Nothing to install. On a phone, turn it sideways. Also on [itch.io](https://echo-maik-games.itch.io/jonny-in-the-jungle).
 
+<table>
+<tr>
+<td><img src="docs/screenshots/village.jpg" alt="Jonny in the village, where the villagers trade gems for useful things"></td>
+<td><img src="docs/screenshots/golem.jpg" alt="Jonny fights the stone Golem"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/crocodile.jpg" alt="Jonny fights a crocodile from the canoe"></td>
+<td><img src="docs/screenshots/feathered-serpent.jpg" alt="Jonny flies the glider against Karu and the feathered serpent"></td>
+</tr>
+</table>
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move (double tap to run) |
+| Space | Jump |
+| A | Shoot |
+| S | Whip |
+| Enter | Continue the dialogue |
+| P | Pause |
+
+On a phone or tablet the buttons appear on the screen.
+
 ## The story, as a comic
 
 <img src="docs/comic/jonny-comic-1.jpg" width="100%" alt="Comic page 1 of 5. The sun was once a bird. Jonny steals the map to its golden feather, parachutes into the jungle, finds a wooden house, and a soldier snatches the map.">
@@ -23,74 +47,36 @@ Nothing to install. On a phone, turn it sideways. Also on [itch.io](https://echo
 
 </details>
 
-The panels come straight from the game. Art, code and sound were made with the help of AI tools.
-A game by Echo Maik Studio.
+The panels come straight from the game.
 
----
+## What is in this repository
 
-# 🐍 La prima versione, in Python
+| Folder | What it is |
+| --- | --- |
+| [`web/`](web) | The current game, version 1.4.1, the same one you play online. Plain JavaScript on a canvas, no framework and nothing to build. |
+| [`Jonny_In_the_Jungle_Optimized.py`](Jonny_In_the_Jungle_Optimized.py) | The first version of the game, in Python with Pygame. It uses `Background/`, `Personaggi/` (characters) and `Testing_Sounds/`. |
+| [`docs/`](docs) | The comic, the screenshots and the [original notes on the Python version](docs/prima-versione-python.md) (in Italian). |
 
-Questo repository contiene la prima versione del gioco, scritta in Python con Pygame. Quella da giocare oggi è la versione per browser, al link qui sopra.
-
-**Jonny in the Jungle** è un'avventura 2D in stile platform sviluppata in Python con Pygame. Segui Jonny, un giovane esploratore armato di frusta e coraggio, in un viaggio attraverso giungle misteriose, templi sacri, fiumi pericolosi e cieli fluttuanti, alla ricerca di antichi tesori e piume sacre.
-
----
-
-## 🎮 Trama
-
-Jonny trova una mappa che lo guida verso un misterioso tesoro nascosto nella giungla. Il suo viaggio lo porterà ad affrontare:
-
-- Un **duello con un guerriero indigeno**
-- L'incontro con **Jana**, principessa del villaggio
-- La **liberazione del padre** di Jana dalle rovine
-- L'esplorazione di **fiumi in piena a bordo di una canoa**
-- Lo scontro con mostri alati e creature mitiche nei **cieli fluttuanti**
-- L'epica battaglia finale contro il guardiano sacro: **Karu**
-
----
-
-## 🧩 Gameplay e Scene
-
-Il gioco è suddiviso in diverse **scene interattive** (background 0 → 23), con puzzle, combattimenti e raccolta oggetti.
-
-- 🪵 **Scena 0–2**: Introduzione nella giungla e primo sentiero
-- 🏠 **Scena 3–4**: Esplorazione della casa misteriosa
-- ⚔️ **Scena 5–6**: Duello e incontro con Jana
-- 🏛️ **Scena 7–11**: Il tempio e lo scontro con il golem
-- 🌊 **Scena 13–17**: Fiume pericoloso, piragna e coccodrilli a bordo canoa
-- 🌤️ **Scena 18–22**: Volando tra le isole celesti e combattendo condor e mostri alati
-- 🏹 **Scena 23**: Scontro finale con Karu
-- ✨ **Scene intermedie**: Raccolta delle **10 piume sacre** e scene narrative animate
-
----
-
-## 💎 Obiettivi
-
-- Raccogli tutti i **10 tesori** sparsi nel mondo.
-- Sopravvivi ai boss: serpenti giganti, golem di pietra, condor maledetti e il guardiano Karu.
-- Risolvi enigmi con le lettere (SUN) per progredire.
-- Usa la frusta, i proiettili e il deltaplano per superare ogni ostacolo.
-
----
-
-## 🧠 Features Tecniche
-
-- 🌆 Più di **23 background**/livelli esplorabili
-- 🎨 Grafica in **pixel art** personalizzata
-- 🔊 Effetti sonori e **musica ambientale** indie
-- 💬 Scene di dialogo e narrazione animate
-- 📦 Struttura ottimizzata e **modulare**
-
----
-
-## 🔧 Requisiti
-
-- Python 3.x
-- `pygame` (installabile via `pip install pygame`)
-
----
-
-## ▶️ Avvio del gioco
+### Run the web version on your computer
 
 ```bash
+cd web
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+### Run the first Python version
+
+```bash
+pip install -r requirements.txt
 python Jonny_In_the_Jungle_Optimized.py
+```
+
+Comments and names in the code are mostly in Italian.
+
+## Credits and rights
+
+A game by [Echo Maik Studio](https://echomaikstudio.com). Art, code, music, voices and text were made with the help of AI tools. The full audio credits are in the game, under the ⓘ button.
+
+There is no open source licence: you are welcome to play it and read the code, but please ask before reusing the code, the art or the audio. The sounds listed as CC0 in the credits stay free to use.
