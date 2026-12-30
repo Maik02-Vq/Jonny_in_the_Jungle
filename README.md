@@ -79,4 +79,4 @@ Comments and names in the code are mostly in Italian.
 
 A game by [Echo Maik Studio](https://echomaikstudio.com). Art, code, music, voices and text were made with the help of AI tools. The full audio credits are in the game, under the ⓘ button.
 
-There is no open source licence: you are welcome to play it and read the code, but please ask before reusing the code, the art or the audio. The sounds listed as CC0 in the credits stay free to use.
+**© 2025-2026 Echo Maik Studio. All rights reserved.** This is not open source: you are welcome to play it and read the code, but you need our written permission to reuse the code, the art or the audio. See [LICENSE](LICENSE). The sounds listed as CC0 in the credits stay free to use.
